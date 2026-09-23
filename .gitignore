@@ -16,6 +16,36 @@ data/processed/*
 # Notebooks checkpoints
 .ipynb_checkpoints/
 
+# PDF working copies / generated exports
+# Keep reference PDFs under requirements/ tracked.
+docs/*.pdf
+docs/*.pdf.tmp
+docs/*.pdf.part
+
+# LaTeX compile artifacts
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+_minted-*/
+
 # Spark
 spark-warehouse/
 metastore_db/
