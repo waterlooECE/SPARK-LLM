@@ -1,0 +1,283 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\begin{document}
+
+\title{Document-Length Heterogeneity and Load Balancing\\in Spark-Based LLM Summarization}
+
+\author{
+  \IEEEauthorblockN{Member One}
+  \IEEEauthorblockA{\textit{University of Waterloo}\\
+    email@uwaterloo.ca}
+  \and
+  \IEEEauthorblockN{Member Two}
+  \IEEEauthorblockA{\textit{University of Waterloo}\\
+    email@uwaterloo.ca}
+  \and
+  \IEEEauthorblockN{Member Three}
+  \IEEEauthorblockA{\textit{University of Waterloo}\\
+    email@uwaterloo.ca}
+}
+
+\maketitle
+
+\begin{abstract}
+  Long documents must be split into chunks, summarized chunk by chunk, and merged before a large
+  language model (LLM) can summarize them. In a Spark pipeline, partitions that hold the same number of
+  documents can therefore hold very different amounts of LLM work, leaving some GPU workers idle while a
+  few slow tasks decide the job's completion time. We propose an empirical study of when
+  document-length heterogeneity causes meaningful load imbalance, when token-balanced partitioning
+  reduces job time, and when ordinary Spark scheduling or finer-grained partitioning is already enough.
+  The study uses the arXiv summarization corpus and a map-reduce summarization pipeline built on
+  PySpark and a 3B-parameter LLM.
+\end{abstract}
+
+\begin{IEEEkeywords}
+  Apache Spark, large language models, long-document summarization, load balancing, scalability
+\end{IEEEkeywords}
+
+\section{Problem and Motivation}
+
+We will build a Spark-based pipeline that summarizes long documents with an LLM running on multiple GPU
+workers. Because an LLM's context window is limited, each document is split into token-bounded chunks,
+each chunk is summarized, and the chunk summaries are merged into one final summary. This map-reduce
+pattern is widely used for long-document reasoning~\cite{zhou2025llmxmapreduce}.
+
+Longer documents need more chunks, more LLM calls, and more merge work. If each Spark partition receives
+the same number of documents, partitions can still contain very different amounts of work. A partition
+of ten mostly short papers and a partition of ten mostly long papers have equal document counts, but the
+second can take far longer. Workers that finish early then sit idle while a few slow tasks determine the
+total job time.
+
+Prior work shows that uneven workloads leave some workers running much longer than others, while
+rebalancing adds its own overhead~\cite{kwon2012skewtune}; that LLM processing time depends on output
+length and batching as well as input length~\cite{jin2023s3,zhao2026blendserve}; that data-processing
+frameworks can run workflows containing LLM calls~\cite{liu2025llmqueries}; and that when later LLM
+calls depend on earlier ones, one slow task can delay the whole workflow~\cite{lin2024parrot}. It also
+shows that bottlenecks should be measured rather than assumed~\cite{ousterhout2015}.
+
+We do not propose a new scheduler. We test when token-aware partitioning is useful, when ordinary Spark
+scheduling is already sufficient, and when the cost of balancing outweighs its benefit.
+
+\subsection{Scalability Requirements}
+
+The workload is the arXiv test split: 6{,}440 scientific papers averaging about 5{,}900 whitespace
+tokens each~\cite{cohan2018}. With 512-token chunks, a typical paper produces a dozen or more chunk
+summaries plus merge calls, so the full split requires tens of thousands of LLM calls. On a single GPU,
+the course reference implementation did not finish this workload within 24 hours, so throughput must
+scale with the number of GPU workers $p$.
+
+The system must therefore (i) spread LLM work evenly across $p$ workers, (ii) keep Spark scheduling,
+serialization, and partitioning overhead small relative to LLM time, and (iii) maintain speedup as $p$
+grows. We measure this with end-to-end runtime, task-duration imbalance, and strong- and weak-scaling
+efficiency.
+
+\clearpage
+\section{Objective and Research Questions}
+
+Our objective is to determine when differences in document length cause uneven work across GPU workers
+and increase total job time, and when token-aware partitioning saves more time than it costs.
+
+\textbf{Main question:} How do differences in document length affect total job completion time and the
+distribution of work across GPU workers, and when does token-aware partitioning improve performance?
+
+\begin{enumerate}
+  \item With the same number of documents and roughly the same total source-token count, does greater
+        variation in document length make some workers take much longer than others?
+  \item When does input-token-balanced partitioning reduce total job time compared with equal
+        document-count partitioning, and how does this change as GPU workers are added?
+  \item Can more, smaller Spark partitions remove most of the imbalance without token-aware
+        partitioning?
+  \item If chunks are scheduled independently across workers, does balancing whole documents by token
+        count still help?
+  \item How large must the workload be before the time saved by token-aware partitioning exceeds the
+        cost of token counting, sorting, assignment, and repartitioning?
+\end{enumerate}
+
+\clearpage
+\section{Anticipated Solution Design}
+
+The pipeline (Fig.~\ref{fig:pipeline}) has five stages:
+
+\begin{enumerate}
+  \item \textbf{Ingest and tokenize.} Load papers from CSV (\texttt{id}, \texttt{content},
+        \texttt{ref\_summary}) and count source tokens with the model's BPE tokenizer.
+  \item \textbf{Partition.} Group whole documents into $K$ Spark partitions using one of two policies.
+        \emph{Policy~A (baseline)} shuffles documents with a fixed seed and gives each partition an
+        equal document count. \emph{Policy~B} sorts documents from longest to shortest and repeatedly
+        assigns the next document to the partition with the lowest total token count.
+  \item \textbf{Chunk.} Split each document into sentence-aware chunks of at most 512 tokens, so no
+        sentence is cut mid-way.
+  \item \textbf{Summarize.} Each GPU worker keeps one persistent copy of the LLM loaded and summarizes
+        chunks with an output limit of 100 tokens.
+  \item \textbf{Merge.} Combine chunk summaries in original document order into one final summary,
+        using a fixed multi-step merge when they do not fit in one call.
+\end{enumerate}
+
+We control the number of partitions $K$ and which documents go into each; Spark decides which worker
+runs each partition task. Every stage records timings, token counts, chunk counts, and merge-call
+counts so that runtime differences can be attributed to their cause.
+
+\begin{figure}[t]
+  \centering
+  \fbox{\parbox{0.9\columnwidth}{\centering\vspace{2em}\todo{pipeline diagram}\vspace{2em}}}
+  % \includegraphics[width=\columnwidth]{figures/pipeline.pdf}
+  \caption{Planned Spark + LLM summarization pipeline: tokenize, partition (policy A or B), chunk,
+    summarize on GPU workers, merge.}
+  \label{fig:pipeline}
+\end{figure}
+
+\clearpage
+\section{Research Methodology}
+
+\subsection{Dataset}
+
+We use the arXiv summarization dataset of Cohan et al.~\cite{cohan2018}, distributed on Hugging Face as
+\texttt{ccdv/arxiv-summarization}. It contains 215{,}913 papers across train (203{,}037), validation
+  (6{,}436), and test (6{,}440) splits. Test articles average 5{,}905 tokens and their abstracts 174
+tokens. The course provides two CSV subsets: \texttt{small.csv} (16 papers) for development and
+\texttt{large.csv} (6{,}440 papers, matching the test split) for evaluation. Their reference summaries
+are LLM-generated rather than the original abstracts; we will use one reference source consistently
+across all experiments.
+
+To study heterogeneity, we will build low-, moderate-, and high-variability workloads by resampling
+real papers, keeping document count and total source tokens approximately matched. We will report each
+workload's document-length coefficient of variation (CV) and maximum length, and repeat the main
+comparison on unmodified documents to check that resampling does not bias the result.
+
+\subsection{Experimental Setup}
+
+Experiments run on the ECE GPU servers, each with one AMD Radeon RX~7900~XTX (24\,GB). We fix the model
+(\texttt{SmolLM3-3B}), tokenizer, numerical precision, prompts, chunk size (512 tokens), output limit
+(100 tokens), batching policy, and cache policy across all comparisons. Table~\ref{tab:variables} lists
+the variables we change. Each configuration runs at least three times in randomized order.
+
+\begin{table}[t]
+  \centering
+  \caption{Experimental Variables}
+  \label{tab:variables}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Variable                    & Values                        \\
+    \midrule
+    Document-length variability & Low / moderate / high         \\
+    Partitioning policy         & Equal count / token-balanced  \\
+    GPU workers ($p$)           & 1 up to \todo{max available}  \\
+    Spark partitions ($K$)      & $K = p$, $K > p$ (e.g., $4p$) \\
+    Chunk scheduling            & Per document / independent    \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Metrics}
+
+Primary metrics are end-to-end runtime, LLM-stage runtime, median, maximum, and p95 task duration, the
+max-to-median task ratio, per-worker busy and idle time, and throughput in documents and source tokens
+per second. To explain results we also record model-input and generated tokens, chunk and merge-call
+counts, and partitioning, scheduling, serialization, shuffle, and model-initialization time. Summary
+quality is checked with ROUGE-1 so that load-balancing choices do not change output quality.
+
+Strong-scaling speedup and efficiency are
+\begin{equation}
+  S(p) = \frac{T(1)}{T(p)}, \qquad E(p) = \frac{S(p)}{p}.
+\end{equation}
+For weak scaling, the workload grows in proportion to $p$ with $K/p$ held constant, and runtime should
+stay roughly flat.
+
+\clearpage
+\section{Work Plan}
+
+\begin{table}[h]
+  \centering
+  \caption{Milestones}
+  \label{tab:plan}
+  \begin{tabular}{@{}lp{0.6\columnwidth}@{}}
+    \toprule
+    Target     & Milestone                                                                                  \\
+    \midrule
+    Oct.~9     & Proposal submitted                                                                         \\
+    Mid-Oct.   & Feasibility pilot: GPU access, model fits memory, context limits verified, workloads built \\
+    Early Nov. & Pipeline with both partitioning policies and full instrumentation                          \\
+    Mid-Nov.   & Core experiments: variability sweep, policy A vs.\ B, strong scaling                       \\
+    Late Nov.  & Supporting experiments: partition granularity, chunk scheduling, break-even, weak scaling  \\
+    Dec.~3 / 8 & Presentation                                                                               \\
+    Dec.~11    & Report and code submitted                                                                  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Work is divided into three areas: workload construction and correctness checks; Spark execution and
+partitioning; and instrumentation and benchmark analysis. \todo{assign each area to a member.} We will
+keep experiment configurations, workload seeds, and raw results so the main experiments can be
+reproduced.
+
+\clearpage
+\section{Related Work}
+
+\textbf{Skew in data-parallel systems.} SkewTune~\cite{kwon2012skewtune} shows that uneven partitions in
+MapReduce leave stragglers that dominate job time, and mitigates this by repartitioning at runtime. Our
+study applies the same concern to LLM workloads, where cost per record varies with document length.
+
+\textbf{LLM inference cost.} S$^3$~\cite{jin2023s3} and BlendServe~\cite{zhao2026blendserve} show that
+inference cost depends on generated length and batching, not only input length. This is why we treat
+source-token count as an estimate of work and measure generated tokens and task time directly.
+
+\textbf{LLMs inside data pipelines.} Liu et al.~\cite{liu2025llmqueries} optimize LLM calls issued from
+relational analytics workloads, and Parrot~\cite{lin2024parrot} shows how dependencies between LLM calls
+affect end-to-end latency. LLM$\times$MapReduce~\cite{zhou2025llmxmapreduce} uses a chunk-summarize-merge
+structure similar to ours for long inputs.
+
+\textbf{Performance analysis.} Ousterhout et al.~\cite{ousterhout2015} show that assumed bottlenecks in
+analytics frameworks are often wrong, motivating our per-stage measurements.
+
+Unlike these works, we study the interaction between Spark partitioning and variable-length LLM
+workloads, and ask when simple balancing is worth its cost.
+
+\clearpage
+\section{Risks}
+
+\begin{table}[h]
+  \centering
+  \caption{Risks and Controls}
+  \label{tab:risks}
+  \begin{tabular}{@{}p{0.42\columnwidth}p{0.5\columnwidth}@{}}
+    \toprule
+    Risk & Control                                                            \\
+    \midrule
+    Few comparable GPUs available; servers shared by many groups
+         & Limit scaling claims to tested $p$; schedule runs early            \\
+    Course servers are single-GPU hosts, not a Spark cluster
+         & Pilot a multi-node setup early; disclose any simulation of workers \\
+    Source tokens poorly predict task time
+         & Measure generated tokens, chunks, merges, and task time            \\
+    LLM time dominates Spark overhead
+         & Report where time is spent rather than assume                      \\
+    Resampling changes more than length
+         & Repeat main comparison on unmodified documents                     \\
+    Too many experiment combinations
+         & Fix secondary variables; run supporting tests on selected settings \\
+    Skipped documents make runs look faster
+         & Verify every document and chunk is processed                       \\
+    Chunk summaries exceed one merge call
+         & Fixed multi-step merge; check for truncation                       \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+If token balancing does not help in some settings, that is still a useful result: it shows when a
+simpler Spark configuration is enough.
+
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
