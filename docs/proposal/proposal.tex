@@ -4,41 +4,38 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{xcolor}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
-
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \begin{document}
 
 \title{Document-Length Heterogeneity and Load Balancing\\in Spark-Based LLM Summarization}
 
 \author{
-  \IEEEauthorblockN{Member One}
-  \IEEEauthorblockA{\textit{University of Waterloo}\\
-    email@uwaterloo.ca}
-  \and
-  \IEEEauthorblockN{Member Two}
-  \IEEEauthorblockA{\textit{University of Waterloo}\\
-    email@uwaterloo.ca}
-  \and
-  \IEEEauthorblockN{Member Three}
-  \IEEEauthorblockA{\textit{University of Waterloo}\\
-    email@uwaterloo.ca}
+  \IEEEauthorblockN{
+    Igor Tiapkin \texttt{itiapkin@uwaterloo.ca}\\
+    Zifan Si \texttt{z2si@uwaterloo.ca}\\
+    Muhammad Masood ur Rehman \texttt{mmurrehm@uwaterloo.ca}\\
+    Seamus Munkholm \texttt{smunkhol@uwaterloo.ca}\\
+    Guneet Matharu \texttt{g2mathar@uwaterloo.ca}\\
+    Syed Ikram \texttt{syedkhaj@uwaterloo.ca}
+  }
+  \IEEEauthorblockA{
+    \textit{University of Waterloo}\\
+    Waterloo, Ontario, Canada
+  }
 }
 
 \maketitle
 
 \begin{abstract}
-  Long documents must be split into chunks, summarized chunk by chunk, and merged before a large
-  language model (LLM) can summarize them. In a Spark pipeline, partitions that hold the same number of
-  documents can therefore hold very different amounts of LLM work, leaving some GPU workers idle while a
-  few slow tasks decide the job's completion time. We propose an empirical study of when
-  document-length heterogeneity causes meaningful load imbalance, when token-balanced partitioning
-  reduces job time, and when ordinary Spark scheduling or finer-grained partitioning is already enough.
-  The study uses the arXiv summarization corpus and a map-reduce summarization pipeline built on
-  PySpark and a 3B-parameter LLM.
+  We study load imbalance in a Spark-based long-document summarization pipeline using a large language
+  model (LLM) on multiple graphics processing unit (GPU) workers. Longer documents require more chunks,
+  LLM calls, and merge work, so Spark partitions with the same number of documents can still contain
+  different amounts of work. We empirically evaluate when document-length heterogeneity increases job
+  completion time, when source-token-balanced partitioning reduces load imbalance, and when ordinary
+  Spark scheduling or finer-grained partitioning is sufficient. The study uses the GovReport corpus,
+  \texttt{Qwen/Qwen2.5-1.5B-Instruct}, and up to three NVIDIA RTX 3070 GPU workers.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -48,15 +45,15 @@
 \section{Problem and Motivation}
 
 We will build a Spark-based pipeline that summarizes long documents with an LLM running on multiple GPU
-workers. Because an LLM's context window is limited, each document is split into token-bounded chunks,
-each chunk is summarized, and the chunk summaries are merged into one final summary. This map-reduce
-pattern is widely used for long-document reasoning~\cite{zhou2025llmxmapreduce}.
+workers. Documents are split into fixed-size source-token chunks, each chunk is summarized, and the
+chunk summaries are merged into one final summary. This map-reduce pattern is widely used for
+long-document reasoning~\cite{zhou2025llmxmapreduce}.
 
 Longer documents need more chunks, more LLM calls, and more merge work. If each Spark partition receives
 the same number of documents, partitions can still contain very different amounts of work. A partition
-of ten mostly short papers and a partition of ten mostly long papers have equal document counts, but the
-second can take far longer. Workers that finish early then sit idle while a few slow tasks determine the
-total job time.
+of ten mostly short documents and a partition of ten mostly long documents have equal document counts,
+but the second can take far longer. Workers that finish early then sit idle while a few slow tasks
+determine the total job time.
 
 Prior work shows that uneven workloads leave some workers running much longer than others, while
 rebalancing adds its own overhead~\cite{kwon2012skewtune}; that LLM processing time depends on output
@@ -66,22 +63,22 @@ calls depend on earlier ones, one slow task can delay the whole workflow~\cite{l
 shows that bottlenecks should be measured rather than assumed~\cite{ousterhout2015}.
 
 We do not propose a new scheduler. We test when token-aware partitioning is useful, when ordinary Spark
-scheduling is already sufficient, and when the cost of balancing outweighs its benefit.
+scheduling is sufficient, and when the cost of balancing outweighs its benefit.
 
 \subsection{Scalability Requirements}
 
-The workload is the arXiv test split: 6{,}440 scientific papers averaging about 5{,}900 whitespace
-tokens each~\cite{cohan2018}. With 512-token chunks, a typical paper produces a dozen or more chunk
-summaries plus merge calls, so the full split requires tens of thousands of LLM calls. On a single GPU,
-the course reference implementation did not finish this workload within 24 hours, so throughput must
-scale with the number of GPU workers $p$.
+The workload pool is the GovReport training split. Our feasibility pilot tokenized all 17{,}519
+documents with the selected Qwen tokenizer and measured 178{,}194{,}565 source tokens in total, with a
+mean of 10{,}171.5 tokens per document and a document-length coefficient of variation of 0.802.
 
-The system must therefore (i) spread LLM work evenly across $p$ workers, (ii) keep Spark scheduling,
-serialization, and partitioning overhead small relative to LLM time, and (iii) maintain speedup as $p$
-grows. We measure this with end-to-end runtime, task-duration imbalance, and strong- and weak-scaling
-efficiency.
+We confirmed three comparable NVIDIA RTX 3070 8 GiB GPU workers and ran real Qwen inference through
+Spark on all three. The main scaling experiments therefore use $p=1,2,3$ GPU workers.
 
-\clearpage
+The system must (i) spread LLM work across the available workers, (ii) keep Spark scheduling,
+serialization, and partitioning overhead small relative to LLM time, and (iii) evaluate how runtime,
+speedup, and efficiency change as $p$ grows. We measure this with end-to-end runtime, task-duration
+imbalance, and strong- and weak-scaling efficiency.
+
 \section{Objective and Research Questions}
 
 Our objective is to determine when differences in document length cause uneven work across GPU workers
@@ -103,63 +100,83 @@ distribution of work across GPU workers, and when does token-aware partitioning 
         cost of token counting, sorting, assignment, and repartitioning?
 \end{enumerate}
 
-\clearpage
 \section{Anticipated Solution Design}
 
-The pipeline (Fig.~\ref{fig:pipeline}) has five stages:
+The pipeline has five stages:
 
 \begin{enumerate}
-  \item \textbf{Ingest and tokenize.} Load papers from CSV (\texttt{id}, \texttt{content},
-        \texttt{ref\_summary}) and count source tokens with the model's BPE tokenizer.
+  \item \textbf{Ingest and tokenize.} Load the pinned GovReport \texttt{plain\_text} training split and
+        count source tokens with the tokenizer from the same pinned Qwen revision used for inference.
   \item \textbf{Partition.} Group whole documents into $K$ Spark partitions using one of two policies.
         \emph{Policy~A (baseline)} shuffles documents with a fixed seed and gives each partition an
         equal document count. \emph{Policy~B} sorts documents from longest to shortest and repeatedly
-        assigns the next document to the partition with the lowest total token count.
-  \item \textbf{Chunk.} Split each document into sentence-aware chunks of at most 512 tokens, so no
-        sentence is cut mid-way.
-  \item \textbf{Summarize.} Each GPU worker keeps one persistent copy of the LLM loaded and summarizes
-        chunks with an output limit of 100 tokens.
+        assigns the next document to the partition with the lowest total source-token count.
+  \item \textbf{Chunk.} Split each document into 2{,}048-source-token chunks; the final chunk may be
+        shorter.
+  \item \textbf{Summarize.} Each GPU worker keeps one persistent copy of
+        \texttt{Qwen/Qwen2.5-1.5B-Instruct} loaded and summarizes chunks using 16-bit floating-point
+        (FP16) inference with a maximum generation limit of 256 tokens per call.
   \item \textbf{Merge.} Combine chunk summaries in original document order into one final summary,
-        using a fixed multi-step merge when they do not fit in one call.
+        using the same fixed multi-step merge rule when they do not fit in one call.
 \end{enumerate}
 
 We control the number of partitions $K$ and which documents go into each; Spark decides which worker
 runs each partition task. Every stage records timings, token counts, chunk counts, and merge-call
-counts so that runtime differences can be attributed to their cause.
+counts.
 
 \begin{figure}[t]
   \centering
-  \fbox{\parbox{0.9\columnwidth}{\centering\vspace{2em}\todo{pipeline diagram}\vspace{2em}}}
-  % \includegraphics[width=\columnwidth]{figures/pipeline.pdf}
-  \caption{Planned Spark + LLM summarization pipeline: tokenize, partition (policy A or B), chunk,
-    summarize on GPU workers, merge.}
+  \fbox{\parbox{0.92\columnwidth}{\centering
+    GovReport $\rightarrow$ tokenize $\rightarrow$ partition $\rightarrow$ chunk\\
+    $\rightarrow$ summarize on GPU workers $\rightarrow$ merge $\rightarrow$ measurements}}
+  \caption{Planned Spark + LLM summarization pipeline.}
   \label{fig:pipeline}
 \end{figure}
 
-\clearpage
 \section{Research Methodology}
 
 \subsection{Dataset}
 
-We use the arXiv summarization dataset of Cohan et al.~\cite{cohan2018}, distributed on Hugging Face as
-\texttt{ccdv/arxiv-summarization}. It contains 215{,}913 papers across train (203{,}037), validation
-  (6{,}436), and test (6{,}440) splits. Test articles average 5{,}905 tokens and their abstracts 174
-tokens. The course provides two CSV subsets: \texttt{small.csv} (16 papers) for development and
-\texttt{large.csv} (6{,}440 papers, matching the test split) for evaluation. Their reference summaries
-are LLM-generated rather than the original abstracts; we will use one reference source consistently
-across all experiments.
+We use GovReport, a long-document summarization dataset introduced by Huang et
+al.~\cite{huang2021govreport}, distributed on Hugging Face as \texttt{launch/gov\_report}. The
+\texttt{plain\_text} training split contains 17{,}519 document-summary pairs.
 
-To study heterogeneity, we will build low-, moderate-, and high-variability workloads by resampling
-real papers, keeping document count and total source tokens approximately matched. We will report each
-workload's document-length coefficient of variation (CV) and maximum length, and repeat the main
-comparison on unmodified documents to check that resampling does not bias the result.
+The feasibility pilot tokenized the complete training split with the selected Qwen tokenizer. The
+measured document-length coefficient of variation (CV) was 0.802, with a median of 8{,}468 tokens and a
+99th percentile of 39{,}513 tokens.
+
+We also constructed feasibility-only low-, moderate-, and high-variability workloads using 300
+unchanged documents per workload. Each workload contained 188 Government Accountability Office (GAO)
+documents and 112 Congressional Research Service (CRS) documents. Their CV values were 0.152, 0.429,
+and 0.806, while total source-token volumes remained within 0.72\% of the common target. For the main
+experiments, we will use fixed workload manifests built from unchanged documents while keeping document
+count, total source-token volume, and GAO/CRS composition approximately matched across the three
+variability levels. The final workload size will be fixed before the main experiments.
 
 \subsection{Experimental Setup}
 
-Experiments run on the ECE GPU servers, each with one AMD Radeon RX~7900~XTX (24\,GB). We fix the model
-(\texttt{SmolLM3-3B}), tokenizer, numerical precision, prompts, chunk size (512 tokens), output limit
-(100 tokens), batching policy, and cache policy across all comparisons. Table~\ref{tab:variables} lists
-the variables we change. Each configuration runs at least three times in randomized order.
+Experiments run on three comparable NVIDIA RTX 3070 GPUs with 8 GiB of GPU memory each. We use
+\texttt{Qwen/Qwen2.5-1.5B-Instruct}~\cite{qwen2025technical} with FP16 inference, batch size 1, a
+2{,}048-source-token chunk size, and a maximum generation limit of 256 tokens per summarization call.
+We keep the model, tokenizer, numerical precision, prompts, chunk size, output limit, batching policy,
+and cache policy fixed across the main comparisons.
+
+The feasibility pilot summarized a real 2{,}048-token GovReport chunk with a peak reserved GPU memory
+usage of 3.236 GiB. It also ran Qwen inference concurrently through Spark on all three GPU workers.
+
+For merge feasibility, we use a 32{,}768-token context budget. Under the conservative pilot bound,
+17{,}518 of 17{,}519 training documents fit a one-shot final merge. The remaining document has 167
+chunks and can be handled by the fixed multi-step merge rule within the context budget by calculation,
+without requiring silent truncation. When one merge request does not fit, we preserve summary order,
+split the summaries into context-fitting groups, summarize each group with the same output limit, and
+repeat until the final merge fits.
+
+For each workload, the two partitioning policies use exactly the same documents, number of Spark
+partitions, number of GPU workers, chunk boundaries, prompts, and merge procedure. Only the
+document-to-partition assignment changes.
+
+Table~\ref{tab:variables} lists the variables we change. Each configuration runs at least three times
+in randomized order.
 
 \begin{table}[t]
   \centering
@@ -167,33 +184,39 @@ the variables we change. Each configuration runs at least three times in randomi
   \label{tab:variables}
   \begin{tabular}{@{}ll@{}}
     \toprule
-    Variable                    & Values                        \\
+    Variable                    & Values                         \\
     \midrule
-    Document-length variability & Low / moderate / high         \\
-    Partitioning policy         & Equal count / token-balanced  \\
-    GPU workers ($p$)           & 1 up to \todo{max available}  \\
+    Document-length variability & Low / moderate / high          \\
+    Partitioning policy         & Equal count / token-balanced   \\
+    GPU workers ($p$)           & 1, 2, 3                        \\
     Spark partitions ($K$)      & $K = p$, $K > p$ (e.g., $4p$) \\
-    Chunk scheduling            & Per document / independent    \\
+    Chunk scheduling            & Per document / independent     \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \subsection{Metrics}
 
-Primary metrics are end-to-end runtime, LLM-stage runtime, median, maximum, and p95 task duration, the
-max-to-median task ratio, per-worker busy and idle time, and throughput in documents and source tokens
-per second. To explain results we also record model-input and generated tokens, chunk and merge-call
-counts, and partitioning, scheduling, serialization, shuffle, and model-initialization time. Summary
-quality is checked with ROUGE-1 so that load-balancing choices do not change output quality.
+Primary metrics are end-to-end runtime, LLM-stage runtime, median task duration, maximum task duration,
+the 95th percentile (p95) of task duration when enough tasks are available, the max-to-median task
+ratio, per-worker busy and idle time, and throughput in documents and source tokens per second. To
+explain results we also record model-input and generated tokens, chunk and merge-call counts, and
+partitioning, scheduling, serialization, shuffle, and model-initialization time.
 
-Strong-scaling speedup and efficiency are
+For strong scaling, the workload, $K$, and document-to-partition assignment stay fixed while only
+the number of GPU workers $p$ changes. Speedup and efficiency are
 \begin{equation}
   S(p) = \frac{T(1)}{T(p)}, \qquad E(p) = \frac{S(p)}{p}.
 \end{equation}
-For weak scaling, the workload grows in proportion to $p$ with $K/p$ held constant, and runtime should
-stay roughly flat.
+For weak scaling, the workload grows in proportion to $p$ with $K/p$ held approximately constant, and
+we measure whether runtime remains approximately constant.
 
-\clearpage
+For the supporting comparisons, we compare $K=p$ with a larger partition count at fixed $p$. For
+independent chunk scheduling, we keep chunk boundaries, prompts, and merge order unchanged and include
+regrouping and shuffle costs in end-to-end runtime. For the break-even experiment, we vary workload
+size at fixed $p$, $K$, and document-length distribution and include token counting, sorting,
+assignment, and data-movement costs.
+
 \section{Work Plan}
 
 \begin{table}[h]
@@ -202,25 +225,27 @@ stay roughly flat.
   \label{tab:plan}
   \begin{tabular}{@{}lp{0.6\columnwidth}@{}}
     \toprule
-    Target     & Milestone                                                                                  \\
+    Target     & Milestone                                                                                 \\
     \midrule
-    Oct.~9     & Proposal submitted                                                                         \\
-    Mid-Oct.   & Feasibility pilot: GPU access, model fits memory, context limits verified, workloads built \\
-    Early Nov. & Pipeline with both partitioning policies and full instrumentation                          \\
-    Mid-Nov.   & Core experiments: variability sweep, policy A vs.\ B, strong scaling                       \\
-    Late Nov.  & Supporting experiments: partition granularity, chunk scheduling, break-even, weak scaling  \\
-    Dec.~3 / 8 & Presentation                                                                               \\
-    Dec.~11    & Report and code submitted                                                                  \\
+    Sep.~26    & Feasibility pilot completed                                                               \\
+    Oct.~9     & Proposal submitted                                                                        \\
+    Early Nov. & Pipeline with both partitioning policies and full instrumentation                         \\
+    Mid-Nov.   & Core experiments: variability sweep, policy A vs.\ B, strong scaling                      \\
+    Late Nov.  & Supporting experiments: partition granularity, chunk scheduling, break-even, weak scaling \\
+    Dec.~3 / 8 & Presentation                                                                              \\
+    Dec.~11    & Report and code submitted                                                                 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Work is divided into three areas: workload construction and correctness checks; Spark execution and
-partitioning; and instrumentation and benchmark analysis. \todo{assign each area to a member.} We will
-keep experiment configurations, workload seeds, and raw results so the main experiments can be
-reproduced.
+The completed feasibility pilot confirmed three comparable RTX 3070 GPUs, real Qwen inference through
+Spark on all three workers, model memory fit, the 2{,}048-token chunk configuration, merge feasibility,
+and GovReport workload feasibility.
 
-\clearpage
+Work is divided into three areas: workload construction and correctness checks; Spark execution and
+partitioning; and instrumentation and benchmark analysis. We will keep experiment configurations,
+workload seeds, and raw results so the main experiments can be reproduced.
+
 \section{Related Work}
 
 \textbf{Skew in data-parallel systems.} SkewTune~\cite{kwon2012skewtune} shows that uneven partitions in
@@ -239,10 +264,9 @@ structure similar to ours for long inputs.
 \textbf{Performance analysis.} Ousterhout et al.~\cite{ousterhout2015} show that assumed bottlenecks in
 analytics frameworks are often wrong, motivating our per-stage measurements.
 
-Unlike these works, we study the interaction between Spark partitioning and variable-length LLM
-workloads, and ask when simple balancing is worth its cost.
+Our study focuses on the interaction between Spark partitioning and variable-length LLM workloads, and
+asks when simple token-aware balancing is worth its cost.
 
-\clearpage
 \section{Risks}
 
 \begin{table}[h]
@@ -251,32 +275,29 @@ workloads, and ask when simple balancing is worth its cost.
   \label{tab:risks}
   \begin{tabular}{@{}p{0.42\columnwidth}p{0.5\columnwidth}@{}}
     \toprule
-    Risk & Control                                                            \\
+    Risk & Control \\
     \midrule
-    Few comparable GPUs available; servers shared by many groups
-         & Limit scaling claims to tested $p$; schedule runs early            \\
-    Course servers are single-GPU hosts, not a Spark cluster
-         & Pilot a multi-node setup early; disclose any simulation of workers \\
-    Source tokens poorly predict task time
-         & Measure generated tokens, chunks, merges, and task time            \\
+    One of the three comparable GPUs becomes unavailable
+         & Limit scaling experiments and conclusions to the remaining tested worker counts \\
+    Source-token count poorly predicts task time
+         & Measure generated tokens, chunks, merges, and task time \\
     LLM time dominates Spark overhead
-         & Report where time is spent rather than assume                      \\
-    Resampling changes more than length
-         & Repeat main comparison on unmodified documents                     \\
+         & Measure both and report where runtime is spent \\
+    Matched workloads differ in content as well as length distribution
+         & Keep GAO/CRS composition fixed and use the same documents for both partitioning policies \\
     Too many experiment combinations
-         & Fix secondary variables; run supporting tests on selected settings \\
+         & Fix secondary variables and run supporting tests on selected settings \\
     Skipped documents make runs look faster
-         & Verify every document and chunk is processed                       \\
+         & Verify every document and chunk is processed exactly once \\
     Chunk summaries exceed one merge call
-         & Fixed multi-step merge; check for truncation                       \\
+         & Use the fixed multi-step merge rule and verify that no input is silently truncated \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-If token balancing does not help in some settings, that is still a useful result: it shows when a
+If token balancing does not help in some settings, that is still a useful result because it shows when a
 simpler Spark configuration is enough.
 
-\clearpage
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 

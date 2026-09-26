@@ -22,7 +22,7 @@ The next phase in the project work plan is **pipeline implementation**: fixed-si
 
 ## Detailed Evidence
 
-- `docs/pilot/spark-gpu-llm-validation.md`
-- `docs/pilot/dataset-context-validation.md`
-- `docs/pilot/model-choice.md`
-- `docs/pilot/dataset-choice.md`
+- [Spark GPU and LLM validation](spark-gpu-llm-validation.md)
+- [Dataset and context validation](dataset-context-validation.md)
+- [Model choice](model-choice.md)
+- [Dataset choice](dataset-choice.md)
