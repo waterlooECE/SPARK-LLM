@@ -46,8 +46,7 @@
 
 We will build a Spark-based pipeline that summarizes long documents with an LLM running on multiple GPU
 workers. Documents are split into fixed-size source-token chunks, each chunk is summarized, and the
-chunk summaries are merged into one final summary. This map-reduce pattern is widely used for
-long-document reasoning~\cite{zhou2025llmxmapreduce}.
+chunk summaries are merged into one final summary. Similar divide-and-conquer approaches split long documents into chunks and aggregate intermediate LLM outputs~\cite{zhou2025llmxmapreduce}.
 
 Longer documents need more chunks, more LLM calls, and more merge work. If each Spark partition receives
 the same number of documents, partitions can still contain very different amounts of work. A partition
