@@ -1,0 +1,19 @@
+# Shared default configuration.
+# K, p, workload size, and random seeds are defined by experiment configurations.
+
+[dataset]
+name = "launch/gov_report"
+config = "plain_text"
+split = "train"
+revision = "32feeaede49fed993aef070bc4da09263fd0429a"
+
+[model]
+name = "Qwen/Qwen2.5-1.5B-Instruct"
+revision = "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+precision = "float16"
+
+[chunking]
+max_source_tokens = 2048
+
+[generation]
+max_new_tokens = 256

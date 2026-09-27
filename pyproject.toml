@@ -2,9 +2,9 @@
 name = "spark-llm-summarization"
 version = "0.1.0"
 description = "Scalable Spark + LLM long document summarization (ECE 750 T39 course project)"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
-    "pyspark>=3.5",
+    "pyspark==4.0.1",
 ]
 
 [build-system]
