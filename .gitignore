@@ -19,6 +19,7 @@ data/processed/*
 # PDF working copies / generated exports
 # Keep reference PDFs under requirements/ tracked.
 docs/*.pdf
+docs/**/*.pdf
 docs/*.pdf.tmp
 docs/*.pdf.part
 

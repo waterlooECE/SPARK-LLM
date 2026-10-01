@@ -18,3 +18,10 @@ This project studies document-length heterogeneity and load balancing in Spark-b
 ## Current Status
 
 Feasibility pilot completed. Pipeline implementation is the next phase.
+
+## Proposal PDF
+
+GitHub Actions compiles `docs/proposal/proposal.tex` whenever proposal LaTeX or bibliography files are
+pushed or changed in a pull request. Download the generated PDF from the workflow run's
+`proposal-pdf` artifact. The workflow can also be started manually from the repository's **Actions**
+tab.

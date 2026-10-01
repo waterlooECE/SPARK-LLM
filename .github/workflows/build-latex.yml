@@ -1,0 +1,47 @@
+name: Build LaTeX proposal
+
+on:
+  push:
+    paths:
+      - "docs/proposal/**/*.tex"
+      - "docs/proposal/**/*.bib"
+      - ".github/workflows/build-latex.yml"
+  pull_request:
+    paths:
+      - "docs/proposal/**/*.tex"
+      - "docs/proposal/**/*.bib"
+      - ".github/workflows/build-latex.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: latex-proposal-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compile proposal PDF
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Compile LaTeX
+        uses: xu-cheng/latex-action@4.1.0
+        with:
+          root_file: proposal.tex
+          working_directory: docs/proposal
+          texlive_version: 2026
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
+
+      - name: Upload proposal PDF
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: proposal-pdf
+          path: docs/proposal/proposal.pdf
+          if-no-files-found: error
+          retention-days: 30
