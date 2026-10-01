@@ -22,6 +22,8 @@ Feasibility pilot completed. Pipeline implementation is the next phase.
 ## Proposal PDF
 
 GitHub Actions compiles `docs/proposal/proposal.tex` whenever proposal LaTeX or bibliography files are
-pushed or changed in a pull request. Download the generated PDF from the workflow run's
-`proposal-pdf` artifact. The workflow can also be started manually from the repository's **Actions**
-tab.
+pushed or changed in a pull request. After a push, the workflow commits the generated
+`docs/proposal/proposal.pdf` back to the same branch so it is visible in the repository. The PDF is
+also available from the workflow run's `proposal-pdf` artifact for 30 days. The workflow can be
+started manually from the repository's **Actions** tab; manual and pull-request runs compile and
+upload the artifact without committing it.

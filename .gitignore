@@ -20,6 +20,7 @@ data/processed/*
 # Keep reference PDFs under requirements/ tracked.
 docs/*.pdf
 docs/**/*.pdf
+!docs/proposal/proposal.pdf
 docs/*.pdf.tmp
 docs/*.pdf.part
 

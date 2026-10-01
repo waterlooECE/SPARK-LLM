@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: latex-proposal-${{ github.ref }}
@@ -45,3 +45,20 @@ jobs:
           path: docs/proposal/proposal.pdf
           if-no-files-found: error
           retention-days: 30
+
+      - name: Commit PDF to the source branch
+        if: github.event_name == 'push'
+        env:
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          git add -f docs/proposal/proposal.pdf
+
+          if git diff --cached --quiet; then
+            echo "The compiled PDF is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: update compiled proposal PDF [skip ci]"
+          git push origin "HEAD:${TARGET_BRANCH}"
