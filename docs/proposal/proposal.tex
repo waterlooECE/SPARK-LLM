@@ -89,26 +89,20 @@ is to ideal linear scaling.
 
 We will measure job time from partition assignment until all final summaries are produced and
 checked. Models will be loaded and warmed beforehand, with startup and shared data preparation
-reported separately. Every run will generate fresh summaries. Task durations, worker idle time,
-throughput, and counts of chunks, input tokens, generated tokens, and merge calls will help explain
-the results. Additional sorting, assignment, and data movement will be included when assessing
+reported separately. Every run will generate fresh summaries. We will record task durations, worker idle time, and throughput.
+Token counts and the number of chunk and merge calls will help explain runtime differences. Additional sorting, assignment, and data movement will be included when assessing
 whether balancing saves time overall. We will verify that every document finishes and repeat runs
 affected by retries or hardware changes.
 
-\section{Work Plan and Expected Outcome}
+\section{Work Plan}
 
-The feasibility pilot is complete. We plan to finish the pipeline and performance measurements by
-early November, run the partitioning and strong-scaling experiments in mid-November, and analyze
-the results in late November. The presentation is planned for December 3 or 8, with the report and
-code submitted by December 11. Work will be shared across data preparation and correctness checks,
-Spark execution and partitioning, and measurement and analysis. We will save configurations,
-document selections, random seeds, and raw results for reproducibility.
+The feasibility pilot is complete. We plan to finish the pipeline and performance
+measurements by early November, run the partitioning and strong-scaling experiments
+in mid-November, and analyze the results in late November.
 
-The study will identify when token balancing helps, when smaller partitions are sufficient, and
-how these findings change as GPUs are added. A result where balancing offers little benefit is
-useful because it identifies when a simpler configuration is enough. If time permits, we may test
-whether distributing a long document's chunks across GPUs improves performance. Our conclusions
-will be limited to the workloads and worker counts tested.
+Work will be shared across data preparation and correctness checks, Spark execution
+and partitioning, and measurement and analysis. We will save configurations,
+document selections, random seeds, and raw results so the experiments can be reproduced.
 
 \section{Related Work}
 
