@@ -7,6 +7,10 @@ venv/
 build/
 dist/
 
+# Local review / generated deliverables
+/tmp/
+/output/pdf/
+
 # Data (course policy: do not upload large datasets/outputs; keep them out of git too)
 data/raw/*
 data/processed/*
@@ -17,12 +21,9 @@ data/processed/*
 .ipynb_checkpoints/
 
 # PDF working copies / generated exports
-# Keep reference PDFs under requirements/ tracked.
-docs/*.pdf
-docs/**/*.pdf
-!docs/proposal/proposal.pdf
-docs/*.pdf.tmp
-docs/*.pdf.part
+*.pdf
+*.pdf.tmp
+*.pdf.part
 
 # LaTeX compile artifacts
 *.aux
