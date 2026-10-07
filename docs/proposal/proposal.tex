@@ -23,7 +23,7 @@ We propose an investigation on load imbalance in Apache Spark based pipeline des
 
 Assigning equal number of documents to each Spark partition does not guarantee a balanced computational distribution. Longer documents need more chunks and sequential model calls, thus partitions with lengthy documents monopolize worker while others may be idle. Studies show that skewed task sizes are a well-known source of stragglers: one overloaded task delays the entire job~\cite{kwon2012skewtune}. As the variance in document length increases, this imbalance prevents the pipeline from fully utilizing additional GPUs.
 
-Our primary research question asks: When does balancing partitions by source-token count reduce total job time compared to a baseline of giving each partition the same number of documents? We will also test whether configuring Spark with a higher number of smaller partitions allows its native scheduler to distribute the workload efficiently on its own. We expect token balancing to help most when length variance is high and partitions are few, and to matter less a partitions get smaller.
+Our primary research question asks: When does balancing partitions by source-token count reduce total job time compared to a baseline of giving each partition the same number of documents? We will also test whether configuring Spark with a higher number of smaller partitions allows its native scheduler to distribute the workload efficiently on its own. We expect token balancing to help most when length variance is high and partitions are few, and to matter less as partitions get smaller.
 
 \section{Anticipated Solution Design}
 
@@ -35,8 +35,10 @@ in LLM$\times$MapReduce and Summ$^N$~\cite{zhou2025llmxmapreduce,zhang2022summn}
 We will compare two ways of grouping whole documents into Spark partitions. The baseline places
 documents in a random order and gives each partition nearly the same number. The token-balanced
 approach sorts documents from longest to shortest, then repeatedly assigns the next document to the
-partition with the lowest total source-token count. We choose these groups and the number of
-partitions. Spark decides which available worker runs each task.
+partition with the lowest total source-token count. We use source-token count as an estimate of per-document work, 
+since chunk size and output length are capped. We choose these groups and the number of
+partitions. 
+Spark decides which available worker runs each task.
 
 Each GPU worker will keep the model loaded for reuse. After chunk summarization, Spark groups the
 summaries by document and a GPU stage combines them in their original order. We will keep the merging
@@ -85,7 +87,7 @@ is to ideal linear scaling.
 We will measure job time from partition assignment until all final summaries are produced and
 checked. Models will be loaded and warmed beforehand, with startup and shared data preparation
 reported separately. Every run will generate fresh summaries. We will record task durations, worker idle time, and throughput.
-Token counts and the number of chunk and merge calls will help explain runtime differences. Additional sorting, assignment, and data movement will be included when assessing
+We will check how well source tokens and chunk count each predict measured per-document time, since the balancing policy depends on this estimate. Additional sorting, assignment, and data movement will be included when assessing
 whether balancing saves time overall. We will verify that every document finishes and repeat runs
 affected by retries or hardware changes.
 
@@ -102,7 +104,7 @@ document selections, random seeds, and raw results so the experiments can be rep
 \section{Related Work}
 
 SkewTune reduces stragglers by redistributing unfinished work during execution~\cite{kwon2012skewtune}.
-We will instead group documents before processing begins. Bora et al. study the trade-off between
+We will instead group documents before processing begins. Bora et al. studied the trade-off between
 smaller tasks and task overhead on Spark~\cite{bora2023tinytasks}, which motivates our partition-count
 comparison. BlendServe considers input and output lengths when organizing offline inference and
 balancing work across model replicas~\cite{zhao2026blendserve}. This supports treating source-token
@@ -114,7 +116,7 @@ We will examine how workload balancing and task size interact in Spark summariza
 simple source-token balancing saves time beyond using smaller partitions.
 
 \begin{thebibliography}{7}
-\bibitem{yang2024queueing} Y. Yang, Y. Xu, and L. Jiao, ``A Queueing Theoretic Perspective on Low-Latency LLM Inference with Variable Token Length,'' arXiv preprint arXiv:2407.05347, 2024.
+%\bibitem{yang2024queueing} Y. Yang, Y. Xu, and L. Jiao, ``A Queueing Theoretic Perspective on Low-Latency LLM Inference with Variable Token Length,'' arXiv preprint arXiv:2407.05347, 2024.
 \bibitem{kwon2012skewtune} Y. Kwon et al., ``SkewTune: Mitigating Skew in MapReduce Applications,'' ACM SIGMOD, 2012.
 \bibitem{bora2023tinytasks} S. Bora, B. Walker, and M. Fidler, ``The Tiny-Tasks Granularity Trade-Off: Balancing Overhead Versus Performance in Parallel Systems,'' IEEE TPDS, vol. 34, no. 4, pp. 1128--1144, 2023.
 \bibitem{zhao2026blendserve} Y. Zhao et al., ``BlendServe: Optimizing Offline Inference with Resource-Aware Batching,'' ASPLOS, 2026.
