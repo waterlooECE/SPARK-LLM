@@ -1,119 +1,149 @@
-\documentclass[conference]{IEEEtran}
+\documentclass[11pt,a4paper,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[
+  a4paper,
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.5cm,
+  right=2.5cm,
+  columnsep=0.6cm
+]{geometry}
 \usepackage{cite}
 \usepackage{microtype}
 \usepackage{url}
-\usepackage[hidelinks]{hyperref}
+\usepackage[
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue
+]{hyperref}
+\usepackage{titlesec}
+
+\titleformat{\section}
+  {\normalfont\normalsize\bfseries}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\small\bfseries}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{2.0ex plus 0.5ex minus 0.2ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1.5ex plus 0.4ex minus 0.2ex}{0.6ex}
+
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1em}
+\pagestyle{empty}
 
 \AtEndDocument{\clearpage\ifnum\value{page}>3\relax
   \errmessage{Proposal exceeds the two-page limit}\fi}
 
 \begin{document}
 
-\title{Document-Length Heterogeneity and Load Balancing\\in Spark-Based LLM Summarization}
-\author{
-  \IEEEauthorblockN{Igor Tiapkin, Zifan Si, Muhammad Masood ur Rehman,\\
-  Seamus Munkholm, Guneet Matharu, and Syed Ikram}
-  \IEEEauthorblockA{University of Waterloo, Waterloo, Ontario, Canada}
-}
+\title{\vspace{-1.5em}\Large\bfseries Document-Length Heterogeneity and Load Balancing\\
+  in Spark-Based LLM Summarization}
+\author{\normalsize\textbf{Igor Tiapkin, Zifan Si, Muhammad Masood ur Rehman,}\\
+  \normalsize\textbf{Seamus Munkholm, Guneet Matharu, and Syed Ikram}}
+\date{}
 \maketitle
+\thispagestyle{empty}
 
 \section{Introduction}
 
-We propose an investigation on load imbalance in Apache Spark based pipeline designed for summarizing long documents using large language model (LLM) distributed across multiple GPU workers. Lengthy text processing requires splitting the documents into smaller chunks and aggregation of intermediate results. Spark is increasingly adopted to manage LLM batch workloads efficiently providing fault tolerant orchestration to maximize GPU utilization.
+We investigate load imbalance in an Apache Spark pipeline that summarizes long documents with a
+large language model (LLM) across GPU workers. Documents are split into chunks, summarized, and
+merged. Equal document counts do not imply equal work: longer documents require more model calls,
+allowing one partition to become a straggler while other workers sit idle. Variation in token length
+is known to create this job-latency bottleneck~\cite{yang2024queueing}.
 
-Assigning equal number of documents to each Spark partition does not guarantee a balanced computational distribution. Longer documents need more chunks and sequential model calls, thus partitions with lengthy documents monopolize worker while others may be idle. Studies show that skewed task sizes are a well-known source of stragglers: one overloaded task delays the entire job~\cite{kwon2012skewtune}. As the variance in document length increases, this imbalance prevents the pipeline from fully utilizing additional GPUs.
+Our primary research question is: When does balancing partitions by source-token count reduce total
+job time compared with assigning the same number of documents to each partition? We also test whether
+more, smaller partitions let Spark's native scheduler achieve the same effect. We expect token
+balancing to help most when document-length variability and worker count are high. Identifying this
+boundary tells practitioners when balancing overhead is justified and when native scheduling is enough.
 
-Our primary research question asks: When does balancing partitions by source-token count reduce total job time compared to a baseline of giving each partition the same number of documents? We will also test whether configuring Spark with a higher number of smaller partitions allows its native scheduler to distribute the workload efficiently on its own. We expect token balancing to help most when length variance is high and partitions are few, and to matter less as partitions get smaller.
+\subsection{Scalability Requirements}
 
-\section{Related Work}
-
-SkewTune reduces stragglers by redistributing unfinished work during execution~\cite{kwon2012skewtune}.
-We will instead group documents before processing begins. Bora et al. studied the trade-off between
-smaller tasks and task overhead on Spark~\cite{bora2023tinytasks}, which motivates our partition-count
-comparison. BlendServe considers input and output lengths when organizing offline inference and
-balancing work across model replicas~\cite{zhao2026blendserve}. This supports treating source-token
-count as an estimate of work and measuring generated tokens as well.
-
-Our summarization pipeline follows the split-and-combine pattern studied in
-LLM$\times$MapReduce and Summ$^N$~\cite{zhou2025llmxmapreduce,zhang2022summn}.
-We will examine how workload balancing and task size interact in Spark summarization, and when
-simple source-token balancing saves time beyond using smaller partitions.
+Within our three-GPU testbed, scalability requires processing each 300-document workload without
+missing documents or chunks. For fixed work, increasing $p$ from 1 to 3 should reduce runtime and
+raise throughput; under greater length variability, balancing should lower the max/median task-duration
+ratio and worker idle fraction relative to the document-count baseline. Gains must exceed balancing
+overhead, and selected larger jobs will test whether the findings persist as workload size increases.
 
 \section{Anticipated Solution Design}
 
-The pipeline will read documents, split them into chunks of up to 2{,}048 source tokens, summarize
-each chunk, and combine the results into a final summary. This approach allows the model to process
-inputs that would not fit in one request and follows the long-document processing pattern studied
-in LLM$\times$MapReduce and Summ$^N$~\cite{zhou2025llmxmapreduce,zhang2022summn}.
+\subsection{Partitioning Policies}
 
-We will compare two ways of grouping whole documents into Spark partitions. The baseline places
-documents in a random order and gives each partition nearly the same number. The token-balanced
-approach sorts documents from longest to shortest, then repeatedly assigns the next document to the
-partition with the lowest total source-token count. We use source-token count as an estimate of per-document work, 
-since chunk size and output length are capped. We choose these groups and the number of partitions. 
-Spark decides which available worker runs each task.
+The pipeline will count source tokens, group whole documents into $K$ partitions, and let Spark
+schedule those tasks on available GPU workers. The baseline randomly orders documents with a fixed
+seed and gives each partition nearly the same document count. The token-balanced policy sorts
+documents longest-first and repeatedly assigns the next document to the partition with the lowest
+current token total. Both policies use identical documents and the same $K$.
 
-Each GPU worker will keep the model loaded for reuse. After chunk summarization, Spark groups the
-summaries by document and a GPU stage combines them in their original order. We will keep the merging
-stage the same across comparisons. If the summaries do not fit in one request, we will combine them
-in several steps rather than truncate the input.
+\subsection{Chunking, Merging, and Supporting Variants}
+
+Each worker keeps one model replica loaded. A document is split into fixed 2{,}048-token chunks,
+each chunk is summarized, and chunk summaries are merged in document order, following the
+split-and-aggregate pattern of LLM$\times$MapReduce~\cite{zhou2025llmxmapreduce}. Inputs that exceed
+one merge request use the same fixed multi-step merge procedure rather than truncation. Selected
+supporting experiments will compare $K=p$ with $K>p$ and document-level scheduling with independent
+chunk scheduling; regrouping and synchronization costs remain part of end-to-end runtime.
 
 \section{Research Methodology}
 
 \subsection{Dataset and Setup}
 
-We will use GovReport, a dataset of long government reports and their summaries~\cite{huang2021govreport}.
-Our pilot selected three sets of 300 unchanged documents with low, moderate, and high variation in
-length. Their total source-token counts were within 0.72\% of a common target, and each set had the
-same proportions of Government Accountability Office and Congressional Research Service documents.
-We will preserve these controls in the main study and choose the final workload size from pilot
-runtimes before measurements begin.
+We will use \href{https://huggingface.co/datasets/launch/gov_report}{GovReport}, a corpus of long government documents and summaries~\cite{huang2021govreport}.
+The pilot constructed low-, moderate-, and high-length-variability workloads of 300 unchanged
+documents. Their source-token totals are within 0.72\% of a common target, and each set has the same
+Government Accountability Office/ Congressional Research Service composition. We will report each
+set's document count, total tokens, length coefficient of variation, maximum length, chunk count,
+generated tokens, and merge-call count. Because the sets still differ in content, cross-set results
+will be interpreted as workload-level evidence; policy comparisons within a set use exactly the same
+documents and chunks.
 
-Both policies will process exactly the same documents and chunks within each set. The model,
-prompts, decoding settings, and merging stage will stay fixed. Different sets also differ in content,
-so comparisons across length distributions will show how the benefit varies across workloads rather
-than isolate document length as the only cause.
+All runs use \href{https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct}{Qwen2.5-1.5B-Instruct} at FP16, its pinned tokenizer, fixed prompts and decoding
+parameters, a 256-token output limit, and identical batching, caching, chunking, and merge rules. The feasibility pilot verified
+real Spark inference and model fit on three RTX 3070 8-GiB GPUs. Models will be loaded and warmed
+before measurement; initialization and shared preparation will be reported separately.
 
-Experiments will use Qwen2.5-1.5B-Instruct with FP16 inference, one request at a time, and an output
-limit of 256 tokens per call. The pilot ran real inference through Spark on three comparable RTX
-3070 GPUs with 8 GiB of memory each and checked model fit and merge feasibility.
+\subsection{Experiments, Measurements, and Analysis}
 
-\subsection{Experiments and Measurements}
+The core experiment varies three levels of length variability, the two partitioning policies, and
+$p\in\{1,2,3\}$ GPU workers. Strong-scaling runs keep the workload,
+$K$, and document-to-partition assignment fixed while changing only $p$. On selected workloads we
+will test $K=p$ versus a preregistered larger $K$, independent chunk scheduling, and increasing job
+sizes to locate the break-even point where balancing first repays its overhead.
 
-At three GPUs, we will compare both policies using three partitions and a few larger partition
-counts on the high-variability workload. More partitions give Spark additional tasks to schedule
-when a worker becomes free, but also add overhead. We will include one document per partition as a
-separate baseline. There is no multi-document grouping to balance in that case, although one very
-long document can still delay the job.
-
-We will choose a manageable partition-count range and a rule for selecting settings before these
-experiments. Selected settings will then be tested in separate repeated runs on all three workloads.
-Each configuration will be measured at least three times in randomized order. For selected settings, we will
-also try several random document groupings to check whether the baseline depends on an unusually
-favorable or unfavorable assignment.
-
-Strong-scaling experiments will use one, two, and three GPU workers while keeping the documents,
-partition count, and assignment fixed. Speedup is the one-worker runtime divided by the runtime
-with $p$ workers. Scaling efficiency is speedup divided by $p$, showing how close the improvement
-is to ideal linear scaling.
-
-We will measure job time from partition assignment until all final summaries are produced and
-checked. Models will be loaded and warmed beforehand, with startup and shared data preparation
-reported separately. Every run will generate fresh summaries. We will record task durations, worker idle time, and throughput.
-We will check how well source tokens and chunk count each predict measured per-document time, since the balancing policy 
-depends on this estimate. Additional sorting, assignment, and data movement will be included when assessing
-whether balancing saves time overall. We will verify that every document finishes and repeat runs
-affected by retries or hardware changes.
+Each configuration will run at least three times in randomized order. We will publish every run plus
+the median and range. Primary outcomes are end-to-end runtime, LLM-stage runtime, documents and source
+tokens per second, median and maximum task duration, the max/median ratio, and per-worker busy/idle
+timelines. Explanatory measurements include actual model-input and generated tokens, chunks, merge
+calls, GPU utilization, and token-counting, sorting, serialization, shuffle, and scheduling time.
+Every timed run produces fresh summaries and must process all expected documents and chunks.
+Configurations affected by retries or hardware changes will be discarded and repeated under the
+recorded protocol. Seeds, assignments, software/model revisions, and raw results will be saved.
 
 \section{Work Plan}
 
-The feasibility pilot is complete. We plan to finish the pipeline and performance
-measurements by early November, run the partitioning and strong-scaling experiments
-in mid-November, and analyze the results in late November.
+The feasibility pilot is complete. By November 1, Igor Tiapkin and Zifan Si will finalize workload
+construction and correctness checks; Muhammad Masood ur Rehman and Seamus Munkholm will complete
+Spark execution, partitioning, and chunk/merge integration; Guneet Matharu and Syed Ikram will
+complete instrumentation and benchmark validation. The team will run core experiments on November
+2--13, selected granularity, chunk-scheduling, and break-even experiments on November 14--20, and
+complete analysis, figures, reproducibility checks, and the report on November 21--27. Owners will
+cross-review another workstream before results are accepted.
 
-Work will be shared across data preparation and correctness checks, Spark execution
-and partitioning, and measurement and analysis. We will save configurations,
-document selections, random seeds, and raw results so the experiments can be reproduced.
+\section{Related Work}
+
+SkewTune mitigates data-parallel stragglers by redistributing unfinished work at runtime
+\cite{kwon2012skewtune}; we instead test inexpensive pre-execution grouping. The IEEE tiny-task study
+formalizes the overhead-versus-granularity trade-off~\cite{bora2023tinytasks}, motivating our $K$
+comparison. S$^3$ and BlendServe show that request lengths affect generative-inference utilization
+and scheduling~\cite{jin2023s3,zhao2026blendserve}. LLM$\times$MapReduce supplies the long-document
+split-and-aggregate pattern~\cite{zhou2025llmxmapreduce}, while GovReport supplies the workload
+\cite{huang2021govreport}. Following end-to-end performance methodology~\cite{ousterhout2015}, we
+measure rather than assume the bottleneck. The gap is a controlled study of how document-length
+variability, Spark task granularity, and balancing overhead interact in GPU-backed summarization.
 
 \section{Limitations}
 
@@ -130,23 +160,21 @@ fixed settings.
 
 \section{Conclusion}
 
-We expect this project to show when balancing partitions by source-token count reduces
-Spark job time for LLM summarization, and when simply using more, smaller partitions
-is enough. Our contributions are a controlled comparison of the two strategies across
-low, moderate, and high length variability, a strong-scaling analysis on one to three
-GPUs, and an evaluation of source tokens as a work estimate. The results will help
-practitioners decide whether the added effort of length-aware partitioning is
-worthwhile for batch LLM workloads.
+By comparing token-aware and equal-document partitioning, this study will identify when balancing
+improves Spark-based LLM summarization and offer reproducible guidance for reducing GPU stragglers
+without unnecessary overhead.
 
-
-\begin{thebibliography}{7}
-%\bibitem{yang2024queueing} Y. Yang, Y. Xu, and L. Jiao, ``A Queueing Theoretic Perspective on Low-Latency LLM Inference with Variable Token Length,'' arXiv preprint arXiv:2407.05347, 2024.
-\bibitem{kwon2012skewtune} Y. Kwon et al., ``SkewTune: Mitigating Skew in MapReduce Applications,'' ACM SIGMOD, 2012.
-\bibitem{bora2023tinytasks} S. Bora, B. Walker, and M. Fidler, ``The Tiny-Tasks Granularity Trade-Off: Balancing Overhead Versus Performance in Parallel Systems,'' IEEE TPDS, vol. 34, no. 4, pp. 1128--1144, 2023.
-\bibitem{zhao2026blendserve} Y. Zhao et al., ``BlendServe: Optimizing Offline Inference with Resource-Aware Batching,'' ASPLOS, 2026.
-\bibitem{zhou2025llmxmapreduce} Z. Zhou et al., ``LLM$\times$MapReduce: Simplified Long-Sequence Processing using Large Language Models,'' ACL, 2025.
-\bibitem{zhang2022summn} Y. Zhang et al., ``Summ$^N$: A Multi-Stage Summarization Framework for Long Input Dialogues and Documents,'' ACL, 2022.
-\bibitem{huang2021govreport} L. Huang et al., ``Efficient Attentions for Long Document Summarization,'' NAACL-HLT, 2021.
+\sloppy
+\begin{thebibliography}{8}
+  \bibitem{yang2024queueing} Y. Yang, L. Jiao, and Y. Xu, ``A Queueing Theoretic Perspective on Low-Latency LLM Inference with Variable Token Length,'' IEEE WiOpt, pp. 273--280, 2024.
+  \bibitem{kwon2012skewtune} Y. Kwon et al., ``SkewTune: Mitigating Skew in MapReduce Applications,'' ACM SIGMOD, 2012.
+  \bibitem{bora2023tinytasks} S. Bora, B. Walker, and M. Fidler, ``The Tiny-Tasks Granularity Trade-Off: Balancing Overhead Versus Performance in Parallel Systems,'' IEEE TPDS, vol. 34, no. 4, pp. 1128--1144, 2023.
+  \bibitem{jin2023s3} Y. Jin et al., ``S$^3$: Increasing GPU Utilization during Generative Inference for Higher Throughput,'' NeurIPS, 2023.
+  \bibitem{zhao2026blendserve} Y. Zhao et al., ``BlendServe: Optimizing Offline Inference with Resource-\allowbreak Aware Batching,'' ASPLOS, 2026.
+  \bibitem{zhou2025llmxmapreduce} Z. Zhou et al., ``LLM$\times$MapReduce: Simplified Long-Sequence Processing using Large Language Models,'' ACL, 2025.
+  \bibitem{huang2021govreport} L. Huang et al., ``Efficient Attentions for Long Document Summarization,'' NAACL-HLT, 2021.
+  \bibitem{ousterhout2015} K. Ousterhout et al., ``Making Sense of Performance in Data Analytics Frameworks,'' USENIX NSDI, 2015.
 \end{thebibliography}
+\fussy
 
 \end{document}
