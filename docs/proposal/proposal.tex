@@ -21,9 +21,9 @@
 
 We propose an investigation on load imbalance in Apache Spark based pipeline designed for summarizing long documents using large language model (LLM) distributed across multiple GPU workers. Lengthy text processing requires splitting the documents into smaller chunks and aggregation of intermediate results. Spark is increasingly adopted to manage LLM batch workloads efficiently providing fault tolerant orchestration to maximize GPU utilization.
 
-Assigning equal number of documents to each Spark partition doesnot guarantee a balanced computational distribution. Longer documents need more chunks and sequential model calls, thus partitions with lengthy documents monopolize worker while other may be idle. Studies shows that misalignment of token length across workers creates a bottleneck in job latency creating a straggler effect~\cite{yang2024queueing}. As the variance in document length increases, this fundamental imbalance prevents the pipeline from fully utilizing additional GPUs.
+Assigning equal number of documents to each Spark partition does not guarantee a balanced computational distribution. Longer documents need more chunks and sequential model calls, thus partitions with lengthy documents monopolize worker while others may be idle. Studies show that skewed task sizes are a well-known source of stragglers: one overloaded task delays the entire job~\cite{kwon2012skewtune}. As the variance in document length increases, this imbalance prevents the pipeline from fully utilizing additional GPUs.
 
-Our primary research question asks: When does balancing partitions by source-token count reduce total job time compared to a baseline of giving each partition the same number of documents? We will also test whether configuring Spark with a higher number of smaller partitions allows its native scheduler to distribute the workload efficiently on its own.
+Our primary research question asks: When does balancing partitions by source-token count reduce total job time compared to a baseline of giving each partition the same number of documents? We will also test whether configuring Spark with a higher number of smaller partitions allows its native scheduler to distribute the workload efficiently on its own. We expect token balancing to help most when length variance is high and partitions are few, and to matter less a partitions get smaller.
 
 \section{Anticipated Solution Design}
 
@@ -113,7 +113,8 @@ LLM$\times$MapReduce and Summ$^N$~\cite{zhou2025llmxmapreduce,zhang2022summn}.
 We will examine how workload balancing and task size interact in Spark summarization, and when
 simple source-token balancing saves time beyond using smaller partitions.
 
-\begin{thebibliography}{6}
+\begin{thebibliography}{7}
+\bibitem{yang2024queueing} Y. Yang, Y. Xu, and L. Jiao, ``A Queueing Theoretic Perspective on Low-Latency LLM Inference with Variable Token Length,'' arXiv preprint arXiv:2407.05347, 2024.
 \bibitem{kwon2012skewtune} Y. Kwon et al., ``SkewTune: Mitigating Skew in MapReduce Applications,'' ACM SIGMOD, 2012.
 \bibitem{bora2023tinytasks} S. Bora, B. Walker, and M. Fidler, ``The Tiny-Tasks Granularity Trade-Off: Balancing Overhead Versus Performance in Parallel Systems,'' IEEE TPDS, vol. 34, no. 4, pp. 1128--1144, 2023.
 \bibitem{zhao2026blendserve} Y. Zhao et al., ``BlendServe: Optimizing Offline Inference with Resource-Aware Batching,'' ASPLOS, 2026.
