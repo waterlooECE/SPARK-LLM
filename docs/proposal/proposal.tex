@@ -17,18 +17,13 @@
 }
 \maketitle
 
-\section{Problem and Scalability Requirements}
+\section{Introduction}
 
-We will study load imbalance in a Spark-based pipeline that summarizes long documents with a large
-language model (LLM) running on several GPU workers. Longer documents usually need more chunks, more model calls, and
-more work to combine the results. Giving each partition the same number of documents therefore does
-not necessarily give it the same amount of work. Ten short documents might finish quickly, while
-ten long documents keep another worker busy much longer. The whole job must wait for the slower tasks.
+We propose an investigation on load imbalance in Apache Spark based pipeline designed for summarizing long documents using large language model (LLM) distributed across multiple GPU workers. Lengthy text processing requires splitting the documents into smaller chunks and aggregation of intermediate results. Spark is increasingly adopted to manage LLM batch workloads efficiently providing fault tolerant orchestration to maximize GPU utilization.
 
-The pipeline should benefit from additional GPUs without leaving workers idle or spending too much
-time preparing and moving data. Our main question is: when does balancing partitions by source-token
-count reduce total job time compared with giving each partition the same number of documents?
-We will also test whether smaller partitions let Spark distribute the work well enough on its own.
+Assigning equal number of documents to each Spark partition doesnot guarantee a balanced computational distribution. Longer documents need more chunks and sequential model calls, thus partitions with lengthy documents monopolize worker while other may be idle. Studies shows that misalignment of token length across workers creates a bottleneck in job latency creating a straggler effect~\cite{yang2024queueing}. As the variance in document length increases, this fundamental imbalance prevents the pipeline from fully utilizing additional GPUs.
+
+Our primary research question asks: When does balancing partitions by source-token count reduce total job time compared to a baseline of giving each partition the same number of documents? We will also test whether configuring Spark with a higher number of smaller partitions allows its native scheduler to distribute the workload efficiently on its own.
 
 \section{Anticipated Solution Design}
 
