@@ -25,6 +25,20 @@ Assigning equal number of documents to each Spark partition does not guarantee a
 
 Our primary research question asks: When does balancing partitions by source-token count reduce total job time compared to a baseline of giving each partition the same number of documents? We will also test whether configuring Spark with a higher number of smaller partitions allows its native scheduler to distribute the workload efficiently on its own. We expect token balancing to help most when length variance is high and partitions are few, and to matter less as partitions get smaller.
 
+\section{Related Work}
+
+SkewTune reduces stragglers by redistributing unfinished work during execution~\cite{kwon2012skewtune}.
+We will instead group documents before processing begins. Bora et al. studied the trade-off between
+smaller tasks and task overhead on Spark~\cite{bora2023tinytasks}, which motivates our partition-count
+comparison. BlendServe considers input and output lengths when organizing offline inference and
+balancing work across model replicas~\cite{zhao2026blendserve}. This supports treating source-token
+count as an estimate of work and measuring generated tokens as well.
+
+Our summarization pipeline follows the split-and-combine pattern studied in
+LLM$\times$MapReduce and Summ$^N$~\cite{zhou2025llmxmapreduce,zhang2022summn}.
+We will examine how workload balancing and task size interact in Spark summarization, and when
+simple source-token balancing saves time beyond using smaller partitions.
+
 \section{Anticipated Solution Design}
 
 The pipeline will read documents, split them into chunks of up to 2{,}048 source tokens, summarize
@@ -36,8 +50,7 @@ We will compare two ways of grouping whole documents into Spark partitions. The 
 documents in a random order and gives each partition nearly the same number. The token-balanced
 approach sorts documents from longest to shortest, then repeatedly assigns the next document to the
 partition with the lowest total source-token count. We use source-token count as an estimate of per-document work, 
-since chunk size and output length are capped. We choose these groups and the number of
-partitions. 
+since chunk size and output length are capped. We choose these groups and the number of partitions. 
 Spark decides which available worker runs each task.
 
 Each GPU worker will keep the model loaded for reuse. After chunk summarization, Spark groups the
@@ -87,7 +100,8 @@ is to ideal linear scaling.
 We will measure job time from partition assignment until all final summaries are produced and
 checked. Models will be loaded and warmed beforehand, with startup and shared data preparation
 reported separately. Every run will generate fresh summaries. We will record task durations, worker idle time, and throughput.
-We will check how well source tokens and chunk count each predict measured per-document time, since the balancing policy depends on this estimate. Additional sorting, assignment, and data movement will be included when assessing
+We will check how well source tokens and chunk count each predict measured per-document time, since the balancing policy 
+depends on this estimate. Additional sorting, assignment, and data movement will be included when assessing
 whether balancing saves time overall. We will verify that every document finishes and repeat runs
 affected by retries or hardware changes.
 
@@ -101,19 +115,29 @@ Work will be shared across data preparation and correctness checks, Spark execut
 and partitioning, and measurement and analysis. We will save configurations,
 document selections, random seeds, and raw results so the experiments can be reproduced.
 
-\section{Related Work}
+\section{Limitations}
 
-SkewTune reduces stragglers by redistributing unfinished work during execution~\cite{kwon2012skewtune}.
-We will instead group documents before processing begins. Bora et al. studied the trade-off between
-smaller tasks and task overhead on Spark~\cite{bora2023tinytasks}, which motivates our partition-count
-comparison. BlendServe considers input and output lengths when organizing offline inference and
-balancing work across model replicas~\cite{zhao2026blendserve}. This supports treating source-token
-count as an estimate of work and measuring generated tokens as well.
+Experiments run on shared university GPU machines, which limits us to three workers,
+a 1.5B-parameter model, and one request at a time. Results therefore show when balancing
+helps in a controlled setting, not absolute speedups for production-scale or batched
+serving. Other users' jobs may add timing noise, so we randomize
+run order and repeat contaminated runs. Source-token count is only an
+estimate of work, since chunk count and output length also affect cost; we test how well
+it predicts measured time. The three workloads differ in content as well as length
+variation, so cross-workload differences are not attributable to length alone. We
+do not evaluate summary quality, because both policies process identical chunks under
+fixed settings.
 
-Our summarization pipeline follows the split-and-combine pattern studied in
-LLM$\times$MapReduce and Summ$^N$~\cite{zhou2025llmxmapreduce,zhang2022summn}.
-We will examine how workload balancing and task size interact in Spark summarization, and when
-simple source-token balancing saves time beyond using smaller partitions.
+\section{Conclusion}
+
+We expect this project to show when balancing partitions by source-token count reduces
+Spark job time for LLM summarization, and when simply using more, smaller partitions
+is enough. Our contributions are a controlled comparison of the two strategies across
+low, moderate, and high length variability, a strong-scaling analysis on one to three
+GPUs, and an evaluation of source tokens as a work estimate. The results will help
+practitioners decide whether the added effort of length-aware partitioning is
+worthwhile for batch LLM workloads.
+
 
 \begin{thebibliography}{7}
 %\bibitem{yang2024queueing} Y. Yang, Y. Xu, and L. Jiao, ``A Queueing Theoretic Perspective on Low-Latency LLM Inference with Variable Token Length,'' arXiv preprint arXiv:2407.05347, 2024.
