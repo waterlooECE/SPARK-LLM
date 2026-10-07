@@ -40,20 +40,35 @@
 \begin{document}
 
 \title{\vspace{-1.5em}\Large\bfseries Document-Length Heterogeneity and Load Balancing\\
-in Spark-Based LLM Summarization}
+  in Spark-Based LLM Summarization}
 \author{\normalsize\textbf{Igor Tiapkin, Zifan Si, Muhammad Masood ur Rehman,}\\
-\normalsize\textbf{Seamus Munkholm, Guneet Matharu, and Syed Ikram}}
+  \normalsize\textbf{Seamus Munkholm, Guneet Matharu, and Syed Ikram}}
 \date{}
 \maketitle
 \thispagestyle{empty}
 
 \section{Introduction}
 
-We propose an investigation into load imbalance in an Apache Spark-based pipeline designed to summarize long documents using a large language model (LLM) distributed across multiple GPU workers. Processing long texts requires splitting documents into smaller chunks and aggregating intermediate results. Spark is increasingly used to manage LLM batch workloads efficiently, providing fault-tolerant orchestration that can maximize GPU utilization.
+We investigate load imbalance in an Apache Spark pipeline that summarizes long documents with a
+large language model (LLM) across GPU workers. Documents are split into chunks, summarized, and
+merged. Equal document counts do not imply equal work: longer documents require more model calls,
+allowing one partition to become a straggler while other workers sit idle. Variation in token length
+is known to create this job-latency bottleneck~\cite{yang2024queueing}.
 
-Assigning an equal number of documents to each Spark partition does not guarantee a balanced computational distribution. Longer documents require more chunks and sequential model calls, so partitions containing lengthy documents can monopolize one worker while others remain idle. Studies show that variation in token length across workers creates a job-latency bottleneck and a straggler effect~\cite{yang2024queueing}. As the variance in document length increases, this fundamental imbalance prevents the pipeline from fully utilizing additional GPUs.
+Our primary research question is: When does balancing partitions by source-token count reduce total
+job time compared with assigning the same number of documents to each partition? We also test whether
+more, smaller partitions let Spark's native scheduler achieve the same effect. We expect token
+balancing to help most when document-length variability and worker count are high. Identifying this
+boundary tells practitioners when balancing overhead is justified and when native scheduling is enough.
 
-Our primary research question is: When does balancing partitions by source-token count reduce total job time compared with a baseline that gives each partition the same number of documents? We will also test whether configuring Spark with more, smaller partitions allows its native scheduler to distribute the workload efficiently on its own.
+\subsection{Scalability Requirements}
+
+Within our three-GPU testbed, the pipeline must process each 300-document workload without missing
+documents or chunks. Under fixed work, increasing $p$ from 1 to 3 must monotonically reduce end-to-end
+runtime and increase throughput. As document-length variability grows, balancing should keep the
+max/median task-duration ratio and worker idle fraction below the document-count baseline, and its
+runtime gain must exceed token-counting, sorting, shuffle, and scheduling overhead. Selected larger-job
+runs will test whether these conclusions persist as workload size increases.
 
 \section{Anticipated Solution Design}
 
@@ -129,14 +144,14 @@ variability, Spark task granularity, and balancing overhead interact in GPU-back
 
 \sloppy
 \begin{thebibliography}{8}
-\bibitem{yang2024queueing} Y. Yang, L. Jiao, and Y. Xu, ``A Queueing Theoretic Perspective on Low-Latency LLM Inference with Variable Token Length,'' IEEE WiOpt, pp. 273--280, 2024.
-\bibitem{kwon2012skewtune} Y. Kwon et al., ``SkewTune: Mitigating Skew in MapReduce Applications,'' ACM SIGMOD, 2012.
-\bibitem{bora2023tinytasks} S. Bora, B. Walker, and M. Fidler, ``The Tiny-Tasks Granularity Trade-Off: Balancing Overhead Versus Performance in Parallel Systems,'' IEEE TPDS, vol. 34, no. 4, pp. 1128--1144, 2023.
-\bibitem{jin2023s3} Y. Jin et al., ``S$^3$: Increasing GPU Utilization during Generative Inference for Higher Throughput,'' NeurIPS, 2023.
-\bibitem{zhao2026blendserve} Y. Zhao et al., ``BlendServe: Optimizing Offline Inference with Resource-\allowbreak Aware Batching,'' ASPLOS, 2026.
-\bibitem{zhou2025llmxmapreduce} Z. Zhou et al., ``LLM$\times$MapReduce: Simplified Long-Sequence Processing using Large Language Models,'' ACL, 2025.
-\bibitem{huang2021govreport} L. Huang et al., ``Efficient Attentions for Long Document Summarization,'' NAACL-HLT, 2021.
-\bibitem{ousterhout2015} K. Ousterhout et al., ``Making Sense of Performance in Data Analytics Frameworks,'' USENIX NSDI, 2015.
+  \bibitem{yang2024queueing} Y. Yang, L. Jiao, and Y. Xu, ``A Queueing Theoretic Perspective on Low-Latency LLM Inference with Variable Token Length,'' IEEE WiOpt, pp. 273--280, 2024.
+  \bibitem{kwon2012skewtune} Y. Kwon et al., ``SkewTune: Mitigating Skew in MapReduce Applications,'' ACM SIGMOD, 2012.
+  \bibitem{bora2023tinytasks} S. Bora, B. Walker, and M. Fidler, ``The Tiny-Tasks Granularity Trade-Off: Balancing Overhead Versus Performance in Parallel Systems,'' IEEE TPDS, vol. 34, no. 4, pp. 1128--1144, 2023.
+  \bibitem{jin2023s3} Y. Jin et al., ``S$^3$: Increasing GPU Utilization during Generative Inference for Higher Throughput,'' NeurIPS, 2023.
+  \bibitem{zhao2026blendserve} Y. Zhao et al., ``BlendServe: Optimizing Offline Inference with Resource-\allowbreak Aware Batching,'' ASPLOS, 2026.
+  \bibitem{zhou2025llmxmapreduce} Z. Zhou et al., ``LLM$\times$MapReduce: Simplified Long-Sequence Processing using Large Language Models,'' ACL, 2025.
+  \bibitem{huang2021govreport} L. Huang et al., ``Efficient Attentions for Long Document Summarization,'' NAACL-HLT, 2021.
+  \bibitem{ousterhout2015} K. Ousterhout et al., ``Making Sense of Performance in Data Analytics Frameworks,'' USENIX NSDI, 2015.
 \end{thebibliography}
 \fussy
 
