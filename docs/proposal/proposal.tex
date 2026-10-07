@@ -51,112 +51,104 @@
 
 We investigate load imbalance in an Apache Spark pipeline that summarizes long documents with a
 large language model (LLM) across GPU workers. Documents are split into chunks, summarized, and
-merged. Equal document counts do not imply equal work: longer documents require more model calls,
-allowing one partition to become a straggler while other workers sit idle. Variation in token length
-is known to create this job-latency bottleneck~\cite{yang2024queueing}.
+merged. Equal document counts do not imply equal work: longer documents need more model calls, so
+one partition can become a straggler while other workers sit idle. Variation in token length is
+known to create this latency bottleneck~\cite{yang2024queueing}.
 
-Our primary research question is: When does balancing partitions by source-token count reduce total
-job time compared with assigning the same number of documents to each partition? We also test whether
-more, smaller partitions let Spark's native scheduler achieve the same effect. We expect token
-balancing to help most when document-length variability and worker count are high. Identifying this
-boundary tells practitioners when balancing overhead is justified and when native scheduling is enough.
+Our research question is: When does balancing partitions by source-token count reduce total job
+time compared with giving each partition the same number of documents? We also test whether more,
+smaller partitions let Spark's native scheduler achieve the same effect. We expect balancing to
+help most when length variability and worker count are high, telling practitioners when its
+overhead is justified.
 
 \subsection{Scalability Requirements}
 
-Within our three-GPU testbed, scalability requires processing each 300-document workload without
-missing documents or chunks. For fixed work, increasing $p$ from 1 to 3 should reduce runtime and
-raise throughput; under greater length variability, balancing should lower the max/median task-duration
-ratio and worker idle fraction relative to the document-count baseline. Gains must exceed balancing
-overhead, and selected larger jobs will test whether the findings persist as workload size increases.
+On our three-GPU testbed, each 300-document workload must complete without missing documents or
+chunks. For fixed work, raising $p$ from 1 to 3 should cut runtime and raise throughput; under high
+length variability, balancing should lower the max/median task-duration ratio and worker idle
+fraction relative to the document-count baseline. Gains must exceed balancing overhead, and selected
+larger jobs will test whether findings persist as workload size grows.
 
 \section{Anticipated Solution Design}
 
-\subsection{Partitioning Policies}
+The pipeline counts source tokens, groups whole documents into $K$ partitions, and lets Spark
+schedule them on available GPU workers. The baseline randomly orders documents with a fixed seed and
+gives each partition nearly the same document count. The token-balanced policy sorts documents
+longest-first and repeatedly assigns the next one to the partition with the lowest token total. Both
+policies use identical documents and the same $K$.
 
-The pipeline will count source tokens, group whole documents into $K$ partitions, and let Spark
-schedule those tasks on available GPU workers. The baseline randomly orders documents with a fixed
-seed and gives each partition nearly the same document count. The token-balanced policy sorts
-documents longest-first and repeatedly assigns the next document to the partition with the lowest
-current token total. Both policies use identical documents and the same $K$.
-
-\subsection{Chunking, Merging, and Supporting Variants}
-
-Each worker keeps one model replica loaded. A document is split into fixed 2{,}048-token chunks,
-each chunk is summarized, and chunk summaries are merged in document order, following the
-split-and-aggregate pattern of LLM$\times$MapReduce~\cite{zhou2025llmxmapreduce}. Inputs that exceed
-one merge request use the same fixed multi-step merge procedure rather than truncation. Selected
-supporting experiments will compare $K=p$ with $K>p$ and document-level scheduling with independent
-chunk scheduling; regrouping and synchronization costs remain part of end-to-end runtime.
+Each worker keeps one model replica loaded. Documents are split into fixed 2{,}048-token chunks that
+are summarized and merged in document order, following the split-and-aggregate pattern of
+LLM$\times$MapReduce~\cite{zhou2025llmxmapreduce}. Inputs exceeding one merge request use a fixed
+multi-step merge instead of truncation. Supporting experiments compare $K=p$ with $K>p$ and
+document-level with independent chunk scheduling; regrouping and synchronization costs stay in
+end-to-end runtime.
 
 \section{Research Methodology}
 
 \subsection{Dataset and Setup}
 
-We will use \href{https://huggingface.co/datasets/launch/gov_report}{GovReport}, a corpus of long government documents and summaries~\cite{huang2021govreport}.
-The pilot constructed low-, moderate-, and high-length-variability workloads of 300 unchanged
-documents. Their source-token totals are within 0.72\% of a common target, and each set has the same
-Government Accountability Office/ Congressional Research Service composition. We will report each
-set's document count, total tokens, length coefficient of variation, maximum length, chunk count,
-generated tokens, and merge-call count. Because the sets still differ in content, cross-set results
-will be interpreted as workload-level evidence; policy comparisons within a set use exactly the same
-documents and chunks.
+We use \href{https://huggingface.co/datasets/launch/gov_report}{GovReport}, a corpus of long government documents and summaries~\cite{huang2021govreport}.
+The pilot built low-, moderate-, and high-variability workloads of 300 unchanged documents, with
+source-token totals within 0.72\% of a common target and the same Government Accountability
+Office/Congressional Research Service composition. We will report each set's document count, total
+tokens, length coefficient of variation, chunk count, generated tokens, and merge calls. Because the
+sets differ in content, cross-set results are workload-level evidence; policy comparisons within a
+set use identical documents and chunks.
 
-All runs use \href{https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct}{Qwen2.5-1.5B-Instruct} at FP16, its pinned tokenizer, fixed prompts and decoding
-parameters, a 256-token output limit, and identical batching, caching, chunking, and merge rules. The feasibility pilot verified
-real Spark inference and model fit on three RTX 3070 8-GiB GPUs. Models will be loaded and warmed
-before measurement; initialization and shared preparation will be reported separately.
+All runs use \href{https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct}{Qwen2.5-1.5B-Instruct} at FP16 with its pinned tokenizer, fixed prompts and decoding
+parameters, a 256-token output limit, and identical batching, caching, chunking, and merge rules. The
+pilot verified real Spark inference and model fit on three RTX 3070 8-GiB GPUs. Models are loaded and
+warmed before measurement; initialization and shared preparation are reported separately.
 
 \subsection{Experiments, Measurements, and Analysis}
 
-The core experiment varies three levels of length variability, the two partitioning policies, and
-$p\in\{1,2,3\}$ GPU workers. Strong-scaling runs keep the workload,
-$K$, and document-to-partition assignment fixed while changing only $p$. On selected workloads we
-will test $K=p$ versus a preregistered larger $K$, independent chunk scheduling, and increasing job
-sizes to locate the break-even point where balancing first repays its overhead.
+The core experiment varies three length-variability levels, two partitioning policies, and
+$p\in\{1,2,3\}$ workers. Strong-scaling runs fix the workload, $K$, and document-to-partition
+assignment while changing only $p$. On selected workloads we also test $K=p$ versus a preregistered
+larger $K$, independent chunk scheduling, and increasing job sizes to find the break-even point where
+balancing repays its overhead.
 
-Each configuration will run at least three times in randomized order. We will publish every run plus
-the median and range. Primary outcomes are end-to-end runtime, LLM-stage runtime, documents and source
-tokens per second, median and maximum task duration, the max/median ratio, and per-worker busy/idle
-timelines. Explanatory measurements include actual model-input and generated tokens, chunks, merge
-calls, GPU utilization, and token-counting, sorting, serialization, shuffle, and scheduling time.
-Every timed run produces fresh summaries and must process all expected documents and chunks.
-Configurations affected by retries or hardware changes will be discarded and repeated under the
-recorded protocol. Seeds, assignments, software/model revisions, and raw results will be saved.
+Each configuration runs at least three times in randomized order; we publish every run plus the
+median and range. Primary outcomes are end-to-end and LLM-stage runtime, throughput, median and
+maximum task duration, the max/median ratio, and per-worker busy/idle timelines. Explanatory
+measurements include model-input and generated tokens, chunks, merge calls, GPU utilization, and
+token-counting, sorting, serialization, shuffle, and scheduling time. Every timed run produces fresh
+summaries and must process all expected documents and chunks; runs affected by retries or hardware
+changes are discarded and repeated. Seeds, assignments, software/model revisions, and raw results are
+saved.
 
 \section{Work Plan}
 
-The feasibility pilot is complete. By November 1, Igor Tiapkin and Zifan Si will finalize workload
-construction and correctness checks; Muhammad Masood ur Rehman and Seamus Munkholm will complete
-Spark execution, partitioning, and chunk/merge integration; Guneet Matharu and Syed Ikram will
-complete instrumentation and benchmark validation. The team will run core experiments on November
-2--13, selected granularity, chunk-scheduling, and break-even experiments on November 14--20, and
-complete analysis, figures, reproducibility checks, and the report on November 21--27. Owners will
-cross-review another workstream before results are accepted.
+The feasibility pilot is complete. By November 1, Igor Tiapkin and Zifan Si will finalize workloads
+and correctness checks; Muhammad Masood ur Rehman and Seamus Munkholm, Spark execution,
+partitioning, and chunk/merge integration; Guneet Matharu and Syed Ikram, instrumentation and
+benchmark validation. Core experiments run November 2--13, granularity, chunk-scheduling, and
+break-even experiments November 14--20, and analysis, figures, and the report November 21--27.
+Owners cross-review another workstream before results are accepted.
 
 \section{Related Work}
 
 SkewTune mitigates data-parallel stragglers by redistributing unfinished work at runtime
-\cite{kwon2012skewtune}; we instead test inexpensive pre-execution grouping. The IEEE tiny-task study
+\cite{kwon2012skewtune}; we instead test inexpensive pre-execution grouping. The tiny-task study
 formalizes the overhead-versus-granularity trade-off~\cite{bora2023tinytasks}, motivating our $K$
 comparison. S$^3$ and BlendServe show that request lengths affect generative-inference utilization
 and scheduling~\cite{jin2023s3,zhao2026blendserve}. LLM$\times$MapReduce supplies the long-document
 split-and-aggregate pattern~\cite{zhou2025llmxmapreduce}, while GovReport supplies the workload
-\cite{huang2021govreport}. Following end-to-end performance methodology~\cite{ousterhout2015}, we
-measure rather than assume the bottleneck. The gap is a controlled study of how document-length
-variability, Spark task granularity, and balancing overhead interact in GPU-backed summarization.
+\cite{huang2021govreport}. Following end-to-end performance
+methodology~\cite{ousterhout2015}, we measure rather than assume the bottleneck. The gap is a
+controlled study of how length variability, Spark task granularity, and balancing overhead interact
+in GPU-backed summarization.
 
 \section{Limitations}
 
-Experiments run on shared university GPU machines, which limits us to three workers,
-a 1.5B-parameter model, and one request at a time. Results therefore show when balancing
-helps in a controlled setting, not absolute speedups for production-scale or batched
-serving. Other users' jobs may add timing noise, so we randomize
-run order and repeat contaminated runs. Source-token count is only an
-estimate of work, since chunk count and output length also affect cost; we test how well
-it predicts measured time. The three workloads differ in content as well as length
-variation, so cross-workload differences are not attributable to length alone. We
-do not evaluate summary quality, because both policies process identical chunks under
-fixed settings.
+Experiments run on shared university GPU machines, limiting us to three workers, a 1.5B-parameter
+model, and one request at a time, so results show when balancing helps in a controlled setting, not
+absolute production speedups. Other users' jobs may add timing noise, so we randomize run order and
+repeat contaminated runs. Source-token count only estimates work, since chunk count and output length
+also matter; we test how well it predicts measured time. Workloads also differ in content, so
+cross-workload differences are not due to length alone. Summary quality is not evaluated, since both
+policies process identical chunks under fixed settings.
 
 \section{Conclusion}
 
@@ -164,6 +156,7 @@ By comparing token-aware and equal-document partitioning, this study will identi
 improves Spark-based LLM summarization and offer reproducible guidance for reducing GPU stragglers
 without unnecessary overhead.
 
+\small
 \sloppy
 \begin{thebibliography}{8}
   \bibitem{yang2024queueing} Y. Yang, L. Jiao, and Y. Xu, ``A Queueing Theoretic Perspective on Low-Latency LLM Inference with Variable Token Length,'' IEEE WiOpt, pp. 273--280, 2024.
