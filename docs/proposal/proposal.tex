@@ -24,8 +24,8 @@
   {\normalfont\normalsize\bfseries}
   {\thesection}{1em}{}
 \titleformat{\subsection}
-  {\normalfont\normalsize\bfseries}
-  {\thesubsection}{1em}{}
+  {\normalfont\small\bfseries}
+  {\thesubsection}{0.7em}{}
 \titlespacing*{\section}{0pt}{2.0ex plus 0.5ex minus 0.2ex}{0.8ex}
 \titlespacing*{\subsection}{0pt}{1.5ex plus 0.4ex minus 0.2ex}{0.6ex}
 
@@ -63,20 +63,23 @@ boundary tells practitioners when balancing overhead is justified and when nativ
 
 \subsection{Scalability Requirements}
 
-Within our three-GPU testbed, the pipeline must process each 300-document workload without missing
-documents or chunks. Under fixed work, increasing $p$ from 1 to 3 must monotonically reduce end-to-end
-runtime and increase throughput. As document-length variability grows, balancing should keep the
-max/median task-duration ratio and worker idle fraction below the document-count baseline, and its
-runtime gain must exceed token-counting, sorting, shuffle, and scheduling overhead. Selected larger-job
-runs will test whether these conclusions persist as workload size increases.
+Within our three-GPU testbed, scalability requires processing each 300-document workload without
+missing documents or chunks. For fixed work, increasing $p$ from 1 to 3 should reduce runtime and
+raise throughput; under greater length variability, balancing should lower the max/median task-duration
+ratio and worker idle fraction relative to the document-count baseline. Gains must exceed balancing
+overhead, and selected larger jobs will test whether the findings persist as workload size increases.
 
 \section{Anticipated Solution Design}
+
+\subsection{Partitioning Policies}
 
 The pipeline will count source tokens, group whole documents into $K$ partitions, and let Spark
 schedule those tasks on available GPU workers. The baseline randomly orders documents with a fixed
 seed and gives each partition nearly the same document count. The token-balanced policy sorts
 documents longest-first and repeatedly assigns the next document to the partition with the lowest
 current token total. Both policies use identical documents and the same $K$.
+
+\subsection{Chunking, Merging, and Supporting Variants}
 
 Each worker keeps one model replica loaded. A document is split into fixed 2{,}048-token chunks,
 each chunk is summarized, and chunk summaries are merged in document order, following the
@@ -141,6 +144,12 @@ split-and-aggregate pattern~\cite{zhou2025llmxmapreduce}, while GovReport suppli
 \cite{huang2021govreport}. Following end-to-end performance methodology~\cite{ousterhout2015}, we
 measure rather than assume the bottleneck. The gap is a controlled study of how document-length
 variability, Spark task granularity, and balancing overhead interact in GPU-backed summarization.
+
+\section{Conclusion}
+
+By comparing token-aware and equal-document partitioning, this study will identify when balancing
+improves Spark-based LLM summarization and offer reproducible guidance for reducing GPU stragglers
+without unnecessary overhead.
 
 \sloppy
 \begin{thebibliography}{8}
