@@ -1,21 +1,47 @@
-\documentclass[conference]{IEEEtran}
+\documentclass[11pt,a4paper,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage[
+  a4paper,
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.5cm,
+  right=2.5cm,
+  columnsep=0.6cm
+]{geometry}
 \usepackage{cite}
 \usepackage{microtype}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+\titleformat{\section}
+  {\normalfont\normalsize\bfseries}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection}{1em}{}
+\titlespacing*{\section}{0pt}{2.0ex plus 0.5ex minus 0.2ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1.5ex plus 0.4ex minus 0.2ex}{0.6ex}
+
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1em}
+\pagestyle{empty}
 
 \AtEndDocument{\clearpage\ifnum\value{page}>3\relax
   \errmessage{Proposal exceeds the two-page limit}\fi}
 
 \begin{document}
 
-\title{Document-Length Heterogeneity and Load Balancing\\in Spark-Based LLM Summarization}
-\author{
-  \IEEEauthorblockN{Igor Tiapkin, Zifan Si, Muhammad Masood ur Rehman,\\
-  Seamus Munkholm, Guneet Matharu, and Syed Ikram}
-  \IEEEauthorblockA{University of Waterloo, Waterloo, Ontario, Canada}
-}
+\title{\vspace{-1.5em}\Large\bfseries Document-Length Heterogeneity and Load Balancing\\
+in Spark-Based LLM Summarization}
+\author{\textbf{Igor Tiapkin, Zifan Si, Muhammad Masood ur Rehman,}\\
+\textbf{Seamus Munkholm, Guneet Matharu, and Syed Ikram}\\[0.4em]
+\normalsize University of Waterloo, Waterloo, Ontario, Canada}
+\date{}
 \maketitle
+\thispagestyle{empty}
 
 \section{Introduction}
 
@@ -64,6 +90,7 @@ limit of 256 tokens per call. The pilot ran real inference through Spark on thre
 3070 GPUs with 8 GiB of memory each and checked model fit and merge feasibility.
 
 \subsection{Experiments and Measurements}
+\enlargethispage{\baselineskip}
 
 At three GPUs, we will compare both policies using three partitions and a few larger partition
 counts on the high-variability workload. More partitions give Spark additional tasks to schedule
