@@ -135,21 +135,12 @@ cross-review another workstream before results are accepted.
 
 \section{Related Work}
 
-In 2012, SkewTune, an extension of Hadopp, was introduced to mitigate data-parallel stragglers by redistributing unfinished work at runtime
-\cite{kwon2012skewtune}. Later, Tiny Tasks was used to alliveate stragglers problem where fine-grained scheduling balances work across machines,
-assigning less to slower ones. \cite{ousterhout2013tiny}. The trade-off between finer task granularity and system overhead was presented by providing that 
-when further task splitting outweighs its performance benefits \cite{bora2023tinytasks}.  The analysis of performance bottlenecks and straggler causes in data-analytics 
-frameworks, emphasizing that bottlenecks may change as these frameworks evolve \cite{ousterhout2015}.
+In 2012, SkewTune, an extension of Hadoop, was introduced to mitigate data-parallel stragglers by redistributing unfinished work at runtime
+\cite{kwon2012skewtune}. Later, Tiny Tasks was used to alleviate the straggler problem, where fine-grained scheduling balances work across heterogenous machines. \cite{ousterhout2013tiny}. The trade-off between finer task granularity and system overhead was presented by showing that 
+when further task splitting outweighs its performance benefits \cite{bora2023tinytasks}.  The analysis of performance bottlenecks and straggler causes in data-analytics frameworks, emphasizing that bottlenecks may change as these frameworks evolve \cite{ousterhout2015}.
 
-These challenges are also introduced into LLM processing by long-docuemtn summarization. GOVREPORT provides long documents and reference summaries \cite{huang2021govreport}, 
-while LLM$\times$MapReduce paves a way to process documents in chunks and combine their outputs \cite{zhou2025llmxmapreduce}. LLM inference demands considerable
-compute and memory. S³ maximizes throughput via output length prediction and improves memory use \cite{jin2023s3}, and Queueing analysis examines how variation in output-token 
-length affects inference queueing delay \cite{yang2024queueing}. In an another approach, a load balancer predicts output lengths and how concurrent requests may slow each other down 
-to select an LLM instance for each request \cite{jain2025loadbalancer}, while BlendServe batches requests with complementary compute (prefill phase) and memory (decode phase) demands 
-to improve GPU utilization during offline inference \cite{zhao2026blendserve}.
-
-In Spark, partitioning and scheduling research considers both balanced workloads and the cost of moving data between machines \cite{he2025locality}. 
-A different approach uses estimated  runtime to choose partition sizes, balancing performance with fair resource sharing among users. \cite{kazemaks2025fairness}.
+Long-document summarisation also introduces these challenges into LLM processing. GOVREPORT provides long documents and reference summaries \cite{huang2021govreport}, 
+while LLM$\times$MapReduce paves a way to process documents in chunks and combine their outputs \cite{zhou2025llmxmapreduce}. With the surge in LLM inference demands for compute and memory, \cite{jin2023s3}, queueing analysis examines how variation in output-token length affects inference queueing delay \cite{yang2024queueing}. BlendServe batches requests with complementary compute (prefill phase) and memory (decode phase) demands to improve GPU utilization during offline inference \cite{zhao2026blendserve}. In Spark, partitioning and scheduling study considers both balanced workloads and the cost of moving data between machines \cite{he2025locality}. 
 
 Following end-to-end performance methodology~\cite{ousterhout2015}, we measure rather than assume the bottleneck. These studies motivate testing whether 
 source-token count is a useful proxy for document processing cost when balancing Spark partitions, accounting for generation, merging, and scheduling overhead.
@@ -161,7 +152,8 @@ improves Spark-based LLM summarization and offer reproducible guidance for reduc
 without unnecessary overhead.
 
 \sloppy
-\begin{thebibliography}{12}
+
+\begin{thebibliography}{10}
   \bibitem{kwon2012skewtune} Y. Kwon et al., ``SkewTune: Mitigating Skew in MapReduce Applications,'' ACM SIGMOD, 2012.
   \bibitem{ousterhout2013tiny} K. Ousterhout et al., ``The Case for Tiny Tasks in Compute Clusters,'' USENIX HotOS XIV, 2013.
   \bibitem{ousterhout2015} K. Ousterhout et al., ``Making Sense of Performance in Data Analytics Frameworks,'' USENIX NSDI, 2015.
@@ -170,9 +162,7 @@ without unnecessary overhead.
   \bibitem{jin2023s3} Y. Jin et al., ``S$^3$: Increasing GPU Utilization during Generative Inference for Higher Throughput,'' NeurIPS, 2023.
   \bibitem{yang2024queueing} Y. Yang, L. Jiao, and Y. Xu, ``A Queueing Theoretic Perspective on Low-Latency LLM Inference with Variable Token Length,'' IEEE WiOpt, pp. 273--280, 2024.
   \bibitem{zhou2025llmxmapreduce} Z. Zhou et al., ``LLM$\times$MapReduce: Simplified Long-Sequence Processing using Large Language Models,'' ACL, 2025.
-  \bibitem{kazemaks2025fairness} D. Ka{\v{z}}emaks, L. Versluis, B. K. Ozkan, and J. Decouchant, ``Balancing Fairness and Performance in Multi-User Spark Workloads with Dynamic Scheduling,'' Proceedings of the 2025 ACM Symposium on Cloud Computing, SoCC '25, 2025, doi: 10.1145/3772052.3772214.
   \bibitem{he2025locality} M. He, Z. Fu, and Z. Tang, ``Optimizing Data Locality by Integrating Intermediate Data Partitioning and Reduce Task Scheduling in Spark Framework,'' IEEE TPDS, vol. 36, 2025, doi: 10.1109/TPDS.2025.3611388.
-  \bibitem{jain2025loadbalancer} K. Jain et al., ``Performance Aware LLM Load Balancer for Mixed Workloads,'' Proceedings of the 5th Workshop on Machine Learning and Systems (EuroMLSys), 2025, doi: 10.1145/3721146.3721947.
   \bibitem{zhao2026blendserve} Y. Zhao et al., ``BlendServe: Optimizing Offline Inference with Resource-\allowbreak Aware Batching,'' ASPLOS, 2026.
 \end{thebibliography}
 \fussy
