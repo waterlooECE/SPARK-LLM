@@ -49,17 +49,11 @@
 
 \section{Introduction}
 
-We investigate load imbalance in an Apache Spark pipeline that summarizes long documents with a
-large language model (LLM) across GPU workers. Documents are split into chunks, summarized, and
-merged. Equal document counts do not imply equal work: longer documents require more model calls,
-allowing one partition to become a straggler while other workers sit idle. Variation in token length
-is known to create this job-latency bottleneck~\cite{yang2024queueing}.
+We aim to evaluate load imbalance in an Apache Spark pipeline that summarizes long documents with a large language model (LLM) distributed across multiple GPU workers. This workflow requires documents to be split into chunks, summarized, and merged. However, assigning an equal number of documents to each Spark partition does not guarantee balanced distribution of computational workload. It has been shown that misalignment of token length across workers creates a bottleneck in job latency, creating a straggler effect~\cite{yang2024queueing}.
 
-Our primary research question is: When does balancing partitions by source-token count reduce total
-job time compared with assigning the same number of documents to each partition? We also test whether
-more, smaller partitions let Spark's native scheduler achieve the same effect. We expect token
-balancing to help most when document-length variability and worker count are high. Identifying this
-boundary tells practitioners when balancing overhead is justified and when native scheduling is enough.
+Our primary research question asks: When does balancing partitions by source-token count reduce total job time compared to a baseline of giving each partition the same number of documents? We will also test whether configuring Spark with a higher number of smaller partitions allows its native scheduler to distribute the workload efficiently on its own.
+
+
 
 \subsection{Scalability Requirements}
 
@@ -73,20 +67,20 @@ overhead, and selected larger jobs will test whether the findings persist as wor
 
 \subsection{Partitioning Policies}
 
-The pipeline will count source tokens, group whole documents into $K$ partitions, and let Spark
-schedule those tasks on available GPU workers. The baseline randomly orders documents with a fixed
-seed and gives each partition nearly the same document count. The token-balanced policy sorts
-documents longest-first and repeatedly assigns the next document to the partition with the lowest
-current token total. Both policies use identical documents and the same $K$.
+Spark will schedule $K$ partitions of the whole documents on the available GPU workers. For the
+baseline, we put the documents in a random order using a fixed seed, then assign nearly equal
+numbers to each partition. Token balancing instead takes documents from longest to shortest.
+Each goes to the partition with the lowest source-token total so far. Both methods use the same
+documents and the same number of partitions.
 
 \subsection{Chunking, Merging, and Supporting Variants}
 
-Each worker keeps one model replica loaded. A document is split into fixed 2{,}048-token chunks,
-each chunk is summarized, and chunk summaries are merged in document order, following the
-split-and-aggregate pattern of LLM$\times$MapReduce~\cite{zhou2025llmxmapreduce}. Inputs that exceed
-one merge request use the same fixed multi-step merge procedure rather than truncation. Selected
-supporting experiments will compare $K=p$ with $K>p$ and document-level scheduling with independent
-chunk scheduling; regrouping and synchronization costs remain part of end-to-end runtime.
+We divide long documents into chunks of no more than 2{,}048 source tokens, keeping whole sentences
+together where possible. We summarise each chunk separately, then combine the summaries in the
+order they appear in the document, as described in LLM$\times$MapReduce~\cite{zhou2025llmxmapreduce}.
+When the summaries are too long for a single merge request, both partitioning methods use the same
+multi-step merging procedure without truncating the input. As an optional experiment, we will
+distribute a document's chunks across workers instead of processing them together on one worker.
 
 \section{Research Methodology}
 
@@ -151,8 +145,10 @@ By comparing token-aware and equal-document partitioning, this study will identi
 improves Spark-based LLM summarization and offer reproducible guidance for reducing GPU stragglers
 without unnecessary overhead.
 
+\begingroup
 \sloppy
 \begin{thebibliography}{8}
+  \setlength{\itemsep}{0pt}
   \bibitem{yang2024queueing} Y. Yang, L. Jiao, and Y. Xu, ``A Queueing Theoretic Perspective on Low-Latency LLM Inference with Variable Token Length,'' IEEE WiOpt, pp. 273--280, 2024.
   \bibitem{kwon2012skewtune} Y. Kwon et al., ``SkewTune: Mitigating Skew in MapReduce Applications,'' ACM SIGMOD, 2012.
   \bibitem{bora2023tinytasks} S. Bora, B. Walker, and M. Fidler, ``The Tiny-Tasks Granularity Trade-Off: Balancing Overhead Versus Performance in Parallel Systems,'' IEEE TPDS, vol. 34, no. 4, pp. 1128--1144, 2023.
@@ -162,6 +158,6 @@ without unnecessary overhead.
   \bibitem{huang2021govreport} L. Huang et al., ``Efficient Attentions for Long Document Summarization,'' NAACL-HLT, 2021.
   \bibitem{ousterhout2015} K. Ousterhout et al., ``Making Sense of Performance in Data Analytics Frameworks,'' USENIX NSDI, 2015.
 \end{thebibliography}
-\fussy
+\endgroup
 
 \end{document}
