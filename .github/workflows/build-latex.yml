@@ -2,11 +2,8 @@ name: Build LaTeX proposal
 
 on:
   push:
-    paths:
-      - "docs/proposal/**/*.tex"
-      - "docs/proposal/**/*.bib"
-      - ".github/workflows/build-latex.yml"
-  pull_request:
+    branches:
+      - main
     paths:
       - "docs/proposal/**/*.tex"
       - "docs/proposal/**/*.bib"
@@ -46,10 +43,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Commit PDF to the source branch
-        if: github.event_name == 'push'
-        env:
-          TARGET_BRANCH: ${{ github.ref_name }}
+      - name: Commit PDF to main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           git add -f docs/proposal/proposal.pdf
 
@@ -61,4 +56,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "docs: update compiled proposal PDF [skip ci]"
-          git push origin "HEAD:${TARGET_BRANCH}"
+          git push origin HEAD:main
