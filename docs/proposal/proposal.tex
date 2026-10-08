@@ -49,17 +49,11 @@
 
 \section{Introduction}
 
-We investigate load imbalance in an Apache Spark pipeline that summarizes long documents with a
-large language model (LLM) across GPU workers. Documents are split into chunks, summarized, and
-merged. Equal document counts do not imply equal work: longer documents require more model calls,
-allowing one partition to become a straggler while other workers sit idle. Variation in token length
-is known to create this job-latency bottleneck~\cite{yang2024queueing}.
+We aim to evaluate load imbalance in an Apache Spark pipeline that summarizes long documents with a large language model (LLM) distributed across multiple GPU workers. This workflow requires documents to be split into chunks, summarized, and merged. However, assigning an equal number of documents to each Spark partition does not guarantee balanced distribution of computational workload. It has been shown that misalignment of token length across workers creates a bottleneck in job latency, creating a straggler effect~\cite{yang2024queueing}.
 
-Our primary research question is: When does balancing partitions by source-token count reduce total
-job time compared with assigning the same number of documents to each partition? We also test whether
-more, smaller partitions let Spark's native scheduler achieve the same effect. We expect token
-balancing to help most when document-length variability and worker count are high. Identifying this
-boundary tells practitioners when balancing overhead is justified and when native scheduling is enough.
+Our primary research question asks: When does balancing partitions by source-token count reduce total job time compared to a baseline of giving each partition the same number of documents? We will also test whether configuring Spark with a higher number of smaller partitions allows its native scheduler to distribute the workload efficiently on its own.
+
+
 
 \subsection{Scalability Requirements}
 
