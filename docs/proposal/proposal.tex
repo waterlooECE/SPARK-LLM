@@ -66,20 +66,19 @@ overhead, and selected larger jobs will test whether the findings persist as wor
 
 \subsection{Partitioning Policies}
 
-Spark will schedule $K$ partitions of the whole documents on the available GPU workers. For the
-baseline, we put the documents in a random order using a fixed seed, then assign nearly equal
-numbers to each partition. Token balancing instead takes documents from longest to shortest.
-Each goes to the partition with the lowest source-token total so far. Both methods use the same
-documents and the same number of partitions.
+For the main experiment, we use a set of documents and a fixed number of whole-document partitions.
+We use Spark to schedule partitions on the available GPU workers. During the experiment, we will
+compare two strategies. In the first strategy, we put the documents in a random order and assign
+nearly equal numbers of documents to each partition. In the second strategy, we sort the documents
+from longest to shortest and group them into partitions with approximately the same number of tokens.
 
 \subsection{Chunking, Merging, and Supporting Variants}
 
-We divide long documents into chunks of no more than 2{,}048 source tokens, keeping whole sentences
-together where possible. We summarise each chunk separately, then combine the summaries in the
-order they appear in the document, as described in LLM$\times$MapReduce~\cite{zhou2025llmxmapreduce}.
-When the summaries are too long for a single merge request, both partitioning methods use the same
-multi-step merging procedure without truncating the input. As an optional experiment, we will
-distribute a document's chunks across workers instead of processing them together on one worker.
+Since a long document cannot fit into one summarization request, we split long documents into chunks
+of up to 2{,}048 source tokens, preserving whole sentences. Then an LLM model summarizes each chunk
+separately and combines the summaries in document order, as described in
+LLM$\times$MapReduce~\cite{zhou2025llmxmapreduce}. If the summaries are too long for a single merge
+request, we will use a multi-step merging procedure without truncating the input.
 
 \section{Research Methodology}
 
