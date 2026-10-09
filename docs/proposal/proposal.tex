@@ -202,15 +202,15 @@ Table~\ref{tab:feature-ownership} gives each feature one primary owner. Another 
 
 \section{Related Work}
 
-SkewTune mitigates data-parallel stragglers by redistributing unfinished work at runtime
-\cite{kwon2012skewtune}; we instead test inexpensive pre-execution grouping. The IEEE tiny-task study
-formalizes the overhead-versus-granularity trade-off~\cite{bora2023tinytasks}, motivating our $K$
-comparison. S$^3$ and BlendServe show that request lengths affect generative-inference utilization
-and scheduling~\cite{jin2023s3,zhao2026blendserve}. LLM$\times$MapReduce supplies the long-document
-split-and-aggregate pattern~\cite{zhou2025llmxmapreduce}, while GovReport supplies the workload
-\cite{huang2021govreport}. Following end-to-end performance methodology~\cite{ousterhout2015}, we
-measure rather than assume the bottleneck. The gap is a controlled study of how document-length
-variability, Spark task granularity, and balancing overhead interact in GPU-backed summarization.
+In 2012, SkewTune, an extension of Hadoop, was introduced to mitigate data-parallel stragglers by redistributing unfinished work at runtime
+\cite{kwon2012skewtune}. Later, Tiny Tasks was used to alleviate the straggler problem, where fine-grained scheduling balances work across heterogenous machines. \cite{ousterhout2013tiny}. The trade-off between finer task granularity and system overhead was presented by showing that 
+when further task splitting outweighs its performance benefits \cite{bora2023tinytasks}.  The analysis of performance bottlenecks and straggler causes in data-analytics frameworks, emphasizing that bottlenecks may change as these frameworks evolve \cite{ousterhout2015}.
+
+Long-document summarisation also introduces these challenges into LLM processing. GOVREPORT provides long documents and reference summaries \cite{huang2021govreport}, 
+while LLM$\times$MapReduce paves a way to process documents in chunks and combine their outputs \cite{zhou2025llmxmapreduce}. With the surge in LLM inference demands for compute and memory, \cite{jin2023s3}, queueing analysis examines how variation in output-token length affects inference queueing delay \cite{yang2024queueing}. BlendServe batches requests with complementary compute (prefill phase) and memory (decode phase) demands to improve GPU utilization during offline inference \cite{zhao2026blendserve}. In Spark, partitioning and scheduling study considers both balanced workloads and the cost of moving data between machines \cite{he2025locality}. 
+
+Following end-to-end performance methodology~\cite{ousterhout2015}, we measure rather than assume the bottleneck. These studies motivate testing whether 
+source-token count is a useful proxy for document processing cost when balancing Spark partitions, accounting for generation, merging, and scheduling overhead.
 
 \section{Conclusion}
 
