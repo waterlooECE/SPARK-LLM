@@ -86,19 +86,18 @@ We primarily aim to show that partitioning by source-token count reduces job tim
 \subsection{Scalability Requirements}
 
 Our goal is for the pipeline to keep getting faster as we add GPUs, even when document lengths vary
-a lot. We will check five things on our three-GPU testbed:
+a lot. On our three-GPU testbed, we will check four things:
 
 \begin{table}[h]
   \centering\small
   \begin{tabular}{@{}p{2.2cm}p{5.3cm}@{}}
     \hline
-    \textbf{Requirement} & \textbf{How we check it}                                                       \\
+    \textbf{Requirement} & \textbf{How we check it}                                             \\
     \hline
-    Complete runs        & Every document and chunk is processed                                          \\
-    More GPUs            & Lower runtime and higher throughput at $p=1,2,3$                               \\
-    Less imbalance       & Smaller max/median task time and less idle time than the equal-count baseline  \\
-    Balancing pays off   & Time saved is larger than the cost of token counting, sorting, and moving data \\
-    Bigger jobs          & Larger workloads show whether the results still hold                           \\
+    Complete runs        & Every document and chunk is processed                                \\
+    More GPUs            & Speedup and efficiency at $p=1,2,3$                                  \\
+    Less imbalance       & Max/median task time and idle time, against the equal-count baseline \\
+    Balancing pays off   & Job size where the time saved beats the cost of balancing            \\
     \hline
   \end{tabular}
 \end{table}
