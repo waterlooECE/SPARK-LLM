@@ -45,12 +45,12 @@
       \normalsize Igor Tiapkin\\
       \small University of Waterloo\\
       \scriptsize\href{mailto:itiapkin@uwaterloo.ca}{\textcolor{black}{itiapkin@uwaterloo.ca}}}
-    &
+     &
     \parbox[t]{0.32\textwidth}{\centering
       \normalsize Zifan Si\\
       \small University of Waterloo\\
       \scriptsize\href{mailto:z2si@uwaterloo.ca}{\textcolor{black}{z2si@uwaterloo.ca}}}
-    &
+     &
     \parbox[t]{0.32\textwidth}{\centering
       \normalsize Muhammad Masood ur Rehman\\
       \small University of Waterloo\\
@@ -60,12 +60,12 @@
       \normalsize Seamus Munkholm\\
       \small University of Waterloo\\
       \scriptsize\href{mailto:smunkhol@uwaterloo.ca}{\textcolor{black}{smunkhol@uwaterloo.ca}}}
-    &
+     &
     \parbox[t]{0.32\textwidth}{\centering
       \normalsize Guneet Matharu\\
       \small University of Waterloo\\
       \scriptsize\href{mailto:g2mathar@uwaterloo.ca}{\textcolor{black}{g2mathar@uwaterloo.ca}}}
-    &
+     &
     \parbox[t]{0.32\textwidth}{\centering
       \normalsize Syed Ikram\\
       \small University of Waterloo\\
@@ -139,12 +139,13 @@ reported separately.
 
 \subsection{Experiments}
 
-The core experiment uses three workloads with low, moderate, and high length variability. Each workload runs with both policies and with 1, 2, and 3 GPU workers. Documents,
+The core experiment uses three workloads with low, moderate, and high length variability. Each
+workload runs with both policies and with $p\in\{1,2,3\}$ ($p$: number of GPU workers). Documents,
 partitions, and assignments stay fixed. Only the worker count changes.
 
 On selected workloads, we also test:
 \begin{itemize}
-  \item $K=p$ versus a larger $K$, such as $4p$;
+  \item $K$ (number of Spark partitions) equals $p$ versus a larger $K$, such as $4p$;
   \item chunks kept together versus scheduled independently;
   \item larger job sizes, to find the break-even point.
 \end{itemize}
@@ -152,7 +153,8 @@ Each configuration runs at least three times, in random order.
 
 \subsection{Measurements}
 
-Per run, we record runtime, throughput, task times, and worker idle time. The load-balance metric is
+Per run, we record runtime, throughput, task times, and worker idle time. The load-balance metric
+$R$ (task-time imbalance ratio) is
 \[
   R=\frac{\textrm{max task time}}{\textrm{median task time}}.
 \]
@@ -161,7 +163,8 @@ documents, retries, or hardware changes are repeated.
 
 \subsection{Analysis}
 
-We compare both policies on the same documents, using the median and range of all runs. Scaling is
+We compare both policies on the same documents, using the median and range of all runs. Scaling uses
+$T(p)$ (runtime with $p$ workers), $S(p)$ (speedup), and $E(p)$ (parallel efficiency):
 \[
   S(p)=\frac{T(1)}{T(p)},\qquad E(p)=\frac{S(p)}{p}.
 \]
@@ -180,14 +183,14 @@ In 2012, SkewTune, an extension of Hadoop, was introduced to mitigate data-paral
 
 Long-document summarisation also introduces these challenges into LLM processing. GOVREPORT provides long documents and reference summaries \cite{huang2021govreport}, while LLM$\times$MapReduce paves a way to process documents in chunks and combine their outputs \cite{zhou2025llmxmapreduce}. With the surge in LLM inference demands for compute and memory \cite{jin2023s3}, queueing analysis examines how variation in output-token length affects inference queueing delay \cite{yang2024queueing}. BlendServe batches requests with complementary compute (prefill phase) and memory (decode phase) demands to improve GPU utilization during offline inference \cite{zhao2026blendserve}. In Spark, partitioning and scheduling studies consider both balanced workloads and the cost of moving data between machines \cite{he2025locality}.
 
-Following end-to-end performance methodology~\cite{ousterhout2015}, we measure rather than assume the bottleneck. These studies motivate testing whether 
+Following end-to-end performance methodology~\cite{ousterhout2015}, we measure rather than assume the bottleneck. These studies motivate testing whether
 source-token count is a useful proxy for document processing cost when balancing Spark partitions, accounting for generation, merging, and scheduling overhead.
 
 \section{Limitations}
 
 Experiments are run on shared university machines, limiting us to three workers, a 1.5B-parameter
 model, and one request at a time. Results will show when balancing helps in a controlled setting, not
-necessarily what would occur in production settings. Timing noise may be added from other users accessing shared 
+necessarily what would occur in production settings. Timing noise may be added from other users accessing shared
 machines, so we will randomize run order and repeat contaminated runs. Workloads differ in content, so
 cross-workload differences won't be due to their length alone. Summary quality is not evaluated, since both
 policies process identical chunks under fixed settings.
