@@ -190,9 +190,10 @@ policies process identical chunks under fixed settings.
 
 \section{Conclusion}
 
-By comparing token-aware and equal-document partitioning, this study will identify when balancing
-improves Spark-based LLM summarization and offer reproducible guidance for reducing GPU stragglers
-without unnecessary overhead.
+Our goal is to find out when balancing documents by token count is worth it. We will compare it with
+the equal-count baseline (Section 2), and with simply using more, smaller partitions. Sometimes
+balancing will help, and sometimes plain Spark scheduling will be enough. Either answer is useful. We
+will also save our code, seeds, and results, so others can repeat the work (Section 4).
 
 \begingroup
 \sloppy
