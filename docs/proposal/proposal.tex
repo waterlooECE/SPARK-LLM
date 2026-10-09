@@ -47,7 +47,7 @@
 
 \section{Introduction}
 
-We aim to evaluate load imbalance in an Apache Spark pipeline that summarizes long documents with a large language model (LLM) distributed across multiple GPU workers. This workflow requires documents to be split into chunks, summarized, and merged. However, assigning an equal number of documents to each Spark partition does not guarantee balanced distribution of computational workload. It has been shown that misalignment of token length across workers creates a bottleneck in job latency, creating a straggler effect~\cite{yang2024queueing}.
+We aim to evaluate load imbalance in an Apache Spark pipeline that summarizes long documents with a large language model (LLM) distributed across multiple GPU workers. This workflow requires documents to be split into chunks, summarized, and merged. However, assigning an equal number of documents to each Spark partition does not guarantee balanced distribution of computational workload. It has been shown that misalignment of token length across workers creates a bottleneck in job latency, creating a straggler effect where a single overloaded worker delays the whole job~\cite{yang2024queueing, kwon2012skewtune}.
 
 Our primary research question asks: When does balancing partitions by source-token count reduce total job time compared to a baseline of giving each partition the same number of documents? We will also test whether configuring Spark with a higher number of smaller partitions allows its native scheduler to distribute the workload efficiently on its own.
 
@@ -152,6 +152,15 @@ Long-document summarisation also introduces these challenges into LLM processing
 
 Following end-to-end performance methodology~\cite{ousterhout2015}, we measure rather than assume the bottleneck. These studies motivate testing whether 
 source-token count is a useful proxy for document processing cost when balancing Spark partitions, accounting for generation, merging, and scheduling overhead.
+
+\section{Limitations}
+
+Experiments are run on shared university machines, limiting us to three workers, a 1.5B-parameter
+model, and one request at a time. Results will show when balancing helps in a controlled setting, not
+necessarily what would occur in production settings. Timing noise may be added from other users accessing shared 
+machines, so we will randomize run order and repeat contaminated runs. Workloads differ in content, so
+cross-workload differences won't be due to their length alone. Summary quality is not evaluated, since both
+policies process identical chunks under fixed settings.
 
 \section{Conclusion}
 
