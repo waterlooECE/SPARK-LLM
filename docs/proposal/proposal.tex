@@ -113,29 +113,11 @@ request, we will use a multi-step merging procedure without truncating the input
 
 \subsection{Dataset}
 
-We use \href{https://huggingface.co/datasets/launch/gov_report}{GovReport}, a set of long reports
-from the Congressional Research Service (CRS) and the Government Accountability
-Office (GAO)~\cite{huang2021govreport}. The pilot checked its 17,519 training documents.
-
-We build three workloads with low, moderate, and high length variability. We pick unchanged
-documents by their token length. We do not cut, join, or rewrite any of them (editing documents
-could change other things that affect runtime, not just length). All three workloads
-have about the same document count and total token count. Each has the same mix of GAO and CRS
-reports.
-
-For each workload, we report the document count, total tokens, length variation (coefficient of
-variation), and longest document. We also report the chunks, model-input tokens, generated tokens,
-and merge calls.
+We use \href{https://huggingface.co/datasets/launch/gov_report}{GovReport}, a dataset of reports and summaries from the Congressional Research Service (CRS) and the Government Accountability Office (GAO)~\cite{huang2021govreport}. It has 17,519 training reports, 974 validation reports, and 973 test reports.
 
 \subsection{Setup}
 
-All runs use \href{https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct}{Qwen2.5-1.5B-Instruct} at
-FP16. We fix the tokenizer version, the prompts, the decoding settings, and a 256-token output limit.
-Batching, caching, chunking, and merging rules are the same in every run.
-
-The pilot ran real Spark inference on three RTX 3070 GPUs with 8 GiB each, and the model fits in
-that memory. We load and warm up the model before timing. Startup and shared preparation time are
-reported separately.
+All runs use \href{https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct}{Qwen2.5-1.5B-Instruct} in FP16 with a 256-token output limit. All other settings stay fixed. The pilot ran Spark inference on three RTX 3070 GPUs with 8 GiB each. The model fits on each GPU. We load and warm up the model before timing. Startup and shared preparation time are reported separately.
 
 \subsection{Experiments}
 
@@ -158,7 +140,7 @@ $R$ (task-time imbalance ratio) is
 \[
   R=\frac{\textrm{max task time}}{\textrm{median task time}}.
 \]
-We also count tokens, chunks, and merge calls, and time the cost of balancing. Runs with missing
+As part of our plan, we also count tokens, chunks, and merge calls, and time the cost of balancing. Runs with missing
 documents, retries, or hardware changes are repeated.
 
 \subsection{Analysis}
@@ -168,8 +150,7 @@ $T(p)$ (runtime with $p$ workers), $S(p)$ (speedup), and $E(p)$ (parallel effici
 \[
   S(p)=\frac{T(1)}{T(p)},\qquad E(p)=\frac{S(p)}{p}.
 \]
-Balancing helps when the time it saves is larger than its cost. We save all seeds and raw results.
-
+Our goal is to see whether balancing saves more time than it adds. We will save all seeds and raw results.
 \section{Work Plan}
 
 First, we plan to build the main pipeline and integrate observability instrumentation so that every
