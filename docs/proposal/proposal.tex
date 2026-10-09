@@ -77,11 +77,11 @@
 
 \section{Introduction}
 
-We aim to evaluate load imbalance in an Apache Spark pipeline that summarizes long documents with a large language model (LLM) distributed across multiple GPU workers. This workflow requires documents to be split into chunks, summarized, and merged. However, assigning an equal number of documents to each Spark partition does not guarantee balanced distribution of computational workload. It has been shown that misalignment of token length across workers creates a bottleneck in job latency, creating a straggler effect where a single overloaded worker delays the whole job~\cite{yang2024queueing, kwon2012skewtune}.
+We plan to study load imbalance in Apache Spark’s document summarization pipeline. It summarizes long documents using a large language model (LLM) running on several GPU workers. The pipeline splits long documents into smaller sections and then combines the results.
 
-Our primary research question asks: When does balancing partitions by source-token count reduce total job time compared to a baseline of giving each partition the same number of documents? We will also test whether configuring Spark with a higher number of smaller partitions allows its native scheduler to distribute the workload efficiently on its own.
+Assigning the same number of documents to each Spark partition does not ensure that the work is evenly spread out. Longer documents require more chunks and more model calls. Thus, partitions with lengthy documents monopolize workers while others may be idle. Imbalanced token length across workers increases job latency, eventually making workers become stragglers~\cite{yang2024queueing, kwon2012skewtune}. As document length varies more, this imbalance stops the pipeline from making full use of GPUs.
 
-
+We primarily aim to show that partitioning by source-token count reduces job time compared to a standard document-count baseline. We will also test whether giving Spark more, smaller partitions allows its native scheduler to efficiently distribute the workload naturally.
 
 \subsection{Scalability Requirements}
 
