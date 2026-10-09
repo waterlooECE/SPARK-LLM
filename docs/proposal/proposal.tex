@@ -12,6 +12,7 @@
 ]{geometry}
 \usepackage{cite}
 \usepackage{microtype}
+\usepackage{tabularx}
 \usepackage{url}
 \usepackage[
   colorlinks=true,
@@ -141,12 +142,63 @@ Balancing helps when the time it saves is larger than its cost. We save all seed
 
 \section{Work Plan}
 
-With the pilot complete, the pipeline will be built by November 1. Then core experiments will run from November 2--13.
-Granularity, chunk scheduling and break-even experiments will run from November 14--20, and the analysis, reproducibility checks and
-report from November 21--27. Igor Tiapkin and Zifan Si will focus on workload construction and correctness.
-Muhammad Masood ur Rehman and Seamus Munkholm will complete the Spark execution, partitioning, and chunk/merge integration.
-Guneet Matharu and Syed Ikram will handle instrumentation and benchmark validation. Owners will ensure results are cross-reviewed by
-the team before being accepted.
+With the pilot complete, we will build the pipeline by November 1. Core experiments will run November 2--13,
+supporting experiments November 14--20, and analysis and report writing November 21--27.
+Table~\ref{tab:feature-ownership} gives each feature one primary owner. Another team member will review each result.
+
+\begin{center}
+  \refstepcounter{table}
+  \textbf{Table \thetable: Feature ownership by feature ID.}
+  \label{tab:feature-ownership}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.05}
+  \begin{tabularx}{\columnwidth}{|l|X|}
+    \hline
+    \textbf{Owner} & \textbf{Assigned feature IDs} \\ \hline
+    Zifan          & 1--3, 5, 19, 20, 22           \\ \hline
+    Igor           & 6--8, 12, 18, 25              \\ \hline
+    Rehman         & 4, 10, 11, 17, 21, 28         \\ \hline
+    Syed           & 13, 14, 16, 26                \\ \hline
+    Guneet         & 9, 15, 24, 27                 \\ \hline
+    Munkholm       & 5, 19, 23                     \\ \hline
+  \end{tabularx}
+\end{center}
+
+\begingroup
+\scriptsize
+\raggedright
+\noindent\textbf{Feature key.}
+\textbf{1} GovReport loading;
+\textbf{2} variability workloads;
+\textbf{3} Qwen tokenization;
+\textbf{4} 2,048-token chunking;
+\textbf{5} document/chunk identity;
+\textbf{6} equal-count baseline;
+\textbf{7} token-balanced policy;
+\textbf{8} configurable $K$;
+\textbf{9} scheduling mode;
+\textbf{10} Qwen GPU summarization;
+\textbf{11} ordered multi-step merge;
+\textbf{12} multi-node Spark;
+\textbf{13} runtime metrics;
+\textbf{14} worker busy/idle time;
+\textbf{15} token, chunk, and merge counts;
+\textbf{16} balancing cost;
+\textbf{17} GPU utilization;
+\textbf{18} strong scaling;
+\textbf{19} reproducibility;
+\textbf{20} completeness;
+\textbf{21} validated pilot setup;
+\textbf{22} workload statistics;
+\textbf{23} repeated randomized runs;
+\textbf{24} break-even sweep;
+\textbf{25} weak scaling;
+\textbf{26} Spark overhead;
+\textbf{27} throughput;
+\textbf{28} estimated-compute policy.
+\par
+\endgroup
 
 \section{Related Work}
 
