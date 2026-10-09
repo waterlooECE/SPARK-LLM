@@ -1,6 +1,7 @@
 \documentclass[11pt,a4paper,twocolumn]{article}
 \usepackage[T1]{fontenc}
 \usepackage{times}
+\usepackage{amsmath}
 \usepackage[
   a4paper,
   top=2.5cm,
@@ -81,38 +82,62 @@ distribute a document's chunks across workers instead of processing them togethe
 
 \section{Research Methodology}
 
-\subsection{Dataset and Setup}
+\subsection{Dataset}
 
-We will use \href{https://huggingface.co/datasets/launch/gov_report}{GovReport}, a corpus of long government documents and summaries~\cite{huang2021govreport}.
-The pilot constructed low-, moderate-, and high-length-variability workloads of 300 unchanged
-documents. Their source-token totals are within 0.72\% of a common target, and each set has the same
-Government Accountability Office/ Congressional Research Service composition. We will report each
-set's document count, total tokens, length coefficient of variation, maximum length, chunk count,
-generated tokens, and merge-call count. Because the sets still differ in content, cross-set results
-will be interpreted as workload-level evidence; policy comparisons within a set use exactly the same
-documents and chunks.
+We use \href{https://huggingface.co/datasets/launch/gov_report}{GovReport}, a set of long reports
+from the Congressional Research Service (CRS) and the Government Accountability
+Office (GAO)~\cite{huang2021govreport}. The pilot checked its 17,519 training documents.
 
-All runs use \href{https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct}{Qwen2.5-1.5B-Instruct} at FP16, its pinned tokenizer, fixed prompts and decoding
-parameters, a 256-token output limit, and identical batching, caching, chunking, and merge rules. The feasibility pilot verified
-real Spark inference and model fit on three RTX 3070 8-GiB GPUs. Models will be loaded and warmed
-before measurement; initialization and shared preparation will be reported separately.
+We build three workloads with low, moderate, and high length variability. We pick unchanged
+documents by their token length. We do not cut, join, or rewrite any of them (editing documents
+could change other things that affect runtime, not just length). All three workloads
+have about the same document count and total token count. Each has the same mix of GAO and CRS
+reports.
 
-\subsection{Experiments, Measurements, and Analysis}
+For each workload, we report the document count, total tokens, length variation (coefficient of
+variation), and longest document. We also report the chunks, model-input tokens, generated tokens,
+and merge calls.
 
-The core experiment varies three levels of length variability, the two partitioning policies, and
-$p\in\{1,2,3\}$ GPU workers. Strong-scaling runs keep the workload,
-$K$, and document-to-partition assignment fixed while changing only $p$. On selected workloads we
-will test $K=p$ versus a preregistered larger $K$, independent chunk scheduling, and increasing job
-sizes to locate the break-even point where balancing first repays its overhead.
+\subsection{Setup}
 
-Each configuration will run at least three times in randomized order. We will publish every run plus
-the median and range. Primary outcomes are end-to-end runtime, LLM-stage runtime, documents and source
-tokens per second, median and maximum task duration, the max/median ratio, and per-worker busy/idle
-timelines. Explanatory measurements include actual model-input and generated tokens, chunks, merge
-calls, GPU utilization, and token-counting, sorting, serialization, shuffle, and scheduling time.
-Every timed run produces fresh summaries and must process all expected documents and chunks.
-Configurations affected by retries or hardware changes will be discarded and repeated under the
-recorded protocol. Seeds, assignments, software/model revisions, and raw results will be saved.
+All runs use \href{https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct}{Qwen2.5-1.5B-Instruct} at
+FP16. We fix the tokenizer version, the prompts, the decoding settings, and a 256-token output limit.
+Batching, caching, chunking, and merging rules are the same in every run.
+
+The pilot ran real Spark inference on three RTX 3070 GPUs with 8 GiB each, and the model fits in
+that memory. We load and warm up the model before timing. Startup and shared preparation time are
+reported separately.
+
+\subsection{Experiments}
+
+The core experiment uses three workloads of 300 documents, with low, moderate, and high length
+variability. Each workload runs with both policies and with 1, 2, and 3 GPU workers. Documents,
+partitions, and assignments stay fixed. Only the worker count changes.
+
+On selected workloads, we also test:
+\begin{itemize}
+  \item $K=p$ versus a larger $K$, such as $4p$;
+  \item chunks kept together versus scheduled independently;
+  \item larger job sizes, to find the break-even point.
+\end{itemize}
+Each configuration runs at least three times, in random order.
+
+\subsection{Measurements}
+
+Per run, we record runtime, throughput, task times, and worker idle time. The load-balance metric is
+\[
+  R=\frac{\textrm{max task time}}{\textrm{median task time}}.
+\]
+We also count tokens, chunks, and merge calls, and time the cost of balancing. Runs with missing
+documents, retries, or hardware changes are repeated.
+
+\subsection{Analysis}
+
+We compare both policies on the same documents, using the median and range of all runs. Scaling is
+\[
+  S(p)=\frac{T(1)}{T(p)},\qquad E(p)=\frac{S(p)}{p}.
+\]
+Balancing helps when the time it saves is larger than its cost. We save all seeds and raw results.
 
 \section{Work Plan}
 
