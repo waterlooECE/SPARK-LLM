@@ -20,7 +20,7 @@
   urlcolor=blue
 ]{hyperref}
 \usepackage{titlesec}
-
+\usepackage{tabularx}
 \titleformat{\section}
   {\normalfont\normalsize\bfseries}
   {\thesection}{1em}{}
@@ -162,12 +162,34 @@ $T(p)$ (runtime with $p$ workers), $S(p)$ (speedup), and $E(p)$ (parallel effici
   S(p)=\frac{T(1)}{T(p)},\qquad E(p)=\frac{S(p)}{p}.
 \]
 Our goal is to see whether balancing saves more time than it adds. We will save all seeds and raw results.
+
 \section{Work Plan}
 
 First, we plan to build the main pipeline and integrate observability instrumentation so that every
 groupmate can run experiments. After that, we will run the main and supporting experiments and record
 all necessary performance measurements. After the experiments are complete, we will analyze the
 results and write a report.
+
+The diagram below shows how each major task has been decomposed into
+smaller subtasks.
+
+\begin{center}
+  \small
+  \begin{tabularx}{\linewidth}{@{}lX@{}}
+    \hline
+    Task & GitHub issues                                     \\
+    \hline
+    Pipeline
+         & \#3, \#8, \#10--\#19, \#27, \#29, \#51            \\
+    Instrumentation
+         & \#4, \#20--\#24, \#28, \#30, \#35, \#36           \\
+    Experiments
+         & \#5, \#6, \#9, \#26, \#32--\#34, \#37, \#46, \#47 \\
+    Report
+         & \#7, \#48                                         \\
+    \hline
+  \end{tabularx}
+\end{center}
 
 \section{Related Work}
 
