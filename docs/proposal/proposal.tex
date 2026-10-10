@@ -180,12 +180,33 @@ source-token count is a useful proxy for document processing cost when balancing
 
 \section{Limitations}
 
-Experiments are run on shared university machines, limiting us to three workers, a 1.5B-parameter
-model, and one request at a time. Results will show when balancing helps in a controlled setting, not
-necessarily what would occur in production settings. Timing noise may be added from other users accessing shared
-machines, so we will randomize run order and repeat contaminated runs. Workloads differ in content, so
-cross-workload differences won't be due to their length alone. Summary quality is not evaluated, since both
-policies process identical chunks under fixed settings.
+Our cluster has six GPUs, but only three are the same model (RTX 3070), each with 8 GiB of memory.
+So we test at most three workers. Each worker holds a full copy of the model, so the model must fit in
+8 GiB. This means we use one small model and one dataset. If a GPU stops working, we only draw
+conclusions for the worker counts we still have.
+
+Token count is only a guess at how much work a document needs, so some partitions may still run longer
+than others. Our three workloads match in document count and total tokens, but not in content, so
+differences between them may not come from length alone. We run the extra experiments only on some
+workloads.
+
+These limits are for now. According to a lecture announcement, we may later get a better cluster with
+dual RTX 6000 GPUs, which could allow bigger models.
+
+\begin{table}[h]
+  \centering\small
+  \begin{tabular}{@{}llll@{}}
+    \hline
+    \textbf{Node} & \textbf{GPU}       & \textbf{VRAM} & \textbf{Used} \\
+    \hline
+    ecetesla0     & Tesla P4 $\times$2 & 8 GiB each    & No            \\
+    ecetesla1     & RTX 3070           & 8 GiB         & Yes           \\
+    ecetesla2     & RTX 3070           & 8 GiB         & Yes           \\
+    ecetesla3     & GTX 1070           & 8 GiB         & No            \\
+    ecetesla4     & RTX 3070           & 8 GiB         & Yes           \\
+    \hline
+  \end{tabular}
+\end{table}
 
 \section{Conclusion}
 
