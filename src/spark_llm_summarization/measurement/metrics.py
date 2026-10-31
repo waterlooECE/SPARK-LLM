@@ -26,13 +26,17 @@ def read_spark_events(directory):
 
         if not (path.name.startswith("events_") or path.name.startswith("app-")):
             continue
+
         for line in path.read_text().splitlines():
             row = json.loads(line)
+
             if row["Event"] == "SparkListenerTaskEnd":
                 info = row["Task Info"]
                 key = (row["Stage ID"], info["Task ID"])
+
                 if key in tasks:
                     raise ValueError("Duplicate native Spark task record")
+
                 tasks[key] = row
             elif row["Event"] == "SparkListenerStageSubmitted":
                 info = row["Stage Info"]
@@ -60,6 +64,7 @@ def describe(values):
 def duration_summary(seconds, *, p95_min_tasks=20):
     """Summarize task durations, using nearest-rank p95 only for at least 20 tasks."""
     values = sorted(seconds)
+
     if not values:
         raise ValueError("No task durations")
 
@@ -71,8 +76,8 @@ def duration_summary(seconds, *, p95_min_tasks=20):
         max_to_median=values[-1] / median if median else None,
         p95_min_tasks=p95_min_tasks,
     )
-    if len(values) >= p95_min_tasks:
 
+    if len(values) >= p95_min_tasks:
         import math
 
         result["p95_seconds"] = values[math.ceil(0.95 * len(values)) - 1]
@@ -86,8 +91,10 @@ def interval_union_ns(intervals):
     for left, right in sorted(intervals):
         if right < left:
             raise ValueError("Negative interval")
+
         total += max(0, right - max(left, end if end is not None else left))
         end = max(right, end if end is not None else right)
+
     return total
 
 
@@ -98,6 +105,7 @@ def compute_cost_metrics(placement, calls):
     for call in calls.values():
         if call["statistics"]["batch_width"] != 1:
             raise ValueError("Compute-cost work attribution requires scalar calls")
+
         observed[call["document_id"]] += call["statistics"]["generation_seconds"]
 
     estimates = {
@@ -107,6 +115,7 @@ def compute_cost_metrics(placement, calls):
     memberships = {
         row["document_id"]: row["partition_id"] for row in placement["assignments"]
     }
+
     if set(estimates) != set(observed) or set(estimates) != set(memberships):
         raise ValueError("Compute-cost estimates do not cover the observed documents")
 
@@ -134,15 +143,320 @@ def compute_cost_metrics(placement, calls):
     )
 
 
+def _join_native_tasks(partitions, native_tasks) -> tuple[list[dict], dict]:
+    """Join physical results to native tasks and bound each host clock offset."""
+    task_records = []
+    host_bounds = defaultdict(list)
+
+    for partition in partitions:
+        task = partition["task"]
+        native_task = native_tasks[(task["stage_id"], task["task_attempt_id"])]
+        task_info = native_task["Task Info"]
+
+        if (
+            task_info["Attempt"] != 0
+            or native_task["Task End Reason"]["Reason"] != "Success"
+        ):
+            raise ValueError("Failed/retried accepted document task")
+
+        launch, finish = task_info["Launch Time"], task_info["Finish Time"]
+        task_records.append(
+            dict(
+                partition_id=partition["partition_id"],
+                task=task,
+                launch_time_ms=launch,
+                finish_time_ms=finish,
+                duration_seconds=(finish - launch) / 1000,
+                document_count=len(partition["document_ids"]),
+                llm_work=bool(partition.get("measurements", partition["document_ids"])),
+                native_metrics=native_task["Task Metrics"],
+                phase=partition.get("phase", "document"),
+            )
+        )
+        host_bounds[task["host"]].append(
+            (
+                launch * 10**6 - 10**6 - partition["started_monotonic_ns"],
+                finish * 10**6 + 10**6 - partition["finished_monotonic_ns"],
+            )
+        )
+
+    alignment = {}
+
+    for host, values in host_bounds.items():
+        lower, upper = max(v[0] for v in values), min(v[1] for v in values)
+        alignment[host] = dict(
+            offset_lower_ns=lower,
+            offset_upper_ns=upper,
+            consistent=lower <= upper,
+            uncertainty_seconds=max(0, upper - lower) / 1e9,
+        )
+
+    return task_records, alignment
+
+
+def _call_timeline(calls, alignment, timing) -> list[dict]:
+    """Map host-local call timestamps to conservative driver-time intervals."""
+    timeline = []
+
+    for call in calls.values():
+        host_alignment = alignment[call["host"]]
+        timestamps = {}
+        for key in (
+            "dependency_ready_ns",
+            "queue_entry_ns",
+            "dispatch_ns",
+            "gpu_start_ns",
+            "gpu_end_ns",
+            "output_available_ns",
+        ):
+            timestamps[key] = dict(
+                local_monotonic_ns=call[key],
+                driver_seconds_interval=(
+                    [
+                        (
+                            call[key]
+                            + host_alignment[offset]
+                            - timing["start_wall_time_ns"]
+                        )
+                        / 1e9
+                        for offset in ("offset_lower_ns", "offset_upper_ns")
+                    ]
+                    if host_alignment["consistent"]
+                    else None
+                ),
+            )
+
+        timeline.append(
+            dict(call_id=call["call_id"], host=call["host"], timestamps=timestamps)
+        )
+
+    return timeline
+
+
+def _worker_metrics(calls, task_records, partitions, events, last_finish_ms) -> dict:
+    """Summarize per-host generation intervals, task occupancy and GPU samples."""
+    workers = {}
+
+    for host in sorted({task["task"]["host"] for task in task_records}):
+        host_calls = [call for call in calls.values() if call["host"] == host]
+        host_tasks = [task for task in task_records if task["task"]["host"] == host]
+        host_partitions = [
+            result for result in partitions if result["task"]["host"] == host
+        ]
+        generation_ns = interval_union_ns(
+            (call["gpu_start_ns"], call["gpu_end_ns"]) for call in host_calls
+        )
+        task_window_ns = max(
+            result["finished_monotonic_ns"] for result in host_partitions
+        ) - min(result["started_monotonic_ns"] for result in host_partitions)
+        samples = [
+            event
+            for event in events
+            if event["host"] == host and event["event"] == "gpu_sample"
+        ]
+        workers[host] = dict(
+            document_gpu_generation_seconds=generation_ns / 1e9,
+            observed_python_task_window_seconds=task_window_ns / 1e9,
+            no_document_generation_in_task_window_seconds=(
+                task_window_ns - generation_ns
+            )
+            / 1e9,
+            task_occupancy_seconds=interval_union_ns(
+                (task["launch_time_ms"] * 10**6, task["finish_time_ms"] * 10**6)
+                for task in host_tasks
+            )
+            / 1e9,
+            end_of_job_drain_seconds=max(
+                0,
+                (last_finish_ms - max(task["finish_time_ms"] for task in host_tasks))
+                / 1000,
+            ),
+            gpu_sample_count=len(samples),
+            gpu_sample_error_count=sum(
+                event["host"] == host and event["event"] == "gpu_sample_error"
+                for event in events
+            ),
+            sampled_device_utilization_mean_percent=(
+                statistics.mean(sample["utilization_percent"] for sample in samples)
+                if samples
+                else None
+            ),
+            sampled_device_memory_peak_bytes=max(
+                (sample["memory_used_bytes"] for sample in samples), default=None
+            ),
+            pytorch_peak_allocated_bytes=max(
+                (call["statistics"]["peak_allocated_bytes"] for call in host_calls),
+                default=None,
+            ),
+            pytorch_peak_reserved_bytes=max(
+                (call["statistics"]["peak_reserved_bytes"] for call in host_calls),
+                default=None,
+            ),
+        )
+
+        if not samples:
+            raise ValueError(f"No GPU samples for {host}")
+
+    return workers
+
+
+def _completion_chain(events, calls, document_tasks) -> dict:
+    """Follow the observed terminal document through its latest available predecessors."""
+    terminal_task = max(document_tasks, key=lambda call: call["finish_time_ms"])
+    completions = [
+        event
+        for event in events
+        if event["event"] == "document_completed"
+        and event["task"] == terminal_task["task"]
+    ]
+    completion_event = max(completions, key=lambda event: event["monotonic_ns"])
+    receipts = {
+        event["predecessor_call_id"]: event
+        for event in events
+        if event["event"] == "predecessor_received"
+    }
+
+    def consumer_available(key):
+        return (
+            receipts[key]["monotonic_ns"]
+            if key in receipts
+            else calls[key]["output_available_ns"]
+        )
+
+    chain, identifier = [], completion_event["final_call_id"]
+    while identifier:
+        call = calls[identifier]
+        prior = [
+            other_call
+            for other_call in calls.values()
+            if other_call["host"] == call["host"]
+            and other_call["gpu_end_ns"] <= call["gpu_start_ns"]
+            and other_call["call_id"] != identifier
+        ]
+        previous = max(
+            prior, key=lambda other_call: other_call["gpu_end_ns"], default=None
+        )
+        busy = interval_union_ns(
+            (
+                max(other_call["gpu_start_ns"], call["dependency_ready_ns"]),
+                min(other_call["gpu_end_ns"], call["dispatch_ns"]),
+            )
+            for other_call in prior
+            if other_call["gpu_end_ns"] > call["dependency_ready_ns"]
+            and other_call["gpu_start_ns"] < call["dispatch_ns"]
+        )
+        chain.append(
+            dict(
+                call_id=identifier,
+                predecessor_ids=call["predecessor_ids"],
+                dependency_ready_ns=call["dependency_ready_ns"],
+                admission_delay_seconds=(
+                    call["queue_entry_ns"] - call["dependency_ready_ns"]
+                )
+                / 1e9,
+                queue_wait_seconds=(call["dispatch_ns"] - call["queue_entry_ns"]) / 1e9,
+                preparation_seconds=(call["gpu_start_ns"] - call["dispatch_ns"]) / 1e9,
+                gpu_execution_seconds=(call["gpu_end_ns"] - call["gpu_start_ns"]) / 1e9,
+                output_processing_seconds=(
+                    call["output_available_ns"] - call["gpu_end_ns"]
+                )
+                / 1e9,
+                prior_gpu_call_id=previous["call_id"] if previous else None,
+                observed_gpu_busy_during_ready_to_dispatch_seconds=busy / 1e9,
+            )
+        )
+        identifier = max(call["predecessor_ids"], key=consumer_available, default=None)
+
+    return dict(
+        terminal_document_id=completion_event["document_id"],
+        terminal_task=terminal_task["task"],
+        latest_predecessor_chain=list(reversed(chain)),
+    )
+
+
+def _generation_work(calls, hosts) -> tuple[Counter, dict, dict]:
+    """Count logical work and physical batches without double-counting shared calls."""
+    batches = {call["batch_id"]: call for call in calls.values()}
+    seen_batches = set()
+    counters = Counter()
+    by_stage = defaultdict(Counter)
+
+    for call in calls.values():
+        call_statistics = call["statistics"]
+        for key in (
+            "input_tokens",
+            "payload_input_tokens",
+            "prompt_tokens",
+            "generated_tokens",
+            "payload_tokens",
+            "padding_tokens",
+            "eos_inactive_slots",
+        ):
+            counters[key] += call_statistics[key]
+            by_stage[call_statistics["stage"]][key] += call_statistics[key]
+
+        if call["batch_id"] not in seen_batches:
+            seen_batches.add(call["batch_id"])
+            by_stage[call_statistics["stage"]]["generate_timer_seconds"] += (
+                call_statistics["generation_seconds"]
+            )
+
+        counters["eos_calls"] += call_statistics["eos_reached"]
+        counters["cap_hit_calls"] += call_statistics["hit_token_cap"]
+        counters[f"{call_statistics['stage']}_calls"] += 1
+
+    for stage in by_stage:
+        by_stage[stage]["gpu_execution_seconds"] = sum(
+            interval_union_ns(
+                (call["gpu_start_ns"], call["gpu_end_ns"])
+                for call in calls.values()
+                if call["host"] == host and call["statistics"]["stage"] == stage
+            )
+            / 1e9
+            for host in hosts
+        )
+
+    return counters, by_stage, batches
+
+
+def _stage_launch_delays(native_tasks, native_stages) -> dict[str, float]:
+    """Retain submission-to-launch delays, including resource waiting."""
+    stage_delays = {}
+
+    for stage_id, stage_info in native_stages.items():
+        launches = [
+            native_task["Task Info"]["Launch Time"]
+            for (task_stage_id, _), native_task in native_tasks.items()
+            if task_stage_id == stage_id
+        ]
+
+        if launches:
+            stage_delays[str(stage_id)] = (
+                min(launches) - stage_info["Submission Time"]
+            ) / 1000
+
+    return stage_delays
+
+
 def build_metrics(output):
+    """Rebuild accepted-run metrics from raw traces and native Spark events.
+
+    Validate the saved timing and call evidence before deriving throughput,
+    worker activity, batching statistics and the observed completion chain.
+    """
     output = Path(output)
-    read = lambda name: json.loads((output / name).read_text())
+
+    def read(name):
+        return json.loads((output / name).read_text())
+
     config, accepted, timing = (
         read("resolved-config.json"),
         read("accepted.json"),
         read("timing.json"),
     )
+
     elapsed = (timing["finish_monotonic_ns"] - timing["start_monotonic_ns"]) / 1e9
+
     if (
         not math.isfinite(elapsed)
         or elapsed <= 0
@@ -159,310 +473,108 @@ def build_metrics(output):
         events,
         read("plans.json"),
         source_token_counts={
-            r["document_id"]: r["source_token_count"]
-            for r in read("assignments.json")["assignments"]
+            assignment["document_id"]: assignment["source_token_count"]
+            for assignment in read("assignments.json")["assignments"]
         },
         chunk_source_tokens=config["chunking"]["max_source_tokens"],
         distributed=config["execution"].get("scheduling_mode") == "independent_chunks",
     )
+
     partitions, pool = read("partition-results.json"), read("worker-pool.json")
 
     for replica in pool["replicas"]:
         validate_model_identity(replica["model_identity"], config)
 
-    native, stages = read_spark_events(output / "raw/spark-events")
-    joined = []
-    bounds = defaultdict(list)
+    native_tasks, native_stages = read_spark_events(output / "raw/spark-events")
+    task_records, alignment = _join_native_tasks(partitions, native_tasks)
+    timeline = _call_timeline(calls, alignment, timing)
+    document_tasks = [task for task in task_records if task["document_count"]]
 
-    for partition in partitions:
-        task = partition["task"]
-        row = native[(task["stage_id"], task["task_attempt_id"])]
-        info = row["Task Info"]
-        if info["Attempt"] != 0 or row["Task End Reason"]["Reason"] != "Success":
-            raise ValueError("Failed/retried accepted document task")
-        launch, finish = info["Launch Time"], info["Finish Time"]
-        joined.append(
-            dict(
-                partition_id=partition["partition_id"],
-                task=task,
-                launch_time_ms=launch,
-                finish_time_ms=finish,
-                duration_seconds=(finish - launch) / 1000,
-                document_count=len(partition["document_ids"]),
-                llm_work=bool(partition.get("measurements", partition["document_ids"])),
-                native_metrics=row["Task Metrics"],
-                phase=partition.get("phase", "document"),
-            )
-        )
-        bounds[task["host"]].append(
-            (
-                launch * 10**6 - 10**6 - partition["started_monotonic_ns"],
-                finish * 10**6 + 10**6 - partition["finished_monotonic_ns"],
-            )
-        )
-
-    alignment = {}
-
-    for host, values in bounds.items():
-        lower, upper = max(v[0] for v in values), min(v[1] for v in values)
-        alignment[host] = dict(
-            offset_lower_ns=lower,
-            offset_upper_ns=upper,
-            consistent=lower <= upper,
-            uncertainty_seconds=max(0, upper - lower) / 1e9,
-        )
-
-    timeline = []
-
-    for call in calls.values():
-        bound = alignment[call["host"]]
-        stamps = {}
-        for key in (
-            "dependency_ready_ns",
-            "queue_entry_ns",
-            "dispatch_ns",
-            "gpu_start_ns",
-            "gpu_end_ns",
-            "output_available_ns",
-        ):
-            stamps[key] = dict(
-                local_monotonic_ns=call[key],
-                driver_seconds_interval=(
-                    [
-                        (call[key] + bound[offset] - timing["start_wall_time_ns"]) / 1e9
-                        for offset in ("offset_lower_ns", "offset_upper_ns")
-                    ]
-                    if bound["consistent"]
-                    else None
-                ),
-            )
-        timeline.append(
-            dict(call_id=call["call_id"], host=call["host"], timestamps=stamps)
-        )
-
-    nonempty = [row for row in joined if row["document_count"]]
-    if not nonempty:
+    if not document_tasks:
         raise ValueError("No document work")
 
-    first = min(row["launch_time_ms"] for row in joined if row["llm_work"])
-    last = max(row["finish_time_ms"] for row in joined if row["llm_work"])
-    worker = {}
-
-    for host in sorted({row["task"]["host"] for row in joined}):
-        local = [row for row in calls.values() if row["host"] == host]
-        tasks = [row for row in joined if row["task"]["host"] == host]
-        results = [row for row in partitions if row["task"]["host"] == host]
-        gpu = interval_union_ns((r["gpu_start_ns"], r["gpu_end_ns"]) for r in local)
-        window = max(r["finished_monotonic_ns"] for r in results) - min(
-            r["started_monotonic_ns"] for r in results
-        )
-        samples = [
-            e for e in events if e["host"] == host and e["event"] == "gpu_sample"
-        ]
-        worker[host] = dict(
-            document_gpu_generation_seconds=gpu / 1e9,
-            observed_python_task_window_seconds=window / 1e9,
-            no_document_generation_in_task_window_seconds=(window - gpu) / 1e9,
-            task_occupancy_seconds=interval_union_ns(
-                (r["launch_time_ms"] * 10**6, r["finish_time_ms"] * 10**6)
-                for r in tasks
-            )
-            / 1e9,
-            end_of_job_drain_seconds=max(
-                0, (last - max(r["finish_time_ms"] for r in tasks)) / 1000
-            ),
-            gpu_sample_count=len(samples),
-            gpu_sample_error_count=sum(
-                e["host"] == host and e["event"] == "gpu_sample_error" for e in events
-            ),
-            sampled_device_utilization_mean_percent=(
-                statistics.mean(e["utilization_percent"] for e in samples)
-                if samples
-                else None
-            ),
-            sampled_device_memory_peak_bytes=max(
-                (e["memory_used_bytes"] for e in samples), default=None
-            ),
-            pytorch_peak_allocated_bytes=max(
-                (r["statistics"]["peak_allocated_bytes"] for r in local), default=None
-            ),
-            pytorch_peak_reserved_bytes=max(
-                (r["statistics"]["peak_reserved_bytes"] for r in local), default=None
-            ),
-        )
-        if not samples:
-            raise ValueError(f"No GPU samples for {host}")
-
-    tail_task = max(nonempty, key=lambda row: row["finish_time_ms"])
-    completions = [
-        e
-        for e in events
-        if e["event"] == "document_completed" and e["task"] == tail_task["task"]
-    ]
-    terminal = max(completions, key=lambda e: e["monotonic_ns"])
-    receipts = {
-        e["predecessor_call_id"]: e
-        for e in events
-        if e["event"] == "predecessor_received"
-    }
-
-    def consumer_available(key):
-        return (
-            receipts[key]["monotonic_ns"]
-            if key in receipts
-            else calls[key]["output_available_ns"]
-        )
-
-    chain, identifier = [], terminal["final_call_id"]
-    while identifier:
-        row = calls[identifier]
-        prior = [
-            c
-            for c in calls.values()
-            if c["host"] == row["host"]
-            and c["gpu_end_ns"] <= row["gpu_start_ns"]
-            and c["call_id"] != identifier
-        ]
-        previous = max(prior, key=lambda c: c["gpu_end_ns"], default=None)
-        busy = interval_union_ns(
-            (
-                max(c["gpu_start_ns"], row["dependency_ready_ns"]),
-                min(c["gpu_end_ns"], row["dispatch_ns"]),
-            )
-            for c in prior
-            if c["gpu_end_ns"] > row["dependency_ready_ns"]
-            and c["gpu_start_ns"] < row["dispatch_ns"]
-        )
-        chain.append(
-            dict(
-                call_id=identifier,
-                predecessor_ids=row["predecessor_ids"],
-                dependency_ready_ns=row["dependency_ready_ns"],
-                admission_delay_seconds=(
-                    row["queue_entry_ns"] - row["dependency_ready_ns"]
-                )
-                / 1e9,
-                queue_wait_seconds=(row["dispatch_ns"] - row["queue_entry_ns"]) / 1e9,
-                preparation_seconds=(row["gpu_start_ns"] - row["dispatch_ns"]) / 1e9,
-                gpu_execution_seconds=(row["gpu_end_ns"] - row["gpu_start_ns"]) / 1e9,
-                output_processing_seconds=(
-                    row["output_available_ns"] - row["gpu_end_ns"]
-                )
-                / 1e9,
-                prior_gpu_call_id=previous["call_id"] if previous else None,
-                observed_gpu_busy_during_ready_to_dispatch_seconds=busy / 1e9,
-            )
-        )
-        identifier = max(row["predecessor_ids"], key=consumer_available, default=None)
-    batches = {c["batch_id"]: c for c in calls.values()}
-    seen_batches = set()
-    counters = Counter()
-    by_stage = defaultdict(Counter)
-
-    for row in calls.values():
-        stats = row["statistics"]
-        for key in (
-            "input_tokens",
-            "payload_input_tokens",
-            "prompt_tokens",
-            "generated_tokens",
-            "payload_tokens",
-            "padding_tokens",
-            "eos_inactive_slots",
-        ):
-            counters[key] += stats[key]
-            by_stage[stats["stage"]][key] += stats[key]
-        if row["batch_id"] not in seen_batches:
-            seen_batches.add(row["batch_id"])
-            by_stage[stats["stage"]]["generate_timer_seconds"] += stats[
-                "generation_seconds"
-            ]
-        counters["eos_calls"] += stats["eos_reached"]
-        counters["cap_hit_calls"] += stats["hit_token_cap"]
-        counters[f"{stats['stage']}_calls"] += 1
-
-    for stage in by_stage:
-        by_stage[stage]["gpu_execution_seconds"] = sum(
-            interval_union_ns(
-                (c["gpu_start_ns"], c["gpu_end_ns"])
-                for c in calls.values()
-                if c["host"] == host and c["statistics"]["stage"] == stage
-            )
-            / 1e9
-            for host in worker
-        )
-
-    t, n, p = (
+    first_launch_ms = min(
+        task["launch_time_ms"] for task in task_records if task["llm_work"]
+    )
+    last_finish_ms = max(
+        task["finish_time_ms"] for task in task_records if task["llm_work"]
+    )
+    workers = _worker_metrics(calls, task_records, partitions, events, last_finish_ms)
+    completion_chain = _completion_chain(events, calls, document_tasks)
+    counters, by_stage, batches = _generation_work(calls, workers)
+    stage_delays = _stage_launch_delays(native_tasks, native_stages)
+    job_seconds, document_count, gpu_workers = (
         timing["complete_job_seconds"],
         accepted["document_count"],
         config["execution"]["gpu_workers"],
     )
-    stage_delays = {}
-
-    for stage, info in stages.items():
-        launches = [
-            row["Task Info"]["Launch Time"]
-            for (s, _), row in native.items()
-            if s == stage
-        ]
-        if launches:
-            stage_delays[str(stage)] = (min(launches) - info["Submission Time"]) / 1000
 
     result = dict(
         format_version=1,
-        complete_job_seconds=t,
-        documents_per_second=n / t,
-        source_tokens_per_second=accepted["source_tokens"] / t,
-        documents_per_allocated_gpu_hour=3600 * n / (p * t),
+        complete_job_seconds=job_seconds,
+        documents_per_second=document_count / job_seconds,
+        source_tokens_per_second=accepted["source_tokens"] / job_seconds,
+        documents_per_allocated_gpu_hour=3600
+        * document_count
+        / (gpu_workers * job_seconds),
         source_tokens=accepted["source_tokens"],
-        document_count=n,
-        allocated_gpus=p,
-        llm_stage_seconds=(last - first) / 1000,
-        llm_stage_driver_launch_ms=first,
-        llm_stage_driver_finish_ms=last,
+        document_count=document_count,
+        allocated_gpus=gpu_workers,
+        llm_stage_seconds=(last_finish_ms - first_launch_ms) / 1000,
+        llm_stage_driver_launch_ms=first_launch_ms,
+        llm_stage_driver_finish_ms=last_finish_ms,
         document_partition_tasks=duration_summary(
-            [r["duration_seconds"] for r in joined]
+            [task["duration_seconds"] for task in task_records]
         ),
-        empty_document_partitions=sum(not row["document_count"] for row in joined),
+        empty_document_partitions=sum(
+            not task["document_count"] for task in task_records
+        ),
         scheduling_mode=config["execution"].get("scheduling_mode", "document_owned"),
         task_statistics_by_phase={
             phase: duration_summary(
-                [r["duration_seconds"] for r in joined if r["phase"] == phase]
+                [
+                    task["duration_seconds"]
+                    for task in task_records
+                    if task["phase"] == phase
+                ]
             )
-            for phase in sorted({r["phase"] for r in joined})
+            for phase in sorted({task["phase"] for task in task_records})
         },
-        dependency_receipts=[e for e in events if e["event"] == "predecessor_received"],
+        dependency_receipts=[
+            event for event in events if event["event"] == "predecessor_received"
+        ],
         work=dict(counters),
         work_by_stage={key: dict(value) for key, value in by_stage.items()},
         realized_batch_widths=dict(
-            Counter(str(c["statistics"]["batch_width"]) for c in batches.values())
+            Counter(
+                str(batch["statistics"]["batch_width"]) for batch in batches.values()
+            )
         ),
-        workers=worker,
-        document_tasks=joined,
+        workers=workers,
+        document_tasks=task_records,
         host_clock_alignment=alignment,
         call_timeline=timeline,
         driver_wall_vs_monotonic_drift_seconds=(
             timing["finish_wall_time_ns"] - timing["start_wall_time_ns"]
         )
         / 1e9
-        - t,
+        - job_seconds,
         driver_phases=timing["phases"],
         stage_submission_to_first_launch_seconds=stage_delays,
-        model_initialization=[row["model_identity"] for row in pool["replicas"]],
+        model_initialization=[
+            replica["model_identity"] for replica in pool["replicas"]
+        ],
         startup_warmup_calls=sum(
-            len(row["warmup_measurements"]) for row in pool["replicas"]
+            len(replica["warmup_measurements"]) for replica in pool["replicas"]
         ),
         spark_failed_tasks=sum(
-            row["Task End Reason"]["Reason"] != "Success" for row in native.values()
+            task["Task End Reason"]["Reason"] != "Success"
+            for task in native_tasks.values()
         ),
         spark_retried_tasks=sum(
-            row["Task Info"]["Attempt"] > 0 for row in native.values()
+            task["Task Info"]["Attempt"] > 0 for task in native_tasks.values()
         ),
-        observed_completion_chain=dict(
-            terminal_document_id=terminal["document_id"],
-            terminal_task=tail_task["task"],
-            latest_predecessor_chain=list(reversed(chain)),
-        ),
+        observed_completion_chain=completion_chain,
         interpretation=[
             "Complete job includes corpus preparation, initialization/warmup, written summaries and trace completeness; excludes Spark shutdown and quality scoring.",
             "Task counters and nested driver phases overlap; do not sum them into a wall-time breakdown.",
@@ -474,6 +586,7 @@ def build_metrics(output):
             "The terminal task is driver-observed. Its latest-predecessor chain and resource links describe observed delays, not counterfactual scheduling causality.",
         ],
     )
+
     if config["execution"].get("partition_policy") == "estimated_compute":
         validate_cost_hardware(config["compute_cost"]["model"], pool)
         result["compute_cost"] = compute_cost_metrics(read("assignments.json"), calls)
@@ -485,6 +598,7 @@ def analyze_run(output):
     metrics = build_metrics(output)
     target = Path(output) / "metrics.json"
     target.write_text(json.dumps(metrics, indent=2, allow_nan=False) + "\n")
+
     return metrics
 
 

@@ -23,6 +23,7 @@ def _sections(section: dict, *, keep_letter: bool):
         title = " ".join(section["section_title"].split())
         paragraphs = "\n".join(" ".join(p.split()) for p in section["paragraphs"])
         yield title + " " + paragraphs if paragraphs else title
+
     for child in section["subsections"]:
         yield from _sections(child, keep_letter=keep_letter)
 
@@ -45,6 +46,7 @@ def document_from_raw(row: dict, source: str) -> Document:
         summaries = ["\n".join(" ".join(p.split()) for p in row["summary"])]
     else:
         raise ValueError(f"Unsupported GovReport source: {source!r}")
+
     if not isinstance(row["id"], str) or not row["id"]:
         raise ValueError("GovReport document ID must be a nonempty string")
 
@@ -97,14 +99,17 @@ def iter_raw_files(paths: dict[str, Path]):
             for number, line in enumerate(stream, 1):
                 if not line.strip():
                     continue
+
                 try:
                     document = document_from_raw(json.loads(line), source)
                 except (KeyError, TypeError, ValueError) as exc:
                     raise ValueError(
                         f"Invalid {source} record at line {number}: {exc}"
                     ) from exc
+
                 if document.document_id in seen:
                     raise ValueError(f"Duplicate document ID: {document.document_id}")
+
                 seen.add(document.document_id)
                 yield document
 

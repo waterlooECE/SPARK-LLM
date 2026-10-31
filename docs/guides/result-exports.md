@@ -27,19 +27,27 @@ campaign is complete or its hypotheses are supported.
 
 `tables/` contains CSV observations and summaries plus LaTeX fragments:
 
-- Conditions and runs retain workload identity, `p`, `K`, chunk width/size,
-  accepted/planned repetitions, time, throughput, work and ROUGE-L. Run rows also
-  retain pending human-review status. The attempt table preserves failures,
-  exclusions and controller status.
-- Worker, stage, phase, chunk-batch and dependency tables retain memory, physical
-  batch occupancy, generated work, planning costs and observed delays. Chunk-batch
-  counts exclude scalar merges. Nested phases and dependency rows can overlap;
-  do not sum them into complete-job wall time. Stage generation seconds are not
-  complete-job throughput.
-- Comparison observations and summaries reuse matched A/B/C, strong/weak scaling,
-  batching, partition-count, workload-size, chunk-size and NF4 weight-format reports. Every observation
-  retains its repetition and contributing run IDs. Missing baselines do not get
-  substitute denominators.
+Condition and run tables identify the workload and its controls: `p`, `K` and
+chunk width/size. They report accepted/planned repetitions with time, throughput,
+work and ROUGE-L. Run rows retain the existing human-review status field for
+compatibility; it is not an acceptance requirement. A separate attempt table
+records failures, exclusions and controller status.
+
+Worker and stage tables report memory and generated work. Phase, chunk-batch and
+dependency tables add planning costs, physical batch occupancy and observed
+delays. Chunk-batch counts exclude scalar merges. Nested phases and dependency
+rows can overlap, so they cannot be summed into complete-job wall time. Stage
+generation seconds are distinct from complete-job throughput.
+
+Comparison tables use the matched A/B/C and strong/weak scaling reports, as well
+as batching, partition-count and workload-size studies. Chunk-size and NF4
+weight-format reports are also included. Each observation identifies its
+repetition and contributing run IDs. A missing baseline leaves its comparison
+without a denominator.
+
+Declared [execution-policy comparisons](independent-chunks.md) add matched
+document-owned/independent-chunk observations in
+`tables/execution-policy-pairs.csv`, including stage and shuffle counters.
 
 CSV keeps numeric precision. LaTeX rounds display values and escapes special
 characters. Both condition and comparison tables label campaign purpose and
@@ -59,13 +67,15 @@ diagnostics but cannot be attached as measured report findings.
   Different source documents and generated work still limit causal interpretation.
 - Matched contrasts with each policy's own baseline. Unavailable levels remain
   gaps; no chart is produced when a comparison has no matched observations.
-- Representative GPU generation timelines and terminal dependency delays. The selected
-  run is nearest the condition's median accepted job time; ties use repetition,
-  then run ID. Generation intervals show conservative driver clock-alignment
-  bounds and leave inconsistent mappings absent. Native Spark task timestamps
-  remain in `plot-data.json`. Per-call delays can overlap across calls and are
-  not an additive job-time breakdown. Gaps in document generation do not establish
-  physical GPU idleness during initialization or other processes' work.
+- GPU generation timelines and terminal dependency delays for a representative
+  run. Selection uses the run nearest the condition's median accepted job time,
+  with ties resolved by repetition and then run ID. Intervals show conservative
+  driver clock-alignment bounds; inconsistent mappings are omitted.
+
+Native Spark task timestamps remain in `plot-data.json`. Per-call delays can
+overlap and cannot be added into a job-time breakdown. A generation gap can
+include initialization or another process's work, so it does not by itself
+establish physical GPU idleness.
 
 Calibration/development figures visibly say they are not benchmarks. Ranges are
 min/max observations, not confidence intervals. Full raw values remain in CSV and

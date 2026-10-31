@@ -3,7 +3,6 @@
 import argparse
 from collections import defaultdict
 from copy import deepcopy
-from dataclasses import asdict
 import json
 from pathlib import Path
 
@@ -24,6 +23,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     config = load_config(args.config)
+
     if config["execution"]["partitions"] <= config["execution"]["gpu_workers"]:
         raise ValueError(
             "This lifetime check requires more partitions than GPU workers"
@@ -70,6 +70,7 @@ def main():
                             "model_load_count": row.model_identity["model_load_count"],
                         }
                     )
+
             report["policies"][policy] = {
                 "documents": sum(len(row.executions) for row in results),
                 "partitions": len(results),
@@ -79,8 +80,10 @@ def main():
                     e.summary.document_id for r in results for e in r.executions
                 ),
             }
+
         if set(observations) != {row["task"]["host"] for row in pool["replicas"]}:
             raise AssertionError("Not every allocated GPU processed complete documents")
+
         for host, rows in observations.items():
             if (
                 len(rows) < 2
@@ -92,6 +95,7 @@ def main():
                 raise AssertionError(
                     f"Model persistence across successive tasks/stages failed: {host}"
                 )
+
         report["worker_observations"] = dict(observations)
         report["success"] = True
     except Exception as exc:

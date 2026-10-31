@@ -17,6 +17,7 @@ class BatchBackend:
         def emit(kind, **fields):
             if index is not None:
                 fields["row_index"] = index
+
             if self.on_event:
                 self.on_event(kind, fields)
 
@@ -50,6 +51,7 @@ class BatchBackend:
         self.batches.append(
             tuple((chunk.document_id, chunk.chunk_id) for chunk in chunks)
         )
+
         if self.fail:
             raise RuntimeError("simulated OOM")
 
@@ -71,8 +73,10 @@ class BatchBackend:
 
     def summarize_chunk(self, chunk):
         self.events("chunk", len(chunk.token_ids))
+
         return ChunkSummary(chunk.document_id, chunk.chunk_id, "s", (20,))
 
     def summarize_merge(self, payloads):
         self.events("merge", len(payloads) * 2 - 1)
+
         return SummaryPayload("s", (20,))

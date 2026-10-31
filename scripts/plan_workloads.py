@@ -18,11 +18,14 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+
     if args.output.exists():
         parser.error("Output must be a new file")
+
     config = load_config(args.config)
     manifest_bytes = args.manifest.read_bytes()
     manifest = json.loads(manifest_bytes)
+
     if (
         manifest["metadata"]["tokenizer"]["name"],
         manifest["metadata"]["tokenizer"]["revision"],
@@ -53,6 +56,7 @@ def main():
         )
         for row in manifest["documents"]
     ]
+
     if not plans or len({plan.document_id for plan in plans}) != len(plans):
         raise ValueError("Manifest must contain distinct nonempty documents")
 

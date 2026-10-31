@@ -11,6 +11,7 @@ class PartitionTotalsTests(unittest.TestCase):
             PartitionAssignment("b", 0, 3),
             PartitionAssignment("c", 2, 7),
         ]
+
         self.assertEqual(partition_token_totals(rows, partition_count=4), (3, 0, 17, 0))
         self.assertEqual(
             partition_token_totals(rows[::-1], partition_count=4), (3, 0, 17, 0)

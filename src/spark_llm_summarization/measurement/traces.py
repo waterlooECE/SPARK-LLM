@@ -92,12 +92,15 @@ def create_session(output, *, sample_interval_seconds):
 
 def probe_shared_directory(session, task):
     directory = Path(session["directory"])
+
     if json.loads((directory / "session.json").read_text()) != session:
         raise RuntimeError("Worker cannot read this run's shared trace directory")
+
     name = f"{task['host']}-{task['pid']}.json"
     (directory / "probes" / name).write_text(
         json.dumps(dict(run_id=session["run_id"], task=task))
     )
+
     return name
 
 
@@ -108,6 +111,7 @@ def start_gpu_sampler(session):
     the driver stop marker before the run can be accepted.
     """
     key = session["run_id"]
+
     if key in _samplers:
         return
 
@@ -145,13 +149,16 @@ def start_gpu_sampler(session):
             for e in read_events(session)
         ):
             return
+
         if process.poll() is not None or time.monotonic() >= deadline:
             if process.poll() is None:
                 process.terminate()
+
             process.wait()
             raise RuntimeError(
                 "GPU sampler failed to start; inspect this run's sampler traces"
             )
+
         time.sleep(0.05)
 
 
@@ -160,9 +167,12 @@ def read_events(session):
     for path in sorted((Path(session["directory"]) / "traces").glob("*.jsonl")):
         for line in path.read_text().splitlines():
             row = json.loads(line)
+
             if row["run_id"] != session["run_id"]:
                 raise ValueError("Foreign run in trace")
+
             events.append(row)
+
     return events
 
 
@@ -185,10 +195,13 @@ def stop_gpu_sampling(session, replicas=(), *, timeout_seconds=10):
             for e in events
             if e["event"] == "sampler_stopped"
         }
+
         if expected <= stopped:
             return events
+
         if time.monotonic() >= deadline:
             raise RuntimeError(f"GPU sampler did not flush/stop: {expected - stopped}")
+
         time.sleep(0.1)
 
 
@@ -223,10 +236,13 @@ class DocumentTrace:
         def observe(event, fields):
             when = self.trace.emit(event, **common, **fields)
             observed[event] = when
+
             if event == "gpu_execution_finished":
                 observed.update(fields)
+
             if event == "request_prepared":
                 observed.update(fields)
+
             if event == "output_available":
                 observed.update(fields)
 
@@ -256,6 +272,7 @@ class DocumentTrace:
                 },
             )
             self.outputs[node_id] = observed.get("output_available", completed)
+
             return result
         except BaseException as exc:
             self.trace.emit(
@@ -283,6 +300,7 @@ def validate_call_traces(
 ):
     """Reject missing events, changed dependencies, retries or impossible local order."""
     rows = [row for row in events if row["scope"] == "document"]
+
     if any(row["event"] in {"call_failed", "partition_failed"} for row in rows):
         raise ValueError("Failed document work in trace")
 
@@ -293,6 +311,7 @@ def validate_call_traces(
             from dataclasses import asdict
 
             plan = asdict(plan)
+
         nodes = [(f"chunk:{i}", ()) for i in range(plan["chunk_count"])]
         nodes += [(node["node_id"], node["predecessor_ids"]) for node in plan["nodes"]]
         for node, predecessors in nodes:
@@ -311,6 +330,7 @@ def validate_call_traces(
 
     completed = {}
     starts = [r for r in rows if r["event"] == "document_started"]
+
     if Counter(r["document_id"] for r in starts) != Counter({key: 1 for key in plans}):
         raise ValueError("Missing or duplicate document start events")
 
@@ -330,17 +350,20 @@ def validate_call_traces(
             {kind: 1 for kind in required}
         ):
             raise ValueError(f"Incomplete or duplicate call events: {identifier}")
+
         if any(
             r["predecessor_ids"] != expected[identifier]
             or r["task"]["attempt_number"] != 0
             for r in records
         ):
             raise ValueError("Changed dependencies or unexpected retry")
+
         if (
             len({(r["host"], r["pid"], r["task"]["task_attempt_id"]) for r in records})
             != 1
         ):
             raise ValueError("Logical call changed process/task")
+
         result = next(r for r in records if r["event"] == "call_completed")
         times = [
             result[key]
@@ -354,8 +377,10 @@ def validate_call_traces(
                 "monotonic_ns",
             )
         ]
+
         if any(type(t) is not int for t in times) or times != sorted(times):
             raise ValueError("Invalid call timestamp order")
+
         by_kind = {row["event"]: row for row in records}
         for field, event in (
             ("queue_entry_ns", "call_queued"),
@@ -366,6 +391,7 @@ def validate_call_traces(
         ):
             if result[field] != by_kind[event]["monotonic_ns"]:
                 raise ValueError("Call timestamps do not match raw events")
+
         stats = result["statistics"]
         for key in (
             "input_tokens",
@@ -376,23 +402,28 @@ def validate_call_traces(
         ):
             if type(stats.get(key)) is not int or stats[key] <= 0:
                 raise ValueError("Invalid call token counts")
+
         if (
             stats["input_tokens"]
             != stats["payload_input_tokens"] + stats["prompt_tokens"]
         ):
             raise ValueError("Prompt/model input accounting differs")
+
         plan = plans[result["document_id"]]
         cap = (
             plan["max_summary_tokens"]
             if isinstance(plan, dict)
             else plan.max_summary_tokens
         )
+
         if not stats["payload_tokens"] <= stats["generated_tokens"] <= cap:
             raise ValueError("Generated tokens exceed the declared budget")
+
         if stats["hit_token_cap"] != (
             not stats["eos_reached"] and stats["generated_tokens"] == cap
         ):
             raise ValueError("EOS/cap accounting differs")
+
         if (
             type(stats["batch_width"]) is not int
             or stats["batch_width"] < 1
@@ -400,18 +431,23 @@ def validate_call_traces(
             or stats["eos_inactive_slots"] < 0
         ):
             raise ValueError("Invalid batch statistics")
+
         if expected[identifier] and stats["batch_width"] != 1:
             raise ValueError("Merge batch width must remain one")
+
         if stats["stage"] != ("chunk" if not expected[identifier] else "merge"):
             raise ValueError("Call stage differs from graph")
+
         for event in ("request_prepared", "gpu_execution_finished", "output_available"):
             for key, value in by_kind[event].items():
                 if key in stats and stats[key] != value:
                     raise ValueError("Call statistics differ from raw events")
+
         completed[identifier] = result
 
     receipts = [r for r in rows if r["event"] == "predecessor_received"]
     leaves = {key for key, deps in expected.items() if not deps}
+
     if distributed and Counter(r["predecessor_call_id"] for r in receipts) != Counter(
         {key: 1 for key in leaves}
     ):
@@ -429,6 +465,7 @@ def validate_call_traces(
 
     for receipt in receipts:
         start = starts[receipt["document_id"]]
+
         if (
             any(receipt[key] != start[key] for key in ("host", "pid", "task"))
             or receipt["monotonic_ns"] < start["monotonic_ns"]
@@ -437,10 +474,12 @@ def validate_call_traces(
 
     for identifier, result in completed.items():
         predecessors = expected[identifier]
+
         if predecessors and result["dependency_ready_ns"] != max(
             availability(p) for p in predecessors
         ):
             raise ValueError("Merge readiness differs from predecessor availability")
+
         if predecessors:
             if any(
                 completed[p]["host"] != result["host"]
@@ -448,12 +487,14 @@ def validate_call_traces(
                 if not (distributed and p in leaves)
             ):
                 raise ValueError("Document-owned merge crossed host clocks")
+
             expected_tokens = sum(
                 completed[p]["statistics"]["payload_tokens"] for p in predecessors
             )
             expected_tokens += (len(predecessors) - 1) * result["statistics"][
                 "separator_tokens"
             ]
+
             if result["statistics"]["payload_input_tokens"] != expected_tokens:
                 raise ValueError("Merge input does not cover every child payload")
         elif source_token_counts is not None:
@@ -463,9 +504,12 @@ def validate_call_traces(
                 source_token_counts[result["document_id"]]
                 - index * chunk_source_tokens,
             )
+
             if result["statistics"]["payload_input_tokens"] != expected_tokens:
                 raise ValueError("Chunk input differs from source coverage")
+
         start = starts[result["document_id"]]
+
         if distributed and not predecessors:
             matches = [
                 r
@@ -474,11 +518,15 @@ def validate_call_traces(
                 and r["task"] == result["task"]
                 and r["host"] == result["host"]
             ]
+
             if len(matches) != 1:
                 raise ValueError("Missing/duplicate source fragment readiness")
+
             start = matches[0]
+
         if any(result[key] != start[key] for key in ("host", "pid", "task")):
             raise ValueError("Document-owned work changed process/task")
+
         if not predecessors and result["dependency_ready_ns"] != start["monotonic_ns"]:
             raise ValueError(
                 "Chunk readiness differs from prepared source availability"
@@ -494,6 +542,7 @@ def validate_call_traces(
         maximum_output = max(c["statistics"]["generated_tokens"] for c in batch)
         for call in batch:
             stats = call["statistics"]
+
             if (
                 stats["batch_width"] != len(batch)
                 or stats["padding_tokens"] != maximum_input - stats["input_tokens"]
@@ -501,10 +550,12 @@ def validate_call_traces(
                 != maximum_output - stats["generated_tokens"]
             ):
                 raise ValueError("Batch membership/padding/EOS accounting differs")
+
             if any(call[key] != batch[0][key] for key in ("host", "pid", "task")):
                 raise ValueError("Tensor batch crossed worker/task")
 
     documents = [r for r in rows if r["event"] == "document_completed"]
+
     if Counter(r["document_id"] for r in documents) != Counter(
         {key: 1 for key in plans}
     ):
@@ -513,6 +564,7 @@ def validate_call_traces(
     for row in documents:
         plan = plans[row["document_id"]]
         final = plan["final_node_id"] if isinstance(plan, dict) else plan.final_node_id
+
         if row["final_call_id"] != f"{row['document_id']}/{final}" or row[
             "monotonic_ns"
         ] < (

@@ -1,6 +1,7 @@
 from copy import deepcopy
 from pathlib import Path
 import unittest
+
 from spark_llm_summarization.experiments.calibration import (
     budget_key,
     summarize_costs,
@@ -47,6 +48,7 @@ class CalibrationTests(unittest.TestCase):
             p=2,
             reserve_fraction=0.2,
         )
+
         self.assertAlmostEqual(costs["planned_job_gpu_hours"], 600 / 3600)
         self.assertAlmostEqual(costs["nominal_reservation_gpu_hours"], 792 / 3600)
         self.assertFalse(
@@ -58,6 +60,7 @@ class CalibrationTests(unittest.TestCase):
             p=2,
             reserve_fraction=0.2,
         )
+
         self.assertIsNone(costs["nominal_reservation_gpu_hours"])
 
     def proof(self):
@@ -83,6 +86,7 @@ class CalibrationTests(unittest.TestCase):
                         ),
                     ]
                 )
+
             records.append(
                 dict(
                     kind=kind,
@@ -116,6 +120,7 @@ class CalibrationTests(unittest.TestCase):
 
     def test_capacity_requires_every_width_full_length_and_same_model(self):
         proof = self.proof()
+
         self.assertTrue(validate_capacity(proof, self.config))
         bad = deepcopy(proof)
         bad["workers"][0]["records"][1]["measurements"][0]["generated_tokens"] = 10

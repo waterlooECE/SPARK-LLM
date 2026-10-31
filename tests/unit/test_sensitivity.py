@@ -33,10 +33,12 @@ class SensitivityTests(unittest.TestCase):
                 identifier = f"{policy}-{level}"
                 config = deepcopy(base)
                 config["execution"]["partition_policy"] = policy
+
                 if kind == "batching_interaction":
                     config["batching"]["chunk_width"] = level
                 else:
                     config["execution"]["partitions"] = level
+
                 storage[identifier] = config
                 conditions.append(
                     dict(
@@ -91,13 +93,16 @@ class SensitivityTests(unittest.TestCase):
         report = sensitivity_reports(plan, rows, storage.__getitem__)[
             "batching_interaction"
         ][0]
+
         self.assertTrue(report["complete"])
         self.assertEqual(report["change_in_policy_benefit_seconds"]["median"], 10)
         repetition = report["repetitions"][0]
+
         self.assertEqual(repetition["policy_benefit_base_seconds"], 10)
         self.assertEqual(repetition["policy_benefit_treatment_seconds"], 20)
         self.assertFalse(repetition["output_hashes_equal"])
         cells = repetition["cells"]
+
         self.assertEqual(cells[0]["chunk_batch_histogram"], {"1": 4})
         self.assertEqual(cells[2]["chunk_batch_histogram"], {"2": 2})
         self.assertEqual(cells[2]["achieved_max_chunk_width"], 2)
@@ -116,6 +121,7 @@ class SensitivityTests(unittest.TestCase):
         report = sensitivity_reports(plan, rows, storage.__getitem__)[
             "partition_count"
         ][0]
+
         self.assertEqual(report["treatment_levels"], [3, 12])
         self.assertEqual(
             report["seconds_saved_by_more_partitions"]["equal_count"]["median"], 30
@@ -132,6 +138,7 @@ class SensitivityTests(unittest.TestCase):
             report = sensitivity_reports(plan, incomplete, storage.__getitem__)[
                 "batching_interaction"
             ][0]
+
             self.assertFalse(report["complete"])
             self.assertEqual(report["repetitions"], [])
             self.assertEqual(report["change_in_policy_benefit_seconds"]["n"], 0)
@@ -161,6 +168,7 @@ class SensitivityTests(unittest.TestCase):
                 storage, plan, _ = self.group(kind)
                 condition = plan["conditions"][-1]
                 config = storage[condition["config"]]
+
                 if corruption == "controls":
                     config["startup"]["mode"] = "cold"
                 elif corruption == "manifest":
@@ -175,6 +183,7 @@ class SensitivityTests(unittest.TestCase):
                 else:
                     config["execution"]["partitions"] = 6
                     condition["partitions"] = 6
+
                 with (
                     self.subTest(kind=kind, corruption=corruption),
                     self.assertRaises(ValueError),
@@ -188,6 +197,7 @@ class SensitivityTests(unittest.TestCase):
     ):
         _, _, rows = self.group("batching_interaction")
         evidence = chunk_batch_evidence(rows[0], requested_width=2)
+
         self.assertEqual(evidence["achieved_max_chunk_width"], 1)
         self.assertEqual(evidence["full_chunk_batches"], 0)
         self.assertEqual(evidence["partial_chunk_batches"], 4)
@@ -223,6 +233,7 @@ class SensitivityTests(unittest.TestCase):
                     + '"',
                     f'chunk_width={config["batching"]["chunk_width"]}',
                 ]
+
             spec += [
                 "[[comparisons]]",
                 'id="batching"',
@@ -232,8 +243,10 @@ class SensitivityTests(unittest.TestCase):
             (root / "spec.toml").write_text("\n".join(spec))
             campaign = root / "campaign"
             plan = freeze_campaign(root / "spec.toml", campaign)
+
             self.assertEqual(len(plan["order"]), 4)
             pending = report_campaign(campaign)
+
             self.assertFalse(pending["batching_interactions"][0]["complete"])
             fake = {row["condition_id"]: row for row in synthetic}
             for run in plan["order"]:
@@ -252,6 +265,7 @@ class SensitivityTests(unittest.TestCase):
 
             def validated_metrics(directory, saved_plan, condition, attempt):
                 row = fake[condition["id"]]
+
                 return dict(
                     complete_job_seconds=row["complete_job_seconds"],
                     documents_per_second=1,
@@ -269,6 +283,7 @@ class SensitivityTests(unittest.TestCase):
                 side_effect=validated_metrics,
             ):
                 complete = report_campaign(campaign)
+
             self.assertTrue(complete["batching_interactions"][0]["complete"])
             self.assertEqual(
                 complete["batching_interactions"][0][

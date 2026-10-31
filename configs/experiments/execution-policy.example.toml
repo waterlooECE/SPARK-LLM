@@ -1,0 +1,32 @@
+format_version = 1
+base_config = "../local.toml"
+purpose = "benchmark"
+repetitions = 3
+run_order_seed = 20261031
+calibration_manifest = "../../data/processed/workloads-development/calibration.json"
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity during the attempt"
+
+[[conditions]]
+id = "document-owned"
+manifest = "../../data/processed/workloads-development/high.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 1
+
+[[conditions]]
+id = "independent-chunks"
+manifest = "../../data/processed/workloads-development/high.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+scheduling_mode = "independent_chunks"
+chunk_width = 1
+
+[[comparisons]]
+id = "document-versus-chunks"
+kind = "execution_policy"
+conditions = ["document-owned", "independent-chunks"]

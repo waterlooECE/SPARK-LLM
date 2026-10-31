@@ -1,10 +1,9 @@
 # Spark LLM summarization
 
-This project studies LLM summarization of unchanged GovReport documents with
-Apache Spark and Qwen. It compares document-placement policies under native
-Spark scheduling. GPU batching tests whether faster local inference changes
-the benefit of balancing. Complete-job throughput is assessed alongside
-summary quality.
+This project measures how document placement affects LLM summarization of
+unchanged GovReport documents using Apache Spark and Qwen. A separate comparison
+tests how GPU tensor batching changes the relative performance of the placement
+policies. The evaluation measures complete-job throughput and summary quality.
 
 ## Run and reproduce
 
@@ -36,18 +35,22 @@ source and configurations; local analysis uses verified result snapshots.
 - `tests/`: automated checks and fixtures.
 - `docs/`: project documentation and presentation materials.
 - `data/`: ignored corpus inputs and prepared manifests.
-- `results/`: ignored evidence and generated outputs.
+- `evidence/`: versioned experiment checkpoints with raw evidence and measurements.
+- `results/`: ignored working copies and generated outputs.
 - `local/`: ignored personal notes and archived working files.
 
 ## Documentation
 
 - [Presentation](docs/spark-llm.pptx)
+- [Saved experiment evidence](evidence/README.md)
 - [Experiments and expected mechanisms](docs/experiments.md)
 - [Architecture](docs/architecture.md)
+- [Approach diagrams](docs/diagrams.md)
+- [Research evidence](research/README.md)
 - [Cluster and booking](docs/cluster.md)
 - [Report build and figure selection](docs/report/how-to.md)
 - [Testing](docs/guides/testing.md)
-- [Original proposal](docs/proposal/proposal.md) and [revised proposal](docs/proposal/proposalv10.md)
+- [Proposal](docs/proposal/proposal.md)
 
-The report and proposal have separate LaTeX workflows. The reproduction guide
-is the operating entry point.
+The report has a LaTeX build workflow. The reproduction guide is the operating
+entry point.

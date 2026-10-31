@@ -1,1 +1,58 @@
+\input{generated/observations/values}
+
+The results cover repetition 1 of the length-scaling study, with one observation
+for each of \ObservedConditions{} conditions. Each run processes
+\ObservedDocuments{} unchanged reports. Both policies use scalar inference
+with the fixed controls in Section~\ref{sec:study}. These observations do not estimate
+variation between repetitions.
+
+All \ObservedDocumentExecutions{} document executions pass the source-coverage
+checks. Rebuilding metrics and ROUGE-L from the raw evidence reproduces the
+saved measurements exactly. No Spark task fails or retries, and each allocated
+worker loads its model once per run.
+
+\subsection{Document placement and job time}
+
+Table~\ref{tab:observed-runtime} gives the complete-job measurements. On the
+high-variability workload with three GPUs, source-token balancing reduces job
+time from \HighTimeA{}~s to \HighTimeB{}~s, a reduction of
+\HighReduction\%. The corresponding reduction on the low-variability workload
+is \LowReduction\%. Token balancing is slightly slower in every two-GPU
+comparison in this repetition.
+
+The largest observed benefit therefore occurs on the high-variability workload
+at three GPUs. A single repetition does not establish whether small timing
+differences are repeatable.
+
+\input{generated/observations/observed-runtime}
+
+\subsection{Throughput and strong scaling}
+
+Every workload has higher completed-document throughput with more GPUs under
+both placement policies. Three-GPU speedup ranges from \MinimumSpeedup{} to
+\MaximumSpeedup{} relative to the same policy's one-GPU measurement.
+Table~\ref{tab:observed-scaling} retains those separate baselines.
+
+On the high-variability workload, three-GPU throughput is \HighRateA{}
+reports/s under equal-count placement and \HighRateB{} reports/s under token
+balancing. The source-token volume is fixed within each workload, so its
+source-token throughput changes in proportion to completed-document throughput.
+
+\input{generated/observations/observed-scaling}
+
+\subsection{Summary outputs}
+
+Within each workload, both placement policies produce identical summary text
+at every GPU count. Generated-token totals also match across these settings.
+Placement changes execution time without changing the outputs in this
+repetition.
+
+Table~\ref{tab:observed-quality} records the automatic quality scores alongside
+logical call counts. The workloads contain different reports, and their merge
+demand differs. Comparisons between workload profiles therefore do not isolate
+document-length variation alone. ROUGE-L measures overlap with references;
+factual support is not established by this metric.
+
+\input{generated/observations/observed-quality}
+
 \IfFileExists{generated/campaigns.tex}{\input{generated/campaigns}}{}

@@ -95,6 +95,7 @@ It is separate from the principal FP16 A/B study. Estimated-compute placement
 also requires compatible evidence from disjoint calibration data.
 
 \section{Study definitions and measurement}
+\label{sec:study}
 
 \subsection{Calibration and controls}
 
@@ -216,7 +217,12 @@ Generation intervals and dependency delays help explain gaps in execution;
 planning costs show the overhead of placement. Overlapping phases are not added
 into wall time, and generation gaps alone do not establish physical GPU idleness.
 
-Quality assessment uses document-macro ROUGE-L with blinded human review.
+Quality assessment uses document-macro ROUGE-L and automatic completeness
+checks. Offline evaluation adds ROUGE-1/2 from completed artifacts while retaining
+the same ROUGE-L definition. Matched per-document output hashes identify changes
+in generated text. Additional evaluation writes separate files and leaves
+benchmark evidence unchanged. These checks do not establish factual accuracy
+or coherence.
 Generated-token counts and EOS/cap-hit rates help explain changes in inference
 work. Output comparisons expose differences between policies. Faster execution
 alone does not establish equivalent summary quality.

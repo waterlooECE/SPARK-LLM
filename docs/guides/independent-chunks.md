@@ -54,9 +54,60 @@ submit through `scripts/submit_cluster.sh` as described in
 [Spark execution](spark-execution.md). Rebuild saved metrics and quality with
 `scripts/analyze_run.py`.
 
+## Matched comparison and offline reporting
+
+The [execution-policy specification](../../configs/experiments/execution-policy.example.toml)
+declares one document-owned/independent-chunk pair at fixed token-balanced
+placement. Its example uses three GPUs with 12 partitions and scalar inference.
+Set the base configuration and prepared manifest paths before freezing a new
+campaign through the [experiment runner](experiment-runner.md). Do not add this
+comparison to a retained campaign plan or replace its source.
+
+`kind = "execution_policy"` requires exactly one condition of each mode. All
+other configuration values must match, including model and generation settings.
+Both conditions use the same source manifest and whole-document assignments;
+those assignments determine merge placement in the independent path. A separate
+pair can test equal-count placement. Conditions in a pair belong to the same
+campaign stage and are matched by repetition.
+
+After collection, export a stopped local campaign copy to a new directory:
+
+```bash
+.venv/bin/python scripts/export_results.py \
+  --campaign /local/copied/execution-campaign \
+  --output results/execution-policy-analysis
+```
+
+`campaign-summary.json` contains `execution_policy_comparisons`.
+`tables/execution-policy-pairs.csv` retains each accepted pair, including output
+hash equality and ROUGE-L differences. Its nested cells preserve generated work
+and actual batch widths, with stage evidence and physical destinations. Standard
+comparison tables and figures report seconds saved and speedup, using
+document-owned execution as the baseline. Positive seconds saved means the
+independent path finishes sooner. Failed or missing partners never supply a
+contrast, and incomplete repetitions retain their states.
+
+Offline checks require matching merge graphs and logical call counts. They
+verify both physical stages and source-chunk destinations, with ordered
+regrouping into the saved merge partitions. The measured execution interval must
+cover the native stage span. Native-stage evidence includes executed shuffle
+ancestors, since regrouping writes can occur outside the inference tasks.
+Skipped or unrecorded parent stages remain explicit. Missing shuffle counters
+are unknown, rather than zero.
+
+The chunk-to-merge stage gap includes synchronization and collection, followed
+by dispatch. It is not an isolated transfer latency. Stage windows and task
+counters overlap; do not add them to complete-job time. The comparison includes
+the global barrier and different merge placement, so it does not isolate only
+the distribution unit. Use the [offline quality command](instrumentation.md#offline-summary-comparison)
+for automatic per-document ROUGE-1/2/L comparisons of these same accepted pairs.
+
+## Verification
+
 Tests cover exact source coverage and stable chunk layout, out-of-order summary
 restoration, missing/duplicate/mixed outputs, and cross-host readiness with
 arbitrarily offset producer clocks. Verify actual chunk destinations, one model
 load across both stages, complete summaries, memory and offline reproduction on
-available GPUs before running comparisons. Three-GPU study validation remains a
-separate requirement when that pool is restored.
+an idle authorized GPU pool before measured comparisons. CPU checks validate
+the comparison/reporting logic; they do not establish real GPU execution or a
+three-GPU performance result.

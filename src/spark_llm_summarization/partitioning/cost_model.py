@@ -46,6 +46,7 @@ def inference_controls(config):
 
 def validate_cost_model(model):
     payload = {key: value for key, value in model.items() if key != "model_sha256"}
+
     if (
         model.get("format_version") != 1
         or model.get("kind") != "scalar_chunk_merge_cost"
@@ -54,6 +55,7 @@ def validate_cost_model(model):
         raise ValueError("Cost model is changed or unsupported")
 
     coefficients = model["coefficients"]
+
     if set(coefficients) != {
         "chunk_seconds_per_call",
         "merge_seconds_per_call",
@@ -90,10 +92,12 @@ def source_work(documents, model, *, plans=None):
             fan_in=model["merge_fan_in"],
             max_summary_tokens=model["controls"]["generation"]["max_new_tokens"],
         )
+
         if plans is not None and plans[document.document_id] != plan:
             raise ValueError(
                 "Actual merge graph differs from the calibrated graph budget"
             )
+
         row = dict(
             document_id=document.document_id,
             source_tokens=document.token_count,
@@ -111,6 +115,7 @@ def validate_policy_evidence(config, manifest, *, require_screened_target=False)
     model, screen = evidence["model"], evidence["screen"]
     validate_cost_model(model)
     validate_workload_manifest(manifest)
+
     if inference_controls(config) != model["controls"]:
         raise ValueError("Policy C inference controls differ from the fitted model")
 
@@ -122,6 +127,7 @@ def validate_policy_evidence(config, manifest, *, require_screened_target=False)
         raise ValueError("Cost screen does not describe this frozen model")
 
     errors = screen["prediction_errors"]
+
     if (
         not screen["held_out_mae_improves"]
         or not errors["compute"]["mean_absolute_seconds"]
@@ -134,6 +140,7 @@ def validate_policy_evidence(config, manifest, *, require_screened_target=False)
         for target in screen["targets"]
         if not target["same_groups_as_token_balanced"]
     ]
+
     if not changed:
         raise ValueError("Cost screen did not change token-balanced partition groups")
 
@@ -144,7 +151,9 @@ def validate_policy_evidence(config, manifest, *, require_screened_target=False)
             raise ValueError(
                 "Benchmark policy C must use a screened target and partition count"
             )
+
     tokenizer = manifest["metadata"]["tokenizer"]
+
     if manifest["metadata"]["dataset"] != model["controls"]["dataset"] or (
         tokenizer["name"],
         tokenizer["revision"],
@@ -152,6 +161,7 @@ def validate_policy_evidence(config, manifest, *, require_screened_target=False)
         raise ValueError("Policy C manifest dataset/tokenizer differs from calibration")
 
     calibration = model["training_examples"] + screen["residuals"]
+
     if {row["document_id"] for row in manifest["documents"]} & {
         row["document_id"] for row in calibration
     } or {row["text_sha256"] for row in manifest["documents"]} & {
@@ -165,6 +175,7 @@ def validate_policy_evidence(config, manifest, *, require_screened_target=False)
 
     for relative in GENERATION_SOURCES:
         expected = model["software"].get("src/spark_llm_summarization/" + relative)
+
         if (
             expected is None
             or digest(resources.joinpath(relative).read_bytes()) != expected
@@ -176,16 +187,22 @@ def validate_policy_evidence(config, manifest, *, require_screened_target=False)
 
 def validate_cost_hardware(model, pool):
     expected = model["hardware"]
+
     if not pool.get("allocation"):
         raise ValueError("Missing policy C hardware evidence")
+
     for worker in pool["allocation"]:
         if worker["environment"].get("errors"):
             raise ValueError("Policy C allocation retained environment errors")
+
         fields = [
             field.strip() for field in worker["environment"]["nvidia_smi"].split(",")
         ]
+
         if len(fields) != 4:
             raise ValueError("Missing policy C hardware evidence")
+
         actual = dict(gpu=fields[0], driver=fields[2], memory_mib=fields[3])
+
         if actual != expected:
             raise ValueError("Policy C hardware differs from the fitted calibration")

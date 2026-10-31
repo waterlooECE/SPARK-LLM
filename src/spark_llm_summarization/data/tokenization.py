@@ -38,12 +38,14 @@ class QwenTokenizer:
                 local_files_only=self.local_files_only,
                 use_fast=True,
             )
+
         return self._tokenizer
 
     def tokenize_text(self, text: str) -> tuple[int, ...]:
         """Return all tokens without cutting the input."""
         if not isinstance(text, str):
             raise TypeError("Source text must be a string")
+
         return tuple(
             self.backend.encode(
                 text, add_special_tokens=False, truncation=False, verbose=False
@@ -55,6 +57,7 @@ class QwenTokenizer:
 
     def tokenize_document(self, document: Document) -> TokenizedDocument:
         token_ids = self.tokenize_text(document.text)
+
         return TokenizedDocument(
             document_id=document.document_id,
             token_ids=token_ids,

@@ -14,6 +14,7 @@ class InferenceConfigurationTests(unittest.TestCase):
     def test_default_configuration_matches_public_defaults(self):
         root = Path(__file__).resolve().parents[2]
         config = tomllib.loads((root / "configs/default.toml").read_text())
+
         self.assertEqual(config["prompts"]["chunk"], DEFAULT_CHUNK_PROMPT)
         self.assertEqual(config["prompts"]["merge"], DEFAULT_MERGE_PROMPT)
         self.assertEqual(
@@ -27,6 +28,7 @@ class InferenceConfigurationTests(unittest.TestCase):
             merge_prompt="Merge instruction",
             on_measurement=measurements.append,
         )
+
         self.assertEqual(summarizer.chunk_prompt, "Chunk instruction")
         self.assertEqual(summarizer.merge_prompt, "Merge instruction")
         self.assertEqual(summarizer.on_measurement, measurements.append)

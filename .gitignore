@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 venv/
 *.egg-info/
+.ruff_cache/
 build/
 dist/
 
@@ -15,8 +16,9 @@ dist/
 .chart-data-*/
 /configs/local*.toml
 /configs/local*.json
+/configs/experiments/*.local.toml
 
-# Data (course policy: do not upload large datasets/outputs; keep them out of git too)
+# Local dataset caches and prepared inputs
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
@@ -27,7 +29,6 @@ data/processed/*
 
 # PDF working copies / generated exports
 *.pdf
-!/docs/proposal/proposal.pdf
 *.pdf.tmp
 *.pdf.part
 

@@ -20,6 +20,7 @@ def assign_equal_count(
     Record token counts in the result, but do not use them for assignment.
     """
     validate_documents(documents, partition_count)
+
     if type(seed) is not int:
         raise ValueError("Seed must be an integer")
 

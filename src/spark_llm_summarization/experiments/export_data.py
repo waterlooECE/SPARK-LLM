@@ -44,6 +44,7 @@ def _run_ids(row):
     identifiers.extend(
         row[key]["run_id"] for key in ("baseline", "candidate") if key in row
     )
+
     return sorted(set(identifiers))
 
 
@@ -135,6 +136,7 @@ def comparison_points(report, plan):
                 group["repetitions"],
                 group["condition_ids"],
             )
+
             if kind == "partition_count":
                 for policy in ("equal_count", "token_balanced"):
                     rows = [
@@ -193,6 +195,18 @@ def comparison_points(report, plan):
                 declared[group["id"]],
             )
 
+    for group in report.get("execution_policy_comparisons", []):
+        for metric in ("seconds_saved", "speedup"):
+            add(
+                "execution_policy",
+                group["id"],
+                "independent chunks versus document-owned",
+                group["gpu_workers"],
+                metric,
+                group["repetitions"],
+                group["condition_ids"],
+            )
+
     for group in report.get("chunk_size_batching", []):
         for point in group["batching_by_chunk_size"]:
             for metric in ("seconds_saved", "speedup"):
@@ -205,6 +219,7 @@ def comparison_points(report, plan):
                     point["repetitions"],
                     group["condition_ids"],
                 )
+
         for point in group["chunk_size_effects"]:
             series = f"width {point['chunk_width']}; reference {point['reference_chunk_source_tokens']} tokens"
             for metric in ("seconds_saved", "speedup"):
@@ -220,6 +235,7 @@ def comparison_points(report, plan):
 
     for group in report.get("quantization_batching", []):
         for point in group["weight_format_effects"]:
+
             for metric in ("seconds_saved", "speedup"):
                 add(
                     "quantization",
@@ -230,6 +246,7 @@ def comparison_points(report, plan):
                     point["repetitions"],
                     group["condition_ids"],
                 )
+
         for point in group["batching_by_weight_format"]:
             for metric in ("seconds_saved", "speedup"):
                 add(
@@ -258,6 +275,7 @@ def _phase_rows(value, *, run_id, prefix=""):
     rows = []
     for key, item in sorted(value.items()):
         name = f"{prefix}.{key}" if prefix else key
+
         if isinstance(item, dict):
             rows.extend(_phase_rows(item, run_id=run_id, prefix=name))
         elif (key == "seconds" or key.endswith("_seconds")) and type(item) in (
@@ -265,6 +283,7 @@ def _phase_rows(value, *, run_id, prefix=""):
             int,
         ):
             rows.append(dict(run_id=run_id, phase=name, seconds=item))
+
     return rows
 
 
@@ -298,6 +317,7 @@ def collect_export_data(campaign):
             max_inflight_documents=config["batching"]["max_inflight_documents"],
             source_length_cv=manifest["statistics"]["length_cv"],
         )
+
         if (
             condition["profile"] in {"low", "moderate", "high"}
             and "target_cvs" in manifest["selection"]
@@ -314,6 +334,7 @@ def collect_export_data(campaign):
             controls[identifier]["source_token_tolerance"] = manifest["selection"][
                 "pairwise_token_tolerance"
             ]
+
         conditions.append(
             dict(
                 **controls[identifier],
@@ -324,6 +345,7 @@ def collect_export_data(campaign):
                 statistics=entry["statistics"],
             )
         )
+
         if "stage" in condition:
             controls[identifier]["campaign_stage"] = condition["stage"]
             conditions[-1]["campaign_stage"] = condition["stage"]
@@ -341,9 +363,11 @@ def collect_export_data(campaign):
             error=row.get("error"),
             **controls[row["condition_id"]],
         )
+
         if row["state"] != "success":
             runs.append(base)
             continue
+
         metrics = read_json(campaign / row["result"] / "metrics.json")
         run = dict(
             **base,
@@ -360,6 +384,7 @@ def collect_export_data(campaign):
             "eos_inactive_slots",
         ):
             run.setdefault("work_" + key, 0)
+
         runs.append(run)
         stages.extend(
             dict(run_id=row["run_id"], stage=stage, **values)
@@ -374,6 +399,7 @@ def collect_export_data(campaign):
                     **values,
                 )
             )
+
         phases.extend(_phase_rows(metrics["driver_phases"], run_id=row["run_id"]))
         evidence = chunk_batch_evidence(
             dict(
@@ -392,6 +418,7 @@ def collect_export_data(campaign):
                     physical_chunk_batches=count,
                 )
             )
+
         chain = metrics["observed_completion_chain"]
         for call in chain["latest_predecessor_chain"]:
             dependencies.append(
@@ -401,6 +428,7 @@ def collect_export_data(campaign):
                     **{key: call[key] for key in DELAYS},
                 )
             )
+
         tasks = [
             dict(
                 host=task["task"]["host"],

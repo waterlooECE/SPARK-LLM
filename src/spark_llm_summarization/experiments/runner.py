@@ -44,8 +44,10 @@ def now():
 def comparison_key(config, manifest_sha, *, scaling=False):
     controls = deepcopy(config)
     del controls["execution"]["gpu_workers" if scaling else "partition_policy"]
+
     if not scaling:
         controls.pop("compute_cost", None)
+
     return fingerprint(dict(config=controls, manifest_sha256=manifest_sha))[:20]
 
 
@@ -57,6 +59,7 @@ def paired_order(conditions, *, repetitions, seed, stage_order=None):
         for condition in conditions:
             if condition.get("stage") == stage:
                 groups.setdefault(condition["pair_key"], []).append(condition["id"])
+
         for repetition in range(1, repetitions + 1):
             blocks = sorted(groups)
             rng.shuffle(blocks)
@@ -71,8 +74,10 @@ def paired_order(conditions, *, repetitions, seed, stage_order=None):
                         pair_key=block,
                         order_index=len(order),
                     )
+
                     if stage is not None:
                         row["stage"] = stage
+
                     order.append(row)
 
     return order
@@ -84,6 +89,7 @@ def _manifest_identity(manifest, config):
         key: config["dataset"][key] for key in ("name", "config", "split", "revision")
     }
     tokenizer = manifest["metadata"]["tokenizer"]
+
     if manifest["metadata"]["dataset"] != expected or (
         tokenizer["name"],
         tokenizer["revision"],
@@ -118,11 +124,13 @@ def freeze_campaign(spec_path, output):
         "compute_cost_screen",
         "stage_order",
     }
+
     if set(spec) - allowed or spec.get("format_version") != 1:
         raise ValueError("Unknown campaign controls or unsupported format")
 
     purpose = spec.get("purpose")
     repetitions, seed = spec.get("repetitions"), spec.get("run_order_seed")
+
     if purpose not in {"development_correctness", "calibration", "benchmark"}:
         raise ValueError(
             "Choose development_correctness, calibration or benchmark purpose"
@@ -138,6 +146,7 @@ def freeze_campaign(spec_path, output):
         )
 
     stage_order = spec.get("stage_order")
+
     if stage_order is not None:
         if (
             not isinstance(stage_order, list)
@@ -150,7 +159,9 @@ def freeze_campaign(spec_path, output):
             or len(stage_order) != len(set(stage_order))
         ):
             raise ValueError("stage_order must contain distinct lowercase stage labels")
+
     rules = spec.get("exclusion_rules", {})
+
     if not isinstance(rules, dict) or any(
         not re.fullmatch(r"[a-z][a-z0-9_-]*", key)
         or not isinstance(value, str)
@@ -171,30 +182,38 @@ def freeze_campaign(spec_path, output):
         sha = digest(data)
         name = f"inputs/{category}/{sha}.json"
         payloads[name] = data
+
         return name, sha
 
     evidence = None
+
     if "compute_cost_model" in spec or "compute_cost_screen" in spec:
         if not all(
             key in spec for key in ("compute_cost_model", "compute_cost_screen")
         ):
             raise ValueError("Specify both compute_cost_model and compute_cost_screen")
+
         evidence = {}
         for kind in ("model", "screen"):
             data = (spec_path.parent / spec["compute_cost_" + kind]).read_bytes()
             retain("compute-cost", data)
             evidence[kind] = json.loads(data)
+
     calibration = None
+
     if spec.get("calibration_manifest"):
         data = (spec_path.parent / spec["calibration_manifest"]).read_bytes()
         manifest = json.loads(data)
         _manifest_identity(manifest, base)
+
         if manifest["profile"] != "calibration":
             raise ValueError("Calibration input must have calibration profile")
+
         calibration = dict(zip(("path", "sha256"), retain("workloads", data)))
         calibration["text_hashes"] = {
             row["text_sha256"] for row in manifest["documents"]
         }
+
     conditions, identities, names = [], set(), set()
 
     for row in spec.get("conditions", []):
@@ -211,28 +230,38 @@ def freeze_campaign(spec_path, output):
             "weight_format",
         }:
             raise ValueError("Unknown condition controls")
+
         identifier = row.get("id", "")
+
         if (
             not isinstance(identifier, str)
             or not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", identifier)
             or identifier in names
         ):
             raise ValueError("Condition IDs must be unique, short lowercase labels")
+
         names.add(identifier)
+
         if stage_order is not None and row.get("stage") not in stage_order:
             raise ValueError("Every condition must name a declared stage")
+
         if stage_order is None and "stage" in row:
             raise ValueError("Condition stages require stage_order")
+
         config = deepcopy(base)
         for key in ("gpu_workers", "partitions", "partition_policy", "scheduling_mode"):
             if key in row:
                 config["execution"][key] = row[key]
+
         if "chunk_width" in row:
             config["batching"]["chunk_width"] = row["chunk_width"]
+
         if "chunk_source_tokens" in row:
             config["chunking"]["max_source_tokens"] = row["chunk_source_tokens"]
+
         if "weight_format" in row:
             config["model"]["weight_format"] = row["weight_format"]
+
         if (
             config["execution"]["partition_policy"] == "estimated_compute"
             and evidence is not None
@@ -240,26 +269,34 @@ def freeze_campaign(spec_path, output):
             config["compute_cost"] = deepcopy(evidence)
         elif config["execution"]["partition_policy"] != "estimated_compute":
             config.pop("compute_cost", None)
+
         validate_config(config)
+
         if config["batching"]["formation_wait_ms"] != 0:
             raise ValueError("Adaptive batch-formation waits are not implemented")
+
         data = (spec_path.parent / row["manifest"]).read_bytes()
         manifest = json.loads(data)
         _manifest_identity(manifest, config)
+
         if purpose == "calibration" and manifest["profile"] != "calibration":
             raise ValueError("Calibration runs must use calibration documents")
+
         if purpose == "benchmark":
             if manifest["profile"] == "calibration" or calibration["text_hashes"] & {
                 d["text_sha256"] for d in manifest["documents"]
             }:
                 raise ValueError("Calibration/evaluation source content overlaps")
+
         manifest_path, manifest_sha = retain("workloads", data)
         config_path, config_sha = retain("configs", json_bytes(config))
         identity = fingerprint(dict(config=config_sha, manifest=manifest_sha))
+
         if identity in identities:
             raise ValueError(
                 "Duplicate scientific condition; use repetitions instead of duplicate labels"
             )
+
         identities.add(identity)
         lengths = [
             SimpleNamespace(
@@ -290,6 +327,7 @@ def freeze_campaign(spec_path, output):
                 policy=config["execution"]["partition_policy"],
             )
         )
+
         if stage_order is not None:
             conditions[-1]["stage"] = row["stage"]
 
@@ -299,13 +337,16 @@ def freeze_campaign(spec_path, output):
     if stage_order is not None:
         if {condition["stage"] for condition in conditions} != set(stage_order):
             raise ValueError("Every declared stage needs at least one condition")
+
         stages_by_pair = {}
         for condition in conditions:
             stages_by_pair.setdefault(condition["pair_key"], set()).add(
                 condition["stage"]
             )
+
         if any(len(stages) != 1 for stages in stages_by_pair.values()):
             raise ValueError("Matched policy blocks cannot be split across stages")
+
     if evidence is not None and not any(
         c["policy"] == "estimated_compute" for c in conditions
     ):
@@ -331,8 +372,10 @@ def freeze_campaign(spec_path, output):
     dirty = subprocess.run(
         ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True
     )
+
     if calibration:
         del calibration["text_hashes"]
+
     plan = dict(
         format_version=1,
         created_utc=now(),
@@ -350,8 +393,10 @@ def freeze_campaign(spec_path, output):
             conditions, repetitions=repetitions, seed=seed, stage_order=stage_order
         ),
     )
+
     if stage_order is not None:
         plan["stage_order"] = stage_order
+
     plan["campaign_id"] = fingerprint(
         {key: value for key, value in plan.items() if key != "created_utc"}
     )[:20]
@@ -372,15 +417,18 @@ def freeze_campaign(spec_path, output):
 
 def load_campaign(directory):
     directory = Path(directory).resolve()
+
     if (
         digest((directory / "plan.json").read_bytes())
         != (directory / "plan.sha256").read_text().strip()
     ):
         raise ValueError("Frozen campaign plan changed")
+
     plan = read_json(directory / "plan.json")
     for name, sha in plan["files"].items():
         if digest((directory / name).read_bytes()) != sha:
             raise ValueError(f"Frozen source/input changed: {name}")
+
     return plan
 
 
@@ -391,6 +439,7 @@ def campaign_lock(directory):
             fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError("Another runner is using this campaign") from None
+
         try:
             yield
         finally:
@@ -403,11 +452,15 @@ def attempts_for(directory, run_id):
 
 def attempt_state(directory):
     directory = Path(directory)
+
     if (directory / "exclusion.json").exists():
         return "excluded"
+
     if not (directory / "status.json").exists():
         return "unfinished"
+
     status = read_json(directory / "status.json")
+
     return (
         "interrupted"
         if status.get("interrupted")
@@ -418,6 +471,7 @@ def attempt_state(directory):
 def run_command(directory, plan, run, attempt, *, python=None):
     directory, attempt = Path(directory).resolve(), Path(attempt).resolve()
     condition = next(c for c in plan["conditions"] if c["id"] == run["condition_id"])
+
     return [
         str(Path(python or sys.executable).absolute()),
         str(directory / "source/scripts/submit_cluster.py"),
@@ -455,6 +509,7 @@ def execute_process(command, *, cwd, env, log):
             except subprocess.TimeoutExpired:
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
+
         raise
 
 
@@ -469,6 +524,7 @@ def validate_attempt(directory, plan, condition, attempt):
         read_json(result / name)
         for name in ("accepted.json", "metrics.json", "quality.json")
     )
+
     if (
         not accepted["success"]
         or not read_json(result / "analysis-complete.json")["success"]
@@ -504,6 +560,7 @@ def validate_attempt(directory, plan, condition, attempt):
             directory / condition["manifest"]
         ):
             raise ValueError("Run changed the frozen source manifest")
+
     if (
         metrics["document_count"],
         metrics["source_tokens"],
@@ -527,6 +584,7 @@ def validate_attempt(directory, plan, condition, attempt):
         )
 
     documents, summaries = saved_quality_inputs(result)
+
     if quality != score_summaries(documents, summaries):
         raise ValueError(
             "Saved quality measurements differ from accepted summaries; regenerate analysis"
@@ -542,6 +600,7 @@ def validate_attempt(directory, plan, condition, attempt):
         for name, sha in read_json(result / "source-hashes.json").items()
         if name.startswith("src/")
     }
+
     if actual_source != expected_source:
         raise ValueError("The run did not use the frozen package source")
 
@@ -560,10 +619,12 @@ def _require_completed_stages(directory, plan, stage, conditions):
     for run in plan["order"]:
         if run["stage"] not in earlier:
             continue
+
         previous = attempts_for(directory, run["run_id"])
         try:
             if not previous or attempt_state(previous[-1]) != "success":
                 raise ValueError("no successful latest attempt")
+
             validate_attempt(
                 directory, plan, conditions[run["condition_id"]], previous[-1]
             )
@@ -589,12 +650,15 @@ def run_campaign(
     directory = Path(directory).resolve()
     plan = load_campaign(directory)
     allowed_stages = None
+
     if through_stage is not None:
         if through_stage not in plan.get("stage_order", []):
             raise ValueError("--through-stage must name a stage in the frozen campaign")
+
         allowed_stages = set(
             plan["stage_order"][: plan["stage_order"].index(through_stage) + 1]
         )
+
     conditions = {condition["id"]: condition for condition in plan["conditions"]}
     executor = executor or execute_process
     launched = 0
@@ -604,16 +668,21 @@ def run_campaign(
         for run in plan["order"]:
             if allowed_stages is not None and run["stage"] not in allowed_stages:
                 break
+
             if max_runs is not None and launched >= max_runs:
                 break
+
             if plan.get("stage_order") and run["stage"] != current_stage:
                 _require_completed_stages(directory, plan, run["stage"], conditions)
                 current_stage = run["stage"]
+
             condition = conditions[run["condition_id"]]
             previous = attempts_for(directory, run["run_id"])
+
             if previous:
                 if not retry_incomplete:
                     continue
+
                 if attempt_state(previous[-1]) == "success":
                     try:
                         validate_attempt(directory, plan, condition, previous[-1])
@@ -653,10 +722,12 @@ def run_campaign(
                     status["exit_code"] = executor(
                         command, cwd=directory / "source", env=env, log=log
                     )
+
                 if status["exit_code"] != 0:
                     raise RuntimeError(
                         f"Pipeline exited with code {status['exit_code']}"
                     )
+
                 validate_attempt(directory, plan, condition, attempt)
                 status["success"] = True
             except (KeyboardInterrupt, SystemExit) as exc:
@@ -671,12 +742,15 @@ def run_campaign(
                     launcher_elapsed_seconds=time.monotonic() - started,
                 )
                 write_new(attempt / "status.json", status)
+
             print(
                 f"{'OK' if status['success'] else 'FAILED'} {run['run_id']}", flush=True
             )
             launched += 1
+
             if interrupted:
                 raise KeyboardInterrupt
+
             if not status["success"]:
 
                 break
@@ -687,6 +761,7 @@ def run_campaign(
 def exclude_attempt(directory, run_id, number, *, rule, reason):
     directory = Path(directory).resolve()
     plan = load_campaign(directory)
+
     if rule not in plan["exclusion_rules"] or not reason.strip():
         raise ValueError("Exclusion needs a predeclared rule and a concrete reason")
 
@@ -699,10 +774,12 @@ def exclude_attempt(directory, run_id, number, *, rule, reason):
 
     with campaign_lock(directory):
         attempt = directory / "attempts" / run_id / f"attempt-{number:04d}"
+
         if attempt_state(attempt) != "success":
             raise ValueError(
                 "Only a completed successful attempt can be excluded; failures are already retained"
             )
+
         write_new(
             attempt / "exclusion.json",
             dict(rule=rule, reason=reason, excluded_utc=now()),

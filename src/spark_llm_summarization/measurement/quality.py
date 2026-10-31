@@ -9,9 +9,12 @@ import random
 
 def select_review_documents(document_ids, *, count, seed):
     identifiers = sorted(document_ids)
+
     if len(set(identifiers)) != len(identifiers):
         raise ValueError("Duplicate review document IDs")
+
     random.Random(seed).shuffle(identifiers)
+
     return identifiers[:count]
 
 
@@ -22,6 +25,7 @@ def score_summaries(documents, summaries):
         raise ValueError("ROUGE implementation differs from the pinned metric")
 
     by_id = {row["document_id"]: row["summary"] for row in summaries}
+
     if len(by_id) != len(summaries) or set(by_id) != {
         d["document_id"] for d in documents
     }:
@@ -32,8 +36,10 @@ def score_summaries(documents, summaries):
 
     for document in documents:
         text, reference = by_id[document["document_id"]], document["reference_summary"]
+
         if not text.strip() or not reference.strip():
             raise ValueError("Empty generated summary or reference")
+
         scores = scorer.score(reference, text)["rougeL"]
         rows.append(
             dict(
@@ -64,10 +70,19 @@ def score_summaries(documents, summaries):
 
 
 def saved_quality_inputs(output):
+    """Return saved documents and summaries after verifying provenance hashes.
+
+    Reject changed source/reference content or summaries that differ from the
+    accepted outputs before any quality scoring uses them.
+    """
     output = Path(output)
-    read = lambda name: json.loads((output / name).read_text())
+
+    def read(name):
+        return json.loads((output / name).read_text())
+
     documents, summaries = read("corpus.json"), read("summaries.json")
     expected = {d["document_id"]: d for d in read("input-manifest.json")["documents"]}
+
     if len(documents) != len(expected) or {d["document_id"] for d in documents} != set(
         expected
     ):
@@ -87,6 +102,7 @@ def saved_quality_inputs(output):
                 )
 
     accepted_hashes = read("accepted.json")["summaries"]
+
     if {
         d["document_id"]: hashlib.sha256(d["summary"].encode()).hexdigest()
         for d in summaries
@@ -103,6 +119,7 @@ def evaluate_run(output):
     (output / "quality.json").write_text(
         json.dumps(result, indent=2, allow_nan=False) + "\n"
     )
+
     return result
 
 
@@ -115,12 +132,18 @@ def export_review(runs, destination, *, seed=42):
 
     for run in runs:
         run = Path(run)
-        read = lambda name: json.loads((run / name).read_text())
+
+        def read(name):
+            return json.loads((run / name).read_text())
+
         if not read("accepted.json")["success"]:
             raise ValueError("Only complete runs can be exported for review")
+
         run_id = read("raw/session.json")["run_id"]
+
         if run_id in seen:
             raise ValueError("Duplicate review run")
+
         seen.add(run_id)
         documents = {d["document_id"]: d for d in read("corpus.json")}
         summaries = {d["document_id"]: d["summary"] for d in read("summaries.json")}

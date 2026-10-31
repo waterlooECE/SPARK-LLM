@@ -4,7 +4,6 @@ import argparse
 from dataclasses import asdict
 import hashlib
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -35,11 +34,14 @@ def main():
     )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+
     if args.output.exists():
         parser.error("Output must be a new file")
+
     processes = subprocess.check_output(
         ["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"], text=True
     ).strip()
+
     if processes:
         raise RuntimeError(
             "GPU is already occupied; do not run alongside another GPU job"
@@ -47,6 +49,7 @@ def main():
 
     config = load_config(args.config)
     manifest = json.loads(args.manifest.read_text())
+
     if manifest["profile"] != "calibration":
         raise ValueError(
             "This correctness/capacity diagnostic uses calibration documents only"
@@ -63,10 +66,12 @@ def main():
 
     try:
         dataset = config["dataset"]
+
         if manifest["metadata"]["dataset"] != {
             k: dataset[k] for k in ("name", "config", "split", "revision")
         }:
             raise ValueError("Manifest and configured dataset differ")
+
         backend = summarizer.formatter.tokenizer
 
         class TokenCounter:
@@ -91,6 +96,7 @@ def main():
             r["document_id"]: r["source_token_count"] for r in manifest["documents"]
         }
         documents.sort(key=lambda d: (lengths[d.document_id], d.document_id))
+
         if len(documents) < 2:
             raise ValueError(
                 "The persistence check needs at least two calibration reports"
@@ -110,12 +116,16 @@ def main():
                 if suffix
                 else request[len(prefix) :]
             )
+
         if tuple(recovered) != unicode_ids:
             raise AssertionError("Prompt construction changed source token IDs")
+
         report["unicode_source_token_coverage"] = True
         report["request_budget"] = summarizer.formatter.description()
+
         if summarizer.model_load_count != 0:
             raise AssertionError("CPU planning unexpectedly loaded a model")
+
         execution = None
         for index, document in enumerate(documents[:2]):
             tokens = tuple(
@@ -130,6 +140,7 @@ def main():
             chunks = chunk_document(
                 tokenized, max_source_tokens=config["chunking"]["max_source_tokens"]
             )
+
             if tuple(t for c in chunks for t in c.token_ids) != tokens:
                 raise AssertionError("Source chunk coverage failed")
 
@@ -147,13 +158,16 @@ def main():
                 max_source_tokens=config["chunking"]["max_source_tokens"],
                 plan=plan,
             )
+
             if len(measurements) - before != len(chunks) + len(plan.nodes):
                 raise AssertionError("Required LLM calls were skipped or duplicated")
+
             if (
                 not execution.summary.summary.strip()
                 or execution.summary.document_id != document.document_id
             ):
                 raise AssertionError("Missing or misidentified final summary")
+
             if index == 1 and not any(
                 p.startswith("merge:")
                 for node in plan.nodes
@@ -162,6 +176,7 @@ def main():
                 raise AssertionError(
                     "Calibration document did not exercise recursive merging"
                 )
+
             report["documents"].append(
                 {
                     "document_id": document.document_id,
@@ -173,11 +188,13 @@ def main():
                     "model_identity": summarizer.identity(),
                 }
             )
+
             if (
                 get_worker_summarizer(config, on_measurement=measurements.append)
                 is not summarizer
             ):
                 raise AssertionError("Process factory created another summarizer")
+
         if summarizer.model_load_count != 1:
             raise AssertionError(
                 "Model was reloaded between chunks, documents or merge work"
@@ -197,10 +214,12 @@ else:
         ownership = subprocess.run(
             [sys.executable, "-c", child], capture_output=True, text=True, timeout=60
         )
+
         if ownership.returncode or "MODEL_OWNER_REJECTION_OK" not in ownership.stdout:
             raise AssertionError(
                 f"Model ownership check failed: {ownership.stdout} {ownership.stderr}"
             )
+
         report["competing_process_rejected"] = True
 
         seed = execution.chunk_summaries[0].token_ids
@@ -210,10 +229,12 @@ else:
             capacity_ids, stage="merge", force_output_limit=True
         )
         capacity = measurements[-1]
+
         if capacity.generated_tokens != config["generation"]["max_new_tokens"]:
             raise AssertionError(
                 "Capacity check did not exercise the full output budget"
             )
+
         import torch
 
         report["capacity"] = {
@@ -225,8 +246,10 @@ else:
             "peak_reserved_bytes": torch.cuda.max_memory_reserved(),
         }
         report["model_dtype"] = str(summarizer._model.dtype)
+
         if summarizer._model.dtype != torch.float16:
             raise AssertionError("Model did not use FP16")
+
         report["model_identity"] = summarizer.identity()
         report["measurements"] = [asdict(m) for m in measurements]
         report["manifest_sha256"] = hashlib.sha256(

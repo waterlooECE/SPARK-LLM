@@ -7,7 +7,8 @@ batch/admission limits, cache rules and startup treatment. Copy this complete
 configuration to change run controls; missing required values fail validation.
 `K=12`, batch width one and two admitted documents are initial settings to
 calibrate before measurements. The merge token budget is an input cap, not proof
-of a safe recursive merge graph; that graph belongs to the document-workflow block.
+of a safe recursive merge graph. The [document workflow](document-workflow.md)
+constructs and validates the graph against the configured request budgets.
 
 The launcher, worker initialization and summarization pipeline validate these
 settings. A smoke run alone does not establish persistent model reuse across
@@ -31,9 +32,9 @@ system default may be newer. No system Python or Java changes are necessary.
 From the repository root, install the lightweight driver/development environment:
 
 ```bash
-uv sync --frozen --extra data --extra evaluation
+make setup
 .venv/bin/python -m spark_llm_summarization.execution.environment --profile config
-.venv/bin/python -m unittest discover -s tests/unit -v
+make test
 ./scripts/submit_cluster.sh --dry-run
 ```
 
@@ -66,7 +67,7 @@ Fetch model assets separately on each host, before any timed run:
 
 An empty `cache.model_dir` uses Hugging Face's normal cache location; an explicit
 directory is interpreted as its Hub cache. Model checks use only local assets
-at the pinned revision. Dataset acquisition is part of the data-preparation block.
+at the pinned revision. See [data preparation](data-preparation.md) for corpus setup.
 
 ## Validate hosts and the existing cluster
 

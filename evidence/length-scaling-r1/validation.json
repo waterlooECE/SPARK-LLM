@@ -1,0 +1,144 @@
+{
+  "accepted_and_revalidated": 18,
+  "accepted_document_executions": 864,
+  "accepted_source_token_executions": 8788608,
+  "active_attempts_excluded": true,
+  "analysis_source": "evidence/principal/source/src/spark_llm_summarization/experiments/analysis.py",
+  "bundle_records": [
+    {
+      "archive": "bundles/principal-001-r001-moderate-b-p3-b1-attempt.tar.gz",
+      "file_count": 88,
+      "run_id": "r001-moderate-b-p3-b1",
+      "sha256": "5ab0438fc5f4438c49faa05a8f68a8d815afcc35f307f9665562ff643f959b1c"
+    },
+    {
+      "archive": "bundles/principal-002-r001-moderate-a-p3-b1-attempt.tar.gz",
+      "file_count": 88,
+      "run_id": "r001-moderate-a-p3-b1",
+      "sha256": "13c8335001ae055768211e51837bd658ef045b04867dd19e85295a432d582d3c"
+    },
+    {
+      "archive": "bundles/principal-003-r001-moderate-a-p2-b1-attempt.tar.gz",
+      "file_count": 84,
+      "run_id": "r001-moderate-a-p2-b1",
+      "sha256": "b5ba2a8a5e8817602e37300582746b8bb7b19a9d074222d0d110bea991a9f88b"
+    },
+    {
+      "archive": "bundles/principal-004-r001-moderate-b-p2-b1-attempt.tar.gz",
+      "file_count": 84,
+      "run_id": "r001-moderate-b-p2-b1",
+      "sha256": "7c07e3cb9e517ba0148a5823ec89c1a9e8f260a21b7864d788c2e1a5f0813ac4"
+    },
+    {
+      "archive": "bundles/principal-005-r001-low-b-p2-b1-attempt.tar.gz",
+      "file_count": 84,
+      "run_id": "r001-low-b-p2-b1",
+      "sha256": "dbe0fa8c6f07d104b88fd9c7804f08561e722fa5dc3af413e3bc56c567349a85"
+    },
+    {
+      "archive": "bundles/principal-006-r001-low-a-p2-b1-attempt.tar.gz",
+      "file_count": 84,
+      "run_id": "r001-low-a-p2-b1",
+      "sha256": "11c703d4ab5c3fcaa096d6a0c8cffa36b4096a58d7dec9d295827f48563a8d94"
+    },
+    {
+      "archive": "bundles/principal-007-r001-moderate-b-p1-b1-attempt.tar.gz",
+      "file_count": 80,
+      "run_id": "r001-moderate-b-p1-b1",
+      "sha256": "98d1740e09c8f6fac774d2eb177f076faa21c2c1f4005e151ecced1bcfab815a"
+    },
+    {
+      "archive": "bundles/principal-008-r001-moderate-a-p1-b1-attempt.tar.gz",
+      "file_count": 80,
+      "run_id": "r001-moderate-a-p1-b1",
+      "sha256": "1e06ec3adabe0f278fd1d68715a92ca188be1c1469d353854716372d6b28acc6"
+    },
+    {
+      "archive": "bundles/principal-009-r001-low-b-p3-b1-attempt.tar.gz",
+      "file_count": 88,
+      "run_id": "r001-low-b-p3-b1",
+      "sha256": "fcd3aed20ec0cc33fc9ed999a88143e4521f610cff3fd3433abc4fb60e7aad44"
+    },
+    {
+      "archive": "bundles/principal-010-r001-low-a-p3-b1-attempt.tar.gz",
+      "file_count": 88,
+      "run_id": "r001-low-a-p3-b1",
+      "sha256": "e8819fd62192728ae56c6a0bdc82bfd93bc8ccc8d771f65c5156345d90266063"
+    },
+    {
+      "archive": "bundles/principal-011-r001-high-b-p3-b1-attempt.tar.gz",
+      "file_count": 88,
+      "run_id": "r001-high-b-p3-b1",
+      "sha256": "4f1deaa8005f4a00669a84f4ae3b9083154dd659c6a78967c10324533ead7dc0"
+    },
+    {
+      "archive": "bundles/principal-012-r001-high-a-p3-b1-attempt.tar.gz",
+      "file_count": 88,
+      "run_id": "r001-high-a-p3-b1",
+      "sha256": "2add698ade5aed5671cf28f1a4038c9449c7d548b960434ea9b59c916948efc5"
+    },
+    {
+      "archive": "bundles/principal-013-r001-high-b-p1-b1-attempt.tar.gz",
+      "file_count": 80,
+      "run_id": "r001-high-b-p1-b1",
+      "sha256": "1ea2e799c384712880fb5a8825ebfa1869457e7d4f518cd516cff0eb947b3caa"
+    },
+    {
+      "archive": "bundles/principal-014-r001-high-a-p1-b1-attempt.tar.gz",
+      "file_count": 80,
+      "run_id": "r001-high-a-p1-b1",
+      "sha256": "6b790b4d81705aea2209e89b81476cadbf943b7d3beedc0cfcb725fc50b6e5fa"
+    },
+    {
+      "archive": "bundles/principal-015-r001-high-b-p2-b1-attempt.tar.gz",
+      "file_count": 84,
+      "run_id": "r001-high-b-p2-b1",
+      "sha256": "ba397b3f9750bcb087302c60d794b709db5058459f900e75317b9a6e635ed6f2"
+    },
+    {
+      "archive": "bundles/principal-016-r001-high-a-p2-b1-attempt.tar.gz",
+      "file_count": 84,
+      "run_id": "r001-high-a-p2-b1",
+      "sha256": "00609c4bc7fc2092d024d56c4b6cb86263582df735b88bda4986ee5996b0b582"
+    },
+    {
+      "archive": "bundles/principal-017-r001-low-b-p1-b1-attempt.tar.gz",
+      "file_count": 80,
+      "run_id": "r001-low-b-p1-b1",
+      "sha256": "4dffabeed224d07d477def24275d79d83ef361caf5be96e7cd670c0cf73761c1"
+    },
+    {
+      "archive": "bundles/principal-018-r001-low-a-p1-b1-attempt.tar.gz",
+      "file_count": 80,
+      "run_id": "r001-low-a-p1-b1",
+      "sha256": "ea76b52d040f6feb577eac5d63adf8e06fe127a3d03905070e5eafa3186debad"
+    }
+  ],
+  "campaign_id": "fc9c2feb908d5e168fa8",
+  "exact_chunk_and_merge_counts": true,
+  "frozen_input_files_verified": 90,
+  "generated_work_identical_within_each_profile": true,
+  "original_campaign_planned_runs": 72,
+  "original_campaign_repetitions": 3,
+  "persistent_model_load_count_per_worker": 1,
+  "preselected_review_sets_per_profile": {
+    "high": 1,
+    "low": 1,
+    "moderate": 1
+  },
+  "raw_metrics_and_rouge_revalidated": true,
+  "regenerated_summary_byte_identical": true,
+  "repetition": 1,
+  "saved_summary_sha256": "d2e856568923545ac8841913eab93bfd33395c098e3911304918fcbbc33358f2",
+  "selected_runs": 18,
+  "stage": "length-scaling",
+  "summary_sets_per_profile": {
+    "high": 1,
+    "low": 1,
+    "moderate": 1
+  },
+  "task_failures": 0,
+  "task_retries": 0,
+  "total_chunk_calls": 4716,
+  "total_merge_calls": 846
+}

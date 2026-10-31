@@ -13,8 +13,10 @@ KINDS = {"batching_interaction", "partition_count"}
 def treatment_level(kind, config):
     if kind == "batching_interaction":
         return config["batching"]["chunk_width"]
+
     if kind == "partition_count":
         return config["execution"]["partitions"]
+
     raise ValueError("Unsupported sensitivity comparison")
 
 
@@ -32,11 +34,13 @@ def validate_sensitivity(kind, selected, read):
         execution = config["execution"]
         policy = execution.pop("partition_policy")
         level = treatment_level(kind, config)
+
         if (
             policy not in {"equal_count", "token_balanced"}
             or policy != condition["policy"]
         ):
             raise ValueError("Sensitivity comparisons require the A/B policies")
+
         if (
             execution["gpu_workers"] != condition["gpu_workers"]
             or execution["partitions"] != condition["partitions"]
@@ -44,14 +48,18 @@ def validate_sensitivity(kind, selected, read):
             raise ValueError(
                 "Condition metadata differs from resolved execution controls"
             )
+
         if execution.get("scheduling_mode", "document_owned") != "document_owned":
             raise ValueError("These comparisons use document-owned execution")
+
         if kind == "batching_interaction":
             del config["batching"]["chunk_width"]
         else:
             del execution["partitions"]
+
             if config["batching"]["chunk_width"] != 1:
                 raise ValueError("The partition-count control requires scalar chunks")
+
         controls.append(config)
         cells.append((policy, level))
 
@@ -66,6 +74,7 @@ def validate_sensitivity(kind, selected, read):
         )
 
     levels = sorted({level for _, level in cells})
+
     if len(levels) != 2 or Counter(cells) != Counter(
         (policy, level)
         for policy in ("equal_count", "token_balanced")
@@ -76,6 +85,7 @@ def validate_sensitivity(kind, selected, read):
     baseline = (
         1 if kind == "batching_interaction" else controls[0]["execution"]["gpu_workers"]
     )
+
     if levels[0] != baseline or levels[1] <= baseline:
         raise ValueError(
             "Compare width one with a higher width, or K=p with a larger K"
@@ -89,6 +99,7 @@ def chunk_batch_evidence(row, requested_width):
     histogram = {
         int(width): count for width, count in row["realized_batch_widths"].items()
     }
+
     if any(
         width < 1 or type(count) is not int or count < 0
         for width, count in histogram.items()
@@ -96,10 +107,12 @@ def chunk_batch_evidence(row, requested_width):
         raise ValueError("Invalid physical batch histogram")
 
     histogram[1] = histogram.get(1, 0) - row["work"].get("merge_calls", 0)
+
     if histogram[1] < 0:
         raise ValueError("Batch histogram does not cover the scalar merge calls")
 
     histogram = {width: count for width, count in histogram.items() if count}
+
     if (
         not histogram
         or max(histogram) > requested_width
@@ -128,8 +141,10 @@ def sensitivity_reports(plan, rows, read):
 
     for group in plan.get("comparisons", []):
         kind = group["kind"]
+
         if kind not in KINDS:
             continue
+
         selected = [conditions[identifier] for identifier in group["conditions"]]
         levels = validate_sensitivity(kind, selected, read)
         configs = {condition["id"]: read(condition["config"]) for condition in selected}
@@ -143,10 +158,12 @@ def sensitivity_reports(plan, rows, read):
                 and row["state"] == "success"
             ]
             ids = [row["condition_id"] for row in successful]
+
             if len(ids) != len(set(ids)):
                 raise ValueError(
                     "Duplicate successful condition in a matched repetition"
                 )
+
             if len(successful) != 4:
                 incomplete.append(
                     dict(
@@ -155,8 +172,10 @@ def sensitivity_reports(plan, rows, read):
                     )
                 )
                 continue
+
             if len({row["plan_sha256"] for row in successful}) != 1:
                 raise ValueError("Sensitivity comparison changed the processing graph")
+
             cells = {}
             for row in successful:
                 level = treatment_level(kind, configs[row["condition_id"]])
@@ -170,9 +189,12 @@ def sensitivity_reports(plan, rows, read):
                     rouge_l_f1=row["rouge_l_f1"],
                     task_max_to_median=row["task_max_to_median"],
                 )
+
                 if kind == "batching_interaction":
                     cell.update(chunk_batch_evidence(row, level))
+
                 cells[(row["policy"], level)] = cell
+
             base = (
                 cells[("equal_count", levels[0])]["complete_job_seconds"]
                 - cells[("token_balanced", levels[0])]["complete_job_seconds"]
@@ -192,13 +214,16 @@ def sensitivity_reports(plan, rows, read):
                 )
                 == 1,
             )
+
             if kind == "partition_count":
                 result["seconds_saved_by_more_partitions"] = {
                     policy: cells[(policy, levels[0])]["complete_job_seconds"]
                     - cells[(policy, levels[1])]["complete_job_seconds"]
                     for policy in ("equal_count", "token_balanced")
                 }
+
             repetitions.append(result)
+
         report = dict(
             id=group["id"],
             condition_ids=group["conditions"],
@@ -213,6 +238,7 @@ def sensitivity_reports(plan, rows, read):
             ),
             interpretation="Policy benefit is T(equal-count)-T(token-balanced). Positive change means the higher treatment level strengthens the measured token-balancing benefit. Timing alone does not establish equal generated work or quality.",
         )
+
         if kind == "batching_interaction":
             report["interaction_definition"] = "(T(A,high)-T(B,high))-(T(A,1)-T(B,1))"
         else:
@@ -225,6 +251,7 @@ def sensitivity_reports(plan, rows, read):
                 )
                 for policy in ("equal_count", "token_balanced")
             }
+
         results[kind].append(report)
 
     return results
@@ -238,10 +265,14 @@ def index_inference_runs(rows, condition_ids):
     for row in rows:
         if row["condition_id"] not in selected:
             continue
+
         key = row["condition_id"], row["repetition"]
+
         if key in states:
             raise ValueError("Duplicate condition in an inference repetition")
+
         states[key] = row["state"]
+
         if row["state"] == "success":
             successful[key] = row
 
@@ -250,6 +281,7 @@ def index_inference_runs(rows, condition_ids):
 
 def inference_cell(row, config):
     width = config["batching"]["chunk_width"]
+
     return dict(
         run_id=row["run_id"],
         condition_id=row["condition_id"],
@@ -276,6 +308,7 @@ def paired_inference_report(
     for repetition in range(1, repetitions + 1):
         baseline = successful.get((baseline_id, repetition))
         candidate = successful.get((candidate_id, repetition))
+
         if baseline is None or candidate is None:
             incomplete.append(
                 dict(
@@ -288,6 +321,7 @@ def paired_inference_report(
                 )
             )
             continue
+
         contrasts.append(
             dict(
                 repetition=repetition,

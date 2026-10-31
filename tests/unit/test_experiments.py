@@ -107,6 +107,7 @@ class CampaignTests(unittest.TestCase):
         stage_order=None,
     ):
         manifest = self.evaluation if purpose == "benchmark" else self.calibration
+
         if conditions is None:
             conditions = [
                 dict(
@@ -119,6 +120,7 @@ class CampaignTests(unittest.TestCase):
                 for p in (1, 2)
                 for policy in ("equal_count", "token_balanced")
             ]
+
         lines = [
             "format_version = 1",
             f"base_config = {json.dumps(str(self.base))}",
@@ -127,8 +129,10 @@ class CampaignTests(unittest.TestCase):
             f"run_order_seed = {seed}",
             f"calibration_manifest = {json.dumps(str(self.calibration))}",
         ]
+
         if stage_order is not None:
             lines.append("stage_order = " + json.dumps(stage_order))
+
         if rules:
             lines += [
                 "[exclusion_rules]",
@@ -155,6 +159,7 @@ class CampaignTests(unittest.TestCase):
 
     def successful_executor(self, command, *, cwd, env, log):
         self.calls.append(command)
+
         self.assertEqual(env["PYTHONPATH"], str(Path(cwd) / "src"))
         argument = lambda key: command[command.index(key) + 1]
         config = load_config(argument("--config"))
@@ -211,6 +216,7 @@ class CampaignTests(unittest.TestCase):
                 documents.append(
                     TokenizedDocument(identifier, (10,) * row["source_token_count"])
                 )
+
             completed = summarize_partition(
                 documents,
                 BatchBackend(),
@@ -344,6 +350,7 @@ class CampaignTests(unittest.TestCase):
         directory, plan = self.freeze(
             repetitions=1, conditions=conditions, comparisons=[comparison]
         )
+
         self.assertEqual(
             len({row["assignments_sha256"] for row in plan["conditions"]}), 1
         )
@@ -359,10 +366,13 @@ class CampaignTests(unittest.TestCase):
         )
         self.assertEqual(self.execute(directory, executor=self.successful_executor), 6)
         report = report_campaign(directory)
+
         self.assertTrue(report["complete"])
         groups = report["chunk_size_batching"][0]
+
         self.assertTrue(groups["complete"])
         pairs = [item["repetitions"][0] for item in groups["batching_by_chunk_size"]]
+
         self.assertEqual(
             [pair["baseline"]["work"]["chunk_calls"] for pair in pairs], [7, 4, 2]
         )
@@ -396,6 +406,7 @@ class CampaignTests(unittest.TestCase):
         }
         first = self.root / "export-one"
         provenance = export_campaign(directory, first)
+
         self.assertTrue(provenance["complete"])
 
         with (first / "tables/conditions.csv").open() as stream:
@@ -414,6 +425,7 @@ class CampaignTests(unittest.TestCase):
             and point["level"] == 2
             and point["metric"] == "speedup"
         ]
+
         self.assertEqual(scaling[0]["statistics"]["median"], 2)
         self.assertEqual(len(scaling[0]["observations"]), 3)
         self.assertIn(
@@ -423,11 +435,13 @@ class CampaignTests(unittest.TestCase):
             name: file_sha256(directory / name)
             for name in result_file_signatures(directory)
         }
+
         self.assertEqual(before, after)
         relocated = self.root / "relocated-campaign"
         shutil.copytree(directory, relocated)
         second = self.root / "export-two"
         repeated = export_campaign(relocated, second)
+
         self.assertEqual(repeated, provenance)
 
         for name in provenance["output_files"]:
@@ -436,6 +450,7 @@ class CampaignTests(unittest.TestCase):
             )
 
         pngs = sorted((first / "figures").glob("*.png"))
+
         self.assertTrue(pngs)
         from PIL import Image
 
@@ -466,6 +481,7 @@ class CampaignTests(unittest.TestCase):
         (directory / "reports/summary.json").write_text('{"invented_performance":123}')
         output = self.root / "export-invalid"
         provenance = export_campaign(directory, output)
+
         self.assertFalse(provenance["complete"])
 
         with (output / "tables/runs.csv").open() as stream:
@@ -479,6 +495,7 @@ class CampaignTests(unittest.TestCase):
             for point in data["comparisons"]
             if point["kind"] == "strong_scaling" and point["series"] == "equal_count"
         ]
+
         self.assertTrue(invalid_points)
         self.assertTrue(
             all(
@@ -517,6 +534,7 @@ class CampaignTests(unittest.TestCase):
             (directory / "unexpected-evidence.txt").write_text(
                 "changed during rendering"
             )
+
             return []
 
         with patch(
@@ -534,8 +552,10 @@ class CampaignTests(unittest.TestCase):
         row = dict(
             id="too-large", manifest=str(self.calibration), chunk_source_tokens=32768
         )
+
         with self.assertRaisesRegex(ValueError, "prompt"):
             self.freeze(repetitions=1, conditions=[row])
+
         self.assertFalse((self.root / "campaign").exists())
 
     def test_chunk_size_example_freezes_without_model_or_corpus_reads(self):
@@ -563,6 +583,7 @@ class CampaignTests(unittest.TestCase):
             read_json(self.root / "example-campaign" / condition["config"])
             for condition in plan["conditions"]
         ]
+
         self.assertEqual(
             [
                 (
@@ -603,6 +624,7 @@ class CampaignTests(unittest.TestCase):
             stage_order=["baseline", "scaling"],
             name="repeated-stages",
         )
+
         self.assertEqual(plan["order"], repeated["order"])
         self.assertEqual(
             [row["stage"] for row in plan["order"]], ["baseline"] * 6 + ["scaling"] * 6
@@ -622,6 +644,7 @@ class CampaignTests(unittest.TestCase):
             6,
         )
         partial = report_campaign(directory)
+
         self.assertEqual(
             partial["stages"], dict(baseline=dict(success=6), scaling=dict(pending=6))
         )
@@ -643,6 +666,7 @@ class CampaignTests(unittest.TestCase):
         from spark_llm_summarization.experiments.export_data import collect_export_data
 
         _, exported = collect_export_data(directory)
+
         self.assertEqual(
             {row["campaign_stage"] for row in exported["runs"]}, {"baseline", "scaling"}
         )
@@ -661,6 +685,7 @@ class CampaignTests(unittest.TestCase):
         ):
             conditions = self.staged_conditions()
             stages = ["baseline", "scaling"]
+
             if corruption == "no_order":
                 stages = None
             elif corruption == "empty":
@@ -675,8 +700,10 @@ class CampaignTests(unittest.TestCase):
                 conditions[0]["stage"] = "unknown"
             else:
                 conditions[0]["stage"] = "scaling"
+
             with self.subTest(corruption=corruption), self.assertRaises(ValueError):
                 self.freeze(conditions=conditions, stage_order=stages)
+
             self.assertFalse((self.root / "campaign").exists())
 
     def test_later_stage_requires_valid_prior_results_and_explicit_retry_can_recover(
@@ -694,6 +721,7 @@ class CampaignTests(unittest.TestCase):
             )
             identifier = plan["order"][0]["run_id"]
             attempt = attempts_for(directory, identifier)[0]
+
             if corruption == "failed":
                 (attempt / "status.json").write_bytes(json_bytes(dict(success=False)))
             elif corruption == "excluded":
@@ -710,6 +738,7 @@ class CampaignTests(unittest.TestCase):
                 metrics = read_json(attempt / "result/metrics.json")
                 metrics["complete_job_seconds"] = 0.001
                 (attempt / "result/metrics.json").write_bytes(json_bytes(metrics))
+
             before = len(self.calls)
             with (
                 self.subTest(corruption=corruption),
@@ -720,6 +749,7 @@ class CampaignTests(unittest.TestCase):
                     through_stage="scaling",
                     executor=self.successful_executor,
                 )
+
             self.assertEqual(len(self.calls), before)
             self.assertEqual(
                 self.execute(
@@ -748,6 +778,7 @@ class CampaignTests(unittest.TestCase):
 
         _, same = self.freeze(name="same")
         _, changed = self.freeze(seed=99, name="changed")
+
         self.assertEqual(first["order"], same["order"])
         self.assertNotEqual(first["order"], changed["order"])
         self.assertEqual(len(first["order"]), 12)
@@ -761,6 +792,7 @@ class CampaignTests(unittest.TestCase):
 
         for policy in ("equal_count", "token_balanced"):
             group = [c for c in first["conditions"] if c["policy"] == policy]
+
             self.assertEqual(len({c["assignments_sha256"] for c in group}), 1)
 
         self.assertEqual(
@@ -775,6 +807,7 @@ class CampaignTests(unittest.TestCase):
                 name="tamper-" + target.split("/")[-1].replace(".", "-")
             )
             (directory / target).write_text("changed")
+
             with self.assertRaises(ValueError):
                 load_campaign(directory)
 
@@ -782,8 +815,10 @@ class CampaignTests(unittest.TestCase):
         path = self.root / "status.json"
         write_new(path, dict(success=False, error="original failure"))
         before = path.read_bytes()
+
         with self.assertRaises(FileExistsError):
             write_new(path, dict(success=True))
+
         self.assertEqual(path.read_bytes(), before)
         self.assertEqual(list(self.root.glob(".status.json-*")), [])
 
@@ -794,6 +829,7 @@ class CampaignTests(unittest.TestCase):
         load_campaign(moved)
         run = plan["order"][0]
         command = run_command(moved, plan, run, moved / "attempts" / "example")
+
         self.assertIn(
             str(moved.resolve() / "source/scripts/submit_cluster.py"), command
         )
@@ -829,14 +865,17 @@ class CampaignTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 self.freeze(conditions=conditions)
+
             self.assertFalse((self.root / "campaign").exists())
 
     def test_execution_resume_and_reports_use_each_policy_own_baseline(self):
         directory, plan = self.freeze()
+
         self.assertEqual(self.execute(directory, executor=self.successful_executor), 12)
         self.assertEqual(self.execute(directory, executor=self.successful_executor), 0)
         self.assertEqual(len(self.calls), 12)
         report = report_campaign(directory)
+
         self.assertTrue(report["complete"])
         self.assertEqual(report["attempt_states"], dict(success=12))
 
@@ -849,6 +888,7 @@ class CampaignTests(unittest.TestCase):
                 c for c in plan["conditions"] if c["id"] in series["condition_ids"]
             )
             expected = 1.5 if member["policy"] == "equal_count" else 2.0
+
             self.assertEqual(series["by_gpu_count"]["2"]["speedup"]["median"], expected)
             self.assertEqual(
                 series["by_gpu_count"]["2"]["efficiency"]["median"], expected / 2
@@ -865,9 +905,11 @@ class CampaignTests(unittest.TestCase):
                     attempts_for(directory, plan["order"][0]["run_id"])[-1] / "result"
                 )
                 metrics = read_json(result / "metrics.json")
+
                 if corruption in ("duration", "timing"):
                     metrics["complete_job_seconds"] = 0.001
                     (result / "metrics.json").write_bytes(json_bytes(metrics))
+
                     if corruption == "timing":
                         timing = read_json(result / "timing.json")
                         timing["complete_job_seconds"] = 0.001
@@ -891,14 +933,18 @@ class CampaignTests(unittest.TestCase):
                                 if row["event"] != "call_completed"
                             )
                         )
+
                 report = report_campaign(directory)
+
                 self.assertFalse(report["complete"])
                 self.assertEqual(report["run_states"], dict(invalid=1, success=3))
                 invalid = next(
                     row for row in report["runs"] if row["state"] == "invalid"
                 )
+
                 self.assertNotIn("complete_job_seconds", invalid)
                 original = (result / "metrics.json").read_bytes()
+
                 self.assertEqual(
                     self.execute(
                         directory,
@@ -912,22 +958,27 @@ class CampaignTests(unittest.TestCase):
 
     def test_failure_stops_execution_and_only_explicit_retry_adds_attempt(self):
         directory, plan = self.freeze(repetitions=1)
+
         self.assertEqual(self.execute(directory, executor=lambda *a, **k: 7), 1)
         failed_id = plan["order"][0]["run_id"]
         original = attempts_for(directory, failed_id)[0]
         before = (original / "status.json").read_bytes()
         self.execute(directory, executor=self.successful_executor)
+
         self.assertEqual(len(attempts_for(directory, failed_id)), 1)
         self.assertFalse(report_campaign(directory)["complete"])
         self.execute(
             directory, retry_incomplete=True, executor=self.successful_executor
         )
+
         self.assertEqual(len(attempts_for(directory, failed_id)), 2)
         self.assertEqual((original / "status.json").read_bytes(), before)
         report = report_campaign(directory)
+
         self.assertTrue(report["complete"])
         self.assertEqual(report["attempt_states"], dict(failed=1, success=4))
         request = read_json(attempts_for(directory, failed_id)[-1] / "request.json")
+
         self.assertTrue(request["retried_outside_original_order"])
 
     def test_missing_acceptance_or_changed_source_is_failure_even_with_zero_exit(self):
@@ -940,16 +991,19 @@ class CampaignTests(unittest.TestCase):
                 def incomplete(command, **kwargs):
                     self.successful_executor(command, **kwargs)
                     result = Path(command[command.index("--output") + 1])
+
                     if corruption == "marker":
                         (result / "analysis-complete.json").unlink()
                     elif corruption == "source":
                         (result / "source-hashes.json").write_text("{}")
                     else:
                         (result / "assignments.json").write_text("{}")
+
                     return 0
 
                 self.execute(directory, executor=incomplete)
                 report = report_campaign(directory)
+
                 self.assertEqual(report["run_states"]["failed"], 1)
                 self.assertEqual(report["run_states"]["pending"], 3)
                 self.assertEqual(
@@ -974,6 +1028,7 @@ class CampaignTests(unittest.TestCase):
             rule="external_workload",
             reason="Fixture: unrelated activity observed",
         )
+
         self.assertFalse(report_campaign(directory)["complete"])
         self.assertEqual(self.execute(directory, executor=self.successful_executor), 0)
         self.assertEqual(
@@ -983,6 +1038,7 @@ class CampaignTests(unittest.TestCase):
             1,
         )
         report = report_campaign(directory)
+
         self.assertTrue(report["complete"])
         self.assertEqual(report["attempt_states"], dict(excluded=1, success=4))
 
@@ -999,6 +1055,7 @@ class CampaignTests(unittest.TestCase):
             self.execute(directory, executor=interrupt)
 
         attempt = attempts_for(directory, plan["order"][0]["run_id"])[0]
+
         self.assertEqual(attempt_state(attempt), "interrupted")
         self.assertEqual(
             read_json(attempt / "status.json")["error"], "KeyboardInterrupt"
@@ -1007,16 +1064,52 @@ class CampaignTests(unittest.TestCase):
             directory / "attempts" / plan["order"][1]["run_id"] / "attempt-0001"
         )
         unfinished.mkdir(parents=True)
+
         self.assertEqual(attempt_state(unfinished), "unfinished")
         self.assertEqual(report_campaign(directory)["run_states"]["unfinished"], 1)
 
+    def test_execution_policy_group_freezes_and_exports_missing_pairs_offline(self):
+        from spark_llm_summarization.experiments.exports import export_campaign
+
+        conditions = [
+            dict(
+                id=mode, manifest=str(self.calibration), gpu_workers=1,
+                partitions=3, partition_policy="equal_count", scheduling_mode=mode,
+            )
+            for mode in ("document_owned", "independent_chunks")
+        ]
+        comparisons = [dict(
+            id="execution", kind="execution_policy",
+            conditions=[condition["id"] for condition in conditions],
+        )]
+
+        directory, plan = self.freeze(
+            repetitions=1, conditions=conditions, comparisons=comparisons
+        )
+        self.assertEqual(plan["comparisons"], comparisons)
+        self.assertEqual(len({row["assignments_sha256"] for row in plan["conditions"]}), 1)
+        self.assertEqual(len({row["pair_key"] for row in plan["conditions"]}), 2)
+
+        output = self.root / "execution-export"
+        provenance = export_campaign(directory, output)
+        report = read_json(output / "campaign-summary.json")
+        group = report["execution_policy_comparisons"][0]
+
+        self.assertFalse(provenance["complete"])
+        self.assertEqual(group["completed_repetitions"], 0)
+        self.assertEqual(len(group["incomplete_repetitions"]), 1)
+        self.assertEqual(group["seconds_saved"]["n"], 0)
+        self.assertTrue((output / "tables/execution-policy-pairs.csv").is_file())
+
     def test_bounded_run_keeps_unexecuted_order_and_missing_baselines_explicit(self):
         directory, plan = self.freeze()
+
         self.assertEqual(
             self.execute(directory, executor=self.successful_executor, max_runs=1), 1
         )
         self.assertEqual(read_json(directory / "plan.json")["order"], plan["order"])
         report = report_campaign(directory)
+
         self.assertEqual(report["run_states"], dict(success=1, pending=11))
         self.assertFalse(report["complete"])
         self.assertTrue(

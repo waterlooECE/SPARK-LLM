@@ -1,6 +1,5 @@
 from copy import deepcopy
 from dataclasses import replace
-import json
 from pathlib import Path
 import sys
 import tempfile
@@ -10,7 +9,6 @@ from unittest.mock import Mock, patch
 
 from spark_llm_summarization.data.govreport import (
     DEFAULT_DATASET_REVISION,
-    document_from_raw,
     iter_govreport,
     iter_raw_files,
     resolve_raw_files,
@@ -18,7 +16,6 @@ from spark_llm_summarization.data.govreport import (
 from spark_llm_summarization.data.workloads import (
     build_corpus_index,
     build_workloads,
-    document_metadata,
     text_hash,
     verify_workloads,
     workload_statistics,
@@ -48,6 +45,7 @@ def fixture_paths():
 class GovReportTests(unittest.TestCase):
     def test_canonical_plain_text_and_source_ids(self):
         gao, crs = list(iter_raw_files(fixture_paths()))
+
         self.assertEqual(gao.document_id, "GAO_fixture-gao")
         self.assertEqual(gao.source, "GAO")
         self.assertEqual(
@@ -93,9 +91,12 @@ class GovReportTests(unittest.TestCase):
             paths["GAO"] = gao
             record = (FIXTURES / "gao_train.jsonl").read_text()
             gao.write_text(record + "\n" + record)
+
             with self.assertRaisesRegex(ValueError, "Duplicate document ID"):
                 list(iter_raw_files(paths))
+
             gao.write_text('{"id":"incomplete"}\n')
+
             with self.assertRaisesRegex(ValueError, "line 1"):
                 list(iter_raw_files(paths))
 
@@ -119,10 +120,12 @@ class TokenizationTests(unittest.TestCase):
             text = "中文 résumé\n" * 1000
             document = Document("GAO_test", "GAO", text, "reference")
             tokenized = tokenizer.tokenize_document(document)
+
             self.assertEqual(tokenized.document_id, document.document_id)
             self.assertEqual("".join(map(chr, tokenized.token_ids)), text)
             self.assertEqual(tokenizer.count_tokens("abc"), 3)
             factory.assert_called_once()
+
             self.assertEqual(
                 factory.call_args.kwargs["revision"], DEFAULT_MODEL_REVISION
             )
@@ -158,6 +161,7 @@ class WorkloadSelectionTests(unittest.TestCase):
         first = build_workloads(self.index, document_count=24, calibration_count=8)
         shuffled = deepcopy(self.index)
         shuffled["records"].reverse()
+
         self.assertEqual(
             first, build_workloads(shuffled, document_count=24, calibration_count=8)
         )
@@ -174,8 +178,10 @@ class WorkloadSelectionTests(unittest.TestCase):
             )
 
         totals = [m["statistics"]["total_source_tokens"] for m in evaluation]
+
         self.assertLessEqual(max(totals) / min(totals) - 1, 0.02)
         cvs = [m["statistics"]["length_cv"] for m in evaluation]
+
         self.assertLess(cvs[0], cvs[1])
         self.assertLess(cvs[1], cvs[2])
         self.assertNotEqual(
@@ -243,6 +249,7 @@ class ManifestReplayTests(unittest.TestCase):
         result = verify_workloads(
             {"low": self.manifest}, reversed(self.docs), self.tokenizer
         )
+
         self.assertEqual(result["low"], self.docs)
 
     def test_replay_rejects_missing_duplicate_or_modified_inputs(self):
@@ -259,15 +266,19 @@ class ManifestReplayTests(unittest.TestCase):
     def test_replay_rejects_inconsistent_counts_and_statistics(self):
         for key in ("statistics", "selection"):
             manifest = deepcopy(self.manifest)
+
             if key == "statistics":
                 manifest[key]["total_source_tokens"] += 1
             else:
                 manifest[key]["evaluation_document_count"] += 1
+
             with self.assertRaises(ValueError):
                 verify_workloads({"low": manifest}, self.docs, self.tokenizer)
+
         manifest = deepcopy(self.manifest)
         manifest["documents"] = []
         manifest["statistics"] = workload_statistics([])
+
         with self.assertRaises(ValueError):
             verify_workloads({"low": manifest}, self.docs, self.tokenizer)
 
@@ -275,6 +286,7 @@ class ManifestReplayTests(unittest.TestCase):
         manifest = deepcopy(self.manifest)
         manifest["documents"][0]["source_token_count"] += 1
         manifest["statistics"] = workload_statistics(manifest["documents"])
+
         with self.assertRaisesRegex(ValueError, "token count changed"):
             verify_workloads({"low": manifest}, self.docs, self.tokenizer)
 
@@ -282,6 +294,7 @@ class ManifestReplayTests(unittest.TestCase):
         calibration = deepcopy(self.manifest)
         calibration["profile"] = "calibration"
         calibration["selection"]["calibration_document_count"] = 2
+
         with self.assertRaisesRegex(ValueError, "same source content"):
             verify_workloads(
                 {"low": self.manifest, "calibration": calibration},

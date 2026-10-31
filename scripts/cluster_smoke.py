@@ -27,19 +27,23 @@ def probe_partition(rows, *, config, model_smoke):
     result["spark_gpu_addresses"] = addresses
     document = Document("cluster-smoke", "GAO", "probe", "probe")
     result["contract_document_id"] = document.document_id
+
     if len(addresses) != 1:
         result["errors"].append(f"Expected one assigned GPU: {addresses}")
     elif addresses[0].startswith("GPU-") and addresses[0] != result.get("gpu_uuid"):
         result["errors"].append("Spark GPU assignment differs from the physical GPU")
 
     context.barrier()
+
     if not result["errors"]:
         try:
             result.update(check_cuda(config))
+
             if model_smoke:
                 result["inference"] = check_model(config, on_ready=context.barrier)
         except Exception as exc:
             result["errors"].append(f"{type(exc).__name__}: {exc}")
+
     result["success"] = not result["errors"]
     yield result
 
@@ -47,6 +51,7 @@ def probe_partition(rows, *, config, model_smoke):
 def validate_results(results, config):
     count = config["execution"]["gpu_workers"]
     hosts = {result["host"] for result in results}
+
     if len(results) != count or len(hosts) != count:
         raise RuntimeError(
             f"Expected {count} distinct GPU workers, got {sorted(hosts)}"
@@ -98,10 +103,12 @@ def main():
     }
     rendered = json.dumps(report, indent=2) + "\n"
     print(rendered, end="")
+
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x") as stream:
             stream.write(rendered)
+
     validate_results(results, config)
     print(
         "SHARED_CLUSTER_MODEL_SMOKE_OK"

@@ -92,12 +92,15 @@ class QuantizationComparisonTests(unittest.TestCase):
             plan["comparisons"], plan["conditions"], storage.__getitem__
         )
         report = quantization_reports(plan, rows, storage.__getitem__)[0]
+
         self.assertTrue(report["complete"])
         self.assertEqual(report["common_chunk_widths"], [1, 2])
         self.assertEqual(report["chunk_widths"]["nf4"], [1, 2, 4])
         effect = report["weight_format_effects"][0]
+
         self.assertEqual(effect["seconds_saved"]["median"], -20)
         pair = effect["repetitions"][0]
+
         self.assertTrue(pair["processing_graph_equal"])
         self.assertFalse(pair["output_hashes_equal"])
         self.assertLess(pair["rouge_l_f1_difference"], 0)
@@ -111,6 +114,7 @@ class QuantizationComparisonTests(unittest.TestCase):
         )
         self.assertEqual(pair["candidate"]["work"]["generated_tokens"], 170)
         wide = report["batching_by_weight_format"][-1]
+
         self.assertEqual(wide["chunk_width"], 4)
         self.assertEqual(
             wide["repetitions"][0]["candidate"]["chunk_batch_histogram"], {"4": 2}
@@ -125,6 +129,7 @@ class QuantizationComparisonTests(unittest.TestCase):
             ),
             plan,
         )
+
         self.assertEqual(
             {point["kind"] for point in exported},
             {"quantization", "quantization_batching"},
@@ -137,11 +142,13 @@ class QuantizationComparisonTests(unittest.TestCase):
         storage, plan, rows = self.group()
         rows[-1]["state"] = "failed"
         report = quantization_reports(plan, rows, storage.__getitem__)[0]
+
         self.assertFalse(report["complete"])
         self.assertTrue(
             all(point["complete"] for point in report["weight_format_effects"])
         )
         missing = report["batching_by_weight_format"][-1]
+
         self.assertEqual(missing["speedup"]["n"], 0)
         self.assertEqual(
             missing["incomplete_repetitions"][0]["unavailable_conditions"],
@@ -159,6 +166,7 @@ class QuantizationComparisonTests(unittest.TestCase):
             "duplicate_cell",
         ):
             storage, plan, _ = self.group()
+
             if fault in {"source", "membership"}:
                 plan["conditions"][-1][
                     "manifest_sha256" if fault == "source" else "assignments_sha256"
@@ -173,6 +181,7 @@ class QuantizationComparisonTests(unittest.TestCase):
                 plan["comparisons"][0]["conditions"].remove("nf4-b2")
             else:
                 storage["nf4-b4"]["batching"]["chunk_width"] = 2
+
             with self.subTest(fault=fault), self.assertRaises(ValueError):
                 validate_comparisons(
                     plan["comparisons"], plan["conditions"], storage.__getitem__
@@ -181,11 +190,15 @@ class QuantizationComparisonTests(unittest.TestCase):
     def test_changed_graph_and_duplicate_successful_repetitions_are_rejected(self):
         storage, plan, rows = self.group()
         rows[-1]["plan_sha256"] = "different-graph"
+
         with self.assertRaisesRegex(ValueError, "processing graph"):
             quantization_reports(plan, rows, storage.__getitem__)
+
         rows[-1]["plan_sha256"] = "fixed-source-graph"
+
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             quantization_reports(plan, rows + [rows[0]], storage.__getitem__)
+
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             quantization_reports(
                 plan, [{**rows[0], "state": "failed"}, *rows], storage.__getitem__

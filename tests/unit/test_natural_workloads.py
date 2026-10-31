@@ -77,6 +77,7 @@ class NaturalWorkloadTests(unittest.TestCase):
         first = self.select()
         reversed_index = deepcopy(self.index)
         reversed_index["records"].reverse()
+
         self.assertEqual(
             first,
             build_natural_workload(reversed_index, self.calibration, document_count=12),
@@ -84,6 +85,7 @@ class NaturalWorkloadTests(unittest.TestCase):
         self.assertNotEqual(first["documents"], self.select(seed=7)["documents"])
         self.assertEqual(self.index, before)
         originals = {row["document_id"]: row for row in self.index["records"]}
+
         self.assertTrue(
             all(row == originals[row["document_id"]] for row in first["documents"])
         )
@@ -106,6 +108,7 @@ class NaturalWorkloadTests(unittest.TestCase):
                 row["reference_sha256"] = text_hash(f"changed-reference-{i}")
 
         other = build_natural_workload(changed, self.calibration, document_count=12)
+
         self.assertEqual(
             [row["document_id"] for row in first["documents"]],
             [row["document_id"] for row in other["documents"]],
@@ -126,10 +129,12 @@ class NaturalWorkloadTests(unittest.TestCase):
             self.index, self.calibration, document_count=37
         )
         selection = natural["selection"]
+
         self.assertEqual(selection["excluded_empty_reports"], 1)
         self.assertEqual(selection["excluded_duplicate_texts"], 2)
         self.assertEqual(selection["excluded_calibration_reports"], 3)
         selected = {row["text_sha256"] for row in natural["documents"]}
+
         self.assertFalse(selected & set(selection["calibration_text_hashes"]))
         self.assertEqual(len(selected), 37)
         self.assertIn(self.index["records"][39]["text_sha256"], selected)
@@ -174,6 +179,7 @@ class NaturalWorkloadTests(unittest.TestCase):
             "exclusion_hash",
         ):
             manifest = self.select()
+
             if corruption == "calibration_overlap":
                 manifest["documents"][0] = deepcopy(self.calibration["documents"][0])
             elif corruption == "duplicate_content":
@@ -192,6 +198,7 @@ class NaturalWorkloadTests(unittest.TestCase):
                 ]
             else:
                 manifest["selection"]["calibration_text_hashes"][0] = "invalid"
+
             manifest["statistics"] = workload_statistics(manifest["documents"])
             with self.subTest(corruption=corruption), self.assertRaises(ValueError):
                 validate_workload_manifest(manifest)
@@ -201,12 +208,14 @@ class NaturalWorkloadTests(unittest.TestCase):
         inputs = dict(calibration=self.calibration, natural=manifest)
         replayed = verify_workloads(inputs, reversed(self.documents), self.tokenizer)
         originals = {document.document_id: document for document in self.documents}
+
         self.assertEqual(
             replayed["natural"],
             [originals[row["document_id"]] for row in manifest["documents"]],
         )
         changed = deepcopy(manifest)
         changed["documents"][0]["reference_sha256"] = text_hash("changed")
+
         with self.assertRaisesRegex(ValueError, "changed"):
             verify_workloads(dict(natural=changed), self.documents, self.tokenizer)
 
@@ -257,8 +266,10 @@ class NaturalWorkloadTests(unittest.TestCase):
             select(output)
             select(root / "second.json")
             before = output.read_bytes()
+
             self.assertEqual(before, (root / "second.json").read_bytes())
             manifest = read_json(output)
+
             self.assertEqual(
                 manifest["corpus_index_sha256"],
                 digest((root / "index.json").read_bytes()),
@@ -269,6 +280,7 @@ class NaturalWorkloadTests(unittest.TestCase):
             )
             with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as error:
                 select(output)
+
             self.assertEqual(error.exception.code, 2)
             self.assertEqual(output.read_bytes(), before)
 
@@ -296,8 +308,10 @@ class NaturalWorkloadTests(unittest.TestCase):
                     'manifest="natural.json"',
                     f'partition_policy="{policy}"',
                 ]
+
             (root / "spec.toml").write_text("\n".join(lines))
             plan = freeze_campaign(root / "spec.toml", root / "campaign")
+
             self.assertEqual(len(plan["order"]), 6)
             self.assertEqual(
                 {condition["profile"] for condition in plan["conditions"]}, {"natural"}

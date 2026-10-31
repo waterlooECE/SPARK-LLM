@@ -1,12 +1,13 @@
 from dataclasses import replace
+from pathlib import Path
+import tempfile
+import unittest
+
 from spark_llm_summarization.execution.chunks import validate_independent_results
 from spark_llm_summarization.execution.spark import PartitionExecution
 from spark_llm_summarization.summarization.workflow import DocumentExecution
 from spark_llm_summarization.models import DocumentSummary, InferenceMeasurement
 from spark_llm_summarization.partitioning import assign_equal_count
-from pathlib import Path
-import tempfile
-import unittest
 from spark_llm_summarization.execution.chunks import chunk_layout, restore_summaries
 from spark_llm_summarization.models import TokenizedDocument, ChunkSummary
 from spark_llm_summarization.summarization.merge import (
@@ -33,6 +34,7 @@ class IndependentChunksTests(unittest.TestCase):
         )
         config = {"execution": {"partitions": 3}, "chunking": {"max_source_tokens": 2}}
         layout = chunk_layout(docs, config)
+
         self.assertEqual([p for p, c in layout], [0, 1, 2, 0, 1, 2])
 
         for doc in docs:
@@ -52,6 +54,7 @@ class IndependentChunksTests(unittest.TestCase):
         self,
     ):
         rows = [ChunkSummary("a", i, str(i), (20,)) for i in range(3)]
+
         self.assertEqual(restore_summaries("a", rows[::-1], 3), tuple(rows))
         for bad in (
             rows[:2],
@@ -83,6 +86,7 @@ class IndependentChunksTests(unittest.TestCase):
                 fragment = DocumentTrace(trace, plan)
                 fragment.ready = trace.emit("source_chunks_ready", document_id="a")
                 summaries.extend(traced_chunks([chunk], [fragment], backend))
+
             trace = EventTrace(
                 session,
                 scope="document",
@@ -98,6 +102,7 @@ class IndependentChunksTests(unittest.TestCase):
                     document_id="a",
                     predecessor_call_id=f"a/{node}",
                 )
+
             merge_chunk_summaries(
                 summaries, summarizer=backend, plan=plan, trace=consumer
             )
@@ -117,6 +122,7 @@ class IndependentChunksTests(unittest.TestCase):
                     ]:
                         if key in row:
                             row[key] += 10**18
+
             calls = validate_call_traces(
                 events,
                 {"a": plan},
@@ -124,6 +130,7 @@ class IndependentChunksTests(unittest.TestCase):
                 chunk_source_tokens=2,
                 distributed=True,
             )
+
             self.assertEqual(len(calls), plan.chunk_count + len(plan.nodes))
             with self.assertRaises(ValueError):
                 validate_call_traces(
@@ -131,6 +138,7 @@ class IndependentChunksTests(unittest.TestCase):
                     {"a": plan},
                     distributed=True,
                 )
+
             with self.assertRaises(ValueError):
                 validate_call_traces(events, {"a": plan})
 

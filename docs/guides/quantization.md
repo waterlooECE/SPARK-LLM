@@ -123,7 +123,7 @@ widths changes both format and width; describe that joint treatment explicitly
 and select it from calibration, rather than choosing a favorable measured run.
 
 Reports retain actual chunk widths, stage work, generated tokens, memory,
-ROUGE-L, output differences and pending human-review status. Failed or missing
+ROUGE-L and output differences. Failed or missing
 cells supply no numeric contrast; common-width pairs remain usable when an
 extra wider cell fails. A changed processing graph invalidates the comparison.
 Lower memory or fewer generated tokens alone is not a throughput/quality gain.

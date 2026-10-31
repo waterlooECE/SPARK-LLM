@@ -12,9 +12,9 @@ from spark_llm_summarization.artifacts import (
     file_sha256,
     json_bytes,
     read_json,
+    save_source_snapshot,
     write_new,
 )
-from spark_llm_summarization.execution.pipeline import save_source_snapshot
 from spark_llm_summarization.experiments.bundles import result_file_signatures
 from spark_llm_summarization.experiments.export_data import (
     collect_export_data,
@@ -72,6 +72,7 @@ def tex_escape(value):
         "~": r"\textasciitilde{}",
         "^": r"\textasciicircum{}",
     }
+
     return "".join(replacements.get(char, char) for char in str(value)).replace(
         "\n", " "
     )
@@ -84,6 +85,7 @@ def _number(value):
 def _range(stats):
     if stats["n"] == 0:
         return "NA"
+
     return f"{_number(stats['median'])} [{_number(stats['minimum'])}, {_number(stats['maximum'])}]"
 
 
@@ -113,6 +115,7 @@ def write_tables(data, report, output):
                     for stat, value in condition["statistics"][metric].items()
                 }
             )
+
         condition_rows.append(row)
 
     _write_csv(
@@ -140,6 +143,17 @@ def write_tables(data, report, output):
         ("dependencies", data["dependencies"], ("run_id", "call_id")),
     ):
         _write_csv(output / (filename + ".csv"), rows, scope=scope, columns=columns)
+
+    if "execution_policy_comparisons" in report:
+        pairs = [
+            dict(comparison_id=group["id"], **pair)
+            for group in report["execution_policy_comparisons"]
+            for pair in group["repetitions"]
+        ]
+        _write_csv(
+            output / "execution-policy-pairs.csv", pairs, scope=scope,
+            columns=("comparison_id", "repetition", "seconds_saved", "speedup"),
+        )
 
     summaries, observations = [], []
 
@@ -216,12 +230,14 @@ def _save_exporter(output):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((ROOT / name).read_bytes())
         hashes[name] = file_sha256(target)
+
     (output / "source-hashes.json").write_bytes(json_bytes(hashes))
 
 
 def export_campaign(campaign, output):
     """Leave the campaign unchanged; publish only a complete derived export."""
     campaign, output = Path(campaign).resolve(), Path(output).absolute()
+
     if output.exists() or output.is_symlink():
         raise FileExistsError("Export output must be a new directory")
 
@@ -241,10 +257,12 @@ def export_campaign(campaign, output):
             write_tables(data, report, staged / "tables")
             figures = render_figures(data, staged / "figures")
             _save_exporter(staged)
+
             if _input_hashes(campaign) != inputs:
                 raise ValueError(
                     "Campaign evidence changed during export; stop writers and try again"
                 )
+
             provenance = dict(
                 format_version=1,
                 campaign_id=data["campaign_id"],

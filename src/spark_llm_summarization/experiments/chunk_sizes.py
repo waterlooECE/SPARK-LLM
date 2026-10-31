@@ -19,6 +19,7 @@ def validate_chunk_sizes(selected, read):
     for condition in selected:
         config = deepcopy(read(condition["config"]))
         execution = config["execution"]
+
         if (
             execution["partition_policy"] not in {"equal_count", "token_balanced"}
             or execution["partition_policy"] != condition["policy"]
@@ -28,6 +29,7 @@ def validate_chunk_sizes(selected, read):
             raise ValueError(
                 "Chunk-size comparisons require consistent A or B placement controls"
             )
+
         if (
             execution.get("scheduling_mode", "document_owned") != "document_owned"
             or config["batching"]["formation_wait_ms"] != 0
@@ -35,10 +37,13 @@ def validate_chunk_sizes(selected, read):
             raise ValueError(
                 "Chunk-size comparisons use document-owned execution without batch waits"
             )
+
         size = config["chunking"].pop("max_source_tokens")
         width = config["batching"].pop("chunk_width")
+
         if any(type(value) is not int or value < 1 for value in (size, width)):
             raise ValueError("Chunk sizes and widths must be positive integers")
+
         controls.append(config)
         cells.append((size, width))
 
@@ -58,6 +63,7 @@ def validate_chunk_sizes(selected, read):
     sizes, widths = sorted({size for size, _ in cells}), sorted(
         {width for _, width in cells}
     )
+
     if (
         len(sizes) < 2
         or len(widths) != 2
@@ -80,6 +86,7 @@ def chunk_size_reports(plan, rows, read):
     for group in plan.get("comparisons", []):
         if group["kind"] != KIND:
             continue
+
         selected = [conditions[identifier] for identifier in group["conditions"]]
         sizes, widths = validate_chunk_sizes(selected, read)
         configs = {condition["id"]: read(condition["config"]) for condition in selected}
@@ -98,10 +105,12 @@ def chunk_size_reports(plan, rows, read):
                     for width in widths
                     if (cell_ids[size, width], repetition) in successful
                 }
+
                 if len(graphs) > 1:
                     raise ValueError(
                         "Batching changed the processing graph at a fixed chunk size"
                     )
+
         batching, size_effects = [], []
         for size in sizes:
             report = paired_inference_report(
@@ -113,6 +122,7 @@ def chunk_size_reports(plan, rows, read):
                 configs=configs,
             )
             batching.append(dict(chunk_source_tokens=size, **report))
+
         for width in widths:
             for size in sizes[1:]:
                 report = paired_inference_report(
@@ -131,6 +141,7 @@ def chunk_size_reports(plan, rows, read):
                         **report,
                     )
                 )
+
         reports.append(
             dict(
                 id=group["id"],

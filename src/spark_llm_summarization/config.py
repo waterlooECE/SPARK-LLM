@@ -26,8 +26,10 @@ def validate_config(config: dict) -> dict:
 
     def require(section, name, kind, predicate=lambda value: True):
         value = config.get(section, {}).get(name)
+
         if type(value) is not kind or not predicate(value):
             raise ConfigurationError(f"Invalid or missing {section}.{name}: {value!r}")
+
         return value
 
     for section in (
@@ -55,6 +57,7 @@ def validate_config(config: dict) -> dict:
     require("runtime", "java_major", int, lambda x: x == 21)
     require("runtime", "cuda", str, bool)
     packages = config["runtime"].get("packages", {})
+
     if not isinstance(packages, dict):
         raise ConfigurationError("runtime.packages must be a table")
 
@@ -75,6 +78,7 @@ def validate_config(config: dict) -> dict:
         raw = require("spark", name, str, bool)
         try:
             url = urlsplit(raw)
+
             if url.scheme != scheme or not url.hostname or url.port is None:
                 raise ValueError("expected scheme://host:port")
         except ValueError as exc:
@@ -91,10 +95,12 @@ def validate_config(config: dict) -> dict:
         require("spark", name, int, lambda x: 0 < x < 65536)
 
     hosts = require("spark", "expected_hosts", list, bool)
+
     if any(type(x) is not str or not x for x in hosts) or len(set(hosts)) != len(hosts):
         raise ConfigurationError("spark.expected_hosts must contain unique host names")
 
     workers = require("execution", "gpu_workers", int, lambda x: 1 <= x <= 3)
+
     if workers > len(hosts):
         raise ConfigurationError("More GPUs requested than configured hosts")
 
@@ -148,6 +154,7 @@ def validate_config(config: dict) -> dict:
     require("dataset", "config", str, lambda x: x == "plain_text")
     require("dataset", "split", str, bool)
     require("model", "precision", str, lambda x: x == "float16")
+
     if type(weight_format(config)) is not str or weight_format(config) not in {
         "fp16",
         "nf4",
@@ -160,16 +167,19 @@ def validate_config(config: dict) -> dict:
                 raise ConfigurationError(
                     f"NF4 requires runtime.packages.{name}={version}"
                 )
+
         if config["execution"]["partition_policy"] == "estimated_compute":
             raise ConfigurationError(
                 "Policy C is currently calibrated only for FP16 weights"
             )
+
     require("model", "attention_implementation", str, lambda x: x == "sdpa")
     context = require("model", "context_window", int, lambda x: x > 0)
     chunk = require("chunking", "max_source_tokens", int, lambda x: x > 0)
     output = require("generation", "max_new_tokens", int, lambda x: x > 0)
     require("generation", "do_sample", bool, lambda x: x is False)
     require("generation", "stop_at_eos", bool, lambda x: x is True)
+
     if chunk + output >= context:
         raise ConfigurationError(
             "Source chunk plus output leaves no room for the prompt"
@@ -185,6 +195,7 @@ def validate_config(config: dict) -> dict:
 
     if config["execution"]["partition_policy"] == "estimated_compute":
         evidence = config.get("compute_cost")
+
         if (
             not isinstance(evidence, dict)
             or set(evidence) != {"model", "screen"}
@@ -193,6 +204,7 @@ def validate_config(config: dict) -> dict:
             raise ConfigurationError(
                 "Policy C requires frozen compute_cost.model and compute_cost.screen objects"
             )
+
         if (
             config["execution"].get("scheduling_mode", "document_owned")
             != "document_owned"
@@ -213,5 +225,6 @@ def validate_config(config: dict) -> dict:
 def load_config(path: str | Path) -> dict:
     if Path(path).suffix == ".json":
         return validate_config(json.loads(Path(path).read_text()))
+
     with Path(path).open("rb") as stream:
         return validate_config(tomllib.load(stream))

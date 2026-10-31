@@ -58,6 +58,7 @@ class MeasuredBackend:
             ),
         )
         self.on_event("gpu_execution_started", {})
+
         if self.fail:
             raise RuntimeError("simulated CUDA failure")
 
@@ -83,6 +84,7 @@ class MeasuredBackend:
 
     def summarize_chunk(self, chunk):
         result = self.generate("chunk", len(chunk.token_ids))
+
         return ChunkSummary(
             chunk.document_id, chunk.chunk_id, result.summary, result.token_ids
         )
@@ -125,10 +127,13 @@ class TraceTests(unittest.TestCase):
     def test_exact_graph_tokens_and_distinct_ready_queue_gpu_times(self):
         self.run_document()
         calls = self.validate(read_events(self.session))
+
         self.assertEqual(len(calls), 5)
         second = calls["report/chunk:1"]
+
         self.assertLess(second["dependency_ready_ns"], second["queue_entry_ns"])
         root = calls[f"report/{self.plan.final_node_id}"]
+
         self.assertEqual(
             root["dependency_ready_ns"],
             max(calls[key]["output_available_ns"] for key in root["predecessor_ids"]),
@@ -170,9 +175,12 @@ class TraceTests(unittest.TestCase):
     def test_failure_is_flushed_and_cannot_pass_completeness(self):
         backend = MeasuredBackend()
         backend.fail = True
+
         with self.assertRaisesRegex(RuntimeError, "CUDA failure"):
             self.run_document(backend)
+
         rows = read_events(self.session)
+
         self.assertEqual(rows[-1]["event"], "call_failed")
         self.assertEqual(rows[-1]["error_type"], "RuntimeError")
         self.assertIsNone(backend.on_event)
@@ -182,6 +190,7 @@ class TraceTests(unittest.TestCase):
     def test_shared_directory_probe_rejects_foreign_session(self):
         task = dict(host="worker", pid=123)
         name = probe_shared_directory(self.session, task)
+
         self.assertTrue((Path(self.session["directory"]) / "probes" / name).is_file())
         with self.assertRaises(RuntimeError):
             probe_shared_directory({**self.session, "run_id": "foreign"}, task)
@@ -193,10 +202,12 @@ class TraceTests(unittest.TestCase):
         env = os.environ.copy()
         env["PATH"] = str(self.output) + os.pathsep + env["PATH"]
         env["PYTHONPATH"] = os.pathsep.join(sys.path)
+
         return env
 
     def test_sampler_survives_worker_exit_and_flushes_stop_acknowledgement(self):
         control = Path(self.session["directory"]) / "sampling-control"
+
         self.assertEqual(control.read_text().strip(), "running")
         self.session["sample_interval_seconds"] = 0.05
         script = (
@@ -225,9 +236,11 @@ class TraceTests(unittest.TestCase):
                     time.monotonic(), deadline, "Sampler stopped with its parent"
                 )
                 time.sleep(0.05)
+
             started = next(
                 e for e in read_events(self.session) if e["event"] == "sampler_started"
             )
+
             self.assertNotEqual(started["pid"], started["owner_pid"])
             replica = dict(
                 model_identity=dict(host=started["host"], pid=started["owner_pid"])
@@ -252,6 +265,7 @@ class TraceTests(unittest.TestCase):
             timeout=10,
         )
         events = read_events(self.session)
+
         self.assertEqual(events[-1]["event"], "sampler_expired")
         self.assertFalse(any(e["event"] == "sampler_stopped" for e in events))
 
@@ -263,6 +277,7 @@ class TraceTests(unittest.TestCase):
         trace.emit("sampler_started")
         trace.emit("sampler_stopped")
         replica = dict(model_identity=dict(host=trace.host, pid=trace.pid))
+
         self.assertEqual(len(stop_gpu_sampling(self.session, [replica])), 2)
 
     def test_saved_native_events_join_and_metrics_reproduce(self):
@@ -278,6 +293,7 @@ class TraceTests(unittest.TestCase):
             rows = [json.loads(line) for line in path.read_text().splitlines()]
             for row in rows:
                 row["task"] = self.task
+
             path.write_text("".join(json.dumps(row) + "\n" for row in rows))
 
         EventTrace(self.session, scope="gpu_sampler").emit(
@@ -355,6 +371,7 @@ class TraceTests(unittest.TestCase):
             json.dumps({**self.session, "directory": "/missing/original/cluster/path"})
         )
         result = build_metrics(self.output)
+
         self.assertEqual(result, build_metrics(self.output))
         self.assertEqual(result["documents_per_allocated_gpu_hour"], 360)
         self.assertEqual(result["source_tokens_per_second"], 0.5)
@@ -382,6 +399,7 @@ class MetricTests(unittest.TestCase):
             docs, [dict(document_id="a", summary=docs[0]["reference_summary"])]
         )
         other = score_summaries(docs, [dict(document_id="a", summary="zebra elephant")])
+
         self.assertEqual(same["mean"]["fmeasure"], 1)
         self.assertEqual(other["mean"]["fmeasure"], 0)
         self.assertEqual(same["human_review_status"], "pending")
@@ -390,6 +408,7 @@ class MetricTests(unittest.TestCase):
 
     def test_preselection_and_blinded_mixed_export_have_no_condition_labels(self):
         ids = ["a", "b", "c"]
+
         self.assertEqual(
             select_review_documents(ids, count=2, seed=42),
             select_review_documents(ids[::-1], count=2, seed=42),
@@ -400,7 +419,7 @@ class MetricTests(unittest.TestCase):
             runs = []
             for name in ("equal_count", "token_balanced"):
                 run = root / name
-                session = create_session(run, sample_interval_seconds=1.0)
+                create_session(run, sample_interval_seconds=1.0)
                 values = {
                     "accepted.json": {"success": True},
                     "review-selection.json": {"document_ids": ["a"]},
@@ -417,8 +436,11 @@ class MetricTests(unittest.TestCase):
                 }
                 for filename, value in values.items():
                     (run / filename).write_text(json.dumps(value))
+
                 runs.append(run)
+
             reviewer = export_review(runs, root / "review")
+
             self.assertEqual(len(reviewer["cases"]), 2)
             text = json.dumps(reviewer)
             for forbidden in (
@@ -429,6 +451,7 @@ class MetricTests(unittest.TestCase):
                 "runtime",
             ):
                 self.assertNotIn(forbidden, text)
+
             self.assertTrue(
                 all(c["factual_support"] is None for c in reviewer["cases"])
             )

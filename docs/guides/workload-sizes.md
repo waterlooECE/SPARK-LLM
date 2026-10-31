@@ -16,7 +16,7 @@ separate calibration manifest from the same pinned corpus index:
   --reference /absolute/path/to/high.json \
   --calibration /absolute/path/to/calibration.json \
   --sizes 16 32 48 --seed 42 \
-  --output /absolute/path/to/new-size-family
+  --output data/processed/workload-size-family
 ```
 
 The numbers illustrate the interface; choose sizes using calibration before
@@ -72,17 +72,64 @@ Define the named conditions using the [runner specification](experiment-runner.m
 A workload-size group requires two or three sizes from the same validated family,
 A/B on the exact same manifest at each size, and fixed worker count, partition
 count, batching, scheduling and all other execution controls. The proposal's
-supporting comparison uses three GPUs once available.
+supporting comparison uses three GPUs.
 
-For reduced weak scaling, use `kind = "weak_scaling"`. Supply each policy at
-one GPU and one or two larger worker counts, with document count proportional
-to workers and constant `K/p`. For example, counts 16/32/48 and partitions 4/8/12
-represent equal document demand and partition count per worker for `p=1,2,3`.
-The group must use one family and fixed inference/execution controls apart from
-`p`, `K` and policy. Actual source tokens per worker can differ within declared
-family tolerances and are reported. Freeze rejects missing policy partners,
-missing one-GPU baselines, mixed families or changed controls. A/B observations
-can be shared by comparison groups when their complete conditions match.
+Reduced weak-scaling groups use `kind = "weak_scaling"`. Each policy has a
+one-GPU baseline and one or two larger worker counts, with document count
+proportional to workers and constant `K/p`. For example, document counts 16/32/48
+and partition counts 4/8/12 give equal document demand and partitions per worker
+at `p=1,2,3`.
+
+The group uses one workload family. Inference/execution controls stay fixed
+apart from `p`, `K` and policy; actual source tokens per worker are reported and
+may differ within the declared family tolerances. Freezing rejects missing
+policy partners or one-GPU baselines, mixed families and changed controls.
+Comparison groups can share A/B observations when their complete conditions match.
+
+## Shared campaign specification
+
+The [workload-scaling specification](../../configs/experiments/workload-scaling.example.toml)
+contains both comparisons with scalar FP16 inference and 2,048-source-token
+chunks. Its sizes are candidates to confirm against calibration before measured
+execution.
+
+| Comparison | Documents per run | GPUs | Partitions |
+|---|---|---|---|
+| Workload-size sweep | 16, 32, 48 | 3 | 12 |
+| Reduced weak scaling | 16, 32, 48 | 1, 2, 3 respectively | 4, 8, 12 respectively |
+
+Each point includes equal-count and token-balanced placement. The two groups
+share the 48-report, three-GPU conditions, giving ten distinct conditions and
+30 runs at three repetitions. The runner randomizes paired conditions within
+each repetition. Reports keep the investigations separate.
+
+Copy the template to an ignored local specification:
+
+```bash
+cp configs/experiments/workload-scaling.example.toml \
+  configs/experiments/workload-scaling.local.toml
+```
+
+Set its base configuration and calibration-manifest path for the prepared
+inputs. The default family paths match the selection command above. Keep the
+primary FP16 prompts and generation settings, with warmup and document admission
+controls unchanged. Changing the candidate sizes requires consistent updates to
+the family and named conditions before freezing.
+
+Freeze a new campaign and inspect its commands without submitting jobs:
+
+```bash
+.venv/bin/python scripts/run_experiments.py freeze \
+  --spec configs/experiments/workload-scaling.local.toml \
+  --output results/workload-scaling
+.venv/bin/python scripts/run_experiments.py commands results/workload-scaling
+```
+
+Do not append these conditions to the active principal campaign. Follow the
+[runner guide](experiment-runner.md) for GPU execution after calibration and
+collection to a stopped local copy. The size sweep can report net savings at
+each tested size without observing a break-even crossing. Common preparation
+costs remain charged to both policies.
 
 ## Interpret saved reports
 
@@ -101,11 +148,13 @@ these groups. `reports/summary.json` adds:
 
 Use actual batch occupancy, call counts, worker tails, initialization and raw
 Spark counters from each run when assessing differences. Nested and parallel
-phase measurements are not a sequential wall-time breakdown. Human review
-remains separate from automatic ROUGE-L scoring.
+phase measurements are not a sequential wall-time breakdown. ROUGE-L measures
+reference overlap and does not establish factual accuracy.
 
-Unit checks cover source preservation, calibration separation, distribution and
-membership validation, typed group constraints, policy-specific weak baselines,
-partial repetitions and avoiding double-counted planning costs. Corpus replay
-verifies generated members without using GPU time; measured comparisons still
-require the configured cluster and complete campaign execution.
+Unit tests check source preservation and calibration separation, with validation
+of workload distributions, membership and typed comparison groups. Reporting
+tests check policy-specific weak-scaling baselines and partial repetitions, and
+ensure planning costs are counted once.
+
+Corpus replay verifies selected family members without GPU time. Measured
+comparisons require the configured cluster and complete campaign execution.

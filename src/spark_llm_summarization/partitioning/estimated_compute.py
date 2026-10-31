@@ -13,6 +13,7 @@ from spark_llm_summarization.partitioning.validation import (
 
 def assign_estimated_compute(documents, predictions, *, partition_count, timings=None):
     validate_documents(documents, partition_count)
+
     if set(predictions) != {document.document_id for document in documents}:
         raise ValueError("Expected one compute estimate per document")
 
@@ -43,6 +44,7 @@ def assign_estimated_compute(documents, predictions, *, partition_count, timings
             sort_seconds=(sorted_at - started) / 1e9,
             greedy_assignment_seconds=(time.monotonic_ns() - sorted_at) / 1e9,
         )
+
     validate_assignments(documents, assignments, partition_count=partition_count)
 
     return tuple(assignments)

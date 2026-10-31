@@ -61,6 +61,7 @@ class EstimatedComputeTests(unittest.TestCase):
         second = assign_estimated_compute(
             self.documents[::-1], predictions, partition_count=3
         )
+
         self.assertEqual(first, second)
         self.assertEqual([row.partition_id for row in first], [0, 1, 2, 1, 2, 0])
         self.assertEqual(sum(row.source_token_count for row in first), 51)
@@ -71,6 +72,7 @@ class EstimatedComputeTests(unittest.TestCase):
     def test_source_graph_costs_overhead_and_replay_are_recorded(self):
         timings = {}
         assignments, artifact = self.plan(timings=timings, purpose="benchmark")
+
         self.assertEqual(
             set(timings),
             {
@@ -87,6 +89,7 @@ class EstimatedComputeTests(unittest.TestCase):
         )
         changed = deepcopy(self.config)
         changed["execution"]["gpu_workers"] = 2
+
         self.assertEqual(
             self.plan(config=changed, saved=artifact), (assignments, artifact)
         )
@@ -108,6 +111,7 @@ class EstimatedComputeTests(unittest.TestCase):
         ):
             config, manifest = deepcopy(self.config), deepcopy(self.manifest)
             evidence = config["compute_cost"]
+
             if corruption == "model":
                 evidence["model"]["coefficients"]["chunk_seconds_per_call"] = 0.1
             elif corruption == "screen":
@@ -134,6 +138,7 @@ class EstimatedComputeTests(unittest.TestCase):
                 manifest["documents"][0]["text_sha256"] = rows[0]["text_sha256"]
             else:
                 config["prompts"]["chunk"] += " changed"
+
             with self.subTest(corruption=corruption), self.assertRaises(ValueError):
                 self.plan(config=config, manifest=manifest)
 
@@ -186,12 +191,14 @@ class EstimatedComputeTests(unittest.TestCase):
         validate_config(self.config)
         for change in ("evidence", "batch", "mode"):
             config = deepcopy(self.config)
+
             if change == "evidence":
                 del config["compute_cost"]
             elif change == "batch":
                 config["batching"]["chunk_width"] = 2
             else:
                 config["execution"]["scheduling_mode"] = "independent_chunks"
+
             with self.assertRaises(ConfigurationError):
                 validate_config(config)
 
@@ -207,6 +214,7 @@ class EstimatedComputeTests(unittest.TestCase):
             for row in placement["estimated_work"]
         }
         measured = compute_cost_metrics(placement, calls)
+
         self.assertEqual(len(measured["observed_partition_generation_seconds"]), 3)
         self.assertEqual(sum(measured["observed_partition_generation_seconds"]), 81)
         self.assertTrue(
@@ -229,6 +237,7 @@ class EstimatedComputeTests(unittest.TestCase):
                 ("screen", self.config["compute_cost"]["screen"]),
             ):
                 (root / (name + ".json")).write_text(json.dumps(value))
+
             spec = [
                 "format_version=1",
                 'base_config="base.json"',
@@ -245,8 +254,10 @@ class EstimatedComputeTests(unittest.TestCase):
                     'manifest="workload.json"',
                     f'partition_policy="{policy}"',
                 ]
+
             (root / "spec.toml").write_text("\n".join(spec))
             plan = freeze_campaign(root / "spec.toml", root / "campaign")
+
             self.assertEqual(
                 len({condition["pair_key"] for condition in plan["conditions"]}), 1
             )
@@ -256,9 +267,11 @@ class EstimatedComputeTests(unittest.TestCase):
                 if row["policy"] == "estimated_compute"
             )
             resolved = read_json(root / "campaign" / condition["config"])
+
             self.assertEqual(resolved["compute_cost"], self.config["compute_cost"])
             moved = root / "moved"
             shutil.move(root / "campaign", moved)
+
             self.assertEqual(load_campaign(moved), plan)
             metrics = dict(
                 complete_job_seconds=10,
@@ -283,11 +296,13 @@ class EstimatedComputeTests(unittest.TestCase):
                 }
                 for name, value in values.items():
                     (attempt / name).write_text(json.dumps(value))
+
             with patch(
                 "spark_llm_summarization.experiments.analysis.validate_attempt",
                 return_value=metrics,
             ):
                 report = report_campaign(moved)
+
             self.assertTrue(report["policy_comparisons"][0]["complete"])
             self.assertEqual(len(report["compute_policy_comparisons"]), 2)
             self.assertTrue(
@@ -306,6 +321,7 @@ class EstimatedComputeTests(unittest.TestCase):
                 return_value=metrics,
             ):
                 partial = report_campaign(moved)
+
             self.assertTrue(partial["policy_comparisons"][0]["complete"])
             self.assertTrue(
                 all(
@@ -319,6 +335,7 @@ class EstimatedComputeTests(unittest.TestCase):
                 if name.startswith("inputs/compute-cost/")
             )
             (moved / frozen).write_text("{}")
+
             with self.assertRaisesRegex(ValueError, "changed"):
                 load_campaign(moved)
 

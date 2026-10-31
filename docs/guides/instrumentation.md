@@ -1,8 +1,10 @@
 # Run instrumentation and quality checks
 
-The document pipeline writes flushed JSONL events while work runs, native Spark
-event logs, final summaries, completeness evidence, timing, and ROUGE-L. [Tensor batching](tensor-batching.md) records shared physical batch IDs, actual
-widths, padding and EOS-inactive slots; merges retain width one.
+The pipeline writes JSONL events and native Spark event logs during execution.
+Its outputs include final summaries and completeness evidence, with timing and
+ROUGE-L measurements. [Tensor batching](tensor-batching.md) adds shared physical
+batch IDs and actual widths, plus padding and EOS-inactive-slot counts. Merges
+use width one.
 
 ## Configure and run
 
@@ -22,18 +24,21 @@ before loading models. Workers append separate host/PID trace files. Each event
 is flushed, so an interrupted call retains its preceding events. This is not an
 `fsync` durability guarantee against a filesystem or host failure.
 
-`instrumentation.gpu_sample_interval_seconds` controls a device-wide
-`nvidia-smi` sampler (default one second). It starts before model loading and
-continues after Spark retires an idle Python worker. Sampling runs in a separate
-process; events retain its PID and the model worker's `owner_pid`. The driver refreshes
-a shared control file every five seconds. A sampler expires without a successful
-stop acknowledgement if that heartbeat stops changing for two minutes.
-The driver writes a
-stop value to an existing control file (avoiding NFS missing-entry caching) and checks each sampler's flushed acknowledgement before accepting
-the run. Sampling errors remain in the trace.
-Each `nvidia-smi` subprocess has a five-second timeout. Spark shutdown is attempted
-even if sampler cleanup fails. Cleanup errors are attached to an existing
-failure without replacing it.
+`instrumentation.gpu_sample_interval_seconds` sets the device-wide
+`nvidia-smi` sampling interval (default one second). Sampling starts before model
+loading in a separate process and continues after Spark retires an idle Python
+worker. Events record the sampler PID and the model worker's `owner_pid`.
+
+The driver refreshes a shared control file every five seconds. If it stops
+changing for two minutes, the sampler expires without a successful stop
+acknowledgement. At normal completion, the driver writes a stop value to the
+existing control file to avoid NFS missing-entry caching, then checks each
+sampler's flushed acknowledgement before accepting the run. Sampling errors
+remain in the trace.
+
+Each `nvidia-smi` subprocess has a five-second timeout. Spark shutdown is
+attempted even if sampler cleanup fails, and cleanup errors are attached to the
+existing failure without replacing it.
 
 ## Timing and acceptance
 
@@ -46,13 +51,16 @@ New timing artifacts record `includes_configuration_loading=true` and a separate
 configuration-loading span. Older saved runs started after configuration loading;
 keep their original timing boundary when reproducing them.
 
-Top-level driver spans cover preparation, assignment, context startup,
-allocation/model initialization/warmup, Spark repartition/execution, output
-writing, and trace verification. Preparation separately measures raw resolution
-and checksums, tokenizer initialization, raw reading/canonicalization, source
-tokenization, remaining selection/verification work, and graph planning. Token
-balancing records sort and greedy assignment durations. Nested durations and
-parallel task counters must not be added to the job wall time.
+Driver spans follow the job from preparation and partition assignment through
+context startup and allocation/model initialization/warmup. Later spans cover
+Spark repartition/execution, output writing and trace verification.
+
+Preparation has separate measurements for resolving raw inputs and checking
+checksums, initializing the tokenizer, and reading/canonicalizing records.
+Source tokenization, remaining selection/verification work and graph planning
+are also timed. Token balancing records sorting and greedy assignment durations.
+These nested measurements and parallel task counters overlap and cannot be
+added to obtain job wall time.
 
 `accepted.json` means complete summarization and validated call traces.
 `analysis-complete.json` additionally means native Spark logs were joined and
@@ -116,15 +124,19 @@ delays alongside dependencies. These traces describe the measured execution;
 they do not prove a counterfactual schedule or infer causality from the longest
 logical chain alone.
 
-## Reproduce metrics and review summaries
+## Reproduce metrics and quality scores
 
 All selected reports and references are retained in `corpus.json`. The actual
 imported Python package, lockfile, packaging metadata and analysis launcher are
 copied to `source/`, with SHA-256 hashes in `source-hashes.json`. Regeneration
-uses saved artifacts and does not reload the model or fetch the dataset:
+uses saved artifacts and does not reload the model or fetch the dataset. It
+rewrites the run's derived analysis files, so use a disposable working copy,
+outside retained evidence, with the matching saved analysis source:
 
 ```bash
-.venv/bin/python scripts/analyze_run.py /absolute/path/to/run
+run=/absolute/path/to/working-copy/run
+PYTHONPATH="$run/source/src" .venv/bin/python \
+  "$run/source/scripts/analyze_run.py" "$run"
 ```
 
 Runs can be copied to another machine; analysis resolves traces relative to the
@@ -141,32 +153,134 @@ and reference hashes are recorded. This is `rougeL`, not sentence-union
 Before scoring, saved source/reference checksums must match the input manifest,
 and final-summary hashes must match the acceptance record.
 
-Before inference, `review-selection.json` freezes a seeded sample of document
-IDs (`quality.review_sample_size`, default five, or all documents if fewer).
-Combine comparison runs into one shuffled blinded reviewer artifact:
+Evaluation uses ROUGE-L with automatic completeness and provenance checks.
+These checks do not establish factual accuracy or coherence. Human review is
+outside the agreed scope. Existing runs may contain `review-selection.json`
+and `human_review_status="pending"`; these fields do not gate acceptance.
+The optional review exporter remains available in code but is not required for
+evaluation. Retain saved artifacts unchanged.
+
+## Offline summary comparison
+
+Use a stopped, verified local campaign copy after result collection. This command
+revalidates successful attempts using the existing trace and artifact checks,
+then writes additional ROUGE-1/2 measurements alongside the retained ROUGE-L:
 
 ```bash
-.venv/bin/python scripts/analyze_run.py /absolute/path/to/run-A \
-  /absolute/path/to/run-B --review-output /absolute/path/to/new-review
+make quality CAMPAIGN_DIR=results/length-scaling-r1/principal \
+  OUTPUT=results/length-scaling-r1-quality
 ```
 
-Give reviewers only `reviewer.json`. Keep `answer-key.json` separately; it maps
-opaque case IDs to runs/documents. The reviewer sees report/reference/summary,
-the pinned `support-coverage-coherence-v1` rubric, and blank ratings from 0 to 2 for
-factual support, coverage and coherence. Conditions, run paths, IDs and timings
-are absent from that artifact. Human review remains pending until people fill
-the forms; no ratings are generated by the pipeline.
+The example input is the checkpoint restored through the
+[saved evidence guide](../../evidence/README.md). For another study, use its
+collected campaign directory. The output must be new and outside the input
+campaign. The command does not load a model, contact servers or modify input
+files. It rejects active controllers and held runner locks, and checks that
+input hashes remain unchanged before publishing its outputs.
+
+`quality-report.json` contains per-document scores and run means, with output
+hashes and matched differences. `documents.csv` supplies full-precision values
+for further analysis. `quality-report.md` summarizes output changes and paired
+mean F1 differences. The output also retains evaluator source and checksums in
+`provenance.json`. Original `quality.json` and acceptance records stay unchanged.
+
+To reproduce those measurements in the same pinned CPU environment:
+
+```bash
+quality=results/length-scaling-r1-quality
+PYTHONPATH="$quality/source/src" .venv/bin/python \
+  "$quality/source/scripts/validate_summaries.py" \
+  --campaign results/length-scaling-r1/principal \
+  --output results/length-scaling-r1-quality-reproduced
+```
+
+Declared execution-policy pairs are compared automatically, as are matched
+placement and strong-scaling pairs. To add a batching or optional extension pair from a
+frozen comparison, use the run IDs from its plan:
+
+```bash
+.venv/bin/python scripts/validate_summaries.py \
+  --campaign results/length-scaling-r1/principal \
+  --output results/selected-quality-comparison \
+  --compare BASELINE_RUN_ID CANDIDATE_RUN_ID
+```
+
+Repeat any explicit `--compare` pairs when reproducing that assessment.
+
+Pairs must have the same repetition and identical document/source/reference
+content. Failed, excluded and pending runs remain explicitly unscored; requesting
+one in a comparison is an error. A partial campaign copy can supply completed
+pairs, but the report retains its incomplete status. Altered accepted evidence
+prevents publication.
+
+All metrics use Porter stemming and document-macro means. ROUGE-L keeps its
+existing `rougeL` definition. Identical source/reference/summary combinations
+reuse the additional scores. Paired reports retain document differences and
+generated-work counters, including EOS and cap hits. They do not assign a quality
+pass threshold or treat repeated identical outputs as independent quality
+evidence. Factual consistency remains unassessed.
+
+### Check required output preservation
+
+Reporting exits successfully when analysis finishes, even for a partial campaign
+or changed text. To check a specific requirement, save a JSON file outside the
+campaign that names every required pair. This example checks one three-GPU
+placement pair from the retained first repetition:
+
+```json
+{
+  "format_version": 1,
+  "name": "high-r1-output-preservation",
+  "campaign_id": "fc9c2feb908d5e168fa8",
+  "policy": "identical_summary_text",
+  "comparisons": [["r001-high-a-p3-b1", "r001-high-b-p3-b1"]]
+}
+```
+
+Save it as `results/required-pairs.json`, then run:
+
+```bash
+make quality CAMPAIGN_DIR=results/length-scaling-r1/principal \
+  OUTPUT=results/length-scaling-r1-check REQUIREMENTS=results/required-pairs.json
+```
+
+The check revalidates the required runs and their frozen comparison controls.
+Placement pairs may change placement policy; scaling pairs may change worker
+count. Other declared treatments reuse their existing comparison validator.
+Document membership and source/reference content must match within each pair.
+
+`quality-report.json` adds an `acceptance` record with separate structural and
+relative-output decisions, coverage and reasons. A pair passes when its evidence
+is complete and compatible and every summary is identical. Changed text remains
+inconclusive even when ROUGE scores match. Missing or incompatible required
+partners fail the check; this is not evidence of a measured quality decline.
+
+The direct Python command returns 0 for a passed check, 1 for unsatisfied or invalid
+evidence, and 3 for an inconclusive check. Argument errors return 2. Make propagates
+failure as a nonzero status; use the JSON decision to distinguish outcomes.
+Unsafe or invalid input prevents report publication and produces a JSON error on
+standard output. Reporting without `REQUIREMENTS` keeps its existing behavior.
+
+The output retains the exact `requirements.json` bytes and their checksum.
+When reproducing this check with its saved evaluator, add
+`--requirements "$quality/requirements.json"` to the reproduction command above.
+Select the required scope explicitly; a passing subset does not establish campaign
+completion. This policy establishes relative text preservation, without a ROUGE
+regression margin or a factual-accuracy claim.
 
 ## Verification
 
 ```bash
-uv sync --frozen --extra data --extra evaluation
-.venv/bin/python -m unittest discover -s tests/unit -v
+make setup
+make test
 ```
 
-Tests cover complete graph/token accounting, missing/duplicate/altered events,
-failure retention, retries and impossible local times, shared-path verification,
-native Spark joins, interval unions, percentile thresholds, deterministic
-regeneration, ROUGE identity/disjoint cases, and blinded mixed-run exports.
-Validate the same pipeline command on the available shared GPUs and inspect both
-acceptance markers, per-GPU samples, native task joins and model reuse evidence.
+Trace tests check complete graph/token accounting and reject missing, duplicate
+or altered events, unexpected retries and impossible local times. Failure records
+and shared-path verification are also covered.
+
+Analysis tests check native Spark joins and interval unions, percentile
+thresholds and deterministic regeneration. Quality tests cover ROUGE
+identity/disjoint cases and blinded mixed-run exports. GPU validation uses the
+same pipeline command and checks both acceptance markers, per-GPU samples,
+native task joins and model reuse.

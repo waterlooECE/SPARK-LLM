@@ -2,6 +2,7 @@ from copy import deepcopy
 from pathlib import Path
 import tempfile
 import unittest
+
 from spark_llm_summarization.config import load_config
 from spark_llm_summarization.data.workloads import (
     build_workloads,
@@ -12,6 +13,7 @@ from spark_llm_summarization.data.workloads import (
 from spark_llm_summarization.data.size_workloads import build_size_family
 from spark_llm_summarization.artifacts import json_bytes
 from spark_llm_summarization.experiments.runner import freeze_campaign
+from spark_llm_summarization.experiments.analysis import summarize_campaign
 from spark_llm_summarization.experiments.comparisons import (
     validate_comparisons,
     supporting_reports,
@@ -67,6 +69,7 @@ class SizeWorkloadsTests(unittest.TestCase):
 
         for n, manifest in self.family.items():
             validate_workload_manifest(manifest)
+
             self.assertEqual(len(manifest["documents"]), n)
             self.assertTrue(
                 all(originals[r["document_id"]] == r for r in manifest["documents"])
@@ -79,6 +82,7 @@ class SizeWorkloadsTests(unittest.TestCase):
         other = build_size_family(
             self.index, self.reference, self.calibration, [12, 24, 36], seed=7
         )
+
         self.assertNotEqual(
             self.family[12]["workload_family"]["id"], other[12]["workload_family"]["id"]
         )
@@ -146,15 +150,19 @@ class SizeWorkloadsTests(unittest.TestCase):
     def test_comparison_guards_keep_weak_scaling_separate_from_size_sweeps(self):
         for kind in ("weak_scaling", "workload_size"):
             store, conditions, group = self.make_group(kind)
+
             self.assertEqual(
                 validate_comparisons([group], conditions, store.__getitem__), [group]
             )
             changed = deepcopy(conditions)
             changed[-1]["document_count"] += 1
+
             with self.assertRaises(ValueError):
                 validate_comparisons([group], changed, store.__getitem__)
+
         store, conditions, group = self.make_group("weak_scaling")
         store[conditions[-1]["config"]]["batching"]["chunk_width"] = 2
+
         with self.assertRaises(ValueError):
             validate_comparisons([group], conditions, store.__getitem__)
 
@@ -186,6 +194,7 @@ class SizeWorkloadsTests(unittest.TestCase):
 
         plan = dict(conditions=conditions, comparisons=[group], repetitions=1)
         weak, _ = supporting_reports(plan, rows)
+
         self.assertTrue(weak[0]["complete"])
         self.assertTrue(
             all(
@@ -197,6 +206,7 @@ class SizeWorkloadsTests(unittest.TestCase):
         self.assertEqual(weak[0]["series"][0]["by_gpu_count"]["2"]["median"], 10 / 12)
         self.assertEqual(weak[0]["series"][1]["by_gpu_count"]["2"]["median"], 1)
         weak, _ = supporting_reports(plan, rows[:-1])
+
         self.assertFalse(weak[0]["complete"])
 
     def test_size_net_effect_does_not_subtract_planning_twice(self):
@@ -226,6 +236,7 @@ class SizeWorkloadsTests(unittest.TestCase):
         _, sizes = supporting_reports(
             dict(conditions=conditions, comparisons=[group], repetitions=1), rows
         )
+
         self.assertEqual(sizes[0]["points"][0]["net_seconds_saved"]["median"], 1)
         self.assertAlmostEqual(
             sizes[0]["points"][0]["repetitions"][0][
@@ -239,6 +250,7 @@ class SizeWorkloadsTests(unittest.TestCase):
             root = Path(tmp)
             for n, manifest in self.family.items():
                 (root / f"n{n}.json").write_bytes(json_bytes(manifest))
+
             (root / "calibration.json").write_bytes(json_bytes(self.calibration))
             lines = [
                 "format_version=1",
@@ -263,6 +275,7 @@ class SizeWorkloadsTests(unittest.TestCase):
                         f"partitions={3*n//12}",
                         f'partition_policy="{policy}"',
                     ]
+
             lines += [
                 "[[comparisons]]",
                 'id="weak"',
@@ -271,5 +284,71 @@ class SizeWorkloadsTests(unittest.TestCase):
             ]
             (root / "spec.toml").write_text("\n".join(lines))
             plan = freeze_campaign(root / "spec.toml", root / "frozen")
+
             self.assertEqual(plan["comparisons"][0]["kind"], "weak_scaling")
             self.assertEqual(len(plan["order"]), 12)
+
+    def test_checked_in_scaling_spec_shares_cells_and_freezes_reproducibly(self):
+        family = build_size_family(
+            self.index, self.reference, self.calibration, [16, 32, 48]
+        )
+        template = ROOT / "configs/experiments/workload-scaling.example.toml"
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            spec = root / "configs/experiments/workload-scaling.example.toml"
+            spec.parent.mkdir(parents=True)
+            spec.write_bytes(template.read_bytes())
+            (root / "configs/local.toml").write_bytes(
+                (ROOT / "configs/default.toml").read_bytes()
+            )
+            inputs = root / "data/processed"
+            members = inputs / "workload-size-family"
+            members.mkdir(parents=True)
+            calibration = inputs / "workloads-development/calibration.json"
+            calibration.parent.mkdir()
+            calibration.write_bytes(json_bytes(self.calibration))
+            for count, manifest in family.items():
+                (members / f"n{count}.json").write_bytes(json_bytes(manifest))
+
+            first = freeze_campaign(spec, root / "campaign")
+            second = freeze_campaign(spec, root / "reproduced")
+
+            self.assertEqual(first["campaign_id"], second["campaign_id"])
+            self.assertEqual(first["files"], second["files"])
+            self.assertEqual(first["order"], second["order"])
+            self.assertEqual(len(first["conditions"]), 10)
+            self.assertEqual(len(first["order"]), 30)
+            conditions = {row["id"]: row for row in first["conditions"]}
+            groups = {
+                group["kind"]: set(group["conditions"])
+                for group in first["comparisons"]
+            }
+            self.assertEqual(
+                groups["workload_size"] & groups["weak_scaling"],
+                {"n48-a-p3-b1", "n48-b-p3-b1"},
+            )
+
+            for identifier in groups["workload_size"]:
+                condition = conditions[identifier]
+                self.assertEqual(condition["gpu_workers"], 3)
+                self.assertEqual(condition["partitions"], 12)
+
+            for identifier in groups["weak_scaling"]:
+                condition = conditions[identifier]
+                workers = condition["gpu_workers"]
+                self.assertEqual(condition["document_count"] / workers, 16)
+                self.assertEqual(condition["partitions"] / workers, 4)
+
+            report = summarize_campaign(root / "campaign")
+
+            self.assertEqual(report["run_states"], dict(pending=30))
+            self.assertEqual(report["strong_scaling"], [])
+            self.assertFalse(report["weak_scaling"][0]["complete"])
+            points = report["workload_size"][0]["points"]
+            self.assertEqual(
+                [point["document_count"] for point in points], [16, 32, 48]
+            )
+            self.assertTrue(
+                all(point["net_seconds_saved"]["n"] == 0 for point in points)
+            )

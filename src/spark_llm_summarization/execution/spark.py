@@ -28,8 +28,10 @@ class PartitionExecution:
 def task_identity(context):
     resource = context.resources().get("gpu")
     addresses = tuple(resource.addresses) if resource else ()
+
     if len(addresses) != 1:
         raise RuntimeError("Each Spark task must receive exactly one GPU")
+
     return {
         "host": socket.gethostname().split(".")[0],
         "pid": os.getpid(),
@@ -57,6 +59,7 @@ def validate_spark_configuration(context, config):
         "spark.pyspark.python": config["spark"]["worker_python"],
     }
     actual = context.getConf()
+
     if context.version != config["runtime"]["packages"]["pyspark"]:
         raise RuntimeError("Spark runtime differs from the pinned configuration")
 
@@ -83,15 +86,19 @@ def _allocation_probe(rows, *, config, trace_session=None):
     context = BarrierTaskContext.get()
     task = task_identity(context)
     probe = None
+
     if trace_session is not None:
         from spark_llm_summarization.measurement.traces import probe_shared_directory
 
         probe = probe_shared_directory(trace_session, task)
+
     environment = check_environment(config, gpu=True)
+
     if environment["errors"]:
         raise RuntimeError("; ".join(environment["errors"]))
 
     addresses = task["gpu_addresses"]
+
     if addresses[0].startswith("GPU-") and addresses[0] != environment["gpu_uuid"]:
         raise RuntimeError("Spark GPU assignment and physical GPU identity differ")
 
@@ -108,6 +115,7 @@ def _initialize_replica(rows, *, config, trace_session=None):
     calls = []
     summarizer = get_worker_summarizer(config, on_measurement=calls.append)
     trace = None
+
     if trace_session is not None:
         from spark_llm_summarization.measurement.traces import (
             EventTrace,
@@ -122,6 +130,7 @@ def _initialize_replica(rows, *, config, trace_session=None):
     try:
         before = summarizer.model_load_count
         summarizer.initialize()
+
         if before == 0 and config["startup"]["mode"] == "warm":
             tokens = summarizer.formatter.encode(
                 "A routine inspection found no outstanding issues."
@@ -129,9 +138,12 @@ def _initialize_replica(rows, *, config, trace_session=None):
             for index in range(config["startup"]["warmup_calls"]):
                 if trace is not None:
                     trace.emit("warmup_started", warmup_index=index)
+
                 summarizer.summarize_chunk(Chunk("__warmup__", index, tokens))
+
                 if trace is not None:
                     trace.emit("warmup_finished", warmup_index=index)
+
         if trace is not None:
             trace.emit(
                 "replica_initialization_finished", model_identity=summarizer.identity()
@@ -141,6 +153,7 @@ def _initialize_replica(rows, *, config, trace_session=None):
             trace.emit(
                 "initialization_failed", error_type=type(exc).__name__, error=str(exc)
             )
+
         raise
     finally:
         summarizer.on_measurement = None
@@ -169,6 +182,7 @@ def initialize_worker_pool(context, config, *, trace_session=None):
         )
         .collect()
     )
+
     if trace_session is not None:
         import json
         from pathlib import Path
@@ -179,12 +193,15 @@ def initialize_worker_pool(context, config, *, trace_session=None):
                     Path(trace_session["directory"]) / "probes" / row["trace_probe"]
                 ).read_text()
             )
+
             if probe["run_id"] != trace_session["run_id"]:
                 raise RuntimeError(
                     "Driver cannot verify the worker's shared-directory probe"
                 )
+
     hosts = [row["task"]["host"] for row in allocation]
     uuids = [row["environment"]["gpu_uuid"] for row in allocation]
+
     if (
         len(set(hosts)) != count
         or len(set(uuids)) != count
@@ -202,6 +219,7 @@ def initialize_worker_pool(context, config, *, trace_session=None):
         .collect()
     )
     actual = [row["task"]["host"] for row in replicas]
+
     if len(actual) != count or set(actual) != set(hosts):
         raise RuntimeError(
             "Native Spark initialization did not reach each allocated GPU"
@@ -210,10 +228,12 @@ def initialize_worker_pool(context, config, *, trace_session=None):
     for row in replicas:
         identity = row["model_identity"]
         expected_uuid = uuids[hosts.index(row["task"]["host"])]
+
         if identity["model_load_count"] != 1 or identity["gpu_uuid"] != expected_uuid:
             raise RuntimeError(
                 "Replica load count or destination differs from allocation"
             )
+
         validate_model_identity(identity, config)
 
     return {"allocation": allocation, "replicas": replicas}

@@ -1,11 +1,12 @@
 # Build and reproduce the final report
 
-The report describes the system and frozen FP16 study. Verified benchmark
-exports supply the result tables and figures. Without attached exports,
-the results section contains only its heading.
-The proposal has its own unchanged source and build workflow.
+The report describes the system and frozen FP16 study. The audited observations
+in `data/length-scaling-r1.json` supply the first-repetition results. The record
+retains source checksums and the observation count for each condition.
+Complete benchmark exports can also be attached.
+The [proposal](../proposal/proposal.md) defines the study scope and controls.
 
-## Build without attached results
+## Build the report
 
 From the repository root, use Python 3.12 and a TeX Live installation with
 `latexmk`, `pdflatex` and `bibtex` on `PATH`. The report uses the standard
@@ -31,6 +32,11 @@ are shared with the proposal bibliography instead of duplicated. Generated
 assets and build files stay under ignored `results/`, outside tracked source.
 The workload table records the frozen manifests' source-only statistics and
 planned chunk/merge calls. It is separate from measured performance exports.
+The build checks the observation record before deriving its result tables and
+numeric prose values. Those values are not maintained separately in LaTeX.
+The report keeps the first repetition's scope explicit; it does not mark the
+whole campaign complete. Selected raw evidence is retained under
+[`evidence/`](../../evidence/README.md); working copies stay under `results/`.
 
 ## Attach measured results
 
@@ -76,8 +82,8 @@ build with the same export labels. Keep scientific values in generated assets.
 The full comparison table can be long; select the relevant comparisons or use
 their figures rather than shrinking many pages into one unreadable table.
 Retain run IDs, failed/excluded attempts and output/work differences in the
-underlying export and campaign bundle. Complete timing runs do not imply that
-blinded human quality review is complete.
+underlying export and campaign bundle. Complete timing runs and ROUGE-L scores
+do not establish factual accuracy.
 
 ## Recompile a retained build
 
@@ -96,10 +102,20 @@ packages or platforms may change PDF bytes or pagination. Preserve the full
 analysis exports and campaign bundles alongside the report build to reproduce
 the scientific values, rather than only typesetting them again.
 
-The separate `build-report.yml` workflow runs the same source-only build and
-uploads the PDF, logs and source snapshot as an artifact. It does not commit
-generated files or fetch ignored benchmark evidence. The report and presentation
-use the same validated result exports.
+## Automatic build after merging
+
+The [report workflow](../../.github/workflows/build-report.yml) runs after every
+push to `main`, including merged pull requests. PDF compilation runs only on that
+branch after the update reaches it. Pull requests still receive the CPU checks,
+which do not compile the PDF. The report workflow runs its unit checks and
+builds from versioned inputs using TeX Live 2026.
+
+On GitHub, open **Actions**, select **Build LaTeX report**, then open the successful
+run and download **final-report** under **Artifacts**. The archive contains
+`build/report.pdf`, with the build logs and source snapshot. Artifacts are retained
+for 30 days. The workflow does not commit generated files or fetch ignored
+benchmark evidence. The report and presentation use the same validated result
+exports.
 
 ## Verification
 

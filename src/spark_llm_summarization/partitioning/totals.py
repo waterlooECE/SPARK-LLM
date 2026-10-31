@@ -20,11 +20,13 @@ def partition_token_totals(
             or not 0 <= assignment.partition_id < partition_count
         ):
             raise ValueError("partition_id is outside the configured range")
+
         if (
             type(assignment.source_token_count) is not int
             or assignment.source_token_count < 0
         ):
             raise ValueError("source_token_count must not be negative")
+
         totals[assignment.partition_id] += assignment.source_token_count
 
     return tuple(totals)

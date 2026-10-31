@@ -22,6 +22,7 @@ def summarize_document(
     document, summarizer, *, max_source_tokens=2048, plan=None, trace=None
 ):
     chunks = chunk_document(document, max_source_tokens=max_source_tokens)
+
     if plan is None:
         plan = build_merge_plan(
             document.document_id,
@@ -29,6 +30,7 @@ def summarize_document(
             fan_in=summarizer.merge_fan_in,
             max_summary_tokens=summarizer.max_new_tokens,
         )
+
     if plan.document_id != document.document_id or plan.chunk_count != len(chunks):
         raise ValueError("Planned document/chunk membership differs from the source")
 
@@ -47,9 +49,11 @@ def summarize_document(
             )
             for chunk in chunks
         )
+
     final = merge_chunk_summaries(
         summaries, summarizer=summarizer, plan=plan, trace=trace
     )
+
     if trace is not None:
         trace.complete()
 

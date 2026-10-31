@@ -65,11 +65,13 @@ class ResultBundleTests(unittest.TestCase):
                 (deepcopy(member), archive.extractfile(member).read())
                 for member in archive.getmembers()
             ]
+
         entries = transform(entries)
         with tarfile.open(self.archive, "w:gz") as archive:
             for member, data in entries:
                 member.size = len(data)
                 archive.addfile(member, io.BytesIO(data))
+
         Path(str(self.archive) + ".sha256").write_text(
             digest(self.archive.read_bytes()) + "\n"
         )
@@ -90,8 +92,10 @@ class ResultBundleTests(unittest.TestCase):
                 '{"event":"fixture"}\n'
             )
             (attempt / "driver.log").write_text(f"attempt {number}\n")
+
             if status is not None:
                 (attempt / "status.json").write_bytes(json_bytes(status))
+
             if number == 2:
                 (attempt / "exclusion.json").write_bytes(
                     json_bytes(dict(reason="fixture exclusion"))
@@ -103,6 +107,7 @@ class ResultBundleTests(unittest.TestCase):
         executable.write_text("#!/bin/sh\nexit 0\n")
         executable.chmod(0o755)
         manifest = create_bundle(self.source, self.archive)
+
         self.assertEqual(
             manifest["campaigns"]["campaign"]["campaign_id"], plan["campaign_id"]
         )
@@ -118,8 +123,10 @@ class ResultBundleTests(unittest.TestCase):
         archive = copied / self.archive.name
         shutil.copyfile(self.archive, archive)
         shutil.copyfile(str(self.archive) + ".sha256", str(archive) + ".sha256")
+
         self.assertEqual(verify_bundle(archive), manifest)
         extracted = copied / "new-study"
+
         self.assertEqual(extract_bundle(archive, extracted), manifest)
         self.assertEqual(verify_bundle(archive, directory=extracted), manifest)
         self.assertEqual(load_campaign(extracted / "campaign"), plan)
@@ -135,9 +142,11 @@ class ResultBundleTests(unittest.TestCase):
     def test_campaign_root_is_supported_and_changed_frozen_inputs_are_rejected(self):
         campaign, plan = self.frozen_campaign()
         manifest = create_bundle(campaign, self.archive)
+
         self.assertEqual(manifest["campaigns"]["."]["campaign_id"], plan["campaign_id"])
         condition = plan["conditions"][0]
         (campaign / condition["manifest"]).write_text("changed\n")
+
         with self.assertRaisesRegex(ValueError, "Frozen source/input changed"):
             create_bundle(campaign, self.root / "changed.tar.gz")
 
@@ -189,19 +198,24 @@ class ResultBundleTests(unittest.TestCase):
             def corrupt(entries):
                 if corruption == "missing":
                     return entries[1:]
+
                 if corruption == "duplicate":
                     return [*entries, entries[0]]
+
                 member = tarfile.TarInfo(
                     "../outside" if corruption == "traversal" else "results/unexpected"
                 )
+
                 if corruption == "symlink":
                     member.type = tarfile.SYMTYPE
                     member.linkname = str(self.root / "outside")
+
                 return [*entries, (member, b"")]
 
             self.rewrite_archive(corrupt)
             with self.subTest(corruption=corruption), self.assertRaises(ValueError):
                 extract_bundle(self.archive, self.root / "invalid-copy")
+
             self.assertFalse((self.root / "invalid-copy").exists())
             self.assertFalse((self.root / "outside").exists())
 
@@ -210,12 +224,14 @@ class ResultBundleTests(unittest.TestCase):
         for corruption in ("changed", "missing", "unexpected"):
             directory = self.root / corruption
             extract_bundle(self.archive, directory)
+
             if corruption == "changed":
                 (directory / "notes with spaces.txt").write_text("changed")
             elif corruption == "missing":
                 (directory / "notes with spaces.txt").unlink()
             else:
                 (directory / "new.txt").write_text("unexpected")
+
             with self.subTest(corruption=corruption), self.assertRaises(ValueError):
                 verify_bundle(self.archive, directory=directory)
 
@@ -258,6 +274,7 @@ class ResultBundleTests(unittest.TestCase):
 
         def change_after_copy(archive, member, fileobj=None):
             original(archive, member, fileobj)
+
             if member.name == "results/analysis/summary.json":
                 (self.source / "analysis/summary.json").write_text(
                     "changed after copy\n"
@@ -281,12 +298,14 @@ class ResultBundleTests(unittest.TestCase):
             process = subprocess.run(
                 [*command, *arguments], capture_output=True, text=True, check=True
             )
+
             self.assertTrue(json.loads(process.stdout)["success"])
 
         Path(str(self.archive) + ".sha256").write_text("invalid\n")
         process = subprocess.run(
             [*command, "verify", str(self.archive)], capture_output=True, text=True
         )
+
         self.assertEqual(process.returncode, 1)
         self.assertIn("Archive SHA-256", process.stderr)
 

@@ -18,6 +18,7 @@ def main():
             evaluate_run(run)
         else:
             analyze_failure(run)
+
     if args.review_output:
         export_review(args.runs, args.review_output)
 

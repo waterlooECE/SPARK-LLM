@@ -53,6 +53,7 @@ class GenerationTests(unittest.TestCase):
             class Output:
                 def __getitem__(self, key):
                     index, span = key
+
                     return SimpleNamespace(tolist=lambda: rows[index][span])
 
             return Output()
@@ -81,6 +82,7 @@ class GenerationTests(unittest.TestCase):
         summaries = self.summarizer.summarize_chunks(chunks)
         self.model.generate.assert_called_once()
         args, kwargs = self.model.generate.call_args
+
         self.assertEqual(args[0], [[1, 10, 11, 2], [99, 1, 12, 2]])
         self.assertEqual(kwargs["attention_mask"], [[1, 1, 1, 1], [0, 1, 1, 1]])
         self.assertEqual(kwargs["generation_config"]["min_new_tokens"], 0)
@@ -99,6 +101,7 @@ class GenerationTests(unittest.TestCase):
         available = [
             fields for event, fields in self.events if event == "output_available"
         ]
+
         self.assertEqual([row["eos_inactive_slots"] for row in available], [1, 0])
         self.assertEqual([row["row_index"] for row in available], [0, 1])
 
@@ -107,8 +110,10 @@ class GenerationTests(unittest.TestCase):
         result = self.summarizer.summarize_merge(
             [SummaryPayload("source summary", (10,))]
         )
+
         self.assertEqual(result, SummaryPayload("21", (21,)))
         args, kwargs = self.model.generate.call_args
+
         self.assertEqual(args[0], [[1, 10, 2]])
         self.assertEqual(kwargs["attention_mask"], [[1, 1, 1]])
         self.assertEqual(kwargs["generation_config"]["eos_token_id"], [99])
@@ -149,6 +154,7 @@ class GenerationTests(unittest.TestCase):
                 source_token_counts={"a": 2, "b": 1},
                 chunk_source_tokens=2,
             )
+
             self.assertEqual(calls["a/chunk:0"]["statistics"]["eos_inactive_slots"], 1)
             self.assertEqual(calls["b/chunk:0"]["statistics"]["eos_inactive_slots"], 0)
             altered = deepcopy(events)
@@ -158,6 +164,7 @@ class GenerationTests(unittest.TestCase):
                 if e["event"] == "output_available" and e["document_id"] == "a"
             )
             available["eos_inactive_slots"] = 0
+
             with self.assertRaisesRegex(
                 ValueError, "statistics differ from raw events"
             ):
@@ -172,13 +179,17 @@ class GenerationTests(unittest.TestCase):
         self.summarizer.summarize_chunks(
             [Chunk("a", 0, (10,))], force_output_limit=True
         )
+
         self.assertEqual(self.generation_config.call_args.kwargs["min_new_tokens"], 3)
         self.model.generate.reset_mock()
         self.model.generate.side_effect = RuntimeError("out of memory")
         self.measurements.clear()
+
         with self.assertRaisesRegex(RuntimeError, "out of memory"):
             self.summarizer.summarize_chunk(Chunk("a", 1, (11,)))
+
         self.model.generate.assert_called_once()
+
         self.assertEqual(self.measurements, [])
 
 

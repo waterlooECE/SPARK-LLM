@@ -1,35 +1,18 @@
 """Source-only candidate workload families for size sweeps and reduced weak scaling."""
 
 from copy import deepcopy
-import hashlib
-import json
 import math
 import statistics
-from spark_llm_summarization.data.workloads import (
-    _select_profile,
-    _validate_records,
+
+from spark_llm_summarization.data.workloads import select_profile
+from spark_llm_summarization.data.workload_manifest import (
+    check_distribution,
+    family_hash,
+    quantiles,
+    validate_records,
     validate_workload_manifest,
     workload_statistics,
 )
-
-
-def family_hash(value):
-    data = json.dumps(
-        value, sort_keys=True, allow_nan=False, separators=(",", ":")
-    ).encode()
-    return hashlib.sha256(data).hexdigest()
-
-
-def quantiles(rows):
-    values = sorted(row["source_token_count"] for row in rows)
-
-    def at(q):
-        position = q * (len(values) - 1)
-        left = int(position)
-        right = min(left + 1, len(values) - 1)
-        return values[left] + (values[right] - values[left]) * (position - left)
-
-    return {str(q): at(q) for q in (0.1, 0.25, 0.5, 0.75, 0.9)}
 
 
 def reference_targets(reference, quotas):
@@ -59,62 +42,13 @@ def reference_targets(reference, quotas):
 
     for source, rows in targets.items():
         targets[source] = [mean + (value - old_mean) * scale for value in rows]
+
         if any(value <= 0 for value in targets[source]):
             raise ValueError(
                 "Size too small to represent reference variability with positive lengths"
             )
 
     return targets
-
-
-def check_distribution(rows, definition):
-    stats = workload_statistics(rows)
-    target = definition["target_statistics"]
-    limits = definition["tolerances"]
-    if (
-        abs(stats["mean_source_tokens"] / target["mean_source_tokens"] - 1)
-        > limits["mean_relative"]
-    ):
-        raise ValueError("Workload-size family cannot meet mean/token-volume tolerance")
-
-    if abs(stats["length_cv"] - target["length_cv"]) > limits["cv_absolute"]:
-        raise ValueError(
-            "Workload-size family cannot meet CV tolerance; choose a larger size"
-        )
-
-    for quantile, value in quantiles(rows).items():
-        normalized_error = (
-            abs(value - definition["target_quantiles"][quantile])
-            / target["mean_source_tokens"]
-        )
-        if normalized_error > limits["quantile_mean_normalized"]:
-            raise ValueError(
-                "Workload-size family cannot meet empirical quantile tolerance"
-            )
-
-    expected_gao = round(len(rows) * definition["gao_fraction"])
-    if sum(row["source"] == "GAO" for row in rows) != expected_gao:
-        raise ValueError(
-            "Workload-size source composition differs from declared rounding rule"
-        )
-
-    if {r["text_sha256"] for r in rows} & set(definition["calibration_text_hashes"]):
-        raise ValueError("Workload-size family overlaps calibration source content")
-
-
-def validate_size_member(manifest):
-    family = manifest["workload_family"]
-    definition = family["definition"]
-    rows = manifest["documents"]
-    if (
-        manifest["profile"] != definition["profile"]
-        or family["id"] != family_hash(definition)
-        or str(len(rows)) not in definition["member_sha256"]
-    ):
-        raise ValueError("Changed workload-size family definition/level")
-    if definition["member_sha256"][str(len(rows))] != family_hash(rows):
-        raise ValueError("Workload-size family document membership changed")
-    check_distribution(rows, definition)
 
 
 def build_size_family(
@@ -130,6 +64,7 @@ def build_size_family(
 ):
     validate_workload_manifest(reference)
     validate_workload_manifest(calibration)
+
     if (
         reference["profile"] not in {"low", "moderate", "high"}
         or calibration["profile"] != "calibration"
@@ -145,8 +80,9 @@ def build_size_family(
     ):
         raise ValueError("Family index/reference/calibration provenance differs")
 
-    _validate_records(index["records"])
+    validate_records(index["records"])
     sizes = list(sizes)
+
     if (
         not sizes
         or any(type(count) is not int or count < 2 for count in sizes)
@@ -176,6 +112,7 @@ def build_size_family(
             )
 
     excluded = {r["text_sha256"] for r in calibration["documents"]}
+
     if excluded & {r["text_sha256"] for r in reference["documents"]}:
         raise ValueError("Reference and calibration overlap")
 
@@ -211,7 +148,7 @@ def build_size_family(
     for count in sorted(sizes):
         gao = round(count * definition["gao_fraction"])
         quotas = dict(GAO=gao, CRS=count - gao)
-        rows = _select_profile(
+        rows = select_profile(
             pool,
             quotas,
             target["mean_source_tokens"],

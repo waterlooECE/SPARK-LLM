@@ -26,15 +26,19 @@ def chunk_layout(documents, config):
         for chunk in chunks:
             partition = len(rows) % config["execution"]["partitions"]
             rows.append((partition, chunk))
+
     return tuple(rows)
 
 
 def restore_summaries(identifier, rows, count):
     rows = tuple(rows)
+
     if any(summary.document_id != identifier for summary in rows):
         raise ValueError("Mixed document IDs before merging")
+
     if Counter(summary.chunk_id for summary in rows) != Counter(range(count)):
         raise ValueError("Missing or duplicate chunk summaries before merging")
+
     return tuple(sorted(rows, key=lambda summary: summary.chunk_id))
 
 
@@ -42,11 +46,13 @@ def _replica(config, replicas, task, calls):
     from spark_llm_summarization.summarization.inference import get_worker_summarizer
 
     model = get_worker_summarizer(config, on_measurement=calls.append)
+
     if (
         model.identity() != replicas[task["host"]]
         or task["pid"] != model.identity()["pid"]
     ):
         raise RuntimeError("Independent stage lost its initialized model process")
+
     return model
 
 
@@ -60,6 +66,7 @@ def _chunks(
     rows = list(rows)
     chunks = [chunk for _, chunk in rows]
     actual = [(chunk.document_id, chunk.chunk_id) for chunk in chunks]
+
     if (
         task["partition_id"] != partition
         or any(key != partition for key, _ in rows)
@@ -77,6 +84,7 @@ def _chunks(
             groups = defaultdict(list)
             for chunk in chunks:
                 groups[chunk.document_id].append(chunk)
+
             identifiers = sorted(
                 groups, key=lambda identifier: document_order[identifier]
             )
@@ -92,22 +100,28 @@ def _chunks(
                             "source_chunks_ready", document_id=identifier
                         )
                         tracers[identifier] = tracer
+
                     ready.extend(
                         sorted(groups[identifier], key=lambda chunk: chunk.chunk_id)
                     )
+
                 for offset in range(0, len(ready), width):
                     batch = ready[offset : offset + width]
+
                     if trace:
                         values = traced_chunks(
                             batch, [tracers[c.document_id] for c in batch], model
                         )
                     else:
                         values = model.summarize_chunks(batch)
+
                     if [(s.document_id, s.chunk_id) for s in values] != _chunk_ids(
                         batch
                     ):
                         raise ValueError("Chunk batch changed membership")
+
                     outputs.extend(values)
+
         identifiers = sorted(
             {c.document_id for c in chunks}, key=lambda key: document_order[key]
         )
@@ -126,6 +140,7 @@ def _chunks(
     except BaseException as exc:
         if trace:
             trace.emit("partition_failed", error=str(exc))
+
         raise
     finally:
         if model:
@@ -146,9 +161,11 @@ def _merges(partition, rows, *, config, replicas, memberships, plans, session):
     for key, summary in rows:
         if key != partition:
             raise ValueError("Merge destination differs from saved assignment")
+
         groups[summary.document_id].append(summary)
 
     expected = memberships[partition]
+
     if task["partition_id"] != partition or set(groups) != set(expected):
         raise ValueError("Regrouped document membership differs from saved assignment")
 
@@ -165,6 +182,7 @@ def _merges(partition, rows, *, config, replicas, memberships, plans, session):
             model = _replica(config, replicas, task, calls)
             for identifier in expected:
                 tracer = DocumentTrace(trace, plans[identifier]) if trace else None
+
                 if tracer:
                     tracer.begin()
                     for summary in ordered[identifier]:
@@ -174,17 +192,21 @@ def _merges(partition, rows, *, config, replicas, memberships, plans, session):
                             document_id=identifier,
                             predecessor_call_id=f"{identifier}/{node}",
                         )
+
                 final = merge_chunk_summaries(
                     ordered[identifier],
                     summarizer=model,
                     plan=plans[identifier],
                     trace=tracer,
                 )
+
                 if tracer:
                     tracer.complete()
+
                 executions.append(
                     DocumentExecution(final, plans[identifier], ordered[identifier])
                 )
+
         yield PartitionExecution(
             partition_id=partition,
             task=task,
@@ -199,6 +221,7 @@ def _merges(partition, rows, *, config, replicas, memberships, plans, session):
     except BaseException as exc:
         if trace:
             trace.emit("partition_failed", error=str(exc))
+
         raise
     finally:
         if model:
@@ -219,8 +242,10 @@ def validate_independent_results(
     for rows, phase in ((chunk_results, "chunks"), (merge_results, "merges")):
         if Counter(row.partition_id for row in rows) != Counter(range(count)):
             raise ValueError("Missing or duplicate independent stage partition")
+
         for row in rows:
             task = row.task
+
             if (
                 row.phase != phase
                 or task["host"] not in replicas
@@ -228,51 +253,62 @@ def validate_independent_results(
                 or task["attempt_number"] != 0
             ):
                 raise ValueError("Changed stage membership or unexpected retry")
+
             if row.document_ids:
                 if (
                     row.model_identity != replicas[task["host"]]
                     or task["pid"] != row.model_identity["pid"]
                 ):
                     raise ValueError("Independent stage changed GPU model/process")
+
             if phase == "chunks":
                 source_ids = {key[0] for key in expected[row.partition_id]}
                 expected_ids = tuple(
                     d.document_id for d in documents if d.document_id in source_ids
                 )
+
                 if row.document_ids != expected_ids or row.executions:
                     raise ValueError("Chunk fragment document headers changed")
+
                 if (
                     Counter(_chunk_ids(row.chunk_summaries))
                     != expected[row.partition_id]
                 ):
                     raise ValueError("Chunk result does not cover source layout")
+
                 required, stage = len(row.chunk_summaries), "chunk"
             else:
                 final_ids = tuple(
                     execution.summary.document_id for execution in row.executions
                 )
+
                 if (
                     row.document_ids != memberships[row.partition_id]
                     or final_ids != row.document_ids
                     or row.chunk_summaries
                 ):
                     raise ValueError("Missing/duplicate final documents")
+
                 for execution in row.executions:
                     identifier = execution.summary.document_id
+
                     if (
                         execution.plan != plans[identifier]
                         or not execution.summary.summary.strip()
                     ):
                         raise ValueError("Changed graph or empty final summary")
+
                     restore_summaries(
                         identifier,
                         execution.chunk_summaries,
                         plans[identifier].chunk_count,
                     )
+
                 required = sum(
                     len(execution.plan.nodes) for execution in row.executions
                 )
                 stage = "merge"
+
             if len(row.measurements) != required or any(
                 m.stage != stage for m in row.measurements
             ):

@@ -45,6 +45,7 @@ def generated_payload(token_ids, *, eos_ids, special_ids, max_new_tokens):
 
     for token in token_ids:
         active.append(token)
+
         if token in eos_ids:
             eos_reached = True
             break
@@ -128,6 +129,7 @@ class QwenSummarizer:
                 max_merge_source_tokens=self.max_merge_source_tokens,
                 separator=self.separator,
             )
+
         return self._formatter
 
     @property
@@ -159,6 +161,7 @@ class QwenSummarizer:
 
         try:
             info = os.fstat(fd)
+
             if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
                 raise RuntimeError("GPU ownership lock is not an owned regular file")
 
@@ -185,6 +188,7 @@ class QwenSummarizer:
                 weight_format=self.weight_format,
             )
             torch.cuda.synchronize()
+
             if self.context_window > self._model.config.max_position_embeddings:
                 raise ValueError(
                     "Configured context exceeds the pinned model's native limit"
@@ -195,6 +199,7 @@ class QwenSummarizer:
                 ["nvidia-smi", "--query-gpu=uuid", "--format=csv,noheader"],
                 text=True,
             ).strip()
+
             if not self.gpu_uuid.startswith("GPU-") or "\n" in self.gpu_uuid:
                 raise RuntimeError("Expected one physical GPU identity")
 
@@ -226,6 +231,7 @@ class QwenSummarizer:
         def emit(kind, index, **fields):
             if indexed_events:
                 fields["row_index"] = index
+
             self._event(kind, **fields)
 
         for index, (payload, request) in enumerate(zip(payloads, requests)):
@@ -247,8 +253,10 @@ class QwenSummarizer:
             from transformers import GenerationConfig
 
             eos = self._model.generation_config.eos_token_id
+
             if eos is None:
                 eos = self.formatter.tokenizer.eos_token_id
+
             eos_ids = tuple(eos) if isinstance(eos, (list, tuple)) else (eos,)
             generation = GenerationConfig(
                 do_sample=False,
@@ -265,11 +273,13 @@ class QwenSummarizer:
             torch.cuda.reset_peak_memory_stats()
             for index in range(width):
                 emit("gpu_execution_started", index)
+
             started = time.perf_counter()
             with torch.inference_mode():
                 output = self._model.generate(
                     inputs, attention_mask=mask, generation_config=generation
                 )
+
             torch.cuda.synchronize()
             elapsed = time.perf_counter() - started
             allocated = torch.cuda.max_memory_allocated()
@@ -309,6 +319,7 @@ class QwenSummarizer:
                     hit_token_cap=cap_hit,
                     eos_inactive_slots=len(raw) - count,
                 )
+
                 if self.on_measurement is not None:
                     self.on_measurement(
                         InferenceMeasurement(
@@ -321,7 +332,9 @@ class QwenSummarizer:
                             len(payload),
                         )
                     )
+
                 results.append(result)
+
             return tuple(results)
 
     def _generate_payload(self, token_ids, *, stage, force_output_limit=False):
@@ -335,6 +348,7 @@ class QwenSummarizer:
         """Generate a left-padded tensor batch and restore the original chunk IDs."""
         chunks = tuple(chunks)
         identifiers = [(chunk.document_id, chunk.chunk_id) for chunk in chunks]
+
         if not chunks or len(set(identifiers)) != len(chunks):
             raise ValueError("Batch must contain distinct chunks")
 
@@ -377,7 +391,9 @@ class QwenSummarizer:
             raise ValueError(
                 "Chunk must have a valid document ID and nonnegative integer chunk ID"
             )
+
         payload = self._generate_payload(chunk.token_ids, stage="chunk")
+
         return ChunkSummary(
             chunk.document_id, chunk.chunk_id, payload.summary, payload.token_ids
         )
@@ -391,14 +407,17 @@ class QwenSummarizer:
             "model_load_count": self.model_load_count,
             "model_load_seconds": self.model_load_seconds,
         }
+
         if self.inference_identity is not None:
             identity["inference"] = self.inference_identity
+
         return identity
 
     def initialize(self):
         """Load the process-owned replica explicitly during worker allocation."""
         with self._generation_lock:
             self._ensure_model()
+
         return self.identity()
 
     def close(self):
@@ -409,6 +428,7 @@ class QwenSummarizer:
                 self._model = None
                 gc.collect()
                 torch.cuda.empty_cache()
+
             if self._lease_fd is not None:
                 os.close(self._lease_fd)
                 self._lease_fd = None
@@ -434,6 +454,7 @@ def get_worker_summarizer(config, *, on_measurement=None):
             raise RuntimeError(
                 "Worker inference settings changed; close its existing replica first"
             )
+
         if _worker_instance is None:
             _worker_instance = QwenSummarizer(
                 model_name=config["model"]["name"],
@@ -451,7 +472,9 @@ def get_worker_summarizer(config, *, on_measurement=None):
                 weight_format=weight_format(config),
             )
             _worker_settings = key
+
         _worker_instance.on_measurement = on_measurement
+
         return _worker_instance
 
 
@@ -460,13 +483,16 @@ def close_worker_summarizer():
     with _worker_lock:
         if _worker_instance is not None:
             _worker_instance.close()
+
         _worker_instance, _worker_settings = None, None
 
 
 def left_pad_requests(requests, pad_id):
     if not requests or any(not row for row in requests) or type(pad_id) is not int:
         raise ValueError("Nonempty requests and an explicit pad token are required")
+
     maximum = max(map(len, requests))
+
     return (
         [[pad_id] * (maximum - len(row)) + list(row) for row in requests],
         [[0] * (maximum - len(row)) + [1] * len(row) for row in requests],

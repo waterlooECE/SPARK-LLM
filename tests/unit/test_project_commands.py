@@ -99,8 +99,10 @@ class ProjectCommandTests(unittest.TestCase):
         for command in ("run", "collect"):
             with self.subTest(command=command):
                 result = self.run_command(command)
+
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("controller is running", result.stderr)
+
         self.assertFalse(self.log.exists())
 
     def test_run_uses_frozen_source_and_preserves_paths_with_spaces(self):
@@ -115,8 +117,10 @@ class ProjectCommandTests(unittest.TestCase):
             "argv=sys.argv, pythonpath=os.environ['PYTHONPATH'])))\n"
         )
         result = self.run_command("run", stage="batching")
+
         self.assertEqual(result.returncode, 0, result.stderr)
         invocation = json.loads(output.read_text())
+
         self.assertEqual(
             invocation["argv"],
             [
@@ -137,6 +141,7 @@ class ProjectCommandTests(unittest.TestCase):
         (campaign / "plan.json").write_text("{}")
         self.configure(remote_code=campaign / "source")
         result = self.run_command("deploy")
+
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("frozen campaign", result.stderr)
 
@@ -144,12 +149,15 @@ class ProjectCommandTests(unittest.TestCase):
         source = self.remote_study / "evidence.txt"
         source.write_text("first observation\n")
         first = self.run_command("collect")
+
         self.assertEqual(first.returncode, 0, first.stderr)
         first_copy = (self.local_study / "evidence").resolve()
         source.write_text("second observation\n")
         second = self.run_command("collect")
+
         self.assertEqual(second.returncode, 0, second.stderr)
         second_copy = (self.local_study / "evidence").resolve()
+
         self.assertNotEqual(first_copy, second_copy)
         self.assertEqual((first_copy / source.name).read_text(), "first observation\n")
         self.assertEqual(
@@ -158,7 +166,9 @@ class ProjectCommandTests(unittest.TestCase):
         source.write_text("third observation\n")
         self.env["CORRUPT_COPY"] = "1"
         corrupt = self.run_command("collect")
+
         self.assertNotEqual(corrupt.returncode, 0)
         self.assertEqual((self.local_study / "evidence").resolve(), second_copy)
         verified = self.run_command("verify")
+
         self.assertEqual(verified.returncode, 0, verified.stderr)

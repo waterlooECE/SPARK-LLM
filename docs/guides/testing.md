@@ -10,7 +10,8 @@ ordered merge graphs, batching controls, measurement calculations and campaign
 bookkeeping without GPUs or model downloads:
 
 ```bash
-.venv/bin/python -m unittest discover -s tests/unit -v
+make lint
+make test
 ```
 
 To run one test module:
@@ -22,6 +23,28 @@ To run one test module:
 Shared sample records belong in `tests/fixtures/`. The unit suite also checks
 that Spark's source ZIP imports without an installed project package and that
 frozen campaigns retain and validate their nested source tree.
+
+Offline summary checks cover duplicate or missing records, changed output
+hashes, paired content compatibility and invalid metric values. They also check
+active-run rejection, input preservation and separate output publication. See
+[offline summary comparison](instrumentation.md#offline-summary-comparison) for
+the command and generated artifacts.
+
+Execution-policy checks reject changed controls or graphs, missing physical
+stages and reordered regrouping. They retain native shuffle stages and unknown
+counters, and check that incomplete pairs cannot supply a measured contrast.
+
+## Continuous integration
+
+The [CPU unit workflow](../../.github/workflows/unit-tests.yml) runs on pushes
+and pull requests, and can also be started manually in GitHub Actions. It uses
+Ubuntu, the Python version in `.python-version` and dependencies from `uv.lock`.
+It runs `make setup`, `make lint` and `make test`. Setup includes the CPU extras
+needed for plotting checks and the pinned lint dependency group.
+
+The suite uses fixtures with model and dataset access disabled. It needs no GPU,
+server credentials or personal `.env`. Real-model and cluster checks remain
+separate integration checks.
 
 ## Host integration checks
 

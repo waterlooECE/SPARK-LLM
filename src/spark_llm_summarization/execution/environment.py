@@ -33,8 +33,10 @@ def check_environment(config: dict, *, gpu: bool = False) -> dict:
         "errors": [],
     }
     errors = report["errors"]
+
     if platform.python_version() != config["runtime"]["python"]:
         errors.append(f"Expected Python {config['runtime']['python']}")
+
     expected = config["runtime"]["packages"]
 
     for name in expected if gpu else ("pyspark",):
@@ -42,7 +44,9 @@ def check_environment(config: dict, *, gpu: bool = False) -> dict:
             actual = metadata.version(name)
         except metadata.PackageNotFoundError:
             actual = None
+
         report["packages"][name] = actual
+
         if actual != expected[name]:
             errors.append(f"{name}: expected {expected[name]}, found {actual}")
 
@@ -60,6 +64,7 @@ def check_environment(config: dict, *, gpu: bool = False) -> dict:
         )
         report["java_version"] = process.stderr.strip() or process.stdout.strip()
         match = re.search(r'version "(\d+)', report["java_version"])
+
         if not match or int(match[1]) != config["runtime"]["java_major"]:
             errors.append(f"Expected Java {config['runtime']['java_major']} at {java}")
     except (OSError, subprocess.SubprocessError) as exc:
@@ -71,8 +76,10 @@ def check_environment(config: dict, *, gpu: bool = False) -> dict:
         report["nvidia_uvm_module_loaded"] = modules.exists() and any(
             line.startswith("nvidia_uvm ") for line in modules.read_text().splitlines()
         )
+
         if platform.system() != "Linux" or platform.machine() != "x86_64":
             errors.append("GPU runtime requires Linux x86_64")
+
         try:
             process = subprocess.run(
                 [
@@ -87,6 +94,7 @@ def check_environment(config: dict, *, gpu: bool = False) -> dict:
             )
             report["nvidia_smi"] = process.stdout.strip()
             rows = process.stdout.strip().splitlines()
+
             if len(rows) != 1 or "RTX 3070" not in rows[0]:
                 errors.append("Expected exactly one physical RTX 3070")
             else:
@@ -121,6 +129,7 @@ def check_cuda(config: dict) -> dict:
     b = torch.full_like(a, 2)
     c = a @ b
     torch.cuda.synchronize()
+
     if not bool(torch.all(c == 128).item()):
         raise RuntimeError("FP16 CUDA computation returned an incorrect result")
 
@@ -165,6 +174,7 @@ def check_model(config: dict, on_ready=None) -> dict:
         messages, tokenize=True, add_generation_prompt=True, return_tensors="pt"
     ).to("cuda")
     limit = min(config["model"]["context_window"], model.config.max_position_embeddings)
+
     if inputs.shape[1] + config["generation"]["max_new_tokens"] > limit:
         raise RuntimeError(
             "Diagnostic request exceeds the configured/model context limit"
@@ -172,6 +182,7 @@ def check_model(config: dict, on_ready=None) -> dict:
 
     if on_ready is not None:
         on_ready()
+
     started = time.perf_counter()
 
     with torch.inference_mode():
@@ -189,6 +200,7 @@ def check_model(config: dict, on_ready=None) -> dict:
     generation_seconds = time.perf_counter() - started
     generated = output[0, inputs.shape[1] :].tolist()
     summary = tokenizer.decode(generated, skip_special_tokens=True).strip()
+
     if not summary:
         raise RuntimeError("Qwen returned an empty summary")
 
@@ -214,26 +226,35 @@ def main() -> None:
     parser.add_argument("--model-smoke", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+
     if args.model_smoke and args.profile != "gpu":
         parser.error("--model-smoke requires --profile gpu")
+
     config = load_config(args.config)
     report = {"resolved_config": config, "errors": []}
+
     if args.profile != "config":
         report.update(check_environment(config, gpu=args.profile == "gpu"))
+
         if args.profile == "gpu" and not report["errors"]:
             try:
                 report.update(check_cuda(config))
+
                 if args.model_smoke:
                     report["inference"] = check_model(config)
             except Exception as exc:
                 report["errors"].append(f"{type(exc).__name__}: {exc}")
+
     report["success"] = not report["errors"]
     rendered = json.dumps(report, indent=2) + "\n"
+
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x") as stream:
             stream.write(rendered)
+
     print(rendered, end="")
+
     if not report["success"]:
         raise SystemExit(1)
 

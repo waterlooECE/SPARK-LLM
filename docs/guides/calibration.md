@@ -18,14 +18,15 @@ On the configured driver, using the existing authorized cluster:
 ```
 
 The launcher and diagnostic each receive their configuration. Ordinary GPU
-Python tasks reuse the initialized replicas. Every allocated GPU processes full
-configured source chunks at widths one and two and the longest configured merge
-at width one, forcing the full output cap for worst-case memory. Width four is
-optional (`--widths 1 2 4`) only after width-two evidence supports testing it.
-Errors/OOMs fail the diagnostic; widths and limits are never reduced or retried.
-For a chunk-size comparison, set `--chunk-source-tokens` to check another source
-limit without changing the base file. Each invocation saves its resolved limit;
-see [chunk size and batching](chunk-size-batching.md).
+Python tasks reuse initialized replicas. Every allocated GPU processes full
+configured chunks at widths one and two, then the longest configured merge at
+width one. The diagnostic forces the full output cap to check worst-case memory.
+
+Width four (`--widths 1 2 4`) can be tested after width-two evidence supports it.
+Errors/OOMs fail the diagnostic without a retry or reduction of widths and limits.
+For chunk-size comparisons, `--chunk-source-tokens` checks another source limit
+without changing the base file. Each invocation saves its resolved limit; see
+[chunk size and batching](chunk-size-batching.md).
 
 `capacity.json` records model/host/PID/GPU identity, exact formatted input counts,
 actual tensor widths, output counts, generation timers and allocated/reserved
@@ -66,12 +67,15 @@ configuration/source snapshots. Then create a read-only evidence report:
 ```
 
 The campaign and capacity arguments are optional. Reports reject incomplete,
-failed, excluded, duplicated or corrupted run evidence. They recheck graph and
-token coverage, source/reference/summary checksums, saved package bytes and
-quality inputs. For accepted pilots they retain complete-job time, startup
-phases, actual chunk-batch widths, partial batches, per-host full-width evidence,
-GPU memory/activity, generated work, ROUGE-L and pending human-review status.
-Actual occupancy must be inspected separately from maximum-capacity success.
+failed, excluded, duplicated or corrupted run evidence. Validation checks graph
+and token coverage and source/reference/summary checksums, as well as saved
+package bytes and quality inputs.
+
+For accepted pilots, the report includes complete-job time and startup phases.
+Batch records show actual widths, partial batches and per-host full-width
+observations. GPU memory/activity and generated work are reported alongside
+ROUGE-L. These occupancy measurements are
+separate from maximum-capacity checks.
 
 ## Budget matching and scope
 
@@ -94,7 +98,7 @@ stays unknown.
 Totals describe the complete frozen run list, not only remaining runs. Missing
 pilots are listed, the known partial total is labeled, and `budget_complete`
 stays false. These totals do not silently include extra calibration/capacity
-work, unplanned confirmation repeats, or manual review. Budget those separately.
+work or unplanned confirmation repeats. Budget those separately.
 Capacity coverage is independent of timing coverage and checks compatible
 model/backend/tokenizer-related settings, output/context limits and source.
 

@@ -4,9 +4,8 @@ import argparse
 from functools import partial
 from pathlib import Path
 
-from spark_llm_summarization.artifacts import write_json
+from spark_llm_summarization.artifacts import save_source_snapshot, write_json
 from spark_llm_summarization.config import load_config, validate_config
-from spark_llm_summarization.execution.pipeline import save_source_snapshot
 from spark_llm_summarization.execution.spark import (
     initialize_worker_pool,
     task_identity,
@@ -22,6 +21,7 @@ def probe(rows, *, config, widths, replicas):
     task = task_identity(TaskContext.get())
     calls, events = [], []
     model = get_worker_summarizer(config, on_measurement=calls.append)
+
     if (
         model.identity() != replicas[task["host"]]
         or task["pid"] != model.identity()["pid"]
@@ -46,10 +46,12 @@ def probe(rows, *, config, widths, replicas):
                 for i in range(width)
             ]
             model.summarize_chunks(chunks, force_output_limit=True)
+
             if len(calls) != width or any(
                 call.generated_tokens != model.max_new_tokens for call in calls
             ):
                 raise ValueError("Capacity output width/length differs")
+
             records.append(
                 dict(
                     kind="chunk_batch",
@@ -66,6 +68,7 @@ def probe(rows, *, config, widths, replicas):
             stage="merge",
             force_output_limit=True,
         )
+
         if len(calls) != 1 or calls[0].generated_tokens != model.max_new_tokens:
             raise ValueError("Merge capacity output differs")
 
@@ -102,13 +105,16 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     config = load_config(args.config)
+
     if args.chunk_source_tokens is not None:
         config["chunking"]["max_source_tokens"] = args.chunk_source_tokens
         validate_config(config)
+
     if args.widths not in ([1, 2], [1, 2, 4]):
         parser.error(
             "Probe widths 1,2 first; add 4 only after width-two evidence is reviewed"
         )
+
     args.output.mkdir(parents=True, exist_ok=False)
     write_json(args.output / "resolved-config.json", config)
     save_source_snapshot(args.output)
@@ -134,6 +140,7 @@ def main():
             )
             .collect()
         )
+
         if {row["task"]["host"] for row in rows} != set(replicas) or len(rows) != len(
             replicas
         ):

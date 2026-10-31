@@ -22,14 +22,20 @@ def sample_gpu(session, owner_pid, *, lease_seconds=120):
             state = control.read_text().strip()
         except OSError:
             state = ""
+
         if state == "stop":
             trace.emit("sampler_stopped", owner_pid=owner_pid)
+
             return
+
         if state.startswith("running") and state != previous:
             previous, refreshed = state, time.monotonic()
+
         if time.monotonic() - refreshed >= lease_seconds:
             trace.emit("sampler_expired", owner_pid=owner_pid)
+
             return
+
         if time.monotonic() >= next_sample:
             try:
                 result = subprocess.run(
@@ -44,8 +50,10 @@ def sample_gpu(session, owner_pid, *, lease_seconds=120):
                     timeout=5,
                 )
                 lines = result.stdout.strip().splitlines()
+
                 if len(lines) != 1:
                     raise ValueError("Expected one GPU in sampler")
+
                 gpu, utilization, used, total = (
                     item.strip() for item in lines[0].split(",")
                 )
@@ -59,7 +67,9 @@ def sample_gpu(session, owner_pid, *, lease_seconds=120):
                 )
             except Exception as exc:
                 trace.emit("gpu_sample_error", owner_pid=owner_pid, error=str(exc))
+
             next_sample = time.monotonic() + session["sample_interval_seconds"]
+
         time.sleep(min(0.25, max(0, next_sample - time.monotonic())))
 
 

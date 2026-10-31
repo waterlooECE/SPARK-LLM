@@ -3,20 +3,6 @@ name: Build LaTeX report
 on:
   push:
     branches: [main]
-    paths:
-      - "docs/report/**"
-      - "docs/proposal/references.bib"
-      - "scripts/build_report.py"
-      - "tests/unit/test_report_build.py"
-      - ".github/workflows/build-report.yml"
-  pull_request:
-    paths:
-      - "docs/report/**"
-      - "docs/proposal/references.bib"
-      - "scripts/build_report.py"
-      - "tests/unit/test_report_build.py"
-      - ".github/workflows/build-report.yml"
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,7 +17,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Build report without attached results
+      - name: Build report from versioned inputs
         uses: xu-cheng/texlive-action@v3
         with:
           texlive_version: 2026

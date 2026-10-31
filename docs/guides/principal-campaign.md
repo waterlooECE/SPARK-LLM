@@ -87,7 +87,7 @@ benchmark results.
 After the jobs and samplers stop, preserve the study with
 [result bundles](result-bundles.md) and generate
 [validated tables and figures](result-exports.md). Optional policy C, chunk-size
-and future quantization comparisons remain separate supporting studies.
+and quantization comparisons remain separate supporting studies.
 
 ## Verification
 

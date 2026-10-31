@@ -96,12 +96,15 @@ class ChunkSizeTests(unittest.TestCase):
             plan["comparisons"], plan["conditions"], storage.__getitem__
         )
         report = self.report(storage, plan, rows)
+
         self.assertTrue(report["complete"])
         self.assertEqual(report["chunk_source_tokens"], [1024, 2048, 4096])
         batching = report["batching_by_chunk_size"][0]
+
         self.assertEqual(batching["seconds_saved"]["median"], 40)
         self.assertEqual(batching["speedup"]["median"], 1.5)
         pair = batching["repetitions"][0]
+
         self.assertTrue(pair["processing_graph_equal"])
         self.assertFalse(pair["output_hashes_equal"])
         self.assertEqual(pair["candidate"]["chunk_batch_histogram"], {"2": 4})
@@ -113,9 +116,11 @@ class ChunkSizeTests(unittest.TestCase):
         )
         self.assertEqual(pair["candidate"]["human_review_status"], "pending")
         effect = report["chunk_size_effects"][0]
+
         self.assertEqual(effect["reference_chunk_source_tokens"], 1024)
         self.assertEqual(effect["seconds_saved"]["median"], 30)
         pair = effect["repetitions"][0]
+
         self.assertFalse(pair["processing_graph_equal"])
         self.assertNotEqual(pair["baseline"]["work"], pair["candidate"]["work"])
         self.assertNotEqual(pair["rouge_l_f1_difference"], 0)
@@ -126,9 +131,11 @@ class ChunkSizeTests(unittest.TestCase):
         storage, plan, rows = self.group()
         rows[-1] = {**rows[-1], "state": "failed"}
         report = self.report(storage, plan, rows)
+
         self.assertFalse(report["complete"])
         self.assertTrue(report["batching_by_chunk_size"][0]["complete"])
         missing = report["batching_by_chunk_size"][-1]
+
         self.assertFalse(missing["complete"])
         self.assertEqual(missing["speedup"]["n"], 0)
         self.assertEqual(
@@ -143,16 +150,21 @@ class ChunkSizeTests(unittest.TestCase):
         plan["repetitions"] = 2
         rows[-1]["repetition"] = 2
         missing = self.report(storage, plan, rows)["batching_by_chunk_size"][-1]
+
         self.assertEqual(missing["completed_repetitions"], 0)
         self.assertEqual(len(missing["incomplete_repetitions"]), 2)
 
     def test_fixed_size_graph_changes_and_duplicate_rows_are_rejected(self):
         storage, plan, rows = self.group()
+
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             self.report(storage, plan, [*rows, rows[0]])
+
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             self.report(storage, plan, [*rows, {**rows[0], "state": "failed"}])
+
         rows[-1]["plan_sha256"] = "changed-at-same-size"
+
         with self.assertRaisesRegex(ValueError, "graph"):
             self.report(storage, plan, rows)
 
@@ -172,6 +184,7 @@ class ChunkSizeTests(unittest.TestCase):
             storage, plan, _ = self.group()
             condition = plan["conditions"][-1]
             config = storage[condition["config"]]
+
             if corruption == "source":
                 condition["manifest_sha256"] = "other"
             elif corruption == "membership":
@@ -194,6 +207,7 @@ class ChunkSizeTests(unittest.TestCase):
                 config["batching"]["chunk_width"] = 4
             else:
                 config["chunking"]["max_source_tokens"] = 0
+
             with self.subTest(corruption=corruption), self.assertRaises(ValueError):
                 validate_comparisons(
                     plan["comparisons"], plan["conditions"], storage.__getitem__
@@ -222,8 +236,11 @@ class ChunkSizeTests(unittest.TestCase):
             ):
                 with self.assertRaisesRegex(RuntimeError, "fixture capacity failure"):
                     capacity_main()
+
                 context.return_value.stop.assert_called_once()
+
             saved = json.loads((output / "resolved-config.json").read_text())
+
             self.assertEqual(saved["chunking"]["max_source_tokens"], 4096)
             self.assertIn(
                 "fixture capacity failure", (output / "failure.json").read_text()

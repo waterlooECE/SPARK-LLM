@@ -22,6 +22,7 @@ def source_manifest(config, lengths=(4, 5, 8, 9, 12, 13)):
         )
         for i, count in enumerate(lengths)
     ]
+
     return dict(
         format_version=1,
         profile="high",

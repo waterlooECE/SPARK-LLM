@@ -1,6 +1,7 @@
 import tempfile
 from pathlib import Path
 import unittest
+
 from spark_llm_summarization.summarization.batching import summarize_partition
 from spark_llm_summarization.summarization.inference import (
     left_pad_requests,
@@ -13,8 +14,6 @@ from spark_llm_summarization.measurement.traces import (
     validate_call_traces,
 )
 from spark_llm_summarization.models import (
-    ChunkSummary,
-    SummaryPayload,
     TokenizedDocument,
 )
 from spark_llm_summarization.summarization.merge import build_merge_plan
@@ -37,6 +36,7 @@ class BatchingTests(unittest.TestCase):
 
     def test_left_padding_preserves_exact_tokens_and_masks_eos_pad(self):
         ids, mask = left_pad_requests([(9, 8), (7,)], 9)
+
         self.assertEqual(ids, [[9, 8], [9, 7]])
         self.assertEqual(mask, [[1, 1], [0, 1]])
         self.assertEqual(
@@ -49,6 +49,7 @@ class BatchingTests(unittest.TestCase):
     def test_widths_restore_ids_and_share_bounded_fifo_admission(self):
         for width in (1, 2, 4):
             backend = BatchBackend()
+
             result = summarize_partition(
                 self.docs,
                 backend,
@@ -57,6 +58,7 @@ class BatchingTests(unittest.TestCase):
                 admission=2,
                 max_source_tokens=2,
             )
+
             self.assertEqual([r.summary.document_id for r in result], ["a", "b"])
             self.assertEqual(
                 [x for batch in backend.batches for x in batch],
@@ -65,6 +67,7 @@ class BatchingTests(unittest.TestCase):
             self.assertTrue(all(len(b) <= width for b in backend.batches))
 
         backend = BatchBackend()
+
         summarize_partition(
             self.docs,
             backend,
@@ -73,6 +76,7 @@ class BatchingTests(unittest.TestCase):
             admission=1,
             max_source_tokens=2,
         )
+
         self.assertTrue(
             all(len({doc for doc, _ in batch}) == 1 for batch in backend.batches)
         )
@@ -85,6 +89,7 @@ class BatchingTests(unittest.TestCase):
                 scope="document",
                 task=dict(attempt_number=0, task_attempt_id=1),
             )
+
             summarize_partition(
                 self.docs,
                 BatchBackend(),
@@ -94,12 +99,14 @@ class BatchingTests(unittest.TestCase):
                 max_source_tokens=2,
                 trace=trace,
             )
+
             calls = validate_call_traces(
                 read_events(session),
                 self.plans,
                 source_token_counts={"a": 5, "b": 3},
                 chunk_source_tokens=2,
             )
+
             self.assertEqual(len(calls), 8)
             self.assertEqual(
                 calls["a/chunk:2"]["batch_id"], calls["b/chunk:0"]["batch_id"]
@@ -116,6 +123,7 @@ class BatchingTests(unittest.TestCase):
             )
             backend = BatchBackend()
             backend.fail = True
+
             with self.assertRaisesRegex(RuntimeError, "OOM"):
                 summarize_partition(
                     self.docs,
@@ -126,6 +134,7 @@ class BatchingTests(unittest.TestCase):
                     max_source_tokens=2,
                     trace=trace,
                 )
+
             self.assertEqual(len(backend.batches), 1)
             self.assertEqual(
                 sum(e["event"] == "call_failed" for e in read_events(session)), 2

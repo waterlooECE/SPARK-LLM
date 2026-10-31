@@ -24,6 +24,7 @@ def load_script(name):
     spec = importlib.util.spec_from_file_location(name, ROOT / f"scripts/{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+
     return module
 
 
@@ -37,6 +38,7 @@ class ConfigurationTests(unittest.TestCase):
             config["execution"]["gpu_workers"] = workers
             config["execution"]["partition_policy"] = "token_balanced"
             validate_config(config)
+
             self.assertEqual(config["execution"]["partitions"], 12)
 
     def test_rejects_invalid_or_missing_controls(self):
@@ -68,6 +70,7 @@ class ConfigurationTests(unittest.TestCase):
             with self.subTest(section=section, key=key, value=value):
                 config = deepcopy(self.config)
                 config[section][key] = value
+
                 with self.assertRaises(ConfigurationError):
                     validate_config(config)
 
@@ -80,6 +83,7 @@ class ConfigurationTests(unittest.TestCase):
         import tomllib
 
         project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+
         self.assertIn("pyspark==4.0.1", project["dependencies"])
         self.assertEqual(
             project["optional-dependencies"]["evaluation"], ["rouge-score==0.1.2"]
@@ -90,6 +94,7 @@ class ConfigurationTests(unittest.TestCase):
             for requirement in requirements:
                 name, version = requirement.split("==")
                 expected = self.config["runtime"]["packages"][name].split("+")[0]
+
                 self.assertEqual(version, expected)
 
         self.assertEqual(
@@ -102,6 +107,7 @@ class ConfigurationTests(unittest.TestCase):
         expected = deepcopy(self.config)
         expected["execution"]["gpu_workers"] = 2
         expected["spark"]["expected_hosts"] = ["ecetesla2", "ecetesla4"]
+
         self.assertEqual(development, expected)
 
 
@@ -156,6 +162,7 @@ class SubmissionTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temporary:
             package = Path(temporary) / "source.zip"
+            snapshot = Path(temporary) / "snapshot"
             submit.archive_source(package)
             code = (
                 "import sys; sys.path.insert(0, sys.argv[1]); "
@@ -180,18 +187,27 @@ class SubmissionTests(unittest.TestCase):
                 "import spark_llm_summarization.partitioning.cost_model; "
                 "import spark_llm_summarization.partitioning.estimated_compute; "
                 "from importlib.resources import files; "
+                "from spark_llm_summarization.artifacts import save_source_snapshot; "
+                "save_source_snapshot(sys.argv[2]); "
                 "assert files('spark_llm_summarization').joinpath('summarization/inference.py').read_bytes(); "
                 "import spark_llm_summarization.measurement.metrics; "
                 "from spark_llm_summarization.models import Document; "
                 "assert 'source.zip' in c.__file__; print('ARCHIVE_IMPORT_OK')"
             )
             result = subprocess.run(
-                [sys.executable, "-I", "-S", "-c", code, str(package)],
+                [sys.executable, "-I", "-S", "-c", code, str(package), str(snapshot)],
                 capture_output=True,
                 text=True,
                 check=True,
             )
+
             self.assertEqual(result.stdout.strip(), "ARCHIVE_IMPORT_OK")
+            self.assertEqual(
+                (snapshot / "source/src/spark_llm_summarization/artifacts.py").read_bytes(),
+                (ROOT / "src/spark_llm_summarization/artifacts.py").read_bytes(),
+            )
+            hashes = json.loads((snapshot / "source-hashes.json").read_text())
+            self.assertIn("src/spark_llm_summarization/data/workload_manifest.py", hashes)
 
     def test_one_two_three_gpu_requests_preserve_other_controls(self):
         submit = load_script("submit_cluster")
@@ -202,6 +218,7 @@ class SubmissionTests(unittest.TestCase):
             command = submit.spark_arguments(
                 config, "job.py", ["--example"], "source.zip"
             )
+
             self.assertEqual(
                 command[command.index("--total-executor-cores") + 1], str(workers)
             )

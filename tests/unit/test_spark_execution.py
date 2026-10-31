@@ -49,6 +49,7 @@ class PlacementTests(unittest.TestCase):
     def test_equal_count_is_seeded_balanced_and_length_independent(self):
         source = documents(range(1, 21))
         first = assign_equal_count(source, partition_count=6, seed=42)
+
         self.assertEqual(
             first, assign_equal_count(source[::-1], partition_count=6, seed=42)
         )
@@ -56,11 +57,13 @@ class PlacementTests(unittest.TestCase):
             replace(d, token_ids=(30,) * (1000 - i)) for i, d in enumerate(source)
         )
         other = assign_equal_count(changed, partition_count=6, seed=42)
+
         self.assertEqual(
             [(r.document_id, r.partition_id) for r in first],
             [(r.document_id, r.partition_id) for r in other],
         )
         counts = Counter(r.partition_id for r in first)
+
         self.assertLessEqual(max(counts.values()) - min(counts.values()), 1)
         self.assertNotEqual(
             first, assign_equal_count(source, partition_count=6, seed=43)
@@ -69,10 +72,12 @@ class PlacementTests(unittest.TestCase):
     def test_token_balancing_uses_longest_first_and_stable_ties(self):
         source = documents((8, 7, 6, 5))
         result = assign_token_balanced(source, partition_count=2)
+
         self.assertEqual([r.partition_id for r in result], [0, 1, 1, 0])
         self.assertEqual(partition_token_totals(result, partition_count=2), (13, 13))
         self.assertEqual(result, assign_token_balanced(source[::-1], partition_count=2))
         tied = assign_token_balanced(documents((5, 5, 5, 5)), partition_count=2)
+
         self.assertEqual([r.partition_id for r in tied], [0, 1, 0, 1])
 
     def test_more_partitions_than_documents_preserves_empty_partitions(self):
@@ -82,9 +87,11 @@ class PlacementTests(unittest.TestCase):
             assign_token_balanced(source, partition_count=5),
         ):
             groups = partition_memberships(source, assignments, partition_count=5)
+
             self.assertEqual(len(groups), 5)
             self.assertEqual(sum(not value for value in groups.values()), 3)
             self.assertEqual(sum(map(len, groups.values())), 2)
+
         self.assertEqual(assign_token_balanced([], partition_count=3), ())
 
     def test_invalid_or_incomplete_assignments_are_rejected(self):
@@ -115,6 +122,7 @@ class PlacementTests(unittest.TestCase):
         ):
             groups = partition_memberships(source, assignments, partition_count=2)
             positions = {d.document_id: i for i, d in enumerate(source)}
+
             self.assertTrue(
                 all(
                     list(group) == sorted(group, key=positions.get)
@@ -131,9 +139,11 @@ class PlacementTests(unittest.TestCase):
             changed = deepcopy(config)
             changed["execution"]["gpu_workers"] = 1
             replayed, saved = plan_assignments(source, changed, saved=artifact)
+
             self.assertEqual(first, replayed)
             self.assertEqual(saved, artifact)
             changed["execution"]["partitions"] += 1
+
             with self.assertRaises(ValueError):
                 plan_assignments(source, changed, saved=artifact)
 
@@ -232,6 +242,7 @@ class AcceptanceTests(unittest.TestCase):
             ("gpu_uuid", "GPU-other"),
         ):
             identity = {**self.identity, key: value}
+
             with self.assertRaises(ValueError):
                 self.validate(
                     [
@@ -273,6 +284,7 @@ class PipelineStartupTests(unittest.TestCase):
 
             def setMaster(self, value):
                 self.master = value
+
                 return self
 
             def set(self, name, value):
@@ -287,6 +299,7 @@ class PipelineStartupTests(unittest.TestCase):
 
         conf = UnboundConf()
         context = Mock()
+
         if shutdown_fail:
             context.stop.side_effect = RuntimeError("shutdown failed")
 
@@ -294,6 +307,7 @@ class PipelineStartupTests(unittest.TestCase):
 
             self.assertEqual(conf.master, "spark://ecetesla1.uwaterloo.ca:17377")
             conf.bound = True
+
             return context
 
         manifest = directory / "manifest.json"
@@ -308,6 +322,7 @@ class PipelineStartupTests(unittest.TestCase):
             "--output",
             str(output),
         ]
+
         if expected_placement:
             config = load_config(ROOT / "configs/development-two-gpu.toml")
             config["execution"]["partition_policy"] = "token_balanced"
@@ -315,8 +330,10 @@ class PipelineStartupTests(unittest.TestCase):
             config_path.write_text(json.dumps(config))
             arguments[arguments.index("--config") + 1] = str(config_path)
             _, placement = plan_assignments(self.docs, config)
+
             if changed_placement:
                 placement["assignments"][0]["partition_id"] += 1
+
             expected = directory / "expected-assignments.json"
             expected.write_text(json.dumps(placement))
             arguments.extend(
@@ -378,15 +395,19 @@ class PipelineStartupTests(unittest.TestCase):
                         )
                     )
                 )
+
                 with self.assertRaisesRegex(
                     (RuntimeError, ValueError), error
                 ) as raised:
                     run_pipeline()
+
                 notes = getattr(raised.exception, "__notes__", [])
+
                 if fail and cleanup_fail:
                     self.assertTrue(
                         any("sampler cleanup failed" in note for note in notes)
                     )
+
                 if shutdown_fail:
                     self.assertTrue(any("shutdown failed" in note for note in notes))
             else:
@@ -396,6 +417,7 @@ class PipelineStartupTests(unittest.TestCase):
             context.stop.assert_not_called()
         else:
             context.stop.assert_called_once()
+
         if expected_placement:
             self.assertIsNone(planner.call_args.kwargs["saved"])
 
@@ -404,6 +426,7 @@ class PipelineStartupTests(unittest.TestCase):
     def test_shared_master_is_selected_before_gateway_defaults_are_available(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = self.run_mock_pipeline(Path(temporary))
+
             self.assertEqual(
                 json.loads((output / "accepted.json").read_text())["document_count"], 2
             )
@@ -411,6 +434,7 @@ class PipelineStartupTests(unittest.TestCase):
     def test_failed_inference_cannot_write_an_accepted_run(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = self.run_mock_pipeline(Path(temporary), fail=True)
+
             self.assertFalse((output / "accepted.json").exists())
             self.assertIn(
                 "failed inference",
@@ -420,6 +444,7 @@ class PipelineStartupTests(unittest.TestCase):
     def test_missing_trace_rejects_an_otherwise_complete_inference_result(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = self.run_mock_pipeline(Path(temporary), trace_fail=True)
+
             self.assertTrue((output / "summaries.json").exists())
             self.assertFalse((output / "accepted.json").exists())
             self.assertIn(
@@ -432,6 +457,7 @@ class PipelineStartupTests(unittest.TestCase):
             output = self.run_mock_pipeline(
                 Path(temporary), fail=True, cleanup_fail=True, shutdown_fail=True
             )
+
             self.assertIn(
                 "failed inference",
                 json.loads((output / "failure.json").read_text())["error"],
@@ -447,12 +473,14 @@ class PipelineStartupTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             output = self.run_mock_pipeline(Path(temporary), expected_placement=True)
             timing = json.loads((output / "timing.json").read_text())
+
             self.assertTrue(timing["includes_configuration_loading"])
             self.assertEqual(
                 timing["phases"]["configuration_loading"]["start_monotonic_ns"],
                 timing["start_monotonic_ns"],
             )
             components = timing["phases"]["partition_assignment"]["components_seconds"]
+
             self.assertGreaterEqual(components["sort_seconds"], 0)
             self.assertGreaterEqual(components["greedy_assignment_seconds"], 0)
 
@@ -461,6 +489,7 @@ class PipelineStartupTests(unittest.TestCase):
             output = self.run_mock_pipeline(
                 Path(temporary), expected_placement=True, changed_placement=True
             )
+
             self.assertFalse((output / "accepted.json").exists())
             self.assertIn(
                 "Computed placement differs",
@@ -495,10 +524,12 @@ class PipelineStartupTests(unittest.TestCase):
                 ):
                     with self.assertRaises(SystemExit) as raised:
                         run_pipeline()
+
                 self.assertEqual(raised.exception.code, 2)
                 self.assertIn("--expected-assignments", error.getvalue())
                 config.assert_not_called()
                 spark.assert_not_called()
+
                 self.assertFalse(output.exists())
 
 

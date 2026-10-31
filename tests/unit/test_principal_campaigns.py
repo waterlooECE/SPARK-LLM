@@ -65,15 +65,18 @@ class PrincipalCampaignTests(unittest.TestCase):
                 f"../../data/processed/workloads-development/{profile}.json",
                 str(self.root / (profile + ".json")),
             )
+
         spec = self.root / (template + ".toml")
         spec.write_text(text)
         directory = self.root / template
+
         return directory, freeze_campaign(spec, directory)
 
     def test_principal_template_preserves_proposal_counts_shared_baselines_and_scaling_assignments(
         self,
     ):
         directory, plan = self.freeze_template("principal")
+
         self.assertEqual(len(plan["conditions"]), 24)
         self.assertEqual(len(plan["order"]), 72)
         self.assertEqual(
@@ -82,6 +85,7 @@ class PrincipalCampaignTests(unittest.TestCase):
         )
         self.assertEqual(len({row["run_id"] for row in plan["order"]}), 72)
         conditions = {row["id"]: row for row in plan["conditions"]}
+
         self.assertEqual(
             Counter(group["kind"] for group in plan["comparisons"]),
             {"batching_interaction": 2, "partition_count": 1},
@@ -89,6 +93,7 @@ class PrincipalCampaignTests(unittest.TestCase):
 
         for condition in conditions.values():
             config = read_json(directory / condition["config"])
+
             self.assertEqual(config["model"]["precision"], "float16")
             self.assertEqual(config["generation"]["max_new_tokens"], 256)
             self.assertEqual(config["chunking"]["max_source_tokens"], 2048)
@@ -101,9 +106,12 @@ class PrincipalCampaignTests(unittest.TestCase):
                     conditions[f"{profile}-{label}-p{workers}-b1"]
                     for workers in (1, 2, 3)
                 ]
+
                 self.assertEqual(len({row["assignments_sha256"] for row in scalar}), 1)
+
                 if profile != "moderate":
                     higher = conditions[f"{profile}-{label}-p3-bhigh"]
+
                     self.assertEqual(
                         higher["assignments_sha256"], scalar[0]["assignments_sha256"]
                     )
@@ -117,11 +125,13 @@ class PrincipalCampaignTests(unittest.TestCase):
         argv = run_command(
             directory, plan, plan["order"][0], directory / "test-attempt"
         )
+
         self.assertIn("--expected-assignments", argv)
         self.assertNotIn("--assignments", argv)
 
     def test_natural_template_adds_only_selected_three_gpu_policy_batching_cells(self):
         directory, plan = self.freeze_template("natural")
+
         self.assertEqual(len(plan["conditions"]), 4)
         self.assertEqual(len(plan["order"]), 12)
         self.assertEqual({row["profile"] for row in plan["conditions"]}, {"natural"})
@@ -144,6 +154,7 @@ class PrincipalCampaignTests(unittest.TestCase):
         base["runtime"]["packages"].update(QUANTIZATION_PACKAGES)
         (self.root / "base.json").write_bytes(json_bytes(base))
         directory, plan = self.freeze_template("quantization")
+
         self.assertEqual(len(plan["conditions"]), 4)
         self.assertEqual(len(plan["order"]), 12)
         self.assertEqual(plan["comparisons"][0]["kind"], "quantization_batching")
@@ -151,6 +162,7 @@ class PrincipalCampaignTests(unittest.TestCase):
             len({row["assignments_sha256"] for row in plan["conditions"]}), 1
         )
         configs = [read_json(directory / row["config"]) for row in plan["conditions"]]
+
         self.assertEqual(
             {
                 (config["model"]["weight_format"], config["batching"]["chunk_width"])

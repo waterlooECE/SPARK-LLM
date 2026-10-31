@@ -32,6 +32,7 @@ class ModelLoadingTests(unittest.TestCase):
 
     def test_legacy_fp16_and_explicit_nf4_controls_without_loading_a_model(self):
         del self.config["model"]["weight_format"]
+
         self.assertEqual(weight_format(validate_config(self.config)), "fp16")
         self.config["model"]["weight_format"] = "nf4"
 
@@ -43,6 +44,7 @@ class ModelLoadingTests(unittest.TestCase):
 
         for invalid in ("int8", "fp4", [], True):
             self.config["model"]["weight_format"] = invalid
+
             with self.assertRaises(ConfigurationError):
                 validate_config(self.config)
 
@@ -69,8 +71,10 @@ class ModelLoadingTests(unittest.TestCase):
 
         layer = Linear4bit()
         parameters = [tensor("torch.float16")]
+
         if format == "nf4":
             parameters.append(layer.weight)
+
         model = Mock(
             is_quantized=format == "nf4",
             is_loaded_in_4bit=format == "nf4",
@@ -119,17 +123,21 @@ class ModelLoadingTests(unittest.TestCase):
     def test_nf4_loads_on_the_assigned_gpu_without_recasting_packed_weights(self):
         model, _, factory, modules = self.model_modules("nf4")
         loaded, details = self.load("nf4", modules)
+
         self.assertIs(loaded, model)
         options = factory.call_args.kwargs
+
         self.assertEqual(options["device_map"], {"": 0})
         self.assertTrue(options["local_files_only"])
         self.assertEqual(options["torch_dtype"], "torch.float16")
         quant = options["quantization_config"]
+
         self.assertEqual(quant.bnb_4bit_quant_type, "nf4")
         self.assertEqual(quant.bnb_4bit_compute_dtype, "torch.float16")
         self.assertFalse(quant.bnb_4bit_use_double_quant)
         self.assertFalse(quant.llm_int8_enable_fp32_cpu_offload)
         model.to.assert_not_called()
+
         self.assertEqual(details["parameter_storage_dtypes"], ["float16", "uint8"])
         self.assertEqual(details["quantized_linear_layers"], 1)
         self.assertFalse(details["kv_cache"]["quantized"])
@@ -138,6 +146,7 @@ class ModelLoadingTests(unittest.TestCase):
         model, _, factory, modules = self.model_modules("fp16")
         _, details = self.load("fp16", modules)
         model.to.assert_called_once_with("cuda")
+
         self.assertNotIn("quantization_config", factory.call_args.kwargs)
         self.assertNotIn("device_map", factory.call_args.kwargs)
         self.assertEqual(details["parameter_storage_dtypes"], ["float16"])
@@ -153,6 +162,7 @@ class ModelLoadingTests(unittest.TestCase):
         ):
             with self.subTest(fault=fault):
                 model, layer, _, modules = self.model_modules("nf4")
+
                 if fault == "conversion":
                     model.modules.return_value = []
                 elif fault == "quant_type":
@@ -165,6 +175,7 @@ class ModelLoadingTests(unittest.TestCase):
                     layer.weight.device.type = "cpu"
                 else:
                     model.hf_device_map = {"": "cpu"}
+
                 with self.assertRaises(RuntimeError):
                     self.load("nf4", modules)
 
@@ -201,8 +212,10 @@ class ModelLoadingTests(unittest.TestCase):
         with patch.object(inference, "QwenSummarizer") as factory:
             inference.get_worker_summarizer(self.config)
             factory.assert_called_once()
+
             self.assertEqual(factory.call_args.kwargs["weight_format"], "fp16")
             self.config["model"]["weight_format"] = "nf4"
+
             with self.assertRaisesRegex(RuntimeError, "settings changed"):
                 inference.get_worker_summarizer(self.config)
 
@@ -213,6 +226,7 @@ class ModelLoadingTests(unittest.TestCase):
             self.config["model"]["weight_format"] = "nf4"
             self.config["runtime"]["packages"].update(QUANTIZATION_PACKAGES)
             (run / "resolved-config.json").write_bytes(json_bytes(self.config))
+
             with self.assertRaisesRegex(ValueError, "Replica inference identity"):
                 build_metrics(run)
 

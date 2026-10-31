@@ -77,6 +77,7 @@ def check_master(config):
         for worker in master.get("workers", [])
         if worker.get("state") == "ALIVE"
     ]
+
     if len(set(hosts)) < config["execution"]["gpu_workers"]:
         raise RuntimeError(f"Insufficient live workers: {hosts}")
 
@@ -96,11 +97,15 @@ def main():
     args = parser.parse_args()
     config = load_config(args.config)
     entrypoint = Path(args.entrypoint)
+
     if not entrypoint.is_absolute():
         entrypoint = ROOT / entrypoint
+
     if not entrypoint.is_file():
         parser.error(f"Entry point not found: {entrypoint}")
+
     arguments = args.arguments
+
     if entrypoint.resolve() in {
         (ROOT / name).resolve()
         for name in ("scripts/cluster_smoke.py", "scripts/run_pipeline.py")
@@ -109,25 +114,33 @@ def main():
             value == "--config" or value.startswith("--config=") for value in arguments
         ):
             parser.error("Set --config once on the submission launcher")
+
         arguments = ["--config", str(args.config.resolve()), *arguments]
+
     if not args.dry_run:
         if (
             socket.gethostname().split(".")[0]
             != config["spark"]["driver_host"].split(".")[0]
         ):
             parser.error("Submit from the configured driver host")
+
         report = check_environment(config)
+
         if report["errors"]:
             parser.error("; ".join(report["errors"]))
+
         check_master(config)
 
     with tempfile.TemporaryDirectory(prefix="spark-llm-submit-") as temporary:
         package = Path(temporary) / "spark_llm_summarization.zip"
         archive_source(package)
         command = spark_arguments(config, entrypoint, arguments, package)
+
         if args.dry_run:
             print(json.dumps({"command": command, "resolved_config": config}, indent=2))
+
             return
+
         env = os.environ.copy()
         env.update(
             JAVA_HOME=config["spark"]["java_home"],
@@ -137,6 +150,7 @@ def main():
         )
         for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
             env[name] = str(config["execution"]["cpu_threads"])
+
         raise SystemExit(subprocess.call(command, cwd=ROOT, env=env))
 
 

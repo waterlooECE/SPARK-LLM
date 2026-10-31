@@ -112,6 +112,18 @@ Paths under `LOCAL_STUDY`:
 | `analysis/natural/latest/` | Latest natural-workload tables and figures |
 | `reports/latest/build/report.pdf` | Latest report PDF |
 
+Selected, verified checkpoints are also retained under tracked `evidence/`.
+The [evidence index](../../evidence/README.md) provides local restore and chart
+commands that need no server connection. Keep installed environments outside
+the campaign directory: the bundle tool includes every regular file inside its
+selected source, apart from its documented exclusions.
+
+For additional ROUGE measurements and paired output checks, follow
+[offline summary comparison](instrumentation.md#offline-summary-comparison).
+It uses the collected local campaign and writes a separate analysis directory.
+Its [required-pair check](instrumentation.md#check-required-output-preservation)
+provides an opt-in acceptance decision for a named comparison set.
+
 ## 5. Generate charts and reproduce them
 
 These commands use only local evidence and do not need GPUs:
@@ -141,8 +153,8 @@ With TeX Live (`latexmk`, `pdflatex`, `bibtex`) on your local `PATH`:
 make report
 ```
 
-The report uses the latest available principal/natural exports. Attached exports
-must be complete benchmarks; without exports it builds the system and methods.
+The report includes the versioned, audited observations. It can also use the
+latest principal/natural exports, which must be complete benchmarks.
 The [report guide](../report/how-to.md) covers selecting figures.
 
 The editable local [presentation](../spark-llm.pptx) is versioned with the code.

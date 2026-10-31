@@ -1,7 +1,7 @@
 # Implementation architecture
 
-The project has one Python package. Modules are grouped by responsibility;
-numbered experiments do not each need their own implementation folder.
+The implementation is one Python package, organized by responsibility.
+Experiments use the shared modules listed below.
 
 | Area | Responsibility |
 |---|---|
@@ -12,11 +12,15 @@ numbered experiments do not each need their own implementation folder.
 | `experiments` | Freeze and execute campaigns; validate evidence for comparisons |
 | `measurement` | Derive performance metrics from traces and export quality assessments |
 
-`models.py` defines shared records. `config.py` validates explicit run controls.
-`artifacts.py` contains shared JSON and hashing operations, preserving the
-separate policies for immutable attempt records and regenerable reports.
-Scripts expose these components through the command line. Tests and historical
-feasibility diagnostics remain outside the implementation package.
+`models.py` defines shared records, and `config.py` validates run controls.
+`artifacts.py` handles record storage and source snapshots. Attempt records are
+immutable, while reports can be regenerated from the saved evidence.
+
+Workload selection and workload-family construction share source-record and
+manifest validation in `data/workload_manifest.py`.
+
+Scripts provide command-line access to these components. Tests and historical
+feasibility diagnostics are kept outside the implementation package.
 
 ## Execution paths
 
@@ -27,14 +31,17 @@ native Spark resource assignment and the same persistent Qwen backend.
 Shared allocation/task checks live under `execution`, separate from the two
 policy implementations.
 
-Saved configurations pin the dataset and inference environment. Reports remain
-unchanged, and the source-derived merge graph preserves exact token coverage.
-Merges use width one. A bounded FIFO queue supplies chunks to one model per GPU
-process. Spark chooses which worker executes each partition. Batching and
-scheduling controls are explicit in the configuration.
-The optional NF4 backend changes weight storage through the shared loader while
-retaining FP16 computation and the existing KV cache. It shares token handling
-and generation logic with the FP16 path.
+Saved configurations pin the dataset and inference environment. Source reports
+remain unchanged, and the merge graph is derived from the source chunks so that
+every chunk is included. Merges use width one. Each GPU process has one model,
+fed by a bounded FIFO queue of chunks. Spark chooses which worker executes each
+partition; configuration files specify the batching and scheduling controls.
+
+Optional NF4 inference uses the shared model loader with FP16 computation and
+the existing unquantized KV cache. Loading checks packed weights and converted
+layers, with all model tensors on the assigned GPU. FP16 and NF4 use the same
+token handling and generation logic. See the
+[quantization guide](guides/quantization.md).
 
 ## Experiment code
 

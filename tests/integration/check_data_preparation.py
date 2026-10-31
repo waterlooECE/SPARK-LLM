@@ -22,8 +22,10 @@ def main():
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+
     if args.output.exists():
         parser.error("Output must be a new file")
+
     config = load_config(args.config)
     dataset = config["dataset"]
     reference = hf_hub_download(
@@ -58,6 +60,7 @@ def main():
         ),
         namespace,
     )
+
     if args.fixture_dir:
         paths = {
             source: args.fixture_dir / f"{source.lower()}_train.jsonl"
@@ -71,6 +74,7 @@ def main():
             cache_dir=dataset.get("cache_dir") or None,
             local_files_only=not args.download,
         )
+
     upstream = namespace["_generate_examples"](
         SimpleNamespace(config=SimpleNamespace(name="plain_text")),
         paths["GAO"],
@@ -81,7 +85,9 @@ def main():
     for actual, expected in zip_longest(iter_raw_files(paths), upstream):
         if actual is None or expected is None:
             raise AssertionError("Dataset readers produced different record counts")
+
         identifier, row = expected
+
         if (actual.document_id, actual.text, actual.reference_summary) != (
             identifier,
             row["document"],
@@ -90,6 +96,7 @@ def main():
             raise AssertionError(
                 f"Canonical plain_text mapping differs for {identifier}"
             )
+
         count += 1
 
     if count == 0:
@@ -103,6 +110,7 @@ def main():
     )
     text = "Résumé 中文.\n" + "source " * 40000
     tokens = tokenizer.tokenize_text(text)
+
     if len(tokens) <= config["model"]["context_window"]:
         raise AssertionError("Long-source test did not exceed the model context")
 

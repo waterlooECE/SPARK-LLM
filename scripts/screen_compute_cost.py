@@ -36,8 +36,10 @@ def main():
     screen.add_argument("--seed", type=int, default=42)
     screen.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+
     if args.output.exists():
         parser.error("Output must be new")
+
     if args.command == "split":
         subsets = split_calibration(
             read_json(args.manifest), fit_documents=args.fit_documents, seed=args.seed
@@ -45,6 +47,7 @@ def main():
         args.output.mkdir(parents=True, exist_ok=False)
         for role, manifest in subsets.items():
             write_new(args.output / f"{role}.json", manifest)
+
         print("COMPUTE_COST_SPLIT_OK")
     elif args.command == "fit":
         write_new(args.output, fit_cost_model(args.runs))

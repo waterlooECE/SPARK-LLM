@@ -22,14 +22,17 @@ def _execute_partition(
     started = time.monotonic_ns()
     task = task_identity(TaskContext.get())
     trace = None
+
     if trace_session is not None:
         from spark_llm_summarization.measurement.traces import EventTrace
 
         trace = EventTrace(trace_session, scope="document", task=task)
         trace.emit("partition_started")
+
     received = list(rows)
     expected = memberships[partition]
     ids = [document.document_id for _, document in received]
+
     if task["partition_id"] != partition or any(
         key != partition for key, _ in received
     ):
@@ -49,6 +52,7 @@ def _execute_partition(
             summarizer = get_worker_summarizer(config, on_measurement=calls.append)
             identity = summarizer.identity()
             allocated = replicas[task["host"]]
+
             if (
                 any(
                     identity[key] != allocated[key]
@@ -59,6 +63,7 @@ def _execute_partition(
                 raise RuntimeError(
                     f"Spark Python worker lost its initialized model: expected {allocated}, got {identity}"
                 )
+
             by_id = {document.document_id: document for _, document in received}
             from spark_llm_summarization.summarization.batching import (
                 summarize_partition,
@@ -76,8 +81,10 @@ def _execute_partition(
                 )
             )
             identity = summarizer.identity()
+
         if trace is not None:
             trace.emit("partition_finished")
+
         yield PartitionExecution(
             partition,
             task,
@@ -93,6 +100,7 @@ def _execute_partition(
             trace.emit(
                 "partition_failed", error_type=type(exc).__name__, error=str(exc)
             )
+
         raise
     finally:
         if summarizer is not None:
@@ -105,6 +113,7 @@ def validate_partition_results(
     memberships = partition_memberships(
         documents, assignments, partition_count=partition_count
     )
+
     if Counter(row.partition_id for row in results) != Counter(range(partition_count)):
         raise ValueError("Missing, duplicate or unexpected physical partition results")
 
@@ -114,12 +123,15 @@ def validate_partition_results(
     for row in results:
         if row.task["host"] not in replicas:
             raise ValueError("A task ran outside the allocated GPU pool")
+
         address = row.task["gpu_addresses"][0]
+
         if (
             address.startswith("GPU-")
             and address != replicas[row.task["host"]]["gpu_uuid"]
         ):
             raise ValueError("Task GPU address differs from the initialized replica")
+
         if (
             row.document_ids != memberships[row.partition_id]
             or row.task["partition_id"] != row.partition_id
@@ -127,34 +139,43 @@ def validate_partition_results(
             raise ValueError(
                 "Returned partition membership differs from its assignment"
             )
+
         if row.task["attempt_number"] != 0:
             raise ValueError(
                 "Unexpected task retry in the controlled single-attempt execution"
             )
+
         if (
             tuple(execution.summary.document_id for execution in row.executions)
             != row.document_ids
         ):
             raise ValueError("Missing, duplicate or misidentified final summaries")
+
         if row.document_ids:
             replica = replicas.get(row.task["host"])
+
             if row.model_identity != replica or row.task["pid"] != replica["pid"]:
                 raise ValueError("Model identity changed across Spark tasks/stages")
+
         expected_chunks = expected_merges = 0
         for execution in row.executions:
             identifier = execution.summary.document_id
+
             if (
                 not execution.summary.summary.strip()
                 or execution.plan != plans[identifier]
             ):
                 raise ValueError("Empty final summary or changed merge topology")
+
             if tuple(s.chunk_id for s in execution.chunk_summaries) != tuple(
                 range(plans[identifier].chunk_count)
             ):
                 raise ValueError("Incomplete chunk coverage in the accepted result")
+
             expected_chunks += execution.plan.chunk_count
             expected_merges += len(execution.plan.nodes)
             seen.append(identifier)
+
         if len(row.measurements) != expected_chunks + expected_merges or Counter(
             m.stage for m in row.measurements
         ) != Counter(chunk=expected_chunks, merge=expected_merges):
@@ -170,6 +191,7 @@ def execute_documents(
     validate_spark_configuration(context, config)
     count = config["execution"]["partitions"]
     memberships = partition_memberships(documents, assignments, partition_count=count)
+
     if set(plans) != {document.document_id for document in documents}:
         raise ValueError("Expected one predeclared graph per input document")
 

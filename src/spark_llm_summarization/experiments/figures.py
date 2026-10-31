@@ -33,6 +33,7 @@ def _figure(width, height):
 
     figure = Figure(figsize=(width, height), layout="constrained")
     FigureCanvasAgg(figure)
+
     return figure
 
 
@@ -51,6 +52,7 @@ def _save(figure, directory, name):
         metadata={"Software": "Spark LLM result exporter"},
     )
     figure.clear()
+
     return [name + ".pdf", name + ".png"]
 
 
@@ -66,8 +68,10 @@ def _performance(data, directory, banner):
     for (profile, manifest), conditions in sorted(groups.items()):
         members = {row["condition_id"] for row in conditions}
         observations = [row for row in successful if row["condition_id"] in members]
+
         if not observations:
             continue
+
         figure = _figure(12.8, max(3.5, 1.8 + 0.43 * len(conditions)))
         axes = figure.subplots(1, 3, sharey=True)
         for axis, metric in zip(
@@ -84,6 +88,7 @@ def _performance(data, directory, banner):
                     for row in observations
                     if row["condition_id"] == condition["condition_id"]
                 ]
+
                 if not values:
                     axis.text(
                         0.02,
@@ -94,6 +99,7 @@ def _performance(data, directory, banner):
                         color="gray",
                     )
                     continue
+
                 offsets = [
                     (index - (len(values) - 1) / 2) * 0.06
                     for index in range(len(values))
@@ -121,9 +127,11 @@ def _performance(data, directory, banner):
                     s=23,
                     zorder=4,
                 )
+
             axis.set_xlabel(LABELS[metric])
             axis.set_xlim(left=0)
             axis.grid(axis="x", alpha=0.25)
+
         axes[0].set_yticks(
             range(len(conditions)),
             [
@@ -152,6 +160,7 @@ def _comparisons(data, directory, banner):
     for (kind, identifier), points in sorted(groups.items()):
         if not any(point["observations"] for point in points):
             continue
+
         metrics = sorted({row["metric"] for row in points})
         figure = _figure(max(8.8, 4.4 * len(metrics)), 4.7)
         axes = figure.subplots(1, len(metrics), squeeze=False)[0]
@@ -180,6 +189,7 @@ def _comparisons(data, directory, banner):
                 )
                 for level in levels:
                     point = local.get(level)
+
                     if point is None or not point["observations"]:
                         axis.text(
                             level,
@@ -191,6 +201,7 @@ def _comparisons(data, directory, banner):
                             color=color,
                         )
                         continue
+
                     stats = point["statistics"]
                     values = [row["value"] for row in point["observations"]]
                     offsets = [
@@ -221,6 +232,7 @@ def _comparisons(data, directory, banner):
                         textcoords="offset points",
                         fontsize=7,
                     )
+
             axis.set_xticks(levels)
             axis.set_xlim(levels[0] - 0.2 * spacing, levels[-1] + 0.2 * spacing)
             axis.set_ylabel(LABELS[metric])
@@ -231,10 +243,13 @@ def _comparisons(data, directory, banner):
                     "workload_size": "Documents",
                     "batching_interaction": "Higher requested batch width",
                     "partition_count": "Higher partition count",
+                    "quantization": "Requested chunk batch width",
+                    "quantization_batching": "Requested chunk batch width",
                 }.get(kind, "GPU workers")
             )
             axis.grid(alpha=0.25)
             axis.legend(fontsize=7)
+
         selected_conditions = [
             row
             for row in data["conditions"]
@@ -250,8 +265,10 @@ def _comparisons(data, directory, banner):
             ("document_count", "N"),
         ):
             values = {row[key] for row in selected_conditions if key in row}
+
             if len(values) == 1:
                 context.append(f"{label}={next(iter(values))}")
+
         figure.suptitle(
             f"{banner}\n{kind.replace('_', ' ')}: {identifier}\n"
             + " | ".join(context)
@@ -275,12 +292,14 @@ def _heterogeneity(data, directory, banner):
         profiles = {row["profile"] for row in conditions}
         cells = {(row["policy"], row["profile"]) for row in conditions}
         totals = [row["source_tokens"] for row in conditions]
+
         if (
             len(profiles) < 2
             or len(cells) != len(conditions)
             or max(totals) / min(totals) - 1 > conditions[0]["source_token_tolerance"]
         ):
             continue
+
         if any(
             len(
                 {
@@ -293,8 +312,10 @@ def _heterogeneity(data, directory, banner):
             for profile in profiles
         ):
             continue
+
         if not any(row["completed_repetitions"] for row in conditions):
             continue
+
         figure = _figure(10, 4.2)
         axes = figure.subplots(1, 2)
         for axis, metric in zip(axes, ("complete_job_seconds", "documents_per_second")):
@@ -321,6 +342,7 @@ def _heterogeneity(data, directory, banner):
                 )
                 for row in local:
                     stats = row["statistics"][metric]
+
                     if stats["n"]:
                         observations = [
                             run[metric]
@@ -360,11 +382,13 @@ def _heterogeneity(data, directory, banner):
                             transform=axis.get_xaxis_transform(),
                             fontsize=7,
                         )
+
             axis.set_xlabel("Observed source-length coefficient of variation")
             axis.set_ylabel(LABELS[metric])
             axis.set_ylim(bottom=0)
             axis.grid(alpha=0.25)
             axis.legend(fontsize=7)
+
         fixed = conditions[0]
         figure.suptitle(
             f"{banner}\nLength variability | p={fixed['gpu_workers']}, K={fixed['partitions']}, "
@@ -400,8 +424,10 @@ def _diagnostics(data, directory, banner):
                 height=0.45,
                 color="lightgray",
             )
+
         for call in aligned:
             lower, upper = call["start"][1], call["end"][0]
+
             if upper > lower:
                 task_axis.barh(
                     hosts.index(call["host"]),
@@ -414,6 +440,7 @@ def _diagnostics(data, directory, banner):
                         else "C1"
                     ),
                 )
+
         labels = []
         for host in hosts:
             local = [call for call in row["gpu_intervals"] if call["host"] == host]
@@ -425,6 +452,7 @@ def _diagnostics(data, directory, banner):
                     else " (no document generation)" if not local else ""
                 )
             )
+
         task_axis.set_yticks(range(len(hosts)), labels)
         task_axis.set_xlabel("Seconds from job start, with clock-alignment bounds")
         task_axis.set_title(
@@ -453,6 +481,7 @@ def _diagnostics(data, directory, banner):
                     label=names[index] if position == 0 else None,
                 )
                 left += call[key]
+
         chain_axis.set_yticks(
             range(len(chain)), [textwrap.fill(call["call_id"], 34) for call in chain]
         )
@@ -467,6 +496,7 @@ def _diagnostics(data, directory, banner):
         for axis in (task_axis, chain_axis):
             axis.grid(axis="x", alpha=0.25)
             axis.set_axisbelow(True)
+
         figure.suptitle(
             f"{banner}\n{row['condition_id']}: {row['run_id']}\nRepresentative run nearest median complete-job time"
         )
@@ -485,6 +515,7 @@ def render_figures(data, directory):
 
     directory.mkdir()
     banner = PURPOSES[data["purpose"]] + " | " + data["campaign_id"]
+
     if not data["complete"]:
         banner += " | INCOMPLETE"
 
@@ -500,6 +531,7 @@ def render_figures(data, directory):
                 "text.usetex": False,
             }
         )
+
         return (
             _performance(data, directory, banner)
             + _heterogeneity(data, directory, banner)

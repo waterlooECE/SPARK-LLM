@@ -1,6 +1,7 @@
 """Bounded document windows and FIFO chunk batching shared by both Spark policies."""
 
 import uuid
+
 from spark_llm_summarization.summarization.chunking import chunk_document
 from spark_llm_summarization.measurement.traces import DocumentTrace
 from spark_llm_summarization.summarization.merge import (
@@ -41,9 +42,12 @@ def traced_chunks(chunks, traces, summarizer):
 
     def observe(event, fields):
         fields = dict(fields)
+
         if "row_index" not in fields:
             records[0]["trace"].trace.emit(event, **fields)
+
             return
+
         index = fields.pop("row_index")
         row = records[index]
         row["observed"][event] = row["trace"].trace.emit(
@@ -55,6 +59,7 @@ def traced_chunks(chunks, traces, summarizer):
 
     try:
         outputs = summarizer.summarize_chunks(chunks)
+
         if [(s.document_id, s.chunk_id) for s in outputs] != [
             (c.document_id, c.chunk_id) for c in chunks
         ]:
@@ -94,6 +99,7 @@ def traced_chunks(chunks, traces, summarizer):
                 error_type=type(exc).__name__,
                 error=str(exc),
             )
+
         raise
     finally:
         summarizer.on_event = previous
@@ -128,13 +134,16 @@ def summarize_partition(
             plan = plans[document.document_id]
             leaves = chunk_document(document, max_source_tokens=max_source_tokens)
             validate_merge_plan(plan, summarizer)
+
             if plan.document_id != document.document_id or plan.chunk_count != len(
                 leaves
             ):
                 raise ValueError("Document source differs from frozen graph")
+
             if trace:
                 tracers[document.document_id] = DocumentTrace(trace, plan)
                 tracers[document.document_id].begin()
+
             chunks.extend(leaves)
 
         for offset in range(0, len(chunks), width):
@@ -146,10 +155,12 @@ def summarize_partition(
                 if trace
                 else summarizer.summarize_chunks(batch)
             )
+
             if [(s.document_id, s.chunk_id) for s in outputs] != [
                 (c.document_id, c.chunk_id) for c in batch
             ]:
                 raise ValueError("Batch output membership/order changed")
+
             for output in outputs:
                 summaries[output.document_id].append(output)
 
@@ -162,8 +173,10 @@ def summarize_partition(
                 plan=plans[identifier],
                 trace=tracer,
             )
+
             if tracer:
                 tracer.complete()
+
             results.append(
                 DocumentExecution(
                     final, plans[identifier], tuple(summaries[identifier])

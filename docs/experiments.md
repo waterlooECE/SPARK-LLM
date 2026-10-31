@@ -1,13 +1,16 @@
-# Experiments and study narrative
+# Experiments
 
-The study asks when source-token balancing improves completed-document throughput
-beyond native Spark scheduling. Worker traces show whether unequal task demand
-leaves a final-worker tail. Batching tests a different limit: the rate of local
-GPU inference. Memory capacity and merge dependencies can restrict its benefit.
-We establish the FP16 baseline before testing changes that address an observed
-limit. The expectations below are hypotheses.
-The [original](proposal/proposal.md) and [revised](proposal/proposalv10.md)
-proposals define the core study; chunk-size and quantization studies are optional.
+The study measures how source-token balancing affects completed-document
+throughput under native Spark scheduling. Worker traces show whether unequal
+task demand leaves a final-worker tail. A separate batching comparison measures
+local GPU inference and its effect on the placement-policy comparison, including
+memory limits and merge dependencies.
+
+The FP16 baseline is evaluated before extensions that address an observed limit.
+The mechanisms described below are hypotheses. The
+[proposal](proposal/proposal.md) defines the core study. The
+[approach diagrams](diagrams.md) illustrate selected comparisons. Chunk-size and
+quantization studies are optional.
 
 The experiment runner and comparison modules share one pipeline. A campaign
 specification selects treatments without copying the inference code. Frozen
@@ -31,12 +34,12 @@ it usually falls when more requests fit in each batch. It is not another control
 that can be raised independently while keeping the same work. Merges remain
 width one in these comparisons.
 
-## Main comparisons, in interpretation order
+## Main comparisons
 
-| Stage | Comparison and controls | Expected mechanism and limits |
+| Stage | Comparison and controls | Mechanism being tested and limits |
 |---|---|---|
 | Length variability and strong scaling | A equal-count versus B token-balanced placement on each matched workload. Vary `p` from 1 to 3. Use FP16 with `S=2048` at chunk width one. `K_main` stays fixed. | More variable document demand may create larger tails. Token balancing may reduce them, though native Spark dispatch may already handle them well. More GPUs may expose preparation or merge costs. |
-| Partition-count control | A/B on the high-variability workload at `p=3`. Compare `K=p` with `K_main` at chunk width one. | Smaller partitions may remove much of the imbalance at the cost of extra dispatch work. This checks whether the placement baseline was competitive. |
+| Partition-count control | A/B on the high-variability workload at `p=3`. Compare `K=p` with `K_main` at chunk width one. | Smaller partitions may remove much of the imbalance at the cost of extra dispatch work. This measures the effect of partition granularity on the placement comparison. |
 | FP16 batching interaction | A/B on the low/high manifests at `p=3`. Hold `K_main` and `S=2048` fixed; compare width one with a validated higher width. | Tensor batches may improve local throughput. Padding and inactive EOS slots reduce useful work within a batch. Underfilled batches can limit the gain, while scalar merges and worker tails affect the complete job. |
 | Natural-workload check | Repeat selected policy/batching comparisons on one unchanged, uniformly sampled manifest. | Check whether the conclusion also appears outside length-targeted workloads. The sample can overlap the length strata and is not independent evidence for all of them. |
 
@@ -47,25 +50,25 @@ chunk/merge counts and generated-token totals, with a separate quality assessmen
 Keep each policy's own one-GPU baseline and the same partition membership across
 its strong-scaling series.
 
-Prepare and inspect studies in this order. Within measured studies, use seeded
-randomized condition order and paired repetitions rather than running every
-baseline first and every treatment later. Shared conditions can appear in several
-comparison groups in one campaign without being submitted twice. The runner does
-not import baseline attempts automatically from a different campaign. If studies
-are launched as separate campaigns, explicitly budget any repeated controls;
-do not silently claim the proposal's baseline-reuse counts still apply.
-The [principal campaign guide](guides/principal-campaign.md) supplies a staged
-24-condition/72-run specification with shared controls and a separate
-four-condition/12-run natural check. Freeze the calibrated settings before
-starting a measured campaign.
+The studies are prepared in the order shown. Within each measured study, seeded
+randomization determines condition order and pairs repetitions. Shared conditions
+can appear in several comparison groups within one campaign and are submitted
+once.
+
+The runner does not import baseline attempts from other campaigns. Separate
+campaigns therefore need a budget for repeated controls; the proposal's reuse
+counts apply only when those controls are shared. The
+[principal campaign guide](guides/principal-campaign.md) provides a staged
+24-condition/72-run specification and a separate four-condition/12-run natural
+check. Calibrated settings are frozen before measurements.
 
 ## Memory limits
 
-The goal is the best validated **completed-document throughput**, with quality
-and allocated GPU time visible. It is not to make the device report exactly
-8 GiB used. Explore the feasible batch limit with memory headroom for full output
-lengths and the longest scalar merge. A high memory reading alone does not show
-that inference or the full job is running efficiently. Use the
+The evaluation measures completed-document throughput together with quality and
+allocated GPU time. Batch capacity checks leave memory headroom for full output
+lengths and the longest scalar merge. Reaching 8 GiB of device use is not an
+evaluation target: memory occupancy alone does not establish inference or job
+performance. Use the
 [capacity checks and complete-job pilots](guides/calibration.md) on every required
 GPU. The capacity diagnostic tests widths 1/2, then optionally 4. Larger widths
 need their own capacity evidence.
@@ -86,14 +89,14 @@ attention and other work also matter. See the pinned
 [cache](https://huggingface.co/docs/transformers/v4.51.3/kv_cache) and
 [inference](https://huggingface.co/docs/transformers/v4.51.3/llm_optims) documentation.
 
-**Optional quantization study:** compare the [NF4 backend](guides/quantization.md)
-with FP16 using the **same** documents and placement. Keep `S` and `B` fixed, along
-with the GPU count. Validate capacity on real GPUs for every admitted setting.
-Then compare
-the best calibration-selected feasible batching setting for each format under
-the same GPU memory capacity. The first contrast measures a format change; the
-second asks whether memory savings enable a better operating point. Keep the
-same output limit and coverage rules in both. Apply the same quality assessment.
+**Optional NF4 study:** compare FP16 and NF4 on the same complete-document
+workload after the principal study. Keep source chunk size, GPU count and
+placement fixed. Compare common batch widths first, using matched FP16 controls.
+Use separate calibration to select any higher width, with capacity checks on
+every admitted GPU. A comparison using different widths changes both weight
+format and batching and must be described as a joint treatment. Preserve the
+same source coverage and output allowance, and assess summary quality. See the
+[quantization guide](guides/quantization.md).
 
 Weight quantization can free memory without making individual calls faster;
 quantization/dequantization can add latency. It also does not automatically
@@ -105,9 +108,9 @@ describe these mechanisms; they are not measurements of our implementation.
 Run this extension after the primary study. Select the comparisons needed to
 test the memory benefit without varying every control at once.
 
-## How supporting experiments fit
+## Supporting experiments
 
-| Experiment | Question it adds to the narrative | Required evidence or controls |
+| Experiment | Research question | Required evidence or controls |
 |---|---|---|
 | [Estimated-compute placement](guides/compute-cost.md) | Is source-token volume missing predictable chunk/merge demand? | Compatible disjoint calibration and a positive cost screen for the selected target. |
 | [Independent chunks](guides/independent-chunks.md) | Would changing the distribution unit reduce document tails? | Preserve the merge graph. Include regrouping costs and barriers in job time. |
@@ -124,9 +127,10 @@ that justifies the added scope.
 Use [instrumentation](guides/instrumentation.md) throughout. Compare complete-job
 time and documents per allocated GPU-hour with actual generated work. Batch
 occupancy and memory measurements explain local inference limits. Task tails
-and dependency delays explain gaps between workers. Complete ROUGE-L and the preselected manual review
-before accepting a throughput/quality tradeoff. A negative result should identify
-the measured limitation and can be a valid outcome.
+and dependency delays explain gaps between workers. Use ROUGE-L and automatic
+completeness checks when assessing a throughput/quality tradeoff; neither
+establishes factual accuracy. Where a treatment does not improve
+performance, report the measured conditions and limitations.
 
 The [operating sequence](guides/reproducing-experiments.md) covers execution
 through local reproduction. [Table and figure exports](guides/result-exports.md)

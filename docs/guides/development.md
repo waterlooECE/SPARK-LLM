@@ -3,6 +3,16 @@
 Use the pinned Python environment and setup commands in the [README](../../README.md).
 See the [architecture](../architecture.md) for component boundaries.
 
+Follow the [code style guide](code-style.md) for every code change. Readability,
+including blank lines between logical blocks, is part of normal implementation
+and review; it does not require a separate request. For documentation, use
+familiar vocabulary while preserving technical terms, the meaning of claims and
+the sentence structure needed to explain them. State expected and measured
+behavior without suggesting which result the reader should prefer.
+
+Run `make lint` and the relevant tests before sharing code changes. `make setup`
+installs the pinned lint dependency group for local development and CPU CI.
+
 Implementation belongs under `src/spark_llm_summarization/`. Keep command-line
 entry points under `scripts/`, correctness checks under `tests/`, and campaign
 execution and comparison logic in the `experiments` package. Share record types

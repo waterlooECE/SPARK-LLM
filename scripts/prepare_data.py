@@ -32,6 +32,7 @@ def write_json(path, value):
 
 def source_options(config, *, download=False):
     dataset = config["dataset"]
+
     return {
         "dataset_name": dataset["name"],
         "split": dataset["split"],
@@ -54,6 +55,7 @@ def tokenizer_identity(config):
             raise ValueError(
                 f"Expected {name} {config['runtime']['packages'][name]}, found {version}"
             )
+
     return {
         "name": config["model"]["name"],
         "revision": config["model"]["revision"],
@@ -126,8 +128,10 @@ def main():
     verify.add_argument("--config", default="configs/default.toml")
     verify.add_argument("--manifests", type=Path, nargs="+", required=True)
     args = parser.parse_args()
+
     if args.command in {"index", "select", "natural", "sizes"} and args.output.exists():
         parser.error(f"Refusing to overwrite existing output: {args.output}")
+
     if args.command == "natural":
         index_bytes, calibration_bytes = (
             args.index.read_bytes(),
@@ -145,6 +149,7 @@ def main():
         ).hexdigest()
         write_json(args.output, manifest)
         print(json.dumps(manifest["statistics"], indent=2))
+
         return
 
     if args.command == "sizes":
@@ -163,7 +168,9 @@ def main():
         args.output.mkdir(parents=True, exist_ok=False)
         for count, manifest in members.items():
             write_json(args.output / f"n{count}.json", manifest)
+
         print(json.dumps({n: m["statistics"] for n, m in members.items()}, indent=2))
+
         return
 
     if args.command == "select":
@@ -183,18 +190,22 @@ def main():
         for name, manifest in manifests.items():
             manifest["corpus_index_sha256"] = digest
             write_json(args.output / f"{name}.json", manifest)
+
         print(
             json.dumps(
                 {name: m["statistics"] for name, m in manifests.items()}, indent=2
             )
         )
+
         return
 
     config = load_config(args.config)
+
     if config["dataset"]["config"] != "plain_text":
         raise ValueError("Only plain_text is implemented")
 
     identity = tokenizer_identity(config)
+
     if args.command == "index":
         paths = resolve_raw_files(**source_options(config, download=args.download))
         suffix = (
@@ -227,6 +238,7 @@ def main():
         manifests = {}
         for path in args.manifests:
             manifest = json.loads(path.read_text())
+
             if (
                 manifest["metadata"]["dataset"] != dataset_identity(config)
                 or manifest["metadata"]["tokenizer"] != identity
@@ -234,14 +246,19 @@ def main():
                 raise ValueError(
                     f"Dataset/tokenizer identity differs from configuration: {path}"
                 )
+
             if path.stem in manifests:
                 raise ValueError(f"Duplicate manifest label: {path.stem}")
+
             manifests[path.stem] = manifest
+
         paths = resolve_raw_files(**source_options(config))
 
         expected = next(iter(manifests.values()))["metadata"]["raw_files"]
+
         if any(m["metadata"]["raw_files"] != expected for m in manifests.values()):
             raise ValueError("Manifests refer to different raw corpus files")
+
         suffix = (
             "valid"
             if config["dataset"]["split"] == "validation"
@@ -249,11 +266,13 @@ def main():
         )
         for source, path in paths.items():
             entry = expected[f"data/{source.lower()}_{suffix}.jsonl"]
+
             if (
                 file_hash(path) != entry["sha256"]
                 or path.stat().st_size != entry["size_bytes"]
             ):
                 raise ValueError(f"Raw corpus checksum changed: {path}")
+
         selected = verify_workloads(
             manifests, iter_raw_files(paths), tokenizer_for(config)
         )

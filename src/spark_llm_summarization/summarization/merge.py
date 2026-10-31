@@ -38,12 +38,14 @@ def build_merge_plan(
         next_level = []
         for start in range(0, len(current), fan_in):
             group = tuple(current[start : start + fan_in])
+
             if len(group) == 1:
                 next_level.append(group[0])
             else:
                 node = MergeNode(f"merge:{level}:{start // fan_in}", group)
                 nodes.append(node)
                 next_level.append(node.node_id)
+
         current = next_level
         level += 1
 
@@ -59,8 +61,10 @@ def validate_merge_plan(plan, summarizer):
         fan_in=plan.fan_in,
         max_summary_tokens=plan.max_summary_tokens,
     )
+
     if plan != canonical:
         raise ValueError("Merge plan differs from its source-derived topology")
+
     if (
         plan.fan_in > summarizer.merge_fan_in
         or plan.max_summary_tokens != summarizer.max_new_tokens
@@ -79,6 +83,7 @@ def merge_chunk_summaries(
     validate_merge_plan(plan, summarizer)
     expected = set(range(plan.chunk_count))
     actual = [s.chunk_id for s in summaries]
+
     if len(actual) != plan.chunk_count or set(actual) != expected:
         raise ValueError("Missing, duplicate or unexpected chunk summaries")
 
@@ -87,6 +92,7 @@ def merge_chunk_summaries(
     for summary in summaries:
         if summary.document_id != plan.document_id or type(summary.chunk_id) is not int:
             raise ValueError("Mixed document IDs or invalid chunk identity")
+
         payload = SummaryPayload(summary.summary, summary.token_ids)
         validate_payload(payload, plan.max_summary_tokens)
         available[f"chunk:{summary.chunk_id}"] = payload

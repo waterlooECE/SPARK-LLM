@@ -13,6 +13,10 @@ from spark_llm_summarization.experiments.quantization import (
     KIND as QUANTIZATION_KIND,
     validate_quantization,
 )
+from spark_llm_summarization.experiments.execution_policy import (
+    KIND as EXECUTION_POLICY_KIND,
+    validate_execution_policy,
+)
 from spark_llm_summarization.measurement.metrics import describe
 
 
@@ -24,64 +28,89 @@ def validate_comparisons(groups, conditions, read):
         if (
             set(group) != {"id", "kind", "conditions"}
             or group["kind"]
-            not in {"workload_size", "weak_scaling", CHUNK_SIZE_KIND, QUANTIZATION_KIND}
+            not in {
+                "workload_size", "weak_scaling", CHUNK_SIZE_KIND,
+                QUANTIZATION_KIND, EXECUTION_POLICY_KIND,
+            }
             | KINDS
         ):
             raise ValueError("Declare a supported comparison kind")
+
         name, identifiers = group["id"], group["conditions"]
+
         if (
             not isinstance(name, str)
             or not re.fullmatch("[a-z][a-z0-9_-]{0,63}", name)
             or name in seen
         ):
             raise ValueError("Comparison IDs must be unique lowercase labels")
+
         seen.add(name)
+
         if (
             not identifiers
             or len(set(identifiers)) != len(identifiers)
             or any(identifier not in by_id for identifier in identifiers)
         ):
             raise ValueError("Comparison contains missing or duplicate condition IDs")
+
         selected = [by_id[identifier] for identifier in identifiers]
+
+        if group["kind"] == EXECUTION_POLICY_KIND:
+            validate_execution_policy(selected, read)
+            result.append(deepcopy(group))
+            continue
+
         if group["kind"] == QUANTIZATION_KIND:
             validate_quantization(selected, read)
             result.append(deepcopy(group))
             continue
+
         if group["kind"] == CHUNK_SIZE_KIND:
             validate_chunk_sizes(selected, read)
             result.append(deepcopy(group))
             continue
+
         if group["kind"] in KINDS:
             validate_sensitivity(group["kind"], selected, read)
             result.append(deepcopy(group))
             continue
+
         families, controls, points = [], [], {}
         for condition in selected:
             manifest = read(condition["manifest"])
+
             if "workload_family" not in manifest:
                 raise ValueError(
                     "Supporting comparisons require validated workload-family members"
                 )
+
             families.append(manifest["workload_family"]["id"])
             config = deepcopy(read(condition["config"]))
             del config["execution"]["partition_policy"]
+
             if group["kind"] == "weak_scaling":
                 del config["execution"]["gpu_workers"]
                 del config["execution"]["partitions"]
                 point = condition["gpu_workers"]
             else:
                 point = condition["document_count"]
+
             controls.append(config)
             points.setdefault(point, []).append(condition)
+
         if len(set(families)) != 1 or any(config != controls[0] for config in controls):
             raise ValueError(
                 "Comparison changes distribution family or fixed execution/inference controls"
             )
+
         if len(points) not in (2, 3):
             raise ValueError("Select two or three distinct comparison levels")
+
         for members in points.values():
             policies = Counter(condition["policy"] for condition in members)
             manifests = {condition["manifest_sha256"] for condition in members}
+
             if (
                 policies != Counter({"equal_count": 1, "token_balanced": 1})
                 or len(manifests) != 1
@@ -89,14 +118,17 @@ def validate_comparisons(groups, conditions, read):
                 raise ValueError(
                     "Each comparison level needs A/B on exactly the same input manifest"
                 )
+
         if group["kind"] == "weak_scaling":
             if 1 not in points:
                 raise ValueError(
                     "Weak scaling requires each policy own one-GPU baseline"
                 )
+
             baseline = points[1][0]
             for condition in selected:
                 workers = condition["gpu_workers"]
+
                 if (
                     condition["document_count"] != baseline["document_count"] * workers
                     or condition["partitions"] != baseline["partitions"] * workers
@@ -104,6 +136,7 @@ def validate_comparisons(groups, conditions, read):
                     raise ValueError(
                         "Weak scaling must preserve document demand and K per worker"
                     )
+
         result.append(deepcopy(group))
 
     return result
@@ -120,8 +153,10 @@ def _weak_scaling_series(members, successful, conditions, repetitions):
                 for row in successful
                 if row["policy"] == policy and row["repetition"] == repetition
             }
+
             if 1 not in matched:
                 continue
+
             baseline = matched[1]
             base_condition = conditions[baseline["condition_id"]]
             for workers, row in sorted(matched.items()):
@@ -149,6 +184,7 @@ def _weak_scaling_series(members, successful, conditions, repetitions):
                         rouge_l_f1=row["rouge_l_f1"],
                     )
                 )
+
         by_gpu_count = {}
         for workers in sorted({condition["gpu_workers"] for condition in members}):
             efficiencies = [
@@ -157,6 +193,7 @@ def _weak_scaling_series(members, successful, conditions, repetitions):
                 if row["gpu_workers"] == workers
             ]
             by_gpu_count[str(workers)] = describe(efficiencies)
+
         series.append(
             dict(policy=policy, repetitions=values, by_gpu_count=by_gpu_count)
         )
@@ -176,15 +213,19 @@ def _workload_size_points(members, successful, conditions, repetitions):
                 if conditions[row["condition_id"]]["document_count"] == count
                 and row["repetition"] == repetition
             }
+
             if len(matched) != 2:
                 continue
+
             equal, balanced = matched["equal_count"], matched["token_balanced"]
             equal_phase = equal["driver_phases"].get("partition_assignment", {})
             balanced_phase = balanced["driver_phases"].get("partition_assignment", {})
             components = balanced_phase.get("components_seconds", {})
             phase_difference = None
+
             if "seconds" in equal_phase and "seconds" in balanced_phase:
                 phase_difference = balanced_phase["seconds"] - equal_phase["seconds"]
+
             contrasts.append(
                 dict(
                     repetition=repetition,
@@ -204,6 +245,7 @@ def _workload_size_points(members, successful, conditions, repetitions):
                     rouge_l_f1_difference=balanced["rouge_l_f1"] - equal["rouge_l_f1"],
                 )
             )
+
         source_tokens = next(
             c["source_tokens"] for c in members if c["document_count"] == count
         )
@@ -228,6 +270,7 @@ def supporting_reports(plan, rows):
     for group in plan.get("comparisons", []):
         if group["kind"] not in {"weak_scaling", "workload_size"}:
             continue
+
         members = [conditions[identifier] for identifier in group["conditions"]]
         successful = [
             row
@@ -235,6 +278,7 @@ def supporting_reports(plan, rows):
             if row["condition_id"] in group["conditions"] and row["state"] == "success"
         ]
         complete = len(successful) == len(members) * plan["repetitions"]
+
         if group["kind"] == "weak_scaling":
             series = _weak_scaling_series(
                 members, successful, conditions, plan["repetitions"]

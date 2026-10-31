@@ -38,6 +38,7 @@ from spark_llm_summarization.partitioning.estimated_compute import (
 def split_calibration(manifest, *, fit_documents, seed=42):
     """Freeze disjoint source subsets before collecting fit and validation runs."""
     rows = validate_workload_manifest(manifest)
+
     if manifest["profile"] != "calibration":
         raise ValueError("Split only a calibration manifest")
 
@@ -76,12 +77,14 @@ def split_calibration(manifest, *, fit_documents, seed=42):
 def _check_manifest(manifest, controls):
     validate_workload_manifest(manifest)
     tokenizer = manifest["metadata"]["tokenizer"]
+
     if (
         manifest["metadata"]["dataset"] != controls["dataset"]
         or tokenizer["name"] != controls["model"]["name"]
         or tokenizer["revision"] != controls["model"]["revision"]
     ):
         raise ValueError("Manifest dataset/tokenizer differs from the fitted controls")
+
     if any(
         controls["runtime"]["packages"].get(name) != version
         for name, version in tokenizer["packages"].items()
@@ -91,6 +94,7 @@ def _check_manifest(manifest, controls):
 
 def _hardware_signature(directory, config):
     pool = read_json(directory / "worker-pool.json")
+
     if len(pool["allocation"]) != config["execution"]["gpu_workers"]:
         raise ValueError("Calibration hardware allocation is incomplete")
 
@@ -99,8 +103,10 @@ def _hardware_signature(directory, config):
     for worker in pool["allocation"]:
         environment = worker["environment"]
         fields = [field.strip() for field in environment["nvidia_smi"].split(",")]
+
         if environment["errors"] or len(fields) != 4:
             raise ValueError("Calibration GPU environment evidence is invalid")
+
         name, _, driver, memory = fields
         hardware.add((name, driver, memory))
 
@@ -115,6 +121,7 @@ def _hardware_signature(directory, config):
 def _load_examples(directories, *, role):
     """Load compatible examples with matching scientific controls and saved source."""
     audit = calibration_report(directories)
+
     if audit["rejected_runs"] or not audit["runs"]:
         raise ValueError(
             f"All {role} runs must pass raw-artifact calibration validation: {audit['rejected_runs']}"
@@ -128,15 +135,19 @@ def _load_examples(directories, *, role):
         directory = Path(run["directory"])
         config = read_json(directory / "resolved-config.json")
         manifest = read_json(directory / "input-manifest.json")
+
         if run["mode"] != "calibration" or manifest["profile"] != "calibration":
             raise ValueError(
                 "Fit and held-out validation must use calibration runs, never evaluation results"
             )
+
         declared_role = manifest.get("compute_cost_split", {}).get("role")
+
         if declared_role is not None and declared_role != role:
             raise ValueError(
                 f"Run belongs to the {declared_role} calibration split, not {role}"
             )
+
         if (
             config["batching"]["chunk_width"] != 1
             or config["batching"]["merge_width"] != 1
@@ -147,6 +158,7 @@ def _load_examples(directories, *, role):
             raise ValueError(
                 "This screen requires scalar, document-owned calibration; batch time is not per-document work"
             )
+
         controls = inference_controls(config)
         _check_manifest(manifest, controls)
         plans = read_json(directory / "plans.json")
@@ -162,8 +174,10 @@ def _load_examples(directories, *, role):
             chunk_source_tokens=config["chunking"]["max_source_tokens"],
         )
         fan_ins = {plan["fan_in"] for plan in plans.values()}
+
         if len(fan_ins) != 1:
             raise ValueError("Calibration graphs use different merge fan-in")
+
         fan_in = next(iter(fan_ins))
 
         software = saved_software(directory)
@@ -173,15 +187,18 @@ def _load_examples(directories, *, role):
             merge_fan_in=fan_in,
             hardware=_hardware_signature(directory, config),
         )
+
         if signature is not None and current != signature:
             raise ValueError(
                 "Calibration runs change inference controls, software or merge fan-in"
             )
+
         signature = current
         by_document = defaultdict(list)
         for call in calls.values():
             stats = call["statistics"]
             seconds = stats["generation_seconds"]
+
             if (
                 stats["batch_width"] != 1
                 or type(seconds) not in (int, float)
@@ -191,13 +208,17 @@ def _load_examples(directories, *, role):
                 raise ValueError(
                     "Calibration needs finite positive scalar generation timers"
                 )
+
             by_document[call["document_id"]].append(stats)
+
         for row in manifest["documents"]:
             identifier = row["document_id"]
+
             if identifier in identities and identities[identifier] != row:
                 raise ValueError(
                     "Calibration source metadata changed between repetitions"
                 )
+
             identities[identifier] = row
             size = controls["chunking"]["max_source_tokens"]
             chunks = (row["source_token_count"] + size - 1) // size
@@ -207,13 +228,16 @@ def _load_examples(directories, *, role):
                 fan_in=fan_in,
                 max_summary_tokens=controls["generation"]["max_new_tokens"],
             )
+
             if fingerprint(asdict(canonical)) != fingerprint(plans[identifier]):
                 raise ValueError(
                     "Saved graph differs from source-derived chunk/merge counts"
                 )
+
             stages = defaultdict(list)
             for call in by_document[identifier]:
                 stages[call["stage"]].append(call["generation_seconds"])
+
             examples.append(
                 dict(
                     run_id=session["run_id"],
@@ -226,6 +250,7 @@ def _load_examples(directories, *, role):
                     merge_seconds=sum(stages["merge"]),
                 )
             )
+
         provenance.append(
             dict(
                 run_id=session["run_id"],
@@ -247,6 +272,7 @@ def fit_cost_model(directories):
     rows = data["examples"]
     chunks = sum(row["chunk_calls"] for row in rows)
     merges = sum(row["merge_calls"] for row in rows)
+
     if not merges:
         raise ValueError("Fit calibration must include observed merge calls")
 
@@ -286,6 +312,7 @@ def _partition_groups(assignments, count):
     groups = [[] for _ in range(count)]
     for row in assignments:
         groups[row.partition_id].append(row.document_id)
+
     return sorted(tuple(sorted(group)) for group in groups)
 
 
@@ -316,6 +343,7 @@ def _screen_placement(manifest, model, *, partition_count, seed):
         loads = [0.0] * partition_count
         for assignment in assignments:
             loads[assignment.partition_id] += predictions[assignment.document_id]
+
         placements[name] = dict(
             assignments=[asdict(row) for row in assignments],
             predicted_partition_seconds=loads,
@@ -343,10 +371,12 @@ def screen_cost_model(
 ):
     """Evaluate a frozen model; validation outcomes never refit its coefficients."""
     validate_cost_model(model)
+
     if type(partition_count) is not int or partition_count < 1 or type(seed) is not int:
         raise ValueError("Use a positive partition count and integer placement seed")
 
     data = _load_examples(validation_directories, role="validation")
+
     if any(
         data[key] != model[key]
         for key in ("controls", "software", "merge_fan_in", "hardware")
@@ -395,12 +425,14 @@ def screen_cost_model(
             raise ValueError(
                 "Placement targets must be source-only evaluation manifests"
             )
+
         if _identity_overlap(
             manifest["documents"], model["training_examples"] + data["examples"]
         ):
             raise ValueError(
                 "Placement target overlaps fit or validation calibration content"
             )
+
         targets.append(
             _screen_placement(
                 manifest, model, partition_count=partition_count, seed=seed

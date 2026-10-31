@@ -54,6 +54,7 @@ class ExportDataTests(unittest.TestCase):
                     runs.append(row)
                     for metric in row.keys() & values.keys():
                         values[metric].append(row[metric])
+
                 condition["statistics"] = {
                     key: describe(value) for key, value in values.items()
                 }
@@ -72,9 +73,11 @@ class ExportDataTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             paths = render_figures(data, root / "matched")
+
             self.assertIn("heterogeneity-matched-family.png", paths)
             conditions[-1]["source_tokens"] = 50000
             mismatched = render_figures(data, root / "mismatched")
+
             self.assertFalse(
                 any(name.startswith("heterogeneity-") for name in mismatched)
             )
@@ -96,6 +99,7 @@ class ExportDataTests(unittest.TestCase):
         report = dict(
             policy_comparisons=[], strong_scaling=[], weak_scaling=[], workload_size=[]
         )
+
         return plan, report
 
     def test_signed_policy_effects_and_policy_specific_scaling_baselines_are_retained(
@@ -141,6 +145,7 @@ class ExportDataTests(unittest.TestCase):
             for point in points
             if point["kind"] == "policy" and point["metric"] == "seconds_saved"
         )
+
         self.assertEqual(policy["statistics"]["median"], -3)
         self.assertEqual(policy["observations"][0]["run_ids"], ["r1-a1", "r1-b1"])
         baseline = next(
@@ -150,6 +155,7 @@ class ExportDataTests(unittest.TestCase):
             and point["level"] == 1
             and point["metric"] == "speedup"
         )
+
         self.assertEqual(baseline["statistics"]["n"], 1)
         self.assertEqual(baseline["observations"][0]["run_ids"], ["r1-a1"])
         missing = next(
@@ -157,6 +163,7 @@ class ExportDataTests(unittest.TestCase):
             for point in points
             if point["kind"] == "strong_scaling" and point["level"] == 2
         )
+
         self.assertEqual(missing["statistics"], describe([]))
         self.assertEqual(missing["expected_repetitions"], 3)
         self.assertFalse(missing["complete"])
@@ -267,6 +274,7 @@ class ExportDataTests(unittest.TestCase):
             )
         ]
         points = comparison_points(report, plan)
+
         self.assertEqual(
             {point["kind"] for point in points},
             {
@@ -290,6 +298,7 @@ class ExportDataTests(unittest.TestCase):
             for point in points
             if point["kind"] == "chunk_batching" and point["level"] == 4096
         ]
+
         self.assertTrue(
             all(
                 point["statistics"]["n"] == 0 and point["statistics"]["median"] is None
@@ -297,6 +306,7 @@ class ExportDataTests(unittest.TestCase):
             )
         )
         size = next(point for point in points if point["kind"] == "workload_size")
+
         self.assertEqual(size["statistics"]["median"], -5)
 
     def test_tables_keep_unavailable_metrics_blank_and_escape_tex_without_rounding_csv_values(
@@ -336,12 +346,15 @@ class ExportDataTests(unittest.TestCase):
             write_tables(data, dict(attempts=[]), output)
             with (output / "conditions.csv").open() as stream:
                 saved = next(csv.DictReader(stream))
+
             self.assertEqual(saved["complete_job_seconds_median"], "")
             self.assertEqual(saved["complete_job_seconds_n"], "0")
             with (output / "runs.csv").open() as stream:
                 run = next(csv.DictReader(stream))
+
             self.assertEqual(run["complete_job_seconds"], "")
             tex = (output / "conditions.tex").read_text()
+
             self.assertIn(r"condition\_1", tex)
             self.assertIn("INCOMPLETE", tex)
             self.assertIn("NA", tex)

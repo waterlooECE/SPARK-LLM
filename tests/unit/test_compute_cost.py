@@ -60,6 +60,7 @@ class ComputeCostTests(unittest.TestCase):
 
     def test_fits_known_stage_costs_and_uses_a_separate_token_baseline(self):
         weights = self.model["coefficients"]
+
         self.assertEqual(weights["chunk_seconds_per_call"], 2)
         self.assertEqual(weights["merge_seconds_per_call"], 5)
         self.assertEqual(weights["source_seconds_per_token"], 25 / 16)
@@ -77,6 +78,7 @@ class ComputeCostTests(unittest.TestCase):
     def test_held_out_prediction_and_source_only_placement_are_distinct_evidence(self):
         before = deepcopy(self.model)
         report = self.screen()
+
         self.assertEqual(self.model, before)
         self.assertTrue(report["held_out_mae_improves"])
         self.assertEqual(
@@ -87,8 +89,10 @@ class ComputeCostTests(unittest.TestCase):
         )
         self.assertFalse(report["production_policy_enabled"])
         target = report["targets"][0]
+
         self.assertFalse(target["same_groups_as_token_balanced"])
         features = {row["document_id"]: row for row in target["features"]}
+
         self.assertEqual(features["evaluation-0"]["merge_calls"], 0)
         self.assertEqual(features["evaluation-5"]["merge_calls"], 3)
 
@@ -100,6 +104,7 @@ class ComputeCostTests(unittest.TestCase):
         self,
     ):
         report = self.screen(partitions=1)
+
         self.assertTrue(report["targets"][0]["same_groups_as_token_balanced"])
 
         other = calibration_run(
@@ -110,6 +115,7 @@ class ComputeCostTests(unittest.TestCase):
             merge_seconds=0.5,
         )
         report = self.screen(validation=other)
+
         self.assertFalse(report["held_out_mae_improves"])
         self.assertEqual(self.model["coefficients"]["merge_seconds_per_call"], 5)
 
@@ -138,8 +144,10 @@ class ComputeCostTests(unittest.TestCase):
         for marker in ("failure.json", "analysis-failure.json"):
             path = self.fit / marker
             path.write_text("{}")
+
             with self.assertRaises(ValueError):
                 fit_cost_model([self.fit])
+
             path.unlink()
 
         config = deepcopy(self.config)
@@ -198,6 +206,7 @@ class ComputeCostTests(unittest.TestCase):
         parent["profile"] = "calibration"
         parent["selection"]["calibration_document_count"] = len(parent["documents"])
         split = split_calibration(parent, fit_documents=3)
+
         self.assertEqual(split, split_calibration(parent, fit_documents=3))
         self.assertNotEqual(split, split_calibration(parent, fit_documents=3, seed=7))
         self.assertEqual(

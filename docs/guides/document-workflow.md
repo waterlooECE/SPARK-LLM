@@ -23,10 +23,10 @@ the document-owned and independent-chunk Spark paths share.
   wrapper/output allowances. With the pinned tokenizer this gives fan-in 124,
   a 57-token merge wrapper, and a one-token separator. Singleton groups carry
   forward. Recursive nodes are fixed from source chunk count, not output lengths.
-- Every actual request is checked before model inference. Context overflow,
-  invalid/missing/duplicate/mixed IDs, empty summaries, inconsistent plans, and
-  oversized payloads fail explicitly. There is no input truncation or dynamic
-  graph shrinking. A one-chunk document needs no extra merge call.
+- Every request is checked before inference. Context overflow and oversized
+  payloads fail, as do invalid/missing/duplicate/mixed IDs, empty summaries and
+  inconsistent plans. Inputs are not truncated and the graph is not reduced to
+  fit a request. A one-chunk document needs no extra merge call.
 
 ## Local planning and tests
 
@@ -62,14 +62,16 @@ each configured host:
   --output /absolute/path/to/new-workflow-check.json
 ```
 
-This diagnostic completes two unchanged calibration documents, exercises a
-predeclared two-level merge, verifies all required calls and final IDs, and
-confirms one model load across documents/chunks/merges. A second process must be
-rejected by the ownership lease. The final capacity-only call uses a synthetic
-32,000-token payload and forces 256 output tokens; it is labeled separately
-from natural-EOS document processing and is not a performance measurement.
-Reports include plans, final summaries, per-call tokens/EOS/cap flags, model
-identity/load count, and GPU memory high-water marks. Output paths must be new.
+The diagnostic completes two unchanged calibration documents and a predeclared
+two-level merge. It verifies required calls and final IDs, checks one model load
+across documents/chunks/merges, and requires the ownership lease to reject a
+second process.
+
+The final capacity-only call uses a synthetic 32,000-token payload and forces
+256 output tokens. It is labeled separately from natural-EOS document processing
+and does not supply a performance measurement. Reports contain the plans and
+final summaries, with per-call tokens/EOS/cap flags, model identity/load count
+and GPU memory high-water marks. Output paths must be new.
 
 `get_worker_summarizer` reuses one process-owned FP16 Qwen replica and refuses
 inference-setting changes while it exists. `close_worker_summarizer` releases it.

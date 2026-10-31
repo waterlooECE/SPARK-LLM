@@ -1,9 +1,10 @@
 # Reproducible experiment runner
 
-The runner freezes explicit conditions, saves paired randomized repetitions,
-submits them sequentially through the existing Spark launcher, and combines
-accepted results. It supports document-owned and independent-chunk execution with
-[actual tensor batching](tensor-batching.md) and merge width one. Batch-formation waits remain unsupported.
+The runner freezes experiment conditions and a randomized order of paired
+repetitions. It submits jobs sequentially through the Spark launcher and combines
+accepted results. Both document-owned and independent-chunk execution support
+[tensor batching](tensor-batching.md), with merge width one. Intentional
+batch-formation waits are unsupported.
 
 ## Freeze a campaign
 
@@ -17,14 +18,17 @@ uv sync --frozen --extra data --extra evaluation
   --output /absolute/shared/path/to/new-campaign
 ```
 
-The example defines a small calibration campaign for the two configured workers.
-It is not a frozen definition of the core study. A campaign specification names
-a base configuration, purpose, repetition count, run-order seed, and explicit
-conditions. Each condition names a workload manifest and can override GPU count,
-partition count, partitioning policy, scheduling mode, chunk width, and source
-chunk limit (`chunk_source_tokens`), and weight format (`weight_format`, FP16/NF4).
-NF4 requires the [pinned quantization environment](quantization.md). Paths in the
-specification are relative to that specification's directory.
+The example is a small calibration campaign for the two configured workers;
+the core study has its own frozen specification. Each specification declares
+a base configuration and purpose, with a repetition count, run-order seed and
+set of conditions. Paths are relative to the specification's directory.
+
+A condition identifies its workload manifest. It can override GPU count and
+partition settings, including partition count, policy and scheduling mode.
+Inference overrides include chunk width, source chunk limit
+(`chunk_source_tokens`) and weight format (`weight_format`: `fp16` or `nf4`).
+Calibration and evaluation sources remain disjoint. See the
+[quantization guide](quantization.md).
 
 For policy C, provide top-level `compute_cost_model` and `compute_cost_screen`
 paths and set the condition policy to `estimated_compute`. The runner retains
@@ -95,14 +99,16 @@ assignment **after measuring sorting/assignment work**. It differs from the
 older `--assignments` replay option, which skips placement computation. This
 preserves balancing costs and fixed membership together.
 
-Each attempt gets a new directory containing its request, command, driver log,
-pipeline results and exit status. A zero process exit alone is insufficient:
-the runner verifies acceptance and analysis markers, purpose, manifest, resolved
-configuration, assignment, required work/resources and package hashes. It
-rebuilds metrics from the raw artifacts and quality scores from accepted outputs,
-rejecting saved measurements that do not match. Complete-job time keeps the
-[instrumentation timing boundary](instrumentation.md); launcher elapsed time
-also includes submission, shutdown and analysis, and is retained separately.
+Each attempt has a new directory for its request and command, driver log,
+pipeline results and exit status. A zero exit status is followed by checks of
+the acceptance and analysis markers. The runner also verifies the declared
+purpose and inputs against the resolved configuration, partition assignment,
+required work/resources and package hashes.
+
+Metrics are rebuilt from raw artifacts and quality scores from accepted outputs;
+saved measurements that differ are rejected. Complete-job time uses the
+[instrumentation timing boundary](instrumentation.md). Launcher elapsed time is
+saved separately because it also includes submission, shutdown and analysis.
 
 An execution error stops the current invocation and returns nonzero. Rerunning
 `run` skips completed attempts and does not retry failed/excluded/interrupted
@@ -164,7 +170,7 @@ Strong-scaling speedup and efficiency use each policy's own one-GPU repetition,
 with identical source manifest, partition assignment and merge graph. Different
 workloads or `K` values are not combined into a strong-scaling series. Comparisons
 retain generated-token counts, output-hash equality and ROUGE-L differences;
-they do not assume equal output text or completed human review. Missing baseline
+they do not assume equal output text or factual equivalence. Missing baseline
 repetitions produce missing contrasts, rather than substituted denominators.
 
 The campaign can be copied for offline reporting: frozen paths and result links
@@ -182,14 +188,27 @@ control checks and report fields. See [sensitivity analysis](sensitivity-analysi
 for matched batching/partition declarations, actual batch occupancy and incomplete
 repetition handling. All groups reuse the same retained-attempt protocol.
 
+The [workload-scaling specification](../../configs/experiments/workload-scaling.example.toml)
+packages the size sweep and reduced weak scaling in one campaign, sharing their
+identical largest three-GPU conditions. See the
+[preparation sequence](workload-sizes.md#shared-campaign-specification).
+
+An [execution-policy comparison](independent-chunks.md#matched-comparison-and-offline-reporting)
+pairs document-owned and independent-chunk conditions while preserving their
+source and inference controls. Its report retains the global-stage and shuffle
+differences, rather than attributing them only to load balancing.
+
 ## Verification
 
 ```bash
 .venv/bin/python -m unittest discover -s tests/unit -v
 ```
 
-Unit checks cover paired randomization and independent seeds, immutable source
-and inputs, relocation, calibration/evaluation separation, unsupported treatments,
-sequential submission/resume, explicit retries, interruption, exclusions, partial
-campaigns, stage boundaries and policy-specific scaling denominators. Validate the real launcher
-with a small calibration campaign on available GPUs before measured campaigns.
+Unit tests check paired randomization and independent seeds, with source/input
+immutability and calibration/evaluation separation. They also verify reporting
+after relocation and the rejection of unsupported treatments.
+
+Execution tests cover sequential submission and resume, explicit retries and
+interruption, as well as exclusions, partial campaigns and stage boundaries.
+Scaling checks use policy-specific denominators. Before measured campaigns,
+validate the real launcher with a small calibration campaign on available GPUs.

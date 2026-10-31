@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 from importlib import metadata
-from importlib.resources import files
 import json
 from pathlib import Path
 import time
@@ -13,7 +12,7 @@ import traceback
 import sys
 from contextlib import contextmanager
 
-from spark_llm_summarization.artifacts import write_json
+from spark_llm_summarization.artifacts import save_source_snapshot, write_json
 from spark_llm_summarization.config import load_config
 from spark_llm_summarization.data.govreport import iter_raw_files, resolve_raw_files
 from spark_llm_summarization.data.workloads import verify_workloads
@@ -35,40 +34,6 @@ from spark_llm_summarization.measurement.traces import (
 from spark_llm_summarization.measurement.quality import select_review_documents
 
 
-def save_source_snapshot(output):
-    """Retain the actual imported package, including when loaded from Spark's ZIP."""
-    destination = Path(output) / "source"
-    hashes = {}
-
-    def save(relative, data):
-        target = destination / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-        hashes[str(relative)] = hashlib.sha256(data).hexdigest()
-
-    def visit(resource, relative):
-        for child in resource.iterdir():
-            if child.is_dir() and child.name != "__pycache__":
-                visit(child, relative / child.name)
-            elif child.name.endswith(".py"):
-                save(relative / child.name, child.read_bytes())
-
-    visit(files("spark_llm_summarization"), Path("src/spark_llm_summarization"))
-    root = Path(sys.argv[0]).resolve().parent.parent
-
-    for relative in (
-        "pyproject.toml",
-        "uv.lock",
-        ".python-version",
-        "scripts/analyze_run.py",
-    ):
-        path = root / relative
-        if path.is_file():
-            save(Path(relative), path.read_bytes())
-
-    write_json(Path(output) / "source-hashes.json", hashes)
-
-
 def prepare_workload(config, manifest, *, timings=None):
     """Verify unchanged source records, tokenize once and build fixed merge plans."""
     timings = timings if timings is not None else {}
@@ -77,6 +42,7 @@ def prepare_workload(config, manifest, *, timings=None):
         key: config["dataset"][key] for key in ("name", "config", "split", "revision")
     }
     identity = manifest["metadata"]["tokenizer"]
+
     if manifest["metadata"]["dataset"] != expected_dataset or (
         identity["name"],
         identity["revision"],
@@ -105,6 +71,7 @@ def prepare_workload(config, manifest, *, timings=None):
         ]
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
+
         if (
             digest != expected["sha256"]
             or path.stat().st_size != expected["size_bytes"]
@@ -133,6 +100,7 @@ def prepare_workload(config, manifest, *, timings=None):
             timings["source_tokenization_seconds"] += (
                 time.monotonic_ns() - started
             ) / 1e9
+
             return len(tokenized_by_text[text])
 
     def measured_raw():
@@ -143,6 +111,7 @@ def prepare_workload(config, manifest, *, timings=None):
                 document = next(iterator)
             except StopIteration:
                 return
+
             timings["raw_read_and_canonicalization_seconds"] += (
                 time.monotonic_ns() - started
             ) / 1e9
@@ -207,14 +176,17 @@ def run_pipeline() -> None:
         default="development_correctness",
     )
     args = parser.parse_args()
+
     if args.assignments and args.expected_assignments:
         parser.error(
             "Choose assignment replay or timed recomputation with an expected assignment"
         )
+
     if args.assignments and args.run_purpose != "development_correctness":
         parser.error(
             "--assignments skips placement computation; use --expected-assignments for calibration or benchmark runs"
         )
+
     started = time.monotonic_ns()
     started_wall = time.time_ns()
     config = load_config(args.config)
@@ -284,6 +256,7 @@ def run_pipeline() -> None:
                 plans=plans,
                 purpose=args.run_purpose,
             )
+
             if args.expected_assignments and placement != json.loads(
                 args.expected_assignments.read_text()
             ):
@@ -327,6 +300,7 @@ def run_pipeline() -> None:
 
         with phase("allocation_model_initialization_and_warmup"):
             pool = initialize_worker_pool(context, config, trace_session=session)
+
             if config["execution"]["partition_policy"] == "estimated_compute":
                 validate_cost_hardware(config["compute_cost"]["model"], pool)
 
@@ -334,6 +308,7 @@ def run_pipeline() -> None:
 
         with phase("spark_repartition_and_document_execution"):
             chunk_results = ()
+
             if (
                 config["execution"].get("scheduling_mode", "document_owned")
                 == "independent_chunks"
@@ -449,6 +424,7 @@ def run_pipeline() -> None:
             if failure is None:
                 failure = exc
                 raise
+
             failure.add_note(f"GPU sampler cleanup also failed: {exc}")
         finally:
             try:
@@ -457,6 +433,7 @@ def run_pipeline() -> None:
             except Exception as exc:
                 if failure is None:
                     raise
+
                 failure.add_note(f"Spark shutdown also failed: {exc}")
 
     try:

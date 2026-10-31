@@ -20,32 +20,38 @@ def software_signature(hashes):
     software = {}
     for name, digest in hashes.items():
         relative = name.removeprefix("source/")
+
         if relative.startswith("src/") or relative in {
             "uv.lock",
             "pyproject.toml",
             ".python-version",
         }:
             software[relative] = digest
+
     return software
 
 
 def saved_software(directory):
     directory = Path(directory)
     software = software_signature(read_json(directory / "source-hashes.json"))
+
     if not software:
         raise ValueError("Missing saved package/lockfile identity")
+
     for name, digest in software.items():
         if (
             hashlib.sha256((directory / "source" / name).read_bytes()).hexdigest()
             != digest
         ):
             raise ValueError("Saved source snapshot changed")
+
     return software
 
 
 def controls(config):
     config = deepcopy(config)
     config["execution"].setdefault("scheduling_mode", "document_owned")
+
     return config
 
 
@@ -62,12 +68,14 @@ def summarize_costs(samples, *, count, p, reserve_fraction):
         for sample in samples
         if sample["launcher_extra_seconds"] is not None
     ]
+
     if not values:
         return dict(known=False, reason="No exact matching complete-job pilot")
 
     median = statistics.median(values)
     extra = statistics.median(extras) if len(extras) == len(samples) else None
     reservation = None
+
     if extra is not None:
         reservation = count * p * (median + extra) * (1 + reserve_fraction) / 3600
 
@@ -97,6 +105,7 @@ def validate_capacity(proof, config):
         row["task"]["host"]: row["model_identity"]
         for row in proof["worker_pool"]["replicas"]
     }
+
     if len(workers) != config["execution"]["gpu_workers"] or len(
         {row["task"]["host"] for row in workers}
     ) != len(workers):
@@ -105,28 +114,34 @@ def validate_capacity(proof, config):
     for row in workers:
         identity, host = row["model_identity"], row["task"]["host"]
         validate_model_identity(identity, config)
+
         if (
             identity != pool.get(host)
             or identity["model_load_count"] != 1
             or identity["pid"] != row["task"]["pid"]
         ):
             raise ValueError("Capacity model/process reuse differs")
+
         records = {
             (record["kind"], record["width"]): record for record in row["records"]
         }
         expected = {("chunk_batch", width) for width in proof["widths"]} | {
             ("longest_merge", 1)
         }
+
         if len(records) != len(row["records"]) or set(records) != expected:
             raise ValueError("Capacity records incomplete")
+
         for (kind, width), record in records.items():
             stage = "chunk" if kind == "chunk_batch" else "merge"
             payload = config["chunking" if stage == "chunk" else "merge"][
                 "max_source_tokens"
             ]
             input_tokens = payload + row["formatter"]["wrapper_tokens"][stage]
+
             if len(record["measurements"]) != width:
                 raise ValueError("Capacity tensor width differs")
+
             for measurement in record["measurements"]:
                 if (
                     measurement["stage"] != stage
@@ -135,22 +150,27 @@ def validate_capacity(proof, config):
                     != config["generation"]["max_new_tokens"]
                 ):
                     raise ValueError("Capacity test did not cover maximum input/output")
+
             requests = [
                 event
                 for event in record["events"]
                 if event["event"] == "request_prepared"
             ]
+
             if len(requests) != width or any(
                 event["batch_width"] != width for event in requests
             ):
                 raise ValueError("No actual tensor-width evidence")
+
             finishes = [
                 event
                 for event in record["events"]
                 if event["event"] == "gpu_execution_finished"
             ]
+
             if len(finishes) != width:
                 raise ValueError("Capacity memory/execution evidence missing")
+
             if any(
                 event["peak_allocated_bytes"] <= 0
                 or event["peak_reserved_bytes"] < event["peak_allocated_bytes"]
@@ -164,6 +184,11 @@ def validate_capacity(proof, config):
 def calibration_report(
     runs, *, campaign=None, capacity_proofs=(), reserve_fraction=0.2
 ):
+    """Validate saved pilots and capacity proofs without running inference.
+
+    Return accepted/rejected evidence and, when a campaign is supplied,
+    exact-match budget estimates and per-condition capacity coverage.
+    """
     if not 0 <= reserve_fraction <= 1:
         raise ValueError("Declare a reserve fraction between zero and one")
 
@@ -175,34 +200,45 @@ def calibration_report(
         try:
             accepted = read_json(directory / "accepted.json")
             config = read_json(directory / "resolved-config.json")
+
             if (
                 not accepted["success"]
                 or not read_json(directory / "analysis-complete.json")["success"]
             ):
                 raise ValueError("Run was not completely accepted/analyzed")
+
             if any(
                 (directory / name).exists()
                 for name in ("failure.json", "analysis-failure.json")
             ):
                 raise ValueError("Failure marker present")
+
             if (directory.parent / "exclusion.json").exists():
                 raise ValueError("Attempt was excluded")
+
             status_path = directory.parent / "status.json"
             status = read_json(status_path) if status_path.exists() else {}
+
             if status and not status["success"]:
                 raise ValueError("Attempt controller did not accept the run")
+
             metrics = build_metrics(directory)
             corpus, summaries = saved_quality_inputs(directory)
             quality = score_summaries(corpus, summaries)
+
             software = saved_software(directory)
             pool = read_json(directory / "worker-pool.json")
             width = config["batching"]["chunk_width"]
             hosts = {row["task"]["host"] for row in pool["replicas"]}
+
             session = read_json(directory / "raw/session.json")
             session["directory"] = str(directory / "raw")
+
             if session["run_id"] in seen:
                 raise ValueError("Duplicate pilot run ID")
+
             seen.add(session["run_id"])
+
             chunk_batches = {}
             for row in read_events(session):
                 if (
@@ -210,6 +246,7 @@ def calibration_report(
                     and row["statistics"]["stage"] == "chunk"
                 ):
                     chunk_batches[row["batch_id"]] = row
+
             realized = Counter(
                 row["statistics"]["batch_width"] for row in chunk_batches.values()
             )
@@ -220,13 +257,16 @@ def calibration_report(
                 )
                 for host in hosts
             }
+
             extra = None
+
             if "launcher_elapsed_seconds" in status:
                 extra = max(
                     0,
                     status["launcher_elapsed_seconds"]
                     - metrics["complete_job_seconds"],
                 )
+
             key = budget_key(accepted["manifest_sha256"], config, software)
             samples[key].append(
                 dict(
@@ -273,12 +313,15 @@ def calibration_report(
         directory = Path(directory).resolve()
         proof = read_json(directory / "capacity.json")
         config = read_json(directory / "resolved-config.json")
+
         if (directory / "failure.json").exists():
             raise ValueError("Capacity failure marker present")
+
         if proof.get("kind") != "synthetic_maximum_capacity" or not proof.get(
             "success"
         ):
             raise ValueError("Invalid capacity proof")
+
         validate_capacity(proof, config)
         capacities.append(
             dict(
@@ -291,6 +334,7 @@ def calibration_report(
         )
 
     estimates, missing, coverage = [], [], []
+
     if campaign is not None:
         campaign = Path(campaign).resolve()
         plan = load_campaign(campaign)
@@ -313,8 +357,10 @@ def calibration_report(
             )
             estimate["condition_id"] = condition["id"]
             estimates.append(estimate)
+
             if not estimate["known"]:
                 missing.append(condition["id"])
+
             compatible = set()
             scientific_controls = (
                 "runtime",
@@ -336,8 +382,10 @@ def calibration_report(
                     for name in scientific_controls
                 )
                 width_proven = config["batching"]["chunk_width"] in proof["widths"]
+
                 if same_runtime and same_threads and same_inference and width_proven:
                     compatible.update(proof["hosts"])
+
             expected = set(config["spark"]["expected_hosts"])
             coverage.append(
                 dict(

@@ -49,6 +49,7 @@ class FakeSummarizer:
 
     def summarize_chunk(self, chunk):
         self.calls.append(("chunk", chunk.chunk_id))
+
         return ChunkSummary(
             chunk.document_id,
             chunk.chunk_id,
@@ -58,6 +59,7 @@ class FakeSummarizer:
 
     def summarize_merge(self, payloads):
         self.calls.append(("merge", tuple(p.summary for p in payloads)))
+
         return SummaryPayload(
             "|".join(p.summary for p in payloads), (30,) * self.output_length
         )
@@ -69,6 +71,7 @@ class ChunkingTests(unittest.TestCase):
             with self.subTest(length=length):
                 document = TokenizedDocument("source", tuple(range(length)))
                 chunks = chunk_document(document)
+
                 self.assertEqual(
                     tuple(t for c in chunks for t in c.token_ids), document.token_ids
                 )
@@ -82,6 +85,7 @@ class ChunkingTests(unittest.TestCase):
         for size in (0, -1, True, 1.5):
             with self.assertRaises(ValueError):
                 chunk_document(TokenizedDocument("id", (1, 2)), max_source_tokens=size)
+
         with self.assertRaises(ValueError):
             chunk_document(TokenizedDocument("id", (-1,)))
 
@@ -98,6 +102,7 @@ class MergeTests(unittest.TestCase):
                         leaves[node.node_id] = [
                             i for p in node.predecessor_ids for i in leaves[p]
                         ]
+
                     self.assertEqual(leaves[plan.final_node_id], list(range(count)))
                     self.assertEqual(
                         plan, build_merge_plan("doc", count, fan_in=fan_in)
@@ -117,6 +122,7 @@ class MergeTests(unittest.TestCase):
                 ChunkSummary("doc", i, str(i), (20,) * length) for i in (4, 2, 0, 3, 1)
             ]
             result = merge_chunk_summaries(summaries, summarizer=summarizer, plan=plan)
+
             self.assertEqual(result.summary, "0|1|2|3|4")
             self.assertEqual(len(summarizer.calls), len(plan.nodes))
 
@@ -136,6 +142,7 @@ class MergeTests(unittest.TestCase):
             summarizer = FakeSummarizer()
             with self.subTest(summaries=summaries), self.assertRaises(ValueError):
                 merge_chunk_summaries(summaries, summarizer=summarizer, plan=plan)
+
             self.assertEqual(summarizer.calls, [])
 
     def test_rejects_changed_topology_or_output_budget(self):
@@ -164,13 +171,16 @@ class RequestTests(unittest.TestCase):
         source = (30000, 128578, 42)
         request = formatter.format_tokens(source, stage="chunk")
         prefix, suffix = formatter.wrappers["chunk"]
+
         self.assertEqual(request, prefix + source + suffix)
 
     def test_worst_case_merge_fan_in_and_context_admission(self):
         formatter = self.formatter()
+
         self.assertEqual(formatter.merge_fan_in, 3)
         payload = SummaryPayload("content", (40, 41, 42, 43))
         joined = formatter.join_summaries([payload] * formatter.merge_fan_in)
+
         self.assertEqual(len(joined), 16)
         self.assertLessEqual(
             len(formatter.format_tokens(joined, stage="merge")) + 4, 128
@@ -197,6 +207,7 @@ class RequestTests(unittest.TestCase):
         payload, count, eos, cap = generated_payload(
             [20, 21, 9, 0], eos_ids=(9,), special_ids={0, 9}, max_new_tokens=4
         )
+
         self.assertEqual((payload, count, eos, cap), ((20, 21), 3, True, False))
         self.assertEqual(
             generated_payload(
@@ -211,6 +222,7 @@ class WorkflowTests(unittest.TestCase):
         document = TokenizedDocument("doc", tuple(range(9)))
         summarizer = FakeSummarizer()
         execution = summarize_document(document, summarizer, max_source_tokens=2)
+
         self.assertEqual(execution.summary.summary, "0|1|2|3|4")
         self.assertEqual(execution.summary.document_id, "doc")
         self.assertEqual(len(summarizer.calls), 5 + len(execution.plan.nodes))
@@ -218,6 +230,7 @@ class WorkflowTests(unittest.TestCase):
     def test_invalid_source_plan_fails_before_generation(self):
         document = TokenizedDocument("doc", (1, 2, 3))
         summarizer = FakeSummarizer()
+
         with self.assertRaises(ValueError):
             summarize_document(
                 document,
@@ -225,8 +238,10 @@ class WorkflowTests(unittest.TestCase):
                 max_source_tokens=2,
                 plan=build_merge_plan("other", 2, fan_in=2),
             )
+
         with self.assertRaises(ValueError):
             summarize_document(TokenizedDocument("doc", ()), summarizer)
+
         self.assertEqual(summarizer.calls, [])
 
     def test_process_factory_reuses_instance_and_rejects_setting_changes(self):
@@ -236,10 +251,12 @@ class WorkflowTests(unittest.TestCase):
                 Path(__file__).resolve().parents[2] / "configs/default.toml"
             )
             first = get_worker_summarizer(config)
+
             self.assertIs(first, get_worker_summarizer(config))
             self.assertEqual(first.model_load_count, 0)
             changed = deepcopy(config)
             changed["prompts"]["merge"] = "changed"
+
             with self.assertRaises(RuntimeError):
                 get_worker_summarizer(changed)
         finally:

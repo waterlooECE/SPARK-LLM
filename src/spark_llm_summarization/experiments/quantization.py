@@ -20,6 +20,7 @@ def validate_quantization(selected, read):
     for condition in selected:
         config = deepcopy(read(condition["config"]))
         execution = config["execution"]
+
         if (
             execution["partition_policy"] not in {"equal_count", "token_balanced"}
             or execution["partition_policy"] != condition["policy"]
@@ -31,6 +32,7 @@ def validate_quantization(selected, read):
             raise ValueError(
                 "Quantization comparisons require fixed A or B document-owned execution without waits"
             )
+
         if any(
             config["runtime"]["packages"].get(name) != version
             for name, version in QUANTIZATION_PACKAGES.items()
@@ -38,10 +40,13 @@ def validate_quantization(selected, read):
             raise ValueError(
                 "Both weight formats must declare the same pinned quantization environment"
             )
+
         weights = config["model"].pop("weight_format", "fp16")
         width = config["batching"].pop("chunk_width")
+
         if weights not in {"fp16", "nf4"} or type(width) is not int or width < 1:
             raise ValueError("Unsupported quantization format or batch width")
+
         controls.append(config)
         cells.append((weights, width))
 
@@ -63,6 +68,7 @@ def validate_quantization(selected, read):
         for weights in ("fp16", "nf4")
     }
     common = sorted(set(widths["fp16"]) & set(widths["nf4"]))
+
     if (
         any(count != 1 for count in Counter(cells).values())
         or len(common) < 2
@@ -82,6 +88,7 @@ def quantization_reports(plan, rows, read):
     for group in plan.get("comparisons", []):
         if group["kind"] != KIND:
             continue
+
         selected = [conditions[identifier] for identifier in group["conditions"]]
         widths, common = validate_quantization(selected, read)
         configs = {condition["id"]: read(condition["config"]) for condition in selected}
@@ -107,12 +114,14 @@ def quantization_reports(plan, rows, read):
                 raise ValueError(
                     "Quantization comparison changed the source-derived processing graph"
                 )
+
         args = dict(
             successful=successful,
             states=states,
             repetitions=plan["repetitions"],
             configs=configs,
         )
+
         effects = [
             dict(
                 chunk_width=width,

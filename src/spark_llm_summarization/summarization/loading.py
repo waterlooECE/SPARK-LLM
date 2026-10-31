@@ -15,6 +15,7 @@ def validate_model_identity(identity, config):
     """Validate the observed backend identity, including historical FP16 records."""
     details = identity.get("inference")
     expected = configured_weight_format(config)
+
     if details is None and expected == "fp16":
         return
 
@@ -33,6 +34,7 @@ def validate_model_identity(identity, config):
 
     storage = details.get("parameter_storage_dtypes")
     layers = details.get("quantized_linear_layers")
+
     if expected == "nf4":
         if (
             storage != ["float16", "uint8"]
@@ -43,6 +45,7 @@ def validate_model_identity(identity, config):
             raise ValueError(
                 "NF4 replica lacks packed weights, converted layers or pinned backend evidence"
             )
+
     elif storage != ["float16"] or layers != 0:
         raise ValueError(
             "FP16 replica unexpectedly contains quantized or differently typed parameters"
@@ -52,7 +55,7 @@ def validate_model_identity(identity, config):
 def load_model(
     *, model_name, revision, cache_dir, attention_implementation, weight_format="fp16"
 ):
-    """Keep FP16 placement unchanged; quantize NF4 directly onto the sole CUDA GPU."""
+    """Load one declared treatment onto the sole CUDA GPU, with no offload."""
     if weight_format not in {"fp16", "nf4"}:
         raise ValueError("Unsupported weight format")
 
@@ -72,6 +75,7 @@ def load_model(
         attn_implementation=attention_implementation,
     )
     packages, converted = {}, []
+
     if weight_format == "nf4":
         from transformers import BitsAndBytesConfig
 
@@ -82,10 +86,12 @@ def load_model(
                 raise RuntimeError(
                     "NF4 requires the pinned inference and quantization extras"
                 ) from exc
+
             if packages[name] != version:
                 raise RuntimeError(
                     f"NF4 requires {name}=={version}; found {packages[name]}"
                 )
+
         options.update(
             device_map={"": 0},
             quantization_config=BitsAndBytesConfig(
@@ -97,9 +103,12 @@ def load_model(
                 llm_int8_enable_fp32_cpu_offload=False,
             ),
         )
+
     model = AutoModelForCausalLM.from_pretrained(model_name, **options).eval()
+
     if weight_format == "fp16":
         model = model.to("cuda")
+
         if getattr(model, "is_quantized", False):
             raise RuntimeError("FP16 loading unexpectedly returned a quantized model")
     else:
@@ -108,10 +117,13 @@ def load_model(
         converted = [
             module for module in model.modules() if isinstance(module, Linear4bit)
         ]
+
         if not getattr(model, "is_loaded_in_4bit", False) or not converted:
             raise RuntimeError("NF4 loading did not convert any model layers")
+
         for module in converted:
             state = module.weight.quant_state
+
             if (
                 state is None
                 or state.quant_type != "nf4"
@@ -122,8 +134,10 @@ def load_model(
                 raise RuntimeError(
                     "Observed NF4 layer differs from the fixed quantization controls"
                 )
+
     parameters = list(model.parameters())
     tensors = parameters + list(model.buffers())
+
     if not parameters or any(
         tensor.device.type != "cuda" or tensor.device.index != 0 for tensor in tensors
     ):

@@ -6,18 +6,21 @@ chunk and merge calls and may change summary quality. They also increase the
 input length of each tensor row. The existing inference path uses a growing
 [KV cache](https://huggingface.co/docs/transformers/v4.51.3/kv_cache), so capacity
 must be checked for each size and batch width together. The largest feasible
-size is a capacity observation; it does not establish the best throughput.
+size is a capacity observation; throughput at that size requires a separate
+measurement.
 
 ## Select feasible settings
 
 The candidate sizes are 2,048, 4,096, 8,192, 12,288 and 16,384 source tokens at
-widths one and two. The 2,048-token size matches the existing baseline. Check
-capacity in increasing size order, extending to 12,288 and 16,384 only while the
-smaller checks leave memory headroom. These are candidates, not validated GPU
-limits. Larger chunks increase input length per call while the source documents
-and total source-token count stay fixed. The context limit also applies: source
-tokens, the actual chat wrapper and the fixed output allowance must fit together.
-Do not truncate documents or reduce the output cap to make a cell fit.
+widths one and two. The 2,048-token size matches the baseline. Check capacity in
+increasing size order, extending to 12,288 and 16,384 only when the smaller
+checks leave memory headroom. The candidate list does not establish GPU limits.
+
+Larger chunks increase input length per call without changing the source
+documents or their total source-token count. Source tokens and the chat wrapper,
+together with the fixed output allowance, must fit the context limit. A condition
+that exceeds it cannot be made to fit by truncating documents or reducing the
+output cap.
 
 On the configured driver, run a separate capacity check for each size, using a
 new shared output directory every time. For example:
@@ -88,13 +91,16 @@ error stops submission for review; settings in a frozen campaign never change.
 - `chunk_size_effects` compares each larger size with the smallest declared size
   at each fixed width. This reference is explicit and is not a previous run.
 
-Each pair retains job times, seconds saved, speedup, chunk/merge call counts,
-generated work, stage work, padding and EOS waste, actual batch occupancy,
-per-worker memory peaks, ROUGE-L, output equality and human-review status.
-Complete-job time includes preparation, placement and startup. Interpret size
-effects as changes to the whole summarization pipeline, since its graph and
-generated workload may differ. Inspect per-document quality and the retained
-manual review sample before accepting a throughput/quality tradeoff.
+Each pair reports job times, seconds saved and speedup. Work measurements include
+chunk/merge call counts, generated work and stage-level work totals, with padding/EOS waste
+and actual batch occupancy. Per-worker memory peaks are saved alongside ROUGE-L
+and output equality.
+
+Complete-job time includes preparation, placement and startup. A chunk-size
+change can alter the graph and generated workload, so its effect applies to the
+whole summarization pipeline. Per-document ROUGE-L and generated work are part
+of assessing any throughput/quality tradeoff. These measurements do not establish
+factual accuracy or coherence.
 
 Only successful matched repetitions contribute. Missing, failed, excluded or
 invalid cells have explicit states and no substituted time. Feasible smaller

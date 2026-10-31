@@ -29,6 +29,7 @@ def calibration_run(
 
     def now():
         clock[0] += 10**6
+
         return clock[0]
 
     class TimedBackend(BatchBackend):
@@ -40,6 +41,7 @@ def calibration_run(
                     seconds = chunk_seconds if stage == "chunk" else merge_seconds
                     clock[0] += int(seconds * 10**9) - 10**6
                     fields["generation_seconds"] = seconds
+
                 if previous:
                     previous(event, fields)
 
@@ -115,6 +117,7 @@ def calibration_run(
                 trace=DocumentTrace(trace, plan),
             )
             executions.append(execution)
+
         trace.emit("gpu_sample", utilization_percent=50, memory_used_bytes=300)
         finished = now()
 

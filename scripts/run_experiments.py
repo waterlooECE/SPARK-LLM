@@ -27,6 +27,7 @@ def main():
     for command in ("run", "report", "commands", "exclude"):
         child = sub.add_parser(command)
         child.add_argument("campaign", type=Path)
+
         if command == "run":
             child.add_argument("--retry-incomplete", action="store_true")
             child.add_argument(
@@ -45,6 +46,7 @@ def main():
             child.add_argument("--reason", required=True)
 
     args = parser.parse_args()
+
     if args.command == "freeze":
         plan = freeze_campaign(args.spec, args.output)
         print(
@@ -56,6 +58,7 @@ def main():
                 )
             )
         )
+
         return
 
     if args.command == "commands":
@@ -77,11 +80,13 @@ def main():
                 indent=2,
             )
         )
+
         return
 
     if args.command == "run":
         if args.max_runs is not None and args.max_runs < 1:
             parser.error("--max-runs must be positive")
+
         try:
             run_campaign(
                 args.campaign,
@@ -95,6 +100,7 @@ def main():
         exclude_attempt(
             args.campaign, args.run_id, args.attempt, rule=args.rule, reason=args.reason
         )
+
     report = report_campaign(args.campaign)
     print(
         json.dumps(
@@ -105,6 +111,7 @@ def main():
             )
         )
     )
+
     if args.command == "run" and any(
         report["run_states"].get(state, 0)
         for state in ("failed", "interrupted", "unfinished", "invalid")
