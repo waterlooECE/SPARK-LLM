@@ -1,0 +1,259 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+% The build manifest identifies inputs; omit the location-dependent PDF identifier.
+\pdftrailerid{}
+\setlength{\emergencystretch}{2em}
+
+\title{Spark-Based LLM Summarization}
+\author{Igor Tiapkin, Zifan Si, Muhammad Masood ur Rehman,\\
+Seamus Munkholm, Guneet Matharu, and Syed Ikram\\[0.4em]
+\small ECE 750 T39: Scalable Computer System Design}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This project studies LLM summarization of long documents with Apache Spark.
+It compares equal-count placement with source-token balancing under native
+Spark task dispatch. Fixed tensor batching tests whether faster local inference
+changes the benefit of balancing. The pipeline processes unchanged GovReport
+documents and preserves the same chunk/merge graph across policies.
+Complete-job throughput measures the effect of each approach. Worker traces
+help explain runtime differences, while summary quality is assessed separately.
+\end{abstract}
+
+\section{Problem and study questions}
+
+Whole reports differ in length and therefore in the number of source chunks
+and downstream merge calls. Equal document counts need not produce equal
+execution demand. At the same time, Spark can dispatch more partitions to a
+worker as it finishes earlier tasks, and local tensor batching can change the
+cost of processing independent chunks.
+
+The main comparison tests whether source-token balancing improves
+completed-document throughput beyond native Spark dispatch. Matched workloads
+show how the policy difference changes with document-length variability.
+Strong scaling measures the effect of adding GPU workers.
+
+A partition-count control checks whether smaller Spark tasks already address
+the imbalance. The batching comparison tests whether faster local inference
+changes the difference between placement policies.
+
+\section{System}
+
+\subsection{Inputs and summarization}
+
+The pipeline uses unchanged GovReport documents and their reference
+summaries~\cite{huang2021govreport}. Saved configurations pin the dataset revision
+and the Qwen model/tokenizer revision. Source-only selection creates matched
+workloads with different levels of length variation, as shown in
+Table~\ref{tab:workloads}. A separate natural sample uses uniform sampling.
+Calibration sources are excluded from evaluation by content hash.
+
+Each report is tokenized and divided into ordered source chunks. A persistent
+Qwen2.5-1.5B-Instruct model~\cite{qwen2025technical} summarizes the chunks, then
+combines their outputs through a deterministic merge graph. The graph is fixed
+from source chunk identities and conservative prompt/output budgets. Trace
+validation checks that the merge dependencies preserve every source chunk.
+Each input report must have exactly one final summary. Source and intermediate
+summaries are not silently truncated.
+
+\subsection{Placement and execution}
+
+Policy A shuffles documents with a fixed seed and assigns nearly equal document
+counts to each partition. Policy B sorts documents by source-token count and
+greedily assigns each report to the partition with the smallest token total.
+Both use the same partition count and native Spark GPU-resource scheduling.
+Partition membership is retained across worker counts within a strong-scaling
+series; partitions are not pinned to particular physical GPUs.
+
+The primary document-owned path keeps a report's chunks and merges on its
+owning worker. A supporting independent-chunk path distributes source chunks,
+regroups their summaries in source order, and performs the fixed merges. Its
+shuffle and barrier costs remain part of the measured execution policy.
+
+\subsection{Inference and batching}
+
+The principal study uses FP16 weights and greedy decoding with natural EOS.
+Primary controls use at most 2,048 source tokens per chunk and 256 generated
+tokens per logical call. Fixed tensor batches can contain independent chunk
+requests from multiple reports within a bound of two admitted reports per
+partition. Ready chunks follow FIFO order with no batch-formation wait. Both
+policies use left padding with attention masks and the same EOS handling.
+Merges remain width one. Batch traces record actual widths and padding.
+They also count inactive slots after EOS. Memory peaks are measured for each run.
+
+An optional NF4 weight backend shares the same inference path, keeping FP16
+computation and an unquantized KV cache. A weight-format comparison requires
+capacity evidence for each admitted batch width and a separate quality check.
+It is separate from the principal FP16 A/B study. Estimated-compute placement
+also requires compatible evidence from disjoint calibration data.
+
+\section{Study definitions and measurement}
+
+\subsection{Calibration and controls}
+
+The primary hardware pool contains three matching RTX 3070 GPUs with 8~GiB
+each. Table~\ref{tab:runtime} records the pinned runtime. Inference uses the
+SDPA attention backend and one PyTorch CPU thread per model replica.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{ll}
+\hline
+Component & Version \\
+\hline
+Python & 3.12.14 \\
+Apache Spark & 4.0.1 \\
+Java & 21 \\
+PyTorch & 2.6.0 with CUDA 12.4 \\
+Transformers & 4.51.3 \\
+\hline
+\end{tabular}
+\caption{Pinned runtime.}
+\label{tab:runtime}
+\end{table}
+
+Separate calibration used eight unchanged reports, excluded from evaluation
+by source-content hash. All three GPUs passed persistent FP16 inference and
+complete-document execution. Chunk-batch capacity checks covered widths
+$B\in\{1,2,4\}$. A scalar merge check used 32,000 source tokens and forced the
+full 256-token output cap. Measured runs use natural EOS.
+Calibration runs are retained separately and do not count as benchmark repetitions.
+
+The frozen main partition count is $K_{\mathrm{main}}=12$ and the higher chunk
+batch width is $B_{\mathrm{high}}=4$. Source chunks contain at most 2,048 tokens;
+each logical call generates at most 256 tokens. Merge width remains one.
+Each new model replica performs one fixed scalar chunk warmup. Model loading
+and warmup are included in complete-job time.
+
+Table~\ref{tab:workloads} gives source-only statistics from the frozen manifests.
+Selection uses seed 42 and the pinned Qwen tokenizer. Each matched workload
+contains 48 unchanged reports with 488,256 source tokens. The source mix is
+30 GAO reports and 18 CRS reports. Achieved CVs describe their length variation.
+All three matched workloads happen to contain 262 source chunks. Three reports
+in the high-variability workload need only one chunk and therefore no merge.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\hline
+Workload & Reports & Source tokens & CV & GAO/CRS & Chunk/merge calls \\
+\hline
+Low & 48 & 488,256 & 0.097 & 30/18 & 262/48 \\
+Moderate & 48 & 488,256 & 0.471 & 30/18 & 262/48 \\
+High & 48 & 488,256 & 0.867 & 30/18 & 262/45 \\
+Natural & 48 & 558,451 & 0.980 & 27/21 & 295/48 \\
+\hline
+\end{tabular}
+\caption{Frozen input statistics and source-derived logical call counts at
+2,048 source tokens per chunk.}
+\label{tab:workloads}
+\end{table}
+
+The natural sample uses seed 42 and uniform sampling without replacement after
+calibration-content exclusion. Selection applies no length or source quotas
+and does not match the other workloads' token totals. Different source texts can still
+produce different generated-token totals and merge work.
+Between-workload runtime differences therefore do not isolate length variability
+alone. The natural sample checks selected policy differences outside workloads
+chosen for length variation. It is not independent evidence for every matched workload.
+
+\subsection{Principal comparisons}
+
+The frozen principal specification defines 24 conditions with three
+repetitions each, giving 72 runs:
+\begin{enumerate}
+  \item Length variability and strong scaling: policies A/B on each matched
+  workload at chunk width one. GPU count varies from one to three
+  (18 conditions).
+  \item Partition-count control: the high-variability workload, A/B, three GPUs
+  and three partitions at width one (two additional conditions).
+  \item Batching interaction: low/high variability, A/B, three GPUs and
+  chunk batch width four (four additional conditions).
+\end{enumerate}
+The scalar three-GPU conditions from the first study supply the shared controls
+for the later comparisons. The separate natural check adds four conditions
+and 12 runs. Supporting studies use separate campaigns.
+
+Studies run sequentially. Within each study and repetition, seed 42
+randomizes matched condition blocks and the A/B order within each block.
+Shared controls measured earlier are separated in time from later treatments.
+Time gaps can introduce changes in the shared environment, so interpretation
+must account for variation between repetitions.
+Failures and exclusions retain their evidence. Explicit retries are identified
+as occurring outside the original randomized position.
+The frozen principal campaign is identified by
+\texttt{fc9c2feb908d5e168fa8}; the natural campaign is
+\texttt{d92d0913946d2312cb8e}. Their plans retain hashes of every input and the
+exact source snapshot.
+
+\subsection{Measurements}
+
+The complete-job clock starts at configuration loading. It includes corpus
+preparation and placement, followed by Spark/model initialization and the
+configured warmup. Timing ends after execution has written the outputs and
+passed trace acceptance. Preparation and initialization spans are also retained
+separately. Spark shutdown occurs after this clock, as does offline quality
+scoring. A warm-start setting does not remove initialization from complete-job
+time.
+
+For $N$ completed reports, $p$ allocated GPUs and job time $T$, useful throughput
+is $N/T$ reports per second and GPU-time efficiency is $3600N/(pT)$ reports per
+allocated GPU-hour. Strong-scaling speedup is $T_1/T_p$, using the same policy's
+matched one-GPU repetition; scaling efficiency is $T_1/(pT_p)$.
+
+Analysis retains every repetition and reports the median with its observed
+range and sample standard deviation. Native task durations show worker tails.
+Generation intervals and dependency delays help explain gaps in execution;
+planning costs show the overhead of placement. Overlapping phases are not added
+into wall time, and generation gaps alone do not establish physical GPU idleness.
+
+Quality assessment uses document-macro ROUGE-L with blinded human review.
+Generated-token counts and EOS/cap-hit rates help explain changes in inference
+work. Output comparisons expose differences between policies. Faster execution
+alone does not establish equivalent summary quality.
+
+\section{Results}
+\label{sec:results}
+\input{results}
+
+\section{Discussion and limitations}
+
+Actual batch occupancy can be lower than the requested width, and variable
+generated work can change inference demand. Scalar merges limit parallel work
+within a report. Native Spark dispatch can reduce worker tails before explicit
+balancing helps. The small GPU pool also limits how far scaling findings extend.
+
+Optional chunk-size or weight-format comparisons change inference demand and
+require separate capacity and quality checks. They support the fixed FP16
+comparison only when its controls are preserved.
+
+\section{Reproduction}
+
+Frozen campaigns retain their exact inputs and source snapshots. Plans record
+the randomized run order and expected assignments. Every attempt keeps its raw
+traces alongside outputs and quality inputs. Placement is recomputed inside the
+timed job and checked against the saved assignment.
+
+Result bundles preserve this evidence with checksums for local verification.
+Offline analysis revalidates the raw evidence before exporting tables and
+figures. The saved exporter and pinned environment reproduce these outputs
+from the verified local copy.
+
+The report build saves its source with attached export provenance and assets.
+It records TeX tool versions and retains compiler logs with file hashes.
+Benchmark tables and figures come from the exporter; scientific values are not
+edited in the report. The retained build can be compiled independently of the
+GPU cluster.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

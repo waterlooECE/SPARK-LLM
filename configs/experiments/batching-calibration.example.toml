@@ -1,0 +1,86 @@
+# Screening pilots only; benchmark repetitions belong to the principal campaign.
+# Require compatible width-one/two/four capacity proofs on every selected GPU.
+format_version = 1
+base_config = "../local.toml"
+purpose = "calibration"
+repetitions = 1
+run_order_seed = 20261030
+
+[exclusion_rules]
+external_workload = "Documented unrelated GPU/CPU work during the attempt; retain its evidence with the exclusion reason."
+
+[[conditions]]
+id = "calibration-a-b1"
+manifest = "../../data/processed/workloads-development/calibration.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+chunk_width = 1
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "calibration-b-b1"
+manifest = "../../data/processed/workloads-development/calibration.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+chunk_width = 1
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "calibration-a-b2"
+manifest = "../../data/processed/workloads-development/calibration.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+chunk_width = 2
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "calibration-b-b2"
+manifest = "../../data/processed/workloads-development/calibration.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+chunk_width = 2
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "calibration-a-b4"
+manifest = "../../data/processed/workloads-development/calibration.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+chunk_width = 4
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "calibration-b-b4"
+manifest = "../../data/processed/workloads-development/calibration.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+chunk_width = 4
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[comparisons]]
+id = "calibration-batching-2"
+kind = "batching_interaction"
+conditions = ["calibration-a-b1", "calibration-b-b1", "calibration-a-b2", "calibration-b-b2"]
+
+[[comparisons]]
+id = "calibration-batching-4"
+kind = "batching_interaction"
+conditions = ["calibration-a-b1", "calibration-b-b1", "calibration-a-b4", "calibration-b-b4"]

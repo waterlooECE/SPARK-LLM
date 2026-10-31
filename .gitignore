@@ -1,15 +1,20 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
 venv/
 *.egg-info/
 build/
 dist/
 
-# Local review / generated deliverables
+# Generated results and local working files
+/results/
+/output/
 /tmp/
-/output/pdf/
+/local/
+.chart-data-*/
+/configs/local*.toml
+/configs/local*.json
 
 # Data (course policy: do not upload large datasets/outputs; keep them out of git too)
 data/raw/*
@@ -22,6 +27,7 @@ data/processed/*
 
 # PDF working copies / generated exports
 *.pdf
+!/docs/proposal/proposal.pdf
 *.pdf.tmp
 *.pdf.part
 
@@ -56,10 +62,15 @@ derby.log
 
 # Env / secrets
 .env
+.env.*
+!.env.example
 *.key
+*.pem
 
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+~$*
+/TODO.md

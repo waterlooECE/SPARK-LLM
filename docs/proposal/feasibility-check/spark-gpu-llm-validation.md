@@ -90,6 +90,6 @@ This confirms that real LLM inference can execute through Spark on all three ava
 
 The Spark Master UI after the successful validation run shows all three GPU workers alive and the completed `spark_qwen_smoke.py` application using three cores and one GPU resource per executor.
 
-![Spark Master UI showing three GPU workers and completed Qwen smoke test](./images/spark-qwen-smoke-ui.webp)
+![Spark Master UI showing three GPU workers and completed Qwen smoke test](images/spark-qwen-smoke-ui.webp)
 
 The successful run is application `app-20260926065843-0002`. The UI shows three alive workers and three GPU resources. The application is listed as `FINISHED` with `1 gpu` per executor.

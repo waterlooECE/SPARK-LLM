@@ -1,0 +1,56 @@
+# Candidate K_main=12 and B_high=2; calibrate on all three GPUs before freezing.
+# Keep the base inference settings at FP16, warm startup and 256 output tokens.
+format_version = 1
+base_config = "../local.toml"
+purpose = "benchmark"
+repetitions = 3
+run_order_seed = 42
+calibration_manifest = "../../data/processed/workloads-development/calibration.json"
+
+[exclusion_rules]
+external_workload = "Documented unrelated GPU/CPU work during the attempt; retain its evidence with the exclusion reason."
+
+[[conditions]]
+id = "natural-a-p3-b1"
+manifest = "../../data/processed/workloads-development/natural.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+chunk_width = 1
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+
+[[conditions]]
+id = "natural-b-p3-b1"
+manifest = "../../data/processed/workloads-development/natural.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+chunk_width = 1
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+
+[[conditions]]
+id = "natural-a-p3-bhigh"
+manifest = "../../data/processed/workloads-development/natural.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+chunk_width = 2
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+
+[[conditions]]
+id = "natural-b-p3-bhigh"
+manifest = "../../data/processed/workloads-development/natural.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+chunk_width = 2
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+
+[[comparisons]]
+id = "natural-batching"
+kind = "batching_interaction"
+conditions = ["natural-a-p3-b1", "natural-b-p3-b1", "natural-a-p3-bhigh", "natural-b-p3-bhigh"]

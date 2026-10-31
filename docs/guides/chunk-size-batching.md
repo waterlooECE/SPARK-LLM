@@ -1,0 +1,106 @@
+# Chunk size and batching
+
+This optional supporting experiment compares source chunk size and fixed tensor
+batching on the same unchanged documents. Larger chunks change the number of
+chunk and merge calls and may change summary quality. They also increase the
+input length of each tensor row. The existing inference path uses a growing
+[KV cache](https://huggingface.co/docs/transformers/v4.51.3/kv_cache), so capacity
+must be checked for each size and batch width together. The largest feasible
+size is a capacity observation; it does not establish the best throughput.
+
+## Select feasible settings
+
+The candidate sizes are 2,048, 4,096, 8,192, 12,288 and 16,384 source tokens at
+widths one and two. The 2,048-token size matches the existing baseline. Check
+capacity in increasing size order, extending to 12,288 and 16,384 only while the
+smaller checks leave memory headroom. These are candidates, not validated GPU
+limits. Larger chunks increase input length per call while the source documents
+and total source-token count stay fixed. The context limit also applies: source
+tokens, the actual chat wrapper and the fixed output allowance must fit together.
+Do not truncate documents or reduce the output cap to make a cell fit.
+
+On the configured driver, run a separate capacity check for each size, using a
+new shared output directory every time. For example:
+
+```bash
+.venv/bin/python scripts/submit_cluster.py \
+  --config configs/local-two-gpu.toml scripts/check_batch_capacity.py \
+  --config configs/local-two-gpu.toml --chunk-source-tokens 4096 --widths 1 2 \
+  --output /absolute/shared/path/to/capacity-s4096
+```
+
+The override is saved in `resolved-config.json`. The diagnostic forces full
+chunks and the full output allowance on every allocated GPU and checks the
+longest scalar merge. Retain failures and successful memory evidence using the
+[calibration procedure](calibration.md). Review device memory and allocated/
+reserved peaks, then run complete calibration documents to check actual batch
+occupancy, exact source coverage, accepted summaries and quality at each setting.
+Synthetic success alone is insufficient for a measured condition.
+
+Choose a common higher width that fits every retained size. A size that fits at
+width one may fail at width two. Record that limitation; use a smaller size for
+the controlled grid and remove infeasible size pairs before freezing. If testing
+the largest scalar-only size is useful, declare it as a separate condition outside
+this comparison. Width four requires its own
+capacity checks. There is no automatic search, fallback, retry or cap reduction.
+Capacity on two workers does not validate a later three-worker campaign.
+
+## Freeze and run
+
+Use [the example specification](../../configs/experiments/chunk-size-batching.example.toml).
+It selects token-balanced placement on one high-variability manifest and inherits
+GPU count, partition count, document admission and other controls from its base
+configuration. Keep the optional study small; additional placement policies or
+workloads require separate groups only when needed.
+
+Each condition sets `chunk_source_tokens` and `chunk_width`. A
+`chunk_size_batching` comparison requires at least two sizes, each at width one
+and the same higher width. The freezer rejects differences in source manifest,
+partition membership, placement policy, scheduling or other inference controls.
+Merges remain scalar with the same payload/output limits and source-derived
+planning rule. Each size has its own graph; widths at a fixed size must use the
+same graph. Policy C's existing scalar calibration cannot be reused for this grid.
+
+After selecting settings from disjoint calibration, freeze the benchmark:
+
+```bash
+.venv/bin/python scripts/run_experiments.py freeze \
+  --spec configs/experiments/chunk-size-batching.example.toml \
+  --output /absolute/shared/path/to/chunk-size-campaign
+.venv/bin/python scripts/run_experiments.py commands /absolute/shared/path/to/chunk-size-campaign
+.venv/bin/python scripts/run_experiments.py run /absolute/shared/path/to/chunk-size-campaign
+.venv/bin/python scripts/run_experiments.py report /absolute/shared/path/to/chunk-size-campaign
+```
+
+Set paths and the local base configuration before freezing. For a small
+one/two-GPU check use `purpose="development_correctness"`, `repetitions=1` and a
+small disjoint evaluation manifest. A calibration campaign instead uses
+`purpose="calibration"` and calibration documents. Neither supplies the promised
+three-GPU study. Keep measured execution after the primary study, as the proposal
+specifies. The runner saves a seeded run order and retains every attempt. An
+error stops submission for review; settings in a frozen campaign never change.
+
+## Read the comparison
+
+`reports/summary.json` includes `chunk_size_batching`:
+
+- `batching_by_chunk_size` compares width one with the higher width at each size.
+- `chunk_size_effects` compares each larger size with the smallest declared size
+  at each fixed width. This reference is explicit and is not a previous run.
+
+Each pair retains job times, seconds saved, speedup, chunk/merge call counts,
+generated work, stage work, padding and EOS waste, actual batch occupancy,
+per-worker memory peaks, ROUGE-L, output equality and human-review status.
+Complete-job time includes preparation, placement and startup. Interpret size
+effects as changes to the whole summarization pipeline, since its graph and
+generated workload may differ. Inspect per-document quality and the retained
+manual review sample before accepting a throughput/quality tradeoff.
+
+Only successful matched repetitions contribute. Missing, failed, excluded or
+invalid cells have explicit states and no substituted time. Feasible smaller
+pairs remain reportable when a larger cell is unavailable; the group stays
+incomplete. These offline checks need no GPU:
+
+```bash
+.venv/bin/python -m unittest tests.unit.test_chunk_sizes -v
+```

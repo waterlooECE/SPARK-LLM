@@ -44,7 +44,7 @@ The Qwen tokenizer audit confirmed:
 - standard deviation: **8,154.6 tokens**;
 - token-length CV: **0.802**;
 - maximum: **340,773 tokens**;
-- **95,822** total 2,048-token chunks;
+- **95,822** chunks under the pilot’s exact token-slicing calculation (not the planned sentence-aware chunk count; see [context validation](dataset-context-validation.md));
 - **0 malformed records**;
 - **0 empty records**;
 - **15 exact duplicate records beyond the first copy**.

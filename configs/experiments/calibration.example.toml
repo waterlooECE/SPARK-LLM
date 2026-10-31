@@ -1,0 +1,38 @@
+# Freeze this specification after preparing the calibration manifest.
+# This is a small runner example, not the core benchmark campaign.
+format_version = 1
+base_config = "../local-two-gpu.toml"
+purpose = "calibration"
+repetitions = 1
+run_order_seed = 20261030
+
+[exclusion_rules]
+external_workload = "Documented unrelated GPU/CPU activity during the attempt; retain the supporting evidence location in the exclusion reason."
+
+[[conditions]]
+id = "equal-count-p1"
+manifest = "../../data/processed/workloads-development/calibration.json"
+gpu_workers = 1
+partitions = 12
+partition_policy = "equal_count"
+
+[[conditions]]
+id = "token-balanced-p1"
+manifest = "../../data/processed/workloads-development/calibration.json"
+gpu_workers = 1
+partitions = 12
+partition_policy = "token_balanced"
+
+[[conditions]]
+id = "equal-count-p2"
+manifest = "../../data/processed/workloads-development/calibration.json"
+gpu_workers = 2
+partitions = 12
+partition_policy = "equal_count"
+
+[[conditions]]
+id = "token-balanced-p2"
+manifest = "../../data/processed/workloads-development/calibration.json"
+gpu_workers = 2
+partitions = 12
+partition_policy = "token_balanced"

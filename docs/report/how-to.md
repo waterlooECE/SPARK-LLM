@@ -1,22 +1,112 @@
-# How to run
+# Build and reproduce the final report
 
-Required by the course's implementation deliverable: instructions to reproduce the experiments in the
-project report, on the target hardware platform (ECE Linux servers / ecehadoop cluster — see
-`Requirements/ece_servers_how-to.pdf`).
+The report describes the system and frozen FP16 study. Verified benchmark
+exports supply the result tables and figures. Without attached exports,
+the results section contains only its heading.
+The proposal has its own unchanged source and build workflow.
 
-## Environment setup
+## Build without attached results
 
-TBD
+From the repository root, use Python 3.12 and a TeX Live installation with
+`latexmk`, `pdflatex` and `bibtex` on `PATH`. The report uses the standard
+`fontenc`, `lmodern`, `geometry`, `graphicx` and `hyperref` packages.
+TeX Live 2026 is used by CI. A local
+[TinyTeX installation](https://yihui.org/tinytex/faq/) can also provide these tools.
+The build script uses only the Python standard library; GPU and plotting
+dependencies are unnecessary for compilation.
 
-## Datasets
+```bash
+.venv/bin/python scripts/build_report.py --output results/report
+```
 
-TBD — do not commit datasets to this repo or upload them to the LEARN dropbox; provide download
-URL/location here instead.
+The output directory must be new. The PDF is `results/report/build/report.pdf`.
+The build retains a source snapshot, input hashes, TeX tool versions, compiler
+logs and the PDF checksum. It disables shell escape and fails on compilation
+errors, unresolved references/citations or overflowing boxes. Inspect rendered
+pages as well as the compiler log before sharing the PDF.
 
-## Running the pipeline
+`report.tex` contains the system and method; `results.tex` holds the results
+narrative and selected figure inclusions. Citation records
+are shared with the proposal bibliography instead of duplicated. Generated
+assets and build files stay under ignored `results/`, outside tracked source.
+The workload table records the frozen manifests' source-only statistics and
+planned chunk/merge calls. It is separate from measured performance exports.
 
-TBD
+## Attach measured results
 
-## Reproducing report results
+Follow the [operating sequence](../guides/reproducing-experiments.md) to run a
+frozen campaign, retain and verify its [result bundle](../guides/result-bundles.md),
+and produce a fresh [analysis export](../guides/result-exports.md). Use the
+dataset/model revisions and controls saved with that campaign. A source Git
+commit alone may omit changes retained in its frozen source snapshot.
 
-TBD
+Attach exports by label when building:
+
+```bash
+.venv/bin/python scripts/build_report.py \
+  --export principal=/absolute/path/to/principal-export \
+  --export natural=/absolute/path/to/natural-export \
+  --output results/report-with-results
+```
+
+Each export must be complete, have purpose `benchmark`, contain only successful
+planned runs in its summary, and match its exporter file hashes. Calibration,
+development, incomplete and altered exports are rejected. This check does not
+replace the exporter's validation of the original raw campaign evidence.
+
+The build copies tables, figures, plot data, summary and provenance into
+`source/docs/report/generated/LABEL/`. It includes each conditions table with its
+campaign ID and accepted/planned repetition counts. All other assets remain
+available for selection without adding every diagnostic plot to the report.
+Use the exact filenames listed in the export's `provenance.json`, for example
+this figure from the principal template's high-variability batching comparison:
+
+```tex
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{generated/principal/figures/comparison-batching_interaction-high-batching.pdf}
+  \caption{Change in the A/B job-time contrast with chunk batching.
+    Points and ranges retain the paired observations described in the study.}
+  \label{fig:high-batching}
+\end{figure}
+```
+
+Add selected figure inclusions and interpretation to the tracked `results.tex`;
+build with the same export labels. Keep scientific values in generated assets.
+The full comparison table can be long; select the relevant comparisons or use
+their figures rather than shrinking many pages into one unreadable table.
+Retain run IDs, failed/excluded attempts and output/work differences in the
+underlying export and campaign bundle. Complete timing runs do not imply that
+blinded human quality review is complete.
+
+## Recompile a retained build
+
+No original absolute input paths are needed after a build is copied:
+
+```bash
+cd /absolute/path/to/copied-report-build/source/docs/report
+LC_ALL=C SOURCE_DATE_EPOCH=0 FORCE_SOURCE_DATE=1 latexmk -pdf -no-shell-escape \
+  -file-line-error -halt-on-error -interaction=nonstopmode \
+  -outdir=../../../recompiled report.tex
+```
+
+Use the epoch recorded in `build-manifest.json` if it differs from the default
+zero. Match its TeX tool versions when checking reproducibility; different TeX
+packages or platforms may change PDF bytes or pagination. Preserve the full
+analysis exports and campaign bundles alongside the report build to reproduce
+the scientific values, rather than only typesetting them again.
+
+The separate `build-report.yml` workflow runs the same source-only build and
+uploads the PDF, logs and source snapshot as an artifact. It does not commit
+generated files or fetch ignored benchmark evidence. The report and presentation
+use the same validated result exports.
+
+## Verification
+
+```bash
+.venv/bin/python -m unittest tests.unit.test_report_build -v
+```
+
+Checks cover portable source/assets, unchanged inputs, result eligibility,
+checksum failures, unsafe paths and output conflicts. The actual TeX build and
+rendered-page inspection verify typesetting separately.

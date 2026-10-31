@@ -1,29 +1,53 @@
-# Apache Spark and LLM-Based Distributed Long-Document Summarization
+# Spark LLM summarization
 
-This project studies document-length heterogeneity and load balancing in Spark-based distributed LLM summarization.
+This project studies LLM summarization of unchanged GovReport documents with
+Apache Spark and Qwen. It compares document-placement policies under native
+Spark scheduling. GPU batching tests whether faster local inference changes
+the benefit of balancing. Complete-job throughput is assessed alongside
+summary quality.
 
-## Project Structure
+## Run and reproduce
 
-- [`docs/proposal/proposal.md`](docs/proposal/proposal.md) — project proposal and experimental design
-- [`docs/proposal/feasibility-check/`](docs/proposal/feasibility-check/) — feasibility-pilot results and supporting evidence
-- [`docs/presentation/`](docs/presentation/) — presentation materials
-- [`src/`](src/) — implementation
-- [`scripts/`](scripts/) — experiment and utility scripts
-- [`notebooks/`](notebooks/) — exploratory analysis
-- [`tests/`](tests/) — tests
-- [`features.md`](features.md) — implementation requirements and experiment features
-- [`overview.md`](overview.md) — project overview
-- [`requirements/`](requirements/) — assignment and project requirements
+Start with the [connection and reproduction guide](docs/guides/reproducing-experiments.md).
+It covers the server workflow through result collection, followed by local
+analysis and report builds.
 
-## Current Status
+```bash
+make init
+```
 
-Feasibility pilot completed. Pipeline implementation is the next phase.
+Edit the ignored `.env` once with your server and study locations. Then use the
+same Make commands from the repository root:
 
-## Proposal PDF
+```bash
+make setup
+make test
+make status
+```
 
-GitHub Actions compiles `docs/proposal/proposal.tex` whenever proposal LaTeX or bibliography files are
-pushed or changed in a pull request. After a push, the workflow commits the generated
-`docs/proposal/proposal.pdf` back to the same branch so it is visible in the repository. The PDF is
-also available from the workflow run's `proposal-pdf` artifact for 30 days. The workflow can be
-started manually from the repository's **Actions** tab; manual and pull-request runs compile and
-upload the artifact without committing it.
+`make help` lists the available commands. Server jobs use the retained campaign
+source and configurations; local analysis uses verified result snapshots.
+
+## Repository layout
+
+- `src/spark_llm_summarization/`: reusable implementation grouped by responsibility.
+- `scripts/`: command-line entry points.
+- `configs/`: shared scientific controls and experiment specifications.
+- `tests/`: automated checks and fixtures.
+- `docs/`: project documentation and presentation materials.
+- `data/`: ignored corpus inputs and prepared manifests.
+- `results/`: ignored evidence and generated outputs.
+- `local/`: ignored personal notes and archived working files.
+
+## Documentation
+
+- [Presentation](docs/spark-llm.pptx)
+- [Experiments and expected mechanisms](docs/experiments.md)
+- [Architecture](docs/architecture.md)
+- [Cluster and booking](docs/cluster.md)
+- [Report build and figure selection](docs/report/how-to.md)
+- [Testing](docs/guides/testing.md)
+- [Original proposal](docs/proposal/proposal.md) and [revised proposal](docs/proposal/proposalv10.md)
+
+The report and proposal have separate LaTeX workflows. The reproduction guide
+is the operating entry point.
