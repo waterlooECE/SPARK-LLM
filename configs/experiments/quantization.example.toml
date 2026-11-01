@@ -1,0 +1,60 @@
+# Optional supporting study. Calibrate both formats and widths on all three GPUs.
+# The local base must declare accelerate=1.6.0 and bitsandbytes=0.45.5 in runtime.packages.
+format_version = 1
+base_config = "../local-quantization.toml"
+purpose = "benchmark"
+repetitions = 3
+run_order_seed = 42
+calibration_manifest = "../../data/processed/workloads-development/calibration.json"
+
+[exclusion_rules]
+external_workload = "Documented unrelated GPU/CPU work during the attempt; retain its evidence with the exclusion reason."
+
+[[conditions]]
+id = "high-fp16-b1"
+manifest = "../../data/processed/workloads-development/high.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+chunk_width = 1
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-nf4-b1"
+manifest = "../../data/processed/workloads-development/high.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+chunk_width = 1
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+weight_format = "nf4"
+
+[[conditions]]
+id = "high-fp16-b2"
+manifest = "../../data/processed/workloads-development/high.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+chunk_width = 2
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-nf4-b2"
+manifest = "../../data/processed/workloads-development/high.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+chunk_width = 2
+chunk_source_tokens = 2048
+scheduling_mode = "document_owned"
+weight_format = "nf4"
+
+[[comparisons]]
+id = "high-quantization"
+kind = "quantization_batching"
+conditions = ["high-fp16-b1", "high-nf4-b1", "high-fp16-b2", "high-nf4-b2"]

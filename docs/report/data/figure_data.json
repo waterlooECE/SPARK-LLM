@@ -1,0 +1,2057 @@
+{
+  "original_source": "evidence/full-study/study.json",
+  "source_sha256": "96a584afe43572cb1fba1b678d56df2c38edd9218d2c215be92349ec174f4f6d",
+  "scaling_formula": "T(1)/T(p), same profile/policy/repetition; K=12 and scalar chunks",
+  "scaling": [
+    {
+      "profile": "low",
+      "policy": "equal_count",
+      "gpu_workers": 1,
+      "paired_speedups": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "median": 1.0,
+      "minimum": 1.0,
+      "maximum": 1.0,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1143.346360642
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1143.771292548
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1140.879755003
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1143.346360642
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1143.771292548
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1140.879755003
+        }
+      ]
+    },
+    {
+      "profile": "low",
+      "policy": "equal_count",
+      "gpu_workers": 2,
+      "paired_speedups": [
+        1.97231602931539,
+        1.9622531692780212,
+        1.946132881146908
+      ],
+      "median": 1.9622531692780212,
+      "minimum": 1.946132881146908,
+      "maximum": 1.97231602931539,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1143.346360642
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1143.771292548
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1140.879755003
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-a-p2-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 579.697342438
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-a-p2-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 582.886709246
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-a-p2-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 586.229114186
+        }
+      ]
+    },
+    {
+      "profile": "low",
+      "policy": "equal_count",
+      "gpu_workers": 3,
+      "paired_speedups": [
+        2.8163434953865676,
+        2.828786735825629,
+        2.821610687497884
+      ],
+      "median": 2.821610687497884,
+      "minimum": 2.8163434953865676,
+      "maximum": 2.828786735825629,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1143.346360642
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1143.771292548
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-a-p1-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1140.879755003
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-a-p3-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 405.968363772
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-a-p3-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 404.332810976
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-a-p3-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 404.336345924
+        }
+      ]
+    },
+    {
+      "profile": "low",
+      "policy": "token_balanced",
+      "gpu_workers": 1,
+      "paired_speedups": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "median": 1.0,
+      "minimum": 1.0,
+      "maximum": 1.0,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1143.971824911
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1135.716798073
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1148.698128063
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1143.971824911
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1135.716798073
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1148.698128063
+        }
+      ]
+    },
+    {
+      "profile": "low",
+      "policy": "token_balanced",
+      "gpu_workers": 2,
+      "paired_speedups": [
+        1.9625670185542365,
+        1.921320376844254,
+        1.9488819268893638
+      ],
+      "median": 1.9488819268893638,
+      "minimum": 1.921320376844254,
+      "maximum": 1.9625670185542365,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1143.971824911
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1135.716798073
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1148.698128063
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-b-p2-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 582.895673929
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-b-p2-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 591.11265969
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-b-p2-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 589.413915853
+        }
+      ]
+    },
+    {
+      "profile": "low",
+      "policy": "token_balanced",
+      "gpu_workers": 3,
+      "paired_speedups": [
+        2.8406384581375836,
+        2.7927046116305205,
+        2.800132456924461
+      ],
+      "median": 2.800132456924461,
+      "minimum": 2.7927046116305205,
+      "maximum": 2.8406384581375836,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1143.971824911
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1135.716798073
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-b-p1-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1148.698128063
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-b-p3-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 402.716446239
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-b-p3-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 406.672726268
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-b-p3-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 410.229925096
+        }
+      ]
+    },
+    {
+      "profile": "moderate",
+      "policy": "equal_count",
+      "gpu_workers": 1,
+      "paired_speedups": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "median": 1.0,
+      "minimum": 1.0,
+      "maximum": 1.0,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1142.549256027
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1131.765532079
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1136.120808438
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1142.549256027
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1131.765532079
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1136.120808438
+        }
+      ]
+    },
+    {
+      "profile": "moderate",
+      "policy": "equal_count",
+      "gpu_workers": 2,
+      "paired_speedups": [
+        1.9765097436634778,
+        1.955613791285875,
+        1.935097488987005
+      ],
+      "median": 1.955613791285875,
+      "minimum": 1.935097488987005,
+      "maximum": 1.9765097436634778,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1142.549256027
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1131.765532079
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1136.120808438
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-a-p2-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 578.064064541
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-a-p2-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 578.726503731
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-a-p2-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 587.112956791
+        }
+      ]
+    },
+    {
+      "profile": "moderate",
+      "policy": "equal_count",
+      "gpu_workers": 3,
+      "paired_speedups": [
+        2.7048725040845674,
+        2.748489094399467,
+        2.5901717579263686
+      ],
+      "median": 2.7048725040845674,
+      "minimum": 2.5901717579263686,
+      "maximum": 2.748489094399467,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1142.549256027
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1131.765532079
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-a-p1-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1136.120808438
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-a-p3-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 422.404107514
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-a-p3-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 411.777341371
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-a-p3-b1",
+          "profile": "moderate",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 438.627594854
+        }
+      ]
+    },
+    {
+      "profile": "moderate",
+      "policy": "token_balanced",
+      "gpu_workers": 1,
+      "paired_speedups": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "median": 1.0,
+      "minimum": 1.0,
+      "maximum": 1.0,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1125.518965649
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1124.839697381
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1126.046489014
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1125.518965649
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1124.839697381
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1126.046489014
+        }
+      ]
+    },
+    {
+      "profile": "moderate",
+      "policy": "token_balanced",
+      "gpu_workers": 2,
+      "paired_speedups": [
+        1.9206852449192462,
+        1.92687449805142,
+        1.9110224523662933
+      ],
+      "median": 1.9206852449192462,
+      "minimum": 1.9110224523662933,
+      "maximum": 1.92687449805142,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1125.518965649
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1124.839697381
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1126.046489014
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-b-p2-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 585.99865263
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-b-p2-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 583.763861382
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-b-p2-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 589.237707605
+        }
+      ]
+    },
+    {
+      "profile": "moderate",
+      "policy": "token_balanced",
+      "gpu_workers": 3,
+      "paired_speedups": [
+        2.7638767403352578,
+        2.7331877400774256,
+        2.7993539902522637
+      ],
+      "median": 2.7638767403352578,
+      "minimum": 2.7331877400774256,
+      "maximum": 2.7993539902522637,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1125.518965649
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1124.839697381
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-b-p1-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1126.046489014
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-moderate-b-p3-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 407.224732284
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-moderate-b-p3-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 411.548640032
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-moderate-b-p3-b1",
+          "profile": "moderate",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 402.252267107
+        }
+      ]
+    },
+    {
+      "profile": "high",
+      "policy": "equal_count",
+      "gpu_workers": 1,
+      "paired_speedups": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "median": 1.0,
+      "minimum": 1.0,
+      "maximum": 1.0,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1077.353666497
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1076.91004474
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1081.678353986
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1077.353666497
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1076.91004474
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1081.678353986
+        }
+      ]
+    },
+    {
+      "profile": "high",
+      "policy": "equal_count",
+      "gpu_workers": 2,
+      "paired_speedups": [
+        1.9441142090373296,
+        1.8510731503443523,
+        1.9438923784881499
+      ],
+      "median": 1.9438923784881499,
+      "minimum": 1.8510731503443523,
+      "maximum": 1.9441142090373296,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1077.353666497
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1076.91004474
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1081.678353986
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-a-p2-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 554.161716163
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-a-p2-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 581.776060303
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-a-p2-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 556.449711906
+        }
+      ]
+    },
+    {
+      "profile": "high",
+      "policy": "equal_count",
+      "gpu_workers": 3,
+      "paired_speedups": [
+        2.4170399983101913,
+        2.6204794308377397,
+        2.526003976946732
+      ],
+      "median": 2.526003976946732,
+      "minimum": 2.4170399983101913,
+      "maximum": 2.6204794308377397,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1077.353666497
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1076.91004474
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-a-p1-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1081.678353986
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-a-p3-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 445.732659472
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-a-p3-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 410.959167268
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-a-p3-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 428.2172015
+        }
+      ]
+    },
+    {
+      "profile": "high",
+      "policy": "token_balanced",
+      "gpu_workers": 1,
+      "paired_speedups": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "median": 1.0,
+      "minimum": 1.0,
+      "maximum": 1.0,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1076.644645326
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1085.378261205
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1082.260231858
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1076.644645326
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1085.378261205
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1082.260231858
+        }
+      ]
+    },
+    {
+      "profile": "high",
+      "policy": "token_balanced",
+      "gpu_workers": 2,
+      "paired_speedups": [
+        1.9418276818548668,
+        1.9116683052256314,
+        1.8951609280758206
+      ],
+      "median": 1.9116683052256314,
+      "minimum": 1.8951609280758206,
+      "maximum": 1.9418276818548668,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1076.644645326
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1085.378261205
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1082.260231858
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-b-p2-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 554.449117904
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-b-p2-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 567.76495077
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-b-p2-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 2,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 571.065082561
+        }
+      ]
+    },
+    {
+      "profile": "high",
+      "policy": "token_balanced",
+      "gpu_workers": 3,
+      "paired_speedups": [
+        2.7256745106222464,
+        2.864605199120423,
+        2.755683673719623
+      ],
+      "median": 2.755683673719623,
+      "minimum": 2.7256745106222464,
+      "maximum": 2.864605199120423,
+      "baseline_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 1076.644645326
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 1085.378261205
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-b-p1-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 1,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 1082.260231858
+        }
+      ],
+      "current_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-b-p3-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 395.001179022
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-b-p3-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 378.892791767
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-b-p3-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 392.737469173
+        }
+      ]
+    }
+  ],
+  "batching": [
+    {
+      "profile": "low",
+      "policy": "equal_count",
+      "chunk_width": 1,
+      "complete_job_seconds": [
+        405.968363772,
+        404.332810976,
+        404.336345924
+      ],
+      "median": 404.336345924,
+      "source_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-a-p3-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 405.968363772
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-a-p3-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 404.332810976
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-a-p3-b1",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 404.336345924
+        }
+      ]
+    },
+    {
+      "profile": "low",
+      "policy": "equal_count",
+      "chunk_width": 4,
+      "complete_job_seconds": [
+        263.695659041,
+        261.821265701,
+        274.253800011
+      ],
+      "median": 263.695659041,
+      "source_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-a-p3-bhigh",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 1,
+          "complete_job_seconds": 263.695659041
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-a-p3-bhigh",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 2,
+          "complete_job_seconds": 261.821265701
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-a-p3-bhigh",
+          "profile": "low",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 3,
+          "complete_job_seconds": 274.253800011
+        }
+      ]
+    },
+    {
+      "profile": "high",
+      "policy": "equal_count",
+      "chunk_width": 1,
+      "complete_job_seconds": [
+        445.732659472,
+        410.959167268,
+        428.2172015
+      ],
+      "median": 428.2172015,
+      "source_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-a-p3-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 445.732659472
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-a-p3-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 410.959167268
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-a-p3-b1",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 428.2172015
+        }
+      ]
+    },
+    {
+      "profile": "high",
+      "policy": "equal_count",
+      "chunk_width": 4,
+      "complete_job_seconds": [
+        260.105692119,
+        287.924209409,
+        267.071324234
+      ],
+      "median": 267.071324234,
+      "source_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-a-p3-bhigh",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 1,
+          "complete_job_seconds": 260.105692119
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-a-p3-bhigh",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 2,
+          "complete_job_seconds": 287.924209409
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-a-p3-bhigh",
+          "profile": "high",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 3,
+          "complete_job_seconds": 267.071324234
+        }
+      ]
+    },
+    {
+      "profile": "natural",
+      "policy": "equal_count",
+      "chunk_width": 1,
+      "complete_job_seconds": [
+        504.396795608,
+        504.148659195,
+        449.717701242
+      ],
+      "median": 504.148659195,
+      "source_runs": [
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r001-natural-a-p3-b1",
+          "profile": "natural",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 504.396795608
+        },
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r002-natural-a-p3-b1",
+          "profile": "natural",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 504.148659195
+        },
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r003-natural-a-p3-b1",
+          "profile": "natural",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 449.717701242
+        }
+      ]
+    },
+    {
+      "profile": "natural",
+      "policy": "equal_count",
+      "chunk_width": 4,
+      "complete_job_seconds": [
+        323.964874091,
+        316.428315238,
+        295.527979439
+      ],
+      "median": 316.428315238,
+      "source_runs": [
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r001-natural-a-p3-bhigh",
+          "profile": "natural",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 1,
+          "complete_job_seconds": 323.964874091
+        },
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r002-natural-a-p3-bhigh",
+          "profile": "natural",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 2,
+          "complete_job_seconds": 316.428315238
+        },
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r003-natural-a-p3-bhigh",
+          "profile": "natural",
+          "policy": "equal_count",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 3,
+          "complete_job_seconds": 295.527979439
+        }
+      ]
+    },
+    {
+      "profile": "low",
+      "policy": "token_balanced",
+      "chunk_width": 1,
+      "complete_job_seconds": [
+        402.716446239,
+        406.672726268,
+        410.229925096
+      ],
+      "median": 406.672726268,
+      "source_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-b-p3-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 402.716446239
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-b-p3-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 406.672726268
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-b-p3-b1",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 410.229925096
+        }
+      ]
+    },
+    {
+      "profile": "low",
+      "policy": "token_balanced",
+      "chunk_width": 4,
+      "complete_job_seconds": [
+        258.94715319,
+        264.013903244,
+        264.477171035
+      ],
+      "median": 264.013903244,
+      "source_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-low-b-p3-bhigh",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 1,
+          "complete_job_seconds": 258.94715319
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-low-b-p3-bhigh",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 2,
+          "complete_job_seconds": 264.013903244
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-low-b-p3-bhigh",
+          "profile": "low",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 3,
+          "complete_job_seconds": 264.477171035
+        }
+      ]
+    },
+    {
+      "profile": "high",
+      "policy": "token_balanced",
+      "chunk_width": 1,
+      "complete_job_seconds": [
+        395.001179022,
+        378.892791767,
+        392.737469173
+      ],
+      "median": 392.737469173,
+      "source_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-b-p3-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 395.001179022
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-b-p3-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 378.892791767
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-b-p3-b1",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 392.737469173
+        }
+      ]
+    },
+    {
+      "profile": "high",
+      "policy": "token_balanced",
+      "chunk_width": 4,
+      "complete_job_seconds": [
+        263.18658705,
+        262.633399342,
+        260.456121972
+      ],
+      "median": 262.633399342,
+      "source_runs": [
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r001-high-b-p3-bhigh",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 1,
+          "complete_job_seconds": 263.18658705
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r002-high-b-p3-bhigh",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 2,
+          "complete_job_seconds": 262.633399342
+        },
+        {
+          "campaign_id": "fc9c2feb908d5e168fa8",
+          "run_id": "r003-high-b-p3-bhigh",
+          "profile": "high",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 3,
+          "complete_job_seconds": 260.456121972
+        }
+      ]
+    },
+    {
+      "profile": "natural",
+      "policy": "token_balanced",
+      "chunk_width": 1,
+      "complete_job_seconds": [
+        452.050631172,
+        446.646680995,
+        474.467215446
+      ],
+      "median": 452.050631172,
+      "source_runs": [
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r001-natural-b-p3-b1",
+          "profile": "natural",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 1,
+          "complete_job_seconds": 452.050631172
+        },
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r002-natural-b-p3-b1",
+          "profile": "natural",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 2,
+          "complete_job_seconds": 446.646680995
+        },
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r003-natural-b-p3-b1",
+          "profile": "natural",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 1,
+          "repetition": 3,
+          "complete_job_seconds": 474.467215446
+        }
+      ]
+    },
+    {
+      "profile": "natural",
+      "policy": "token_balanced",
+      "chunk_width": 4,
+      "complete_job_seconds": [
+        273.05468176,
+        289.358984494,
+        282.909688566
+      ],
+      "median": 282.909688566,
+      "source_runs": [
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r001-natural-b-p3-bhigh",
+          "profile": "natural",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 1,
+          "complete_job_seconds": 273.05468176
+        },
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r002-natural-b-p3-bhigh",
+          "profile": "natural",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 2,
+          "complete_job_seconds": 289.358984494
+        },
+        {
+          "campaign_id": "d92d0913946d2312cb8e",
+          "run_id": "r003-natural-b-p3-bhigh",
+          "profile": "natural",
+          "policy": "token_balanced",
+          "gpu_workers": 3,
+          "partitions": 12,
+          "chunk_width": 4,
+          "repetition": 3,
+          "complete_job_seconds": 282.909688566
+        }
+      ]
+    }
+  ],
+  "batching_formula": "Raw complete_job_seconds; condition median across three retained repetitions",
+  "horizontal_offsets": "Display separation only; no additional worker counts, widths or runs"
+}

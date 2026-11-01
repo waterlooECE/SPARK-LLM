@@ -1,0 +1,23 @@
+{
+  "accepted_runs": 6,
+  "campaign_id": "2cae44c5ac95a36f61c0",
+  "chunk_calls_per_run": 262,
+  "documents_per_run": 48,
+  "files_sha256": {
+    "analysis-source/analyze.py": "8a4c42536c23b06603bd6bc8781bd234db0599a3b90af4af3e92e74e8e475e3f",
+    "campaign.tar.gz": "f9310eabd8b632b386e6e56e35d0a92225882c0c6149c75ffbbc4b5fbd70178a",
+    "control.tar.gz": "e93769fd909e613a9c360c18a43ac727f0131e8eafa2919f364d296337aaab32",
+    "export/provenance.json": "400181e0bdba64b99fc02e6f159db7e228fc143a59d99bec1e2698861926a9c3",
+    "quality-requirements.json": "9a03c236e2c9c0303286b5b93df9cb2d5636f4aa9912634b15f68199b915e8cc",
+    "quality/provenance.json": "4af61de1b5c4c0e25a4bdf9916e40e6fe1ce13250c0a8f4e74d8d3fccbb47472",
+    "quality/quality-report.json": "c025f144f3bb607861d20e6480692580bf28d5c4fdb969e33eb5f465b4242c96",
+    "stage-diagnostics.json": "f521d0f43c6bcd123535a499f39f033d17b799dc669914eddd223669a5e7b490"
+  },
+  "mandatory_reruns": [],
+  "merge_calls_per_run": 45,
+  "models_loaded_once_per_host": true,
+  "paired_repetitions": 3,
+  "required_output_pairs_passed": 3,
+  "retained_pool_checks": 6,
+  "stage_diagnostics_reproduced_byte_identically": true
+}

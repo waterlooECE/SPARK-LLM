@@ -1,0 +1,302 @@
+{
+  "source": "evidence/workload-scaling/analysis.json",
+  "source_sha256": "c930a91e5d171aa1884fec57521174569a662d1b46f52733c368d63bd63af010",
+  "charts": {
+    "S01": {
+      "title": "Placement effect by workload size",
+      "units": "fraction",
+      "categories": [
+        "16",
+        "32",
+        "48"
+      ],
+      "series": [
+        {
+          "name": "R1",
+          "values": [
+            -0.03677130001101614,
+            -0.011031851820686,
+            0.004842994992692362
+          ]
+        },
+        {
+          "name": "R2",
+          "values": [
+            0.13519724735028515,
+            0.12148441386832587,
+            0.013391168281701615
+          ]
+        },
+        {
+          "name": "R3",
+          "values": [
+            0.11886654526864715,
+            -0.020977852790207585,
+            0.024367625754396216
+          ]
+        },
+        {
+          "name": "No saving",
+          "kind": "reference",
+          "values": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n16-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n16-b-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n32-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n32-b-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n48-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n48-b-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n16-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n16-b-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n32-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n32-b-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n48-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n48-b-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n16-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n16-b-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n32-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n32-b-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n48-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n48-b-p3-b1"
+        }
+      ],
+      "original_source": "evidence/workload-scaling/analysis.json",
+      "formula": "100*(T_A-T_B)/T_A; plotted as a fraction; same-repetition pairs at p=3,K=12,width=1"
+    },
+    "S02": {
+      "title": "Reduced weak-scaling time efficiency",
+      "units": "fraction",
+      "categories": [
+        "1 / 16",
+        "2 / 32",
+        "3 / 48"
+      ],
+      "series": [
+        {
+          "name": "A R1",
+          "policy": "equal_count",
+          "kind": "repetition",
+          "values": [
+            1.0,
+            0.9677890094916665,
+            0.9558620660791071
+          ]
+        },
+        {
+          "name": "A R2",
+          "policy": "equal_count",
+          "kind": "repetition",
+          "values": [
+            1.0,
+            0.9999312540535394,
+            0.985113975663936
+          ]
+        },
+        {
+          "name": "A R3",
+          "policy": "equal_count",
+          "kind": "repetition",
+          "values": [
+            1.0,
+            0.9613547822749191,
+            0.9576199936117825
+          ]
+        },
+        {
+          "name": "A median",
+          "policy": "equal_count",
+          "kind": "median",
+          "values": [
+            1.0,
+            0.9677890094916665,
+            0.9576199936117825
+          ]
+        },
+        {
+          "name": "B R1",
+          "policy": "token_balanced",
+          "kind": "repetition",
+          "values": [
+            1.0,
+            0.9854525658480959,
+            0.9641938825303932
+          ]
+        },
+        {
+          "name": "B R2",
+          "policy": "token_balanced",
+          "kind": "repetition",
+          "values": [
+            1.0,
+            0.9591031050098731,
+            0.9825396443822859
+          ]
+        },
+        {
+          "name": "B R3",
+          "policy": "token_balanced",
+          "kind": "repetition",
+          "values": [
+            1.0,
+            0.9802297404394499,
+            0.9828318445279033
+          ]
+        },
+        {
+          "name": "B median",
+          "policy": "token_balanced",
+          "kind": "median",
+          "values": [
+            1.0,
+            0.9802297404394499,
+            0.9825396443822859
+          ]
+        },
+        {
+          "name": "Ideal reference",
+          "kind": "reference",
+          "values": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n16-a-p1-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n16-b-p1-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n32-a-p2-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n32-b-p2-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n48-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r001-n48-b-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n16-a-p1-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n16-b-p1-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n32-a-p2-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n32-b-p2-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n48-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r002-n48-b-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n16-a-p1-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n16-b-p1-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n32-a-p2-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n32-b-p2-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n48-a-p3-b1"
+        },
+        {
+          "campaign_id": "146fc453b9c1518ee06b",
+          "run_id": "r003-n48-b-p3-b1"
+        }
+      ],
+      "original_source": "evidence/workload-scaling/analysis.json",
+      "formula": "T(16 reports,1 GPU)/T(16*p reports,p GPUs), within policy and repetition; K=4*p,width=1"
+    }
+  }
+}

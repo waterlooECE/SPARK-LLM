@@ -7,7 +7,7 @@ We validated the remaining feasibility-pilot requirements for the proposal:
 1. GovReport has enough natural document-length variation to support low-, moderate-, and high-heterogeneity workloads.
 2. The selected 2,048-token chunking and merge strategy can stay within the model context budget without silent truncation.
 
-This is a feasibility check only. The workloads below are not the final experimental workloads.
+This is a feasibility check only. The workloads below are not the final experimental workloads. Chunk counts below use exact token slicing (`ceil(source_tokens / 2048)`), not sentence-aware packing. Preserve these pilot results as such; the planned sentence-aware baseline may create more chunks and requires a new chunk-count and merge-feasibility check on its frozen manifest.
 
 ## Fixed Inputs
 
@@ -82,7 +82,7 @@ The target total source-token volume was approximately 3.05 million tokens per w
 
 The three workloads have the same document count and source composition, closely matched total source-token volume, and clearly separated document-length variability.
 
-**Conclusion:** GovReport can support the planned low-, moderate-, and high-heterogeneity workload design. The exact workload size and final manifests will be frozen later for the main experiments.
+**Conclusion:** GovReport can support the planned low-, moderate-, and high-heterogeneity workload design. Main experiments use a fixed workload size and versioned manifests.
 
 ## Context and Merge Feasibility
 
@@ -93,7 +93,7 @@ For the conservative context check we used:
 - maximum generated merge-summary length: 256 tokens;
 - usable input budget for chunk summaries: 32,000 tokens.
 
-This allows at most 125 worst-case 256-token chunk summaries in one merge request.
+The pilot arithmetic allows 125 summaries at 256 tokens each before accounting for separators and retokenization of the joined text. This is an estimate, not a runtime admission rule: validate the exact joined text, prompt/chat template, and reserved output allowance against the configured context limit.
 
 Results across all 17,519 documents:
 
@@ -125,7 +125,7 @@ If all chunk summaries do not fit within a single merge request, we will:
 We will apply the same merge rule consistently across all experiments.
 
 
-**Conclusion:** The selected chunking and merge design is feasible within the conservative context budget. Almost all GovReport documents fit a one-shot final merge. The remaining document fits the fixed multi-step merge design by calculation.
+**Conclusion:** Under the pilot token-slicing and summary-length assumptions, almost all GovReport documents fit the one-shot merge estimate and the remaining document fits the multi-step design by calculation. Recheck these counts for sentence-aware chunks and exact assembled merge requests before measured experiments.
 
 ## Result
 

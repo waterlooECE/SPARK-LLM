@@ -1,0 +1,137 @@
+format_version = 1
+base_config = "../local.toml"
+purpose = "benchmark"
+repetitions = 3
+run_order_seed = 42
+calibration_manifest = "../../data/processed/workloads-development/calibration.json"
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity during the attempt"
+
+[[conditions]]
+id = "n16-a-p3-b1"
+manifest = "../../data/processed/workload-size-family/n16.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 1
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "n16-b-p3-b1"
+manifest = "../../data/processed/workload-size-family/n16.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 1
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "n32-a-p3-b1"
+manifest = "../../data/processed/workload-size-family/n32.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 1
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "n32-b-p3-b1"
+manifest = "../../data/processed/workload-size-family/n32.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 1
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "n48-a-p3-b1"
+manifest = "../../data/processed/workload-size-family/n48.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 1
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "n48-b-p3-b1"
+manifest = "../../data/processed/workload-size-family/n48.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 1
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "n16-a-p1-b1"
+manifest = "../../data/processed/workload-size-family/n16.json"
+gpu_workers = 1
+partitions = 4
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 1
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "n16-b-p1-b1"
+manifest = "../../data/processed/workload-size-family/n16.json"
+gpu_workers = 1
+partitions = 4
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 1
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "n32-a-p2-b1"
+manifest = "../../data/processed/workload-size-family/n32.json"
+gpu_workers = 2
+partitions = 8
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 1
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "n32-b-p2-b1"
+manifest = "../../data/processed/workload-size-family/n32.json"
+gpu_workers = 2
+partitions = 8
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 1
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[comparisons]]
+id = "size-overhead"
+kind = "workload_size"
+conditions = [
+  "n16-a-p3-b1", "n16-b-p3-b1",
+  "n32-a-p3-b1", "n32-b-p3-b1",
+  "n48-a-p3-b1", "n48-b-p3-b1",
+]
+
+[[comparisons]]
+id = "reduced-weak-scaling"
+kind = "weak_scaling"
+conditions = [
+  "n16-a-p1-b1", "n16-b-p1-b1",
+  "n32-a-p2-b1", "n32-b-p2-b1",
+  "n48-a-p3-b1", "n48-b-p3-b1",
+]

@@ -1,17 +1,26 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
 venv/
 *.egg-info/
+.ruff_cache/
 build/
 dist/
 
-# Local review / generated deliverables
+# Generated results and local working files
+/results/
+/output/
 /tmp/
-/output/pdf/
+/local/
+/reviews/
+/research_review/
+.chart-data-*/
+/configs/local*.toml
+/configs/local*.json
+/configs/experiments/*.local.toml
 
-# Data (course policy: do not upload large datasets/outputs; keep them out of git too)
+# Local dataset caches and prepared inputs
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
@@ -22,6 +31,8 @@ data/processed/*
 
 # PDF working copies / generated exports
 *.pdf
+!evidence/**/*.pdf
+!/docs/report/figures/*.pdf
 *.pdf.tmp
 *.pdf.part
 
@@ -56,10 +67,19 @@ derby.log
 
 # Env / secrets
 .env
+.env.*
+!.env.example
 *.key
+*.pem
 
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+~$*
+/TODO.md
+
+# Expanded bundles belong in local working directories.
+/evidence/**/results/
+/evidence/**/bundle-manifest.json

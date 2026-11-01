@@ -1,0 +1,25 @@
+# Prepare disjoint subsets with scripts/screen_compute_cost.py split first.
+# This measures calibration work only; it does not enable a new partitioner.
+format_version = 1
+base_config = "../local.toml"
+purpose = "calibration"
+repetitions = 3
+run_order_seed = 42
+
+[[conditions]]
+id = "cost-fit"
+manifest = "../../data/processed/compute-cost-split/fit.json"
+gpu_workers = 1
+partitions = 12
+partition_policy = "equal_count"
+chunk_width = 1
+scheduling_mode = "document_owned"
+
+[[conditions]]
+id = "cost-validation"
+manifest = "../../data/processed/compute-cost-split/validation.json"
+gpu_workers = 1
+partitions = 12
+partition_policy = "equal_count"
+chunk_width = 1
+scheduling_mode = "document_owned"

@@ -1,0 +1,245 @@
+# Saved experiment evidence
+
+This directory retains selected checkpoints in the implementation repository.
+Local working copies and installed environments remain under ignored `results/`.
+Keep each named checkpoint unchanged; a different set of runs gets a new name.
+
+Retain raw outputs and traces needed to check the measurements, together with
+their frozen source, input manifests and selected source/reference records.
+Keep the checked analysis exports and publication figures used by the findings.
+Installed environments, model weights and full dataset caches stay outside Git.
+Temporary reviews and superseded working checkpoints stay in ignored local storage.
+
+| Checkpoint | Scope | Campaign ID |
+|---|---|---|
+| [Complete FP16 study](full-study/) | 84 runs across all principal and natural conditions | `fc9c2feb908d5e168fa8`, `d92d0913946d2312cb8e` |
+| [Execution policy](execution-policy/) | Six matched document-owned/independent-chunk runs | `2cae44c5ac95a36f61c0` |
+| [Workload size and reduced weak scaling](workload-scaling/) | 30 runs across ten scalar conditions, three repetitions | `146fc453b9c1518ee06b` |
+| [Length scaling](length-scaling/) | All 54 scalar runs, three repetitions per condition | `fc9c2feb908d5e168fa8` |
+
+The [combined timing and rerun review](all-study-review/README.md) joins all
+120 accepted runs across 40 conditions without duplicating raw archives. It
+retains every condition's three timings and records no mandatory reruns.
+
+The complete FP16 checkpoint contains both finished campaigns. The scalar
+checkpoint retains the earlier analysis used by the report and figure checks.
+
+The complete scalar checkpoint covers three workload profiles under equal-count
+and source-token balanced placement, with one to three GPU workers. Each run
+processes 48 reports using scalar FP16 inference. The original principal plan
+includes further studies; a complete scalar stage does not complete that plan.
+See the [findings](../docs/findings.md) for interpretation and the rerun review.
+
+## Storage and reproduction
+
+The checked CSV/JSON measurements are kept outside the archives so readers can
+inspect individual runs and use them for tables. Selected figures stay alongside
+their analysis or in `docs/report/figures/`.
+
+To regenerate the selected report graphs, use the checked records under
+`docs/report/data/` and follow the [report guide](../docs/report/how-to.md).
+Those plotting and report-build commands do not require archive extraction,
+server access or model inference.
+`make report-data OUTPUT=results/report-data` prepares the checked report inputs
+from these retained diagnostics; see [report input preparation](../docs/report/how-to.md#evidence-and-reproduction).
+
+The `.tar.gz` files preserve the complete raw checkpoints. Each has an archive
+SHA-256 companion and an internal manifest with per-file checksums. They include
+traces and generated summaries, with the frozen configuration and source needed
+to revalidate each run. Repeated source snapshots and selected corpus records
+are part of that provenance, rather than additional plotting inputs. They do
+not contain installed environments, model weights or full dataset caches.
+
+Keep the original archives unchanged. Extract working copies under ignored
+`results/` only when validating raw evidence or rerunning the full offline
+analysis below. Do not track the expanded copies. The scalar archive overlaps
+the complete principal campaign but retains the earlier analysis inputs used by
+the report's scalar diagnostics and their reproduction commands.
+
+## Reproduce the complete study
+
+The [complete checkpoint](full-study/) retains the 72-run principal campaign and
+the 12-run natural campaign in separate raw archives. `study.json` joins the
+validated results with worker diagnostics and quality comparisons. The ranked
+`rerun-review.csv` covers every condition; `rerun-decision.json` records no
+compulsory reruns or exclusions.
+
+After `make setup`, restore into a new local workspace:
+
+```bash
+saved=evidence/full-study
+workspace=results/full-study-reproduction
+
+.venv/bin/python scripts/bundle_results.py extract \
+  "$saved/principal.tar.gz" --output "$workspace/evidence/principal"
+.venv/bin/python scripts/bundle_results.py extract \
+  "$saved/natural.tar.gz" --output "$workspace/evidence/natural"
+
+for campaign in principal natural; do
+  PYTHONPATH="$saved/analysis-source/src" .venv/bin/python \
+    "$saved/analysis-source/scripts/export_results.py" \
+    --campaign "$workspace/evidence/$campaign" \
+    --output "$workspace/$campaign-export"
+done
+```
+
+Recalculate quality with the saved required comparisons:
+
+```bash
+PYTHONPATH="$saved/analysis-source/src" .venv/bin/python \
+  "$saved/analysis-source/scripts/validate_summaries.py" \
+  --campaign "$workspace/evidence/principal" --output "$workspace/principal-quality" \
+  --requirements configs/quality/study-fp16-20261031/principal-all.json
+PYTHONPATH="$saved/analysis-source/src" .venv/bin/python \
+  "$saved/analysis-source/scripts/validate_summaries.py" \
+  --campaign "$workspace/evidence/natural" --output "$workspace/natural-quality" \
+  --requirements configs/quality/study-fp16-20261031/natural.json
+```
+
+Both quality commands return **exit code 3**, meaning inconclusive output
+preservation. This is the recorded outcome: all 102 comparisons pass structural
+checks, 75 preserve identical text and 27 change text. A successful timing run or
+a small ROUGE difference does not change that decision. Do not suppress exit 3
+as a quality pass or chain these commands with `&&`.
+
+Use the retained offline analyzer to reproduce the joined diagnostics:
+
+```bash
+PYTHONPATH="$saved/analysis-source/src" .venv/bin/python \
+  "$saved/analysis-source/scripts/analyze_study.py" \
+  --analysis-root "$workspace"
+```
+
+`diagnostics/` contains full-precision run and review CSV files with a job-time
+figure. Compare scientific output hashes with `full-study/analysis-provenance.json`.
+The saved package and lockfile preserve the analysis implementation separately
+from the frozen benchmark source. Source snapshots may differ from a newer
+checkout; numerical results and figures should be compared in the same pinned
+environment. The report consumes checked records derived from these outputs;
+see [report reproduction](../docs/report/how-to.md).
+
+The retained analysis package includes the later pool-receipt change in
+`study.py` and the added `study_diagnostics.py`. Re-exporting from this package
+therefore changes those source-snapshot entries in export provenance. Compare
+the scientific files under `tables/` and `figures/`, together with `plot-data.json`.
+The original exports and frozen campaign files remain unchanged.
+
+`control.tar.gz` retains available pre-run probes and per-run transfer receipts.
+`controller.tar.gz` retains the batch controller source and its completed log.
+The [validation record](full-study/validation.json) summarizes the offline checks.
+Only 53 scalar runs have individually linked probe records; the later controller
+checked the pool but discarded its responses. This limits interference claims.
+The development controller retains timestamped pool-check receipts for new runs.
+
+## Reproduce the execution-policy comparison
+
+The [execution-policy checkpoint](execution-policy/) retains the complete raw
+campaign, its frozen source, the validated export and the three passing required
+output comparisons. `control.tar.gz` preserves the six pre-run pool records and
+collection receipts. `stage-diagnostics.json` records stage-specific native task
+spans and worker completion intervals. These intervals are not GPU idle time.
+
+Restore and revalidate into a new local workspace:
+
+```bash
+saved=evidence/execution-policy
+workspace=results/execution-policy-reproduction
+.venv/bin/python scripts/bundle_results.py extract \
+  "$saved/campaign.tar.gz" --output "$workspace/campaign"
+PYTHONPATH="$saved/export/source/src" .venv/bin/python \
+  "$saved/export/source/scripts/export_results.py" \
+  --campaign "$workspace/campaign" --output "$workspace/export"
+PYTHONPATH="$saved/quality/source/src" .venv/bin/python \
+  "$saved/quality/source/scripts/validate_summaries.py" \
+  --campaign "$workspace/campaign" --output "$workspace/quality" \
+  --requirements "$saved/quality-requirements.json"
+.venv/bin/python "$saved/analysis-source/analyze.py" \
+  --campaign "$workspace/campaign" --quality "$workspace/quality" \
+  --output "$workspace/stage-diagnostics.json"
+```
+
+The quality command returns zero only after all three named pairs pass.
+The report build checks the versioned export before deriving its timing table.
+This campaign uses fresh document-owned controls and remains separate from the
+84-run main study. The raw archive contains no installed environment or model
+weights. See the [findings](../docs/findings.md#document-owned-versus-independent-chunks)
+for the comparison's scope and limitations.
+
+## Scalar analysis checkpoint
+
+### Retained scalar files
+
+The `study.tar.gz` archive retains raw outputs and traces, together with the
+frozen campaign source and inputs. They contain no installed environment,
+model weights or full dataset cache. The scalar archive also contains
+controller receipts, available pre-run host probes and the selection record.
+
+Full-precision CSV files record runs, paired effects and strong scaling.
+The complete checkpoint adds worker/task diagnostics, condition variation,
+`rerun-review.csv` and selected plots. `validation.json` records the audit;
+`analysis-provenance.json` binds the diagnostic inputs, script and outputs.
+The complete checkpoint's `analyze.py` reproduces its diagnostics. The report
+uses [matching checked observations](../docs/report/data/length-scaling.json).
+
+### Verify and reproduce the scalar analysis
+
+Run from the repository root after `make setup`. These commands use local files
+and do not start Spark or model inference. Every output directory must be new.
+
+```bash
+saved=evidence/length-scaling
+workspace=results/length-scaling-reproduction
+
+.venv/bin/python scripts/bundle_results.py verify "$saved/study.tar.gz"
+.venv/bin/python scripts/bundle_results.py extract \
+  "$saved/study.tar.gz" --output "$workspace/evidence"
+.venv/bin/python scripts/bundle_results.py verify \
+  "$saved/study.tar.gz" --directory "$workspace/evidence"
+
+.venv/bin/python scripts/export_results.py \
+  --campaign "$workspace/evidence/principal" --output "$workspace/export"
+.venv/bin/python scripts/validate_summaries.py \
+  --campaign "$workspace/evidence/principal" --output "$workspace/quality" \
+  --requirements configs/quality/study-fp16-20261031/principal-length-scaling.json
+.venv/bin/python "$saved/analyze.py" --root "$workspace"
+```
+
+Tables and standard charts are in `export/`; the scalar diagnostics are in
+`diagnostics/`. Compare their CSV and plot hashes with `analysis-provenance.json`.
+The required-pair quality check must assess and pass all 63 declared comparisons.
+The exporter correctly reports the larger principal campaign as incomplete.
+Analysis uses maintained offline tools; the runtime source used by the benchmark
+remains frozen inside the archive. Byte-identical plots require the same pinned
+analysis environment. See the [export guide](../docs/guides/result-exports.md).
+
+## Submission
+
+The course project deliverables specify a ZIP or tarball uploaded to the LEARN
+group dropbox, with instructions for running the code and dataset locations.
+They do not require a GitHub link. Input datasets and large outputs must be left
+out of that submission. The instructions also require a code backup and prohibit
+posting the code in a public repository. These evidence archives are retained for
+the implementation repository, separately from the submission package.
+
+
+## Reproduce workload size and reduced weak scaling
+
+The [workload-size checkpoint](workload-scaling/README.md) retains all 30
+accepted runs and the original quota-interrupted attempt. It includes the
+15 passing required output comparisons, full-precision paired effects and
+weak-scaling ratios. The frozen exporter and offline analyzer reproduce the
+results from the raw archive. Follow its commands in a new local workspace;
+no server access or inference is required. The selected report figures and
+editable presentation read the checked analysis through
+the [publication generator](../scripts/render_report_figures.py).
+
+
+## Capacity and batching calibration
+
+[`capacity-calibration/audit.json`](capacity-calibration/audit.json) retains the
+original preflight audit used to select the measured chunk widths. Its checksum
+is stored beside it. It covers widths one, two and four and scalar merge-capacity
+checks on the calibration workload. The historical local paths inside the audit
+identify its original receipts; they are not inputs to publication generation.
+These checks do not supply extra benchmark repetitions or capacity guarantees
+for other chunk sizes or weight formats.

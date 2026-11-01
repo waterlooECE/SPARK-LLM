@@ -1,0 +1,30 @@
+{
+  "accepted_runs_rechecked_from_raw": 120,
+  "conditions": 40,
+  "retained_attempts": 121,
+  "required_reruns": [],
+  "exclusions": [],
+  "scientific_reproduction_byte_identical": {
+    "runs.csv": true,
+    "provenance.json": true,
+    "rerun-decision.json": true,
+    "attempts.csv": true,
+    "review.json": true,
+    "condition-review.csv": true
+  },
+  "protected_files_unchanged": 286,
+  "gpu_work_submitted": false,
+  "server_accessed": false,
+  "application_runtime_modified": false,
+  "publication_checks": {
+    "raw_runs_verified": 120,
+    "protected_files_unchanged": 6,
+    "review_table_cells_verified": 35,
+    "native_charts": 33,
+    "embedded_workbooks": 33,
+    "numeric_coordinates": 2384
+  },
+  "lint": "make lint and edited analysis/publication Python sources pass",
+  "report": "23 pages, 12 figures, 12 tables, no overfull boxes or unresolved references",
+  "presentation": "43 slides, 33 native charts/workbooks and eight native tables; first-party import and package/layout checks pass"
+}

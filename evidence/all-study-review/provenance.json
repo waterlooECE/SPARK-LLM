@@ -1,0 +1,21 @@
+{
+  "input_sha256": {
+    "evidence/all-study-review/run-register.csv": "6aa3935f99cdace8648929f786a944d460fc308475534052fc7f2e8d1bfa4b81",
+    "evidence/full-study/study.json": "96a584afe43572cb1fba1b678d56df2c38edd9218d2c215be92349ec174f4f6d",
+    "evidence/execution-policy/quality/quality-report.json": "c025f144f3bb607861d20e6480692580bf28d5c4fdb969e33eb5f465b4242c96",
+    "evidence/workload-scaling/quality/quality-report.json": "d884977783a04cf2f3eee71d52b69ae17e062e4f1398c1280322e892cb9a87c6",
+    "evidence/execution-policy/campaign.tar.gz": "f9310eabd8b632b386e6e56e35d0a92225882c0c6149c75ffbbc4b5fbd70178a",
+    "evidence/full-study/natural.tar.gz": "8b090c5095a3670ec896617b859ad6790bb047ed8d2d0c110b563fea26962d12",
+    "evidence/full-study/principal.tar.gz": "89b3f070a6765efe18e7928fda60ed9789e8e143bb12c23ae48b2d6cfd380762",
+    "evidence/workload-scaling/campaign.tar.gz": "43c80520ebc3ebf4dd4b95d130f6642707d7cb3966af537088d3df3f547e4ef3"
+  },
+  "analysis_source_sha256": "edeeef63c2adc12c0856c93c26ae14b65af6c49119076f881b4dfd3faf751e17",
+  "output_sha256": {
+    "runs.csv": "c967548c3f68db981efb5a165eb003fe8e74ec411ebf9a31cb570fd7ea5575e3",
+    "rerun-decision.json": "7979b05e940252072f33013a4edf214878290109c6937d3443ea84281e32eed3",
+    "attempts.csv": "873347ece07736f199b45282efb4f6edad991a8040a3a88d2a1fbbb3f6976655",
+    "review.json": "d28a32d4dfb02217123b9ce3f03ac7dfc3b43b45bd9aa35ed79afc1ffdd00e5e",
+    "condition-review.csv": "e24e1b2dd11ef904c400c2e396d78e4dd88bb0fa72f6fb337e796a0e3d24ef2c"
+  },
+  "scope": "Read-only raw archive analysis; no server access or new benchmark execution."
+}

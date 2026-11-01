@@ -1,0 +1,40 @@
+{
+  "campaign_id": "146fc453b9c1518ee06b",
+  "accepted_runs": 30,
+  "conditions": 10,
+  "repetitions": [
+    1,
+    2,
+    3
+  ],
+  "document_executions": 864,
+  "attempt_states": {
+    "success": 30,
+    "unfinished": 1
+  },
+  "required_output_comparisons": 15,
+  "structural_validation": "pass",
+  "relative_output_preservation": "pass_identical_text",
+  "within_condition_text_preservation": true,
+  "linked_pre_run_checks": 31,
+  "mandatory_reruns": [],
+  "exclusions": [],
+  "reproduction": {
+    "scientific_files_byte_identical": {
+      "runs.csv": true,
+      "rerun-decision.json": true,
+      "run-register.csv": true,
+      "rerun-review.csv": true,
+      "size-pairs.csv": true,
+      "analysis.json": true,
+      "weak-scaling.csv": true
+    },
+    "quality_exit": 0,
+    "export_exit": 0,
+    "analysis_exit": 0
+  },
+  "raw_archive_sha256": "43c80520ebc3ebf4dd4b95d130f6642707d7cb3966af537088d3df3f547e4ef3",
+  "control_archive_sha256": "165673b1e4f7ebd6de2f86a62bea029c586ee14abae18ec41056462b10143bf3",
+  "scope": "Offline checks of stopped local evidence. No server access, inference or new benchmark execution.",
+  "source": "Retained frozen exporter and summary validator; analysis-source/analyze.py"
+}

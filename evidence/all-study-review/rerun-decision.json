@@ -1,0 +1,31 @@
+{
+  "accepted_runs": 120,
+  "conditions": 40,
+  "repetitions": [
+    1,
+    2,
+    3
+  ],
+  "retained_attempts": 121,
+  "required_reruns": [],
+  "excluded_runs": [],
+  "launch_decision": "not_started_no_required_reruns",
+  "resolved_interruption": [
+    {
+      "source_archive": "evidence/workload-scaling/campaign.tar.gz",
+      "run_id": "r003-n16-a-p1-b1",
+      "attempt": "attempt-0001",
+      "file_count": 75,
+      "accepted_for_analysis": false
+    }
+  ],
+  "reason": "All accepted runs pass structural checks. No documented contamination or failed acceptance requires replacement. Timing variation remains evidence, not a significance test or exclusion rule.",
+  "optional_confirmation": "If greater precision is needed, predeclare fresh randomized matched conditions with their partners and retain original observations. Do not rerun only slow A measurements.",
+  "quality": {
+    "structural_pass": 120,
+    "identical_text": 93,
+    "inconclusive_changed_text": 27,
+    "interpretation": "Different campaign comparison sets; timing repeats cannot establish semantic noninferiority for changed text."
+  },
+  "stage_tail_interpretation": "Native task completion intervals are not physical GPU idle time. Independent chunk/merge tails are not additive with combined document-owned tails."
+}

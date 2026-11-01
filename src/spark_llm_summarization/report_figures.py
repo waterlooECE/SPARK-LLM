@@ -1,0 +1,151 @@
+"""Validate and regenerate publication assets from retained experiment evidence."""
+
+import hashlib
+import json
+from pathlib import Path
+
+FIGURE_DIRECTORY = "docs/report/figures"
+FIGURE_NAMES = (
+    "all-run-variation",
+    "architecture",
+    "batch-widths",
+    "batching-effects",
+    "batching-quality",
+    "batching-runtime",
+    "partition-loads",
+    "policy-effects",
+    "quality-distributions",
+    "source-lengths",
+    "strong-scaling",
+    "tails-and-granularity",
+    "workload-scaling",
+)
+FIGURE_INPUTS = (
+    "docs/report/data/completed-study.json",
+    "evidence/full-study/study.json",
+    "evidence/full-study/principal.tar.gz",
+    "evidence/full-study/natural.tar.gz",
+    "evidence/execution-policy/stage-diagnostics.json",
+    "evidence/execution-policy/export/tables/execution-policy-pairs.csv",
+    "evidence/workload-scaling/analysis.json",
+    "evidence/workload-scaling/run-register.csv",
+    "evidence/all-study-review/review.json",
+    "scripts/render_report_figures.py",
+    "src/spark_llm_summarization/report_figures.py",
+    *(
+        f"src/spark_llm_summarization/publication/{name}.py"
+        for name in (
+            "__init__",
+            "study",
+            "system",
+            "comparisons",
+            "workload",
+            "variation",
+            "slides",
+            "style",
+        )
+    ),
+)
+
+
+def _sha256(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def checked_report_figures(root: Path, directory: Path | None = None) -> dict:
+    """Reject stale sources or altered assets without importing plotting libraries."""
+    directory = directory or root / FIGURE_DIRECTORY
+    manifest = json.loads((directory / "provenance.json").read_text())
+    required = {
+        f"figures/{name}.{extension}"
+        for name in FIGURE_NAMES
+        for extension in ("pdf", "svg", "png")
+    }
+    outputs = manifest.get("output_files", {})
+
+    if (
+        manifest.get("format_version") != 2
+        or manifest.get("purpose") != "publication_assets"
+        or set(manifest.get("input_files", {})) != set(FIGURE_INPUTS)
+        or not required <= outputs.keys()
+    ):
+        raise ValueError("Publication asset manifest has an incompatible scope")
+
+    for name, expected in manifest["input_files"].items():
+        path = root / name
+        if not path.is_file() or _sha256(path) != expected:
+            raise ValueError(f"Publication input changed; regenerate assets: {name}")
+
+    report = directory.parent.resolve()
+    for name, expected in outputs.items():
+        path = report / name
+        if (
+            Path(name).is_absolute()
+            or ".." in Path(name).parts
+            or Path(name).parts[0] not in {"figures", "tables", "data"}
+            or not path.resolve().is_relative_to(report)
+            or path.is_symlink()
+            or not path.is_file()
+            or _sha256(path) != expected
+        ):
+            raise ValueError(f"Publication asset is missing, changed or unsafe: {name}")
+
+    return manifest
+
+
+def render_report_figures(root: Path, output: Path) -> dict:
+    """Generate the paper assets and shared slide data in a new local directory."""
+    import matplotlib
+
+    from .publication.study import StudyAssets
+    from .publication.system import SystemAssets
+    from .publication.comparisons import ComparisonAssets
+    from .publication.workload import WorkloadAssets
+    from .publication.variation import VariationAssets
+    from .publication.slides import SlideData
+    from .publication.style import REPETITION_COLORS, BATCH_COLORS
+
+    output = output.resolve()
+    if output.is_relative_to(root.resolve() / "evidence"):
+        raise ValueError("Publication rendering must not overwrite retained evidence")
+
+    inputs = {name: _sha256(root / name) for name in FIGURE_INPUTS}
+    output.mkdir(parents=True, exist_ok=False)
+    for name in ("figures", "tables", "data"):
+        (output / name).mkdir()
+
+    with matplotlib.rc_context({"svg.hashsalt": "llm-summarization-publication"}):
+        for renderer in (
+            StudyAssets,
+            SystemAssets,
+            ComparisonAssets,
+            WorkloadAssets,
+            VariationAssets,
+            SlideData,
+        ):
+            renderer(root, output).render()
+
+    (output / "data/style.json").write_text(
+        json.dumps(
+            dict(repetitions=REPETITION_COLORS, batch_widths=BATCH_COLORS), indent=2
+        )
+        + "\n"
+    )
+    if inputs != {name: _sha256(root / name) for name in FIGURE_INPUTS}:
+        raise ValueError("Publication inputs changed during rendering")
+
+    manifest = dict(
+        format_version=2,
+        purpose="publication_assets",
+        input_files=inputs,
+        output_files={
+            path.relative_to(output).as_posix(): _sha256(path)
+            for path in sorted(output.rglob("*"))
+            if path.is_file()
+        },
+    )
+    (output / "figures/provenance.json").write_text(
+        json.dumps(manifest, indent=2) + "\n"
+    )
+    return checked_report_figures(root, output / "figures")

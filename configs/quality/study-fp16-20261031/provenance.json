@@ -1,0 +1,59 @@
+{
+  "attempt_states_used": false,
+  "campaigns": {
+    "natural": {
+      "campaign_id": "d92d0913946d2312cb8e",
+      "plan_sha256": "f6ebd7452c6ba232ab6a0c1014ddd8950ebbf63ef33bfcc29e4738ccdeb305d3",
+      "planned_runs": 12,
+      "repetitions": 3
+    },
+    "principal": {
+      "campaign_id": "fc9c2feb908d5e168fa8",
+      "plan_sha256": "86889fc8ec5ee7db12e5ac243583e60ad798c842b759d8d226f6070322a2fa58",
+      "planned_runs": 72,
+      "repetitions": 3
+    }
+  },
+  "checks": {
+    "natural.json": {
+      "campaign_id": "d92d0913946d2312cb8e",
+      "covered_planned_runs": 12,
+      "required_comparisons": 12,
+      "sha256": "9eb968a9ae123c89eb7dc5a54818de40a993216100f07f257d56dc4703309ca9"
+    },
+    "principal-all.json": {
+      "campaign_id": "fc9c2feb908d5e168fa8",
+      "covered_planned_runs": 72,
+      "required_comparisons": 90,
+      "sha256": "109d24f0c5b00bfb7b725655e8138cd3d721fa5936cdf0102564340d2754972e"
+    },
+    "principal-batching.json": {
+      "campaign_id": "fc9c2feb908d5e168fa8",
+      "covered_planned_runs": 24,
+      "required_comparisons": 24,
+      "sha256": "e1b32ae7a4210e0cf49b2028f0a4a103f69f1ccc69f70b0dec2df64ed5800c3c"
+    },
+    "principal-length-scaling.json": {
+      "campaign_id": "fc9c2feb908d5e168fa8",
+      "covered_planned_runs": 54,
+      "required_comparisons": 63,
+      "sha256": "83f22861482759f573b9133b3d29531c67e8345db3a0d1abf7c220a5c3b40c72"
+    },
+    "principal-partition-control.json": {
+      "campaign_id": "fc9c2feb908d5e168fa8",
+      "covered_planned_runs": 12,
+      "required_comparisons": 12,
+      "sha256": "c55c175a457fc874519d09ca24fa18cc6af8694231dc28beb9e08f0a95491f83"
+    }
+  },
+  "derivation": {
+    "placement": "A to B within each fixed treatment and repetition",
+    "scaling": "Each policy's own p=1 baseline to p=2 and p=3 in each repetition",
+    "sensitivity": "A to B at both declared levels, plus lower to higher level within each policy and repetition",
+    "shared_controls": "principal-all is the deduplicated union of its three stage checks"
+  },
+  "derived_from": "frozen_conditions_and_planned_order_only",
+  "format_version": 1,
+  "policy": "identical_summary_text",
+  "study": "study-fp16-20261031T102217Z"
+}

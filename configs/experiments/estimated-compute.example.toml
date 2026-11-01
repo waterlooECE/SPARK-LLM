@@ -1,0 +1,36 @@
+# Edit local artifact paths after completing the compute-cost screen.
+format_version = 1
+base_config = "../local.toml"
+purpose = "benchmark"
+repetitions = 3
+run_order_seed = 42
+calibration_manifest = "../../data/processed/workloads-development/calibration.json"
+compute_cost_model = "../../results/compute-cost/model.json"
+compute_cost_screen = "../../results/compute-cost/screen.json"
+
+[exclusion_rules]
+external_workload = "Documented unrelated GPU/CPU work during the attempt; retain its evidence with the exclusion reason."
+
+[[conditions]]
+id = "equal-count"
+manifest = "../../data/processed/workloads-development/high.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+chunk_width = 1
+
+[[conditions]]
+id = "token-balanced"
+manifest = "../../data/processed/workloads-development/high.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+chunk_width = 1
+
+[[conditions]]
+id = "estimated-compute"
+manifest = "../../data/processed/workloads-development/high.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "estimated_compute"
+chunk_width = 1

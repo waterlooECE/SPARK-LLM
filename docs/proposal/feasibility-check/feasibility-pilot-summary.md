@@ -12,13 +12,11 @@ We checked that the proposed Spark + graphics processing unit (GPU) + large lang
 - **Spark + LLM:** We ran real Qwen inference concurrently on all three Spark GPU workers.
 - **Dataset:** We selected GovReport and tokenized all 17,519 training documents with the exact Qwen tokenizer; the token-length coefficient of variation (CV) was 0.802.
 - **Workload feasibility:** We constructed feasibility-only 300-document low-, moderate-, and high-variability workloads with CVs of 0.152, 0.429, and 0.806 while keeping source composition and total token volume closely matched.
-- **Context feasibility:** 17,518 of 17,519 documents fit the conservative one-shot merge bound. The remaining document requires the fixed multi-step merge design, which fits the context budget by calculation without truncation.
+- **Context feasibility:** Under the pilot’s exact token-slicing and summary-length assumptions, 17,518 of 17,519 documents fit the one-shot merge estimate. The remaining document fits the multi-step design by calculation. Recheck these estimates with sentence-aware chunks and exact assembled requests before measured experiments; see [context validation](dataset-context-validation.md).
 
 ## Outcome
 
 All proposal feasibility-pilot requirements are satisfied.
-
-The next phase in the project work plan is **pipeline implementation**: fixed-size chunking, chunk summarization, deterministic merging, partitioning policies, and measurement instrumentation.
 
 ## Detailed Evidence
 

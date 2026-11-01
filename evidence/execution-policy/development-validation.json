@@ -1,0 +1,774 @@
+{
+  "capacity_hosts": [
+    "ecetesla1",
+    "ecetesla2",
+    "ecetesla4"
+  ],
+  "development_runs": 2,
+  "documents_per_run": 8,
+  "kind": "development_and_capacity_not_benchmark",
+  "report": [
+    {
+      "baseline_condition": "document-owned",
+      "candidate_condition": "independent-chunks",
+      "complete": true,
+      "completed_repetitions": 1,
+      "condition_ids": [
+        "document-owned",
+        "independent-chunks"
+      ],
+      "expected_repetitions": 1,
+      "gpu_workers": 3,
+      "id": "document-versus-chunks",
+      "incomplete_repetitions": [],
+      "interpretation": "Baseline is document-owned; candidate is independent chunks. Positive seconds saved favors independent chunks. Complete-job time includes the global chunk barrier, regrouping/shuffle and ordered merges. Stage gaps include collection and dispatch; they are not isolated transfer costs. Native execution stages include executed shuffle ancestors; cached or unrecorded parents remain explicit. This compares execution policies, not only the distribution unit. Missing native shuffle counters remain unknown rather than zero.",
+      "partitions": 12,
+      "policy": "token_balanced",
+      "repetitions": [
+        {
+          "baseline": {
+            "achieved_max_chunk_width": 1,
+            "chunk_batch_histogram": {
+              "1": 67
+            },
+            "chunk_source_tokens": 2048,
+            "complete_job_seconds": 140.747244798,
+            "condition_id": "document-owned",
+            "documents_per_second": 0.05683947853815238,
+            "execution": {
+              "chunk_to_merge_stage_gap_seconds": null,
+              "document_destinations": [
+                {
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla4",
+                  "partition_id": 0
+                },
+                {
+                  "document_id": "GAO_GAO-09-253",
+                  "host": "ecetesla2",
+                  "partition_id": 1
+                },
+                {
+                  "document_id": "GAO_GAO-06-448T",
+                  "host": "ecetesla1",
+                  "partition_id": 2
+                },
+                {
+                  "document_id": "GAO_GAO-12-497",
+                  "host": "ecetesla2",
+                  "partition_id": 3
+                },
+                {
+                  "document_id": "CRS_R44388",
+                  "host": "ecetesla1",
+                  "partition_id": 4
+                },
+                {
+                  "document_id": "GAO_GAO-17-558",
+                  "host": "ecetesla1",
+                  "partition_id": 5
+                },
+                {
+                  "document_id": "GAO_GAO-10-852T",
+                  "host": "ecetesla2",
+                  "partition_id": 6
+                },
+                {
+                  "document_id": "CRS_R45340",
+                  "host": "ecetesla1",
+                  "partition_id": 7
+                }
+              ],
+              "execution_phase_seconds": 104.020833386,
+              "native_execution_stages": {
+                "2": {
+                  "finish_ms": 1793535852188,
+                  "launch_ms": 1793535851667,
+                  "shuffle_read_bytes": 0,
+                  "shuffle_write_bytes": 256790,
+                  "task_count": 12
+                },
+                "3": {
+                  "finish_ms": 1793535955628,
+                  "launch_ms": 1793535852197,
+                  "shuffle_read_bytes": 256790,
+                  "shuffle_write_bytes": 0,
+                  "task_count": 12
+                }
+              },
+              "scheduling_mode": "document_owned",
+              "stages": {
+                "document": {
+                  "finish_ms": 1793535955628,
+                  "launch_ms": 1793535852197,
+                  "shuffle_read_bytes": 256790,
+                  "shuffle_write_bytes": 0,
+                  "task_count": 12
+                }
+              },
+              "unrecorded_or_cached_parent_stage_ids": []
+            },
+            "full_chunk_batches": 67,
+            "human_review_status": "pending",
+            "partial_chunk_batches": 0,
+            "plan_sha256": "164ad3c1ea084fa8e92ab22a8af09c2cb39210e032fd97e53287a388787dbffa",
+            "requested_chunk_width": 1,
+            "rouge_l_f1": 0.1823245665451457,
+            "run_id": "r001-document-owned",
+            "weight_format": "fp16",
+            "work": {
+              "cap_hit_calls": 38,
+              "chunk_calls": 67,
+              "eos_calls": 37,
+              "eos_inactive_slots": 0,
+              "generated_tokens": 14981,
+              "input_tokens": 146559,
+              "merge_calls": 8,
+              "padding_tokens": 0,
+              "payload_input_tokens": 142753,
+              "payload_tokens": 14944,
+              "prompt_tokens": 3806
+            },
+            "work_by_stage": {
+              "chunk": {
+                "eos_inactive_slots": 0,
+                "generate_timer_seconds": 207.20392359708785,
+                "generated_tokens": 12951,
+                "gpu_execution_seconds": 207.234682725,
+                "input_tokens": 133129,
+                "padding_tokens": 0,
+                "payload_input_tokens": 129779,
+                "payload_tokens": 12915,
+                "prompt_tokens": 3350
+              },
+              "merge": {
+                "eos_inactive_slots": 0,
+                "generate_timer_seconds": 32.41987476698705,
+                "generated_tokens": 2030,
+                "gpu_execution_seconds": 32.423048581,
+                "input_tokens": 13430,
+                "padding_tokens": 0,
+                "payload_input_tokens": 12974,
+                "payload_tokens": 2029,
+                "prompt_tokens": 456
+              }
+            },
+            "worker_memory_peaks": {
+              "ecetesla1": {
+                "pytorch_peak_allocated_bytes": 3339813888,
+                "pytorch_peak_reserved_bytes": 3560964096,
+                "sampled_device_memory_peak_bytes": 3775922176
+              },
+              "ecetesla2": {
+                "pytorch_peak_allocated_bytes": 3339813888,
+                "pytorch_peak_reserved_bytes": 3560964096,
+                "sampled_device_memory_peak_bytes": 3775922176
+              },
+              "ecetesla4": {
+                "pytorch_peak_allocated_bytes": 3678456320,
+                "pytorch_peak_reserved_bytes": 4016046080,
+                "sampled_device_memory_peak_bytes": 4231004160
+              }
+            }
+          },
+          "candidate": {
+            "achieved_max_chunk_width": 1,
+            "chunk_batch_histogram": {
+              "1": 67
+            },
+            "chunk_source_tokens": 2048,
+            "complete_job_seconds": 126.556783508,
+            "condition_id": "independent-chunks",
+            "documents_per_second": 0.06321273169441999,
+            "execution": {
+              "chunk_destinations": [
+                {
+                  "chunk_id": 0,
+                  "document_id": "GAO_GAO-17-558",
+                  "host": "ecetesla2",
+                  "partition_id": 0
+                },
+                {
+                  "chunk_id": 3,
+                  "document_id": "GAO_GAO-06-448T",
+                  "host": "ecetesla2",
+                  "partition_id": 0
+                },
+                {
+                  "chunk_id": 8,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla2",
+                  "partition_id": 0
+                },
+                {
+                  "chunk_id": 20,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla2",
+                  "partition_id": 0
+                },
+                {
+                  "chunk_id": 0,
+                  "document_id": "GAO_GAO-09-253",
+                  "host": "ecetesla2",
+                  "partition_id": 0
+                },
+                {
+                  "chunk_id": 2,
+                  "document_id": "GAO_GAO-12-497",
+                  "host": "ecetesla2",
+                  "partition_id": 0
+                },
+                {
+                  "chunk_id": 1,
+                  "document_id": "GAO_GAO-17-558",
+                  "host": "ecetesla4",
+                  "partition_id": 1
+                },
+                {
+                  "chunk_id": 4,
+                  "document_id": "GAO_GAO-06-448T",
+                  "host": "ecetesla4",
+                  "partition_id": 1
+                },
+                {
+                  "chunk_id": 9,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla4",
+                  "partition_id": 1
+                },
+                {
+                  "chunk_id": 21,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla4",
+                  "partition_id": 1
+                },
+                {
+                  "chunk_id": 1,
+                  "document_id": "GAO_GAO-09-253",
+                  "host": "ecetesla4",
+                  "partition_id": 1
+                },
+                {
+                  "chunk_id": 3,
+                  "document_id": "GAO_GAO-12-497",
+                  "host": "ecetesla4",
+                  "partition_id": 1
+                },
+                {
+                  "chunk_id": 2,
+                  "document_id": "GAO_GAO-17-558",
+                  "host": "ecetesla1",
+                  "partition_id": 2
+                },
+                {
+                  "chunk_id": 5,
+                  "document_id": "GAO_GAO-06-448T",
+                  "host": "ecetesla1",
+                  "partition_id": 2
+                },
+                {
+                  "chunk_id": 10,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 2
+                },
+                {
+                  "chunk_id": 22,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 2
+                },
+                {
+                  "chunk_id": 2,
+                  "document_id": "GAO_GAO-09-253",
+                  "host": "ecetesla1",
+                  "partition_id": 2
+                },
+                {
+                  "chunk_id": 4,
+                  "document_id": "GAO_GAO-12-497",
+                  "host": "ecetesla1",
+                  "partition_id": 2
+                },
+                {
+                  "chunk_id": 3,
+                  "document_id": "GAO_GAO-17-558",
+                  "host": "ecetesla4",
+                  "partition_id": 3
+                },
+                {
+                  "chunk_id": 6,
+                  "document_id": "GAO_GAO-06-448T",
+                  "host": "ecetesla4",
+                  "partition_id": 3
+                },
+                {
+                  "chunk_id": 11,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla4",
+                  "partition_id": 3
+                },
+                {
+                  "chunk_id": 23,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla4",
+                  "partition_id": 3
+                },
+                {
+                  "chunk_id": 3,
+                  "document_id": "GAO_GAO-09-253",
+                  "host": "ecetesla4",
+                  "partition_id": 3
+                },
+                {
+                  "chunk_id": 5,
+                  "document_id": "GAO_GAO-12-497",
+                  "host": "ecetesla4",
+                  "partition_id": 3
+                },
+                {
+                  "chunk_id": 0,
+                  "document_id": "CRS_R44388",
+                  "host": "ecetesla2",
+                  "partition_id": 4
+                },
+                {
+                  "chunk_id": 0,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla2",
+                  "partition_id": 4
+                },
+                {
+                  "chunk_id": 12,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla2",
+                  "partition_id": 4
+                },
+                {
+                  "chunk_id": 24,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla2",
+                  "partition_id": 4
+                },
+                {
+                  "chunk_id": 4,
+                  "document_id": "GAO_GAO-09-253",
+                  "host": "ecetesla2",
+                  "partition_id": 4
+                },
+                {
+                  "chunk_id": 0,
+                  "document_id": "GAO_GAO-10-852T",
+                  "host": "ecetesla2",
+                  "partition_id": 4
+                },
+                {
+                  "chunk_id": 1,
+                  "document_id": "CRS_R44388",
+                  "host": "ecetesla4",
+                  "partition_id": 5
+                },
+                {
+                  "chunk_id": 1,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla4",
+                  "partition_id": 5
+                },
+                {
+                  "chunk_id": 13,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla4",
+                  "partition_id": 5
+                },
+                {
+                  "chunk_id": 25,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla4",
+                  "partition_id": 5
+                },
+                {
+                  "chunk_id": 5,
+                  "document_id": "GAO_GAO-09-253",
+                  "host": "ecetesla4",
+                  "partition_id": 5
+                },
+                {
+                  "chunk_id": 1,
+                  "document_id": "GAO_GAO-10-852T",
+                  "host": "ecetesla4",
+                  "partition_id": 5
+                },
+                {
+                  "chunk_id": 2,
+                  "document_id": "CRS_R44388",
+                  "host": "ecetesla2",
+                  "partition_id": 6
+                },
+                {
+                  "chunk_id": 2,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla2",
+                  "partition_id": 6
+                },
+                {
+                  "chunk_id": 14,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla2",
+                  "partition_id": 6
+                },
+                {
+                  "chunk_id": 26,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla2",
+                  "partition_id": 6
+                },
+                {
+                  "chunk_id": 6,
+                  "document_id": "GAO_GAO-09-253",
+                  "host": "ecetesla2",
+                  "partition_id": 6
+                },
+                {
+                  "chunk_id": 2,
+                  "document_id": "GAO_GAO-10-852T",
+                  "host": "ecetesla2",
+                  "partition_id": 6
+                },
+                {
+                  "chunk_id": 3,
+                  "document_id": "CRS_R44388",
+                  "host": "ecetesla1",
+                  "partition_id": 7
+                },
+                {
+                  "chunk_id": 3,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 7
+                },
+                {
+                  "chunk_id": 15,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 7
+                },
+                {
+                  "chunk_id": 27,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 7
+                },
+                {
+                  "chunk_id": 7,
+                  "document_id": "GAO_GAO-09-253",
+                  "host": "ecetesla1",
+                  "partition_id": 7
+                },
+                {
+                  "chunk_id": 4,
+                  "document_id": "CRS_R44388",
+                  "host": "ecetesla1",
+                  "partition_id": 8
+                },
+                {
+                  "chunk_id": 4,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 8
+                },
+                {
+                  "chunk_id": 16,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 8
+                },
+                {
+                  "chunk_id": 28,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 8
+                },
+                {
+                  "chunk_id": 0,
+                  "document_id": "CRS_R45340",
+                  "host": "ecetesla1",
+                  "partition_id": 8
+                },
+                {
+                  "chunk_id": 0,
+                  "document_id": "GAO_GAO-06-448T",
+                  "host": "ecetesla1",
+                  "partition_id": 9
+                },
+                {
+                  "chunk_id": 5,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 9
+                },
+                {
+                  "chunk_id": 17,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 9
+                },
+                {
+                  "chunk_id": 29,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 9
+                },
+                {
+                  "chunk_id": 1,
+                  "document_id": "CRS_R45340",
+                  "host": "ecetesla1",
+                  "partition_id": 9
+                },
+                {
+                  "chunk_id": 1,
+                  "document_id": "GAO_GAO-06-448T",
+                  "host": "ecetesla1",
+                  "partition_id": 10
+                },
+                {
+                  "chunk_id": 6,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 10
+                },
+                {
+                  "chunk_id": 18,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 10
+                },
+                {
+                  "chunk_id": 30,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla1",
+                  "partition_id": 10
+                },
+                {
+                  "chunk_id": 0,
+                  "document_id": "GAO_GAO-12-497",
+                  "host": "ecetesla1",
+                  "partition_id": 10
+                },
+                {
+                  "chunk_id": 2,
+                  "document_id": "GAO_GAO-06-448T",
+                  "host": "ecetesla4",
+                  "partition_id": 11
+                },
+                {
+                  "chunk_id": 7,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla4",
+                  "partition_id": 11
+                },
+                {
+                  "chunk_id": 19,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla4",
+                  "partition_id": 11
+                },
+                {
+                  "chunk_id": 31,
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla4",
+                  "partition_id": 11
+                },
+                {
+                  "chunk_id": 1,
+                  "document_id": "GAO_GAO-12-497",
+                  "host": "ecetesla4",
+                  "partition_id": 11
+                }
+              ],
+              "chunk_to_merge_stage_gap_seconds": 0.642,
+              "execution_phase_seconds": 89.788747874,
+              "merge_destinations": [
+                {
+                  "document_id": "CRS_RL34620",
+                  "host": "ecetesla2",
+                  "partition_id": 0
+                },
+                {
+                  "document_id": "GAO_GAO-09-253",
+                  "host": "ecetesla1",
+                  "partition_id": 1
+                },
+                {
+                  "document_id": "GAO_GAO-06-448T",
+                  "host": "ecetesla4",
+                  "partition_id": 2
+                },
+                {
+                  "document_id": "GAO_GAO-12-497",
+                  "host": "ecetesla1",
+                  "partition_id": 3
+                },
+                {
+                  "document_id": "CRS_R44388",
+                  "host": "ecetesla4",
+                  "partition_id": 4
+                },
+                {
+                  "document_id": "GAO_GAO-17-558",
+                  "host": "ecetesla2",
+                  "partition_id": 5
+                },
+                {
+                  "document_id": "GAO_GAO-10-852T",
+                  "host": "ecetesla4",
+                  "partition_id": 6
+                },
+                {
+                  "document_id": "CRS_R45340",
+                  "host": "ecetesla1",
+                  "partition_id": 7
+                }
+              ],
+              "native_execution_stages": {
+                "2": {
+                  "finish_ms": 1793536003575,
+                  "launch_ms": 1793536003010,
+                  "shuffle_read_bytes": 0,
+                  "shuffle_write_bytes": 289655,
+                  "task_count": 12
+                },
+                "3": {
+                  "finish_ms": 1793536079554,
+                  "launch_ms": 1793536003586,
+                  "shuffle_read_bytes": 289655,
+                  "shuffle_write_bytes": 0,
+                  "task_count": 12
+                },
+                "5": {
+                  "finish_ms": 1793536080190,
+                  "launch_ms": 1793536079578,
+                  "shuffle_read_bytes": 0,
+                  "shuffle_write_bytes": 88146,
+                  "task_count": 12
+                },
+                "6": {
+                  "finish_ms": 1793536092716,
+                  "launch_ms": 1793536080196,
+                  "shuffle_read_bytes": 88146,
+                  "shuffle_write_bytes": 0,
+                  "task_count": 12
+                }
+              },
+              "scheduling_mode": "independent_chunks",
+              "stages": {
+                "chunks": {
+                  "finish_ms": 1793536079554,
+                  "launch_ms": 1793536003586,
+                  "shuffle_read_bytes": 289655,
+                  "shuffle_write_bytes": 0,
+                  "task_count": 12
+                },
+                "merges": {
+                  "finish_ms": 1793536092716,
+                  "launch_ms": 1793536080196,
+                  "shuffle_read_bytes": 88146,
+                  "shuffle_write_bytes": 0,
+                  "task_count": 12
+                }
+              },
+              "unrecorded_or_cached_parent_stage_ids": [
+                4
+              ]
+            },
+            "full_chunk_batches": 67,
+            "human_review_status": "pending",
+            "partial_chunk_batches": 0,
+            "plan_sha256": "164ad3c1ea084fa8e92ab22a8af09c2cb39210e032fd97e53287a388787dbffa",
+            "requested_chunk_width": 1,
+            "rouge_l_f1": 0.1823245665451457,
+            "run_id": "r001-independent-chunks",
+            "weight_format": "fp16",
+            "work": {
+              "cap_hit_calls": 38,
+              "chunk_calls": 67,
+              "eos_calls": 37,
+              "eos_inactive_slots": 0,
+              "generated_tokens": 14981,
+              "input_tokens": 146559,
+              "merge_calls": 8,
+              "padding_tokens": 0,
+              "payload_input_tokens": 142753,
+              "payload_tokens": 14944,
+              "prompt_tokens": 3806
+            },
+            "work_by_stage": {
+              "chunk": {
+                "eos_inactive_slots": 0,
+                "generate_timer_seconds": 205.77395182230975,
+                "generated_tokens": 12951,
+                "gpu_execution_seconds": 205.80349963700002,
+                "input_tokens": 133129,
+                "padding_tokens": 0,
+                "payload_input_tokens": 129779,
+                "payload_tokens": 12915,
+                "prompt_tokens": 3350
+              },
+              "merge": {
+                "eos_inactive_slots": 0,
+                "generate_timer_seconds": 32.86370093174628,
+                "generated_tokens": 2030,
+                "gpu_execution_seconds": 32.867319964,
+                "input_tokens": 13430,
+                "padding_tokens": 0,
+                "payload_input_tokens": 12974,
+                "payload_tokens": 2029,
+                "prompt_tokens": 456
+              }
+            },
+            "worker_memory_peaks": {
+              "ecetesla1": {
+                "pytorch_peak_allocated_bytes": 3339813888,
+                "pytorch_peak_reserved_bytes": 3560964096,
+                "sampled_device_memory_peak_bytes": 3775922176
+              },
+              "ecetesla2": {
+                "pytorch_peak_allocated_bytes": 3678456320,
+                "pytorch_peak_reserved_bytes": 3948937216,
+                "sampled_device_memory_peak_bytes": 4163895296
+              },
+              "ecetesla4": {
+                "pytorch_peak_allocated_bytes": 3339813888,
+                "pytorch_peak_reserved_bytes": 3560964096,
+                "sampled_device_memory_peak_bytes": 3775922176
+              }
+            }
+          },
+          "output_hashes_equal": true,
+          "processing_graph_equal": true,
+          "repetition": 1,
+          "rouge_l_f1_difference": 0.0,
+          "seconds_saved": 14.190461290000002,
+          "speedup": 1.112127227768103
+        }
+      ],
+      "seconds_saved": {
+        "maximum": 14.190461290000002,
+        "mean": 14.190461290000002,
+        "median": 14.190461290000002,
+        "minimum": 14.190461290000002,
+        "n": 1,
+        "sample_stdev": null
+      },
+      "speedup": {
+        "maximum": 1.112127227768103,
+        "mean": 1.112127227768103,
+        "median": 1.112127227768103,
+        "minimum": 1.112127227768103,
+        "n": 1,
+        "sample_stdev": null
+      }
+    }
+  ],
+  "scalar_output_hashes_equal": true,
+  "success": true
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "profile": "high",
+    "policy": "equal_count",
+    "partitions": 3,
+    "archive": "evidence/full-study/principal.tar.gz",
+    "member": "results/inputs/assignments/c7b66520a1b6899ca23839af437e607838210262b78254fd4aa3d2fc7edfcf19.json"
+  },
+  {
+    "profile": "high",
+    "policy": "equal_count",
+    "partitions": 12,
+    "archive": "evidence/full-study/principal.tar.gz",
+    "member": "results/inputs/assignments/dae1660a5028cb1413b8d607d8e693b98e28ca2fb2a0d32b9807809fcf4be45d.json"
+  },
+  {
+    "profile": "high",
+    "policy": "token_balanced",
+    "partitions": 3,
+    "archive": "evidence/full-study/principal.tar.gz",
+    "member": "results/inputs/assignments/ec36630e596aea0b81eacbb1d35c7c61f7587f1514420b180cf93c3ac12ea5e8.json"
+  },
+  {
+    "profile": "high",
+    "policy": "token_balanced",
+    "partitions": 12,
+    "archive": "evidence/full-study/principal.tar.gz",
+    "member": "results/inputs/assignments/83a56613d4731596067b3dd7c5a2d915956d3cc36fdf9438b30da4079163194c.json"
+  },
+  {
+    "profile": "low",
+    "policy": "equal_count",
+    "partitions": 12,
+    "archive": "evidence/full-study/principal.tar.gz",
+    "member": "results/inputs/assignments/eda04a62689404100b7351fb226e2489fa62597647dc72a77c86c72ab3bac4bb.json"
+  },
+  {
+    "profile": "low",
+    "policy": "token_balanced",
+    "partitions": 12,
+    "archive": "evidence/full-study/principal.tar.gz",
+    "member": "results/inputs/assignments/459a9b738078dad90dac57a93d457b2d6955634ecfb26bcfc12280809a69215a.json"
+  },
+  {
+    "profile": "moderate",
+    "policy": "equal_count",
+    "partitions": 12,
+    "archive": "evidence/full-study/principal.tar.gz",
+    "member": "results/inputs/assignments/6c9277a0292e2f77b37a5332cfee52db93851a66f7b35582d8b99d075ea21c79.json"
+  },
+  {
+    "profile": "moderate",
+    "policy": "token_balanced",
+    "partitions": 12,
+    "archive": "evidence/full-study/principal.tar.gz",
+    "member": "results/inputs/assignments/9611153b7bdeb5b0bd2aab1aef0d761063c349e867f8a9813a333636c8c75666.json"
+  },
+  {
+    "profile": "natural",
+    "policy": "equal_count",
+    "partitions": 12,
+    "archive": "evidence/full-study/natural.tar.gz",
+    "member": "results/inputs/assignments/9824ce22d72917581843ed12572a78f03317903678897c558b7bde54989149cd.json"
+  },
+  {
+    "profile": "natural",
+    "policy": "token_balanced",
+    "partitions": 12,
+    "archive": "evidence/full-study/natural.tar.gz",
+    "member": "results/inputs/assignments/8865716f3be1c0537fc1c5c36606c4235d3ce004d7ffd1facec4b25ecdd07388.json"
+  }
+]
