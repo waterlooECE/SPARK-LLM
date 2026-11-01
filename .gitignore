@@ -13,6 +13,8 @@ dist/
 /output/
 /tmp/
 /local/
+/reviews/
+/research_review/
 .chart-data-*/
 /configs/local*.toml
 /configs/local*.json
@@ -29,6 +31,8 @@ data/processed/*
 
 # PDF working copies / generated exports
 *.pdf
+!evidence/**/*.pdf
+!/docs/report/figures/*.pdf
 *.pdf.tmp
 *.pdf.part
 
@@ -75,3 +79,7 @@ Thumbs.db
 .idea/
 ~$*
 /TODO.md
+
+# Expanded bundles belong in local working directories.
+/evidence/**/results/
+/evidence/**/bundle-manifest.json

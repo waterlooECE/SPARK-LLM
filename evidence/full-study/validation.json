@@ -1,0 +1,46 @@
+{
+  "accepted_runs": 84,
+  "planned_runs": 84,
+  "conditions": 28,
+  "repetitions": [
+    1,
+    2,
+    3
+  ],
+  "benchmark_attempt_states": {
+    "success": 84
+  },
+  "failed_runs": [],
+  "excluded_runs": [],
+  "required_reruns": [],
+  "new_gpu_runs": 0,
+  "required_quality_comparisons": 102,
+  "structurally_valid_comparisons": 102,
+  "identical_text_comparisons": 75,
+  "inconclusive_changed_text_comparisons": 27,
+  "within_condition_output_sets": 1,
+  "unique_source_reference_summary_triples": 254,
+  "spark_failed_or_retried_tasks": 0,
+  "gpu_sampler_errors": 0,
+  "scientific_diagnostic_outputs_reproduced": 5,
+  "natural_export_scientific_files_reproduced": 30,
+  "natural_quality_report_reproduced": true,
+  "cpu_unit_tests": 222,
+  "cpu_unit_suite_passed": true,
+  "report_standard_library_checks": 8,
+  "native_presentation_charts": 18,
+  "native_presentation_series_matched": 36,
+  "presentation_rendered_slides": 33,
+  "raw_bundle_sha256": {
+    "principal.tar.gz": "89b3f070a6765efe18e7928fda60ed9789e8e143bb12c23ae48b2d6cfd380762",
+    "natural.tar.gz": "8b090c5095a3670ec896617b859ad6790bb047ed8d2d0c110b563fea26962d12",
+    "control.tar.gz": "17c7933ac8a5ec8f1cc14a9f7bd0e01a96de0bf91c0812be1a423668f829c9a4",
+    "controller.tar.gz": "e913bdfea94a3e8799531dd76ddb40cc8d9ac166597d295f2d4f00c3f93b2284"
+  },
+  "analysis_source_matches_retained_package": true,
+  "original_benchmark_source_or_plans_modified": false,
+  "server_accessed": false,
+  "future_controller_pool_check_receipts_implemented": true,
+  "deployment_performed": false,
+  "committed": false
+}

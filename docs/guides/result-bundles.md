@@ -36,9 +36,10 @@ Two files are published after the snapshot checks pass:
   recording every file's size and SHA-256, plus frozen campaign identities.
 - `study.tar.gz.sha256`: the archive's SHA-256 as a plain hexadecimal digest.
 
-The archive is the retained original snapshot. Bundle verification checks its
-integrity; campaign reports and quality checks still determine scientific
-validity and completeness.
+The archive is a transport snapshot containing the raw files. Gzip compression
+is lossless and does not remove traces or reduce measurements to averages.
+Bundle verification checks integrity; campaign reports and quality checks still
+determine scientific validity and completeness.
 
 ## Transfer and verify
 
@@ -81,6 +82,27 @@ Compare regenerated reports with the saved snapshot. Use the existing
 separate evidence reports. Keep the original archive and create a working copy
 for new analyses or annotations. Changes to reports are detected by subsequent
 directory verification; Python caches and lock files remain excluded.
+
+## Version selected evidence
+
+Keep selected complete snapshots as `.tar.gz` archives with their `.sha256`
+files under `evidence/`. Keep the compact analysis records and publication
+figures directly accessible. Expanded campaigns and temporary analysis copies
+belong under ignored `results/`; do not track both representations.
+
+The [evidence index](../../evidence/README.md) defines the retained checkpoints
+and provides their reproduction commands. For a new checkpoint, copy the
+original archive and checksum together, then verify before adding them to Git:
+
+```bash
+.venv/bin/python scripts/bundle_results.py verify evidence/NEW_CHECKPOINT/study.tar.gz
+.venv/bin/python scripts/bundle_results.py extract evidence/NEW_CHECKPOINT/study.tar.gz \
+  --output results/study-copy
+```
+
+Do not prune frozen source, logs or duplicated inputs from an existing archive.
+Its exact file inventory is part of the saved provenance. These records support
+validation; plotting selected report figures uses the checked analysis data.
 
 Focused local checks:
 

@@ -167,8 +167,8 @@ revalidates successful attempts using the existing trace and artifact checks,
 then writes additional ROUGE-1/2 measurements alongside the retained ROUGE-L:
 
 ```bash
-make quality CAMPAIGN_DIR=results/length-scaling-r1/principal \
-  OUTPUT=results/length-scaling-r1-quality
+make quality CAMPAIGN_DIR=results/full-study-reproduction/evidence/principal \
+  OUTPUT=results/principal-quality
 ```
 
 The example input is the checkpoint restored through the
@@ -187,11 +187,11 @@ mean F1 differences. The output also retains evaluator source and checksums in
 To reproduce those measurements in the same pinned CPU environment:
 
 ```bash
-quality=results/length-scaling-r1-quality
+quality=results/principal-quality
 PYTHONPATH="$quality/source/src" .venv/bin/python \
   "$quality/source/scripts/validate_summaries.py" \
-  --campaign results/length-scaling-r1/principal \
-  --output results/length-scaling-r1-quality-reproduced
+  --campaign results/full-study-reproduction/evidence/principal \
+  --output results/principal-quality-reproduced
 ```
 
 Declared execution-policy pairs are compared automatically, as are matched
@@ -200,7 +200,7 @@ frozen comparison, use the run IDs from its plan:
 
 ```bash
 .venv/bin/python scripts/validate_summaries.py \
-  --campaign results/length-scaling-r1/principal \
+  --campaign results/full-study-reproduction/evidence/principal \
   --output results/selected-quality-comparison \
   --compare BASELINE_RUN_ID CANDIDATE_RUN_ID
 ```
@@ -240,8 +240,8 @@ placement pair from the retained first repetition:
 Save it as `results/required-pairs.json`, then run:
 
 ```bash
-make quality CAMPAIGN_DIR=results/length-scaling-r1/principal \
-  OUTPUT=results/length-scaling-r1-check REQUIREMENTS=results/required-pairs.json
+make quality CAMPAIGN_DIR=results/full-study-reproduction/evidence/principal \
+  OUTPUT=results/principal-pair-check REQUIREMENTS=results/required-pairs.json
 ```
 
 The check revalidates the required runs and their frozen comparison controls.
@@ -267,6 +267,49 @@ When reproducing this check with its saved evaluator, add
 Select the required scope explicitly; a passing subset does not establish campaign
 completion. This policy establishes relative text preservation, without a ROUGE
 regression margin or a factual-accuracy claim.
+
+### Declared checks for the frozen FP16 study
+
+The study's required pairs are saved under
+`configs/quality/study-fp16-20261031/`. They come from the frozen principal and
+natural plans, including all three planned repetitions. Selection does not depend
+on which attempts have succeeded. Their [provenance record](../../configs/quality/study-fp16-20261031/provenance.json)
+retains the plan hashes and checksums of the declarations.
+
+| Check | Required pairs | Planned runs covered |
+|---|---:|---:|
+| [Length variability and scaling](../../configs/quality/study-fp16-20261031/principal-length-scaling.json) | 63 | 54 |
+| [Partition-count control](../../configs/quality/study-fp16-20261031/principal-partition-control.json) | 12 | 12 |
+| [Batching interaction](../../configs/quality/study-fp16-20261031/principal-batching.json) | 24 | 24 |
+| [Complete principal study](../../configs/quality/study-fp16-20261031/principal-all.json) | 90 | 72 |
+| [Natural workload](../../configs/quality/study-fp16-20261031/natural.json) | 12 | 12 |
+
+Length/scaling checks compare A with B at every scalar setting, and each policy's
+one-GPU baseline with its two/three-GPU runs. Sensitivity checks compare A/B at
+both declared levels and each policy across those levels. Directions follow the
+existing reports: width one to four for batching and `K=3` to `K=12` for partition
+count. The natural check covers A/B at each width and the width change within
+each policy. It adds no scaling conditions.
+
+Controls are shared between stage checks. The combined principal check removes
+duplicate pairs, while retaining all 72 planned run IDs. These counts describe
+offline comparisons and add no inference jobs. The declarations do not change
+the frozen experiment plans or introduce quality thresholds.
+
+To check a stopped principal copy, use:
+
+```bash
+make quality CAMPAIGN_DIR=results/full-study-reproduction/evidence/principal \
+  OUTPUT=results/principal-full-quality \
+  REQUIREMENTS=configs/quality/study-fp16-20261031/principal-all.json
+```
+
+The restored principal checkpoint contains all 72 planned runs. Its full-study
+check returns exit code 3 because some batching comparisons change text without
+a declared quality margin. Use a stage file to assess that stage and its shared
+controls. For natural evidence, use the stopped natural campaign copy with
+`natural.json`. Each output directory must be new. A file bound to another
+campaign ID is rejected.
 
 ## Verification
 

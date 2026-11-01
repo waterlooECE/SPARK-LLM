@@ -96,7 +96,7 @@ class ProjectCommandTests(unittest.TestCase):
     def test_local_controller_blocks_run_and_collection_before_ssh(self):
         self.local_study.mkdir()
         (self.local_study / "status.json").write_text('{"state":"running"}')
-        for command in ("run", "collect"):
+        for command in ("run", "collect", "run-all"):
             with self.subTest(command=command):
                 result = self.run_command(command)
 

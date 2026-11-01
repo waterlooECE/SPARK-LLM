@@ -14,8 +14,8 @@ an independent memory-versus-throughput study with its own quality assessment.
 
 The [methodology](methodology.md) specifies research questions, controls, and
 bounded comparison examples. The [source register](sources.md) distinguishes
-papers, official documentation, inspection depth, and limits of transfer. The
-[search record](search-log.md) bounds the coverage of this review.
+papers, official documentation, inspection depth, and limits of transfer. This
+focused review is not systematic or exhaustive.
 
 ## Project baseline and constraints
 

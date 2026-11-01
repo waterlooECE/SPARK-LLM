@@ -3,263 +3,1032 @@
 \usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
 \usepackage{graphicx}
+\usepackage{flafter}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{url}
 \usepackage[hidelinks]{hyperref}
-% The build manifest identifies inputs; omit the location-dependent PDF identifier.
 \pdftrailerid{}
 \setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\raggedbottom
+\input{tables/values}
 
-\title{Spark-Based LLM Summarization}
+\title{Document Placement and GPU Batching\\
+for Distributed Long-Document Summarization}
 \author{Igor Tiapkin, Zifan Si, Muhammad Masood ur Rehman,\\
-Seamus Munkholm, Guneet Matharu, and Syed Ikram\\[0.4em]
-\small ECE 750 T39: Scalable Computer System Design}
+Seamus Munkholm, Guneet Matharu, and Syed Khaja Ikramuddin\\[0.4em]
+\small University of Waterloo}
 \date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-This project studies LLM summarization of long documents with Apache Spark.
-It compares equal-count placement with source-token balancing under native
-Spark task dispatch. Fixed tensor batching tests whether faster local inference
-changes the benefit of balancing. The pipeline processes unchanged GovReport
-documents and preserves the same chunk/merge graph across policies.
-Complete-job throughput measures the effect of each approach. Worker traces
-help explain runtime differences, while summary quality is assessed separately.
+Long-document summarization creates unequal inference demand because reports
+require different numbers of source chunks and dependent merge calls. We study
+whether balancing Spark partitions by source-token count improves complete-job
+performance beyond equal document counts and native Spark task dispatch, and
+whether GPU tensor batching changes that comparison. Our system uses persistent
+FP16 Qwen2.5-1.5B-Instruct replicas, unchanged GovReport reports and a fixed,
+source-derived chunk/merge graph. The main evaluation contains 84 accepted runs
+across 28 conditions with three repetitions each on one to three RTX 3070 GPUs.
+At three GPUs and twelve partitions, token balancing reduces high-variability
+scalar job time by \HighSavingMin--\HighSavingMax\% in paired repetitions;
+effects at other settings are mixed. Equal-count execution with three
+partitions is competitive with token balancing at twelve. Width-four batching
+produces measured complete-job speedups of \BatchSpeedMin--\BatchSpeedMax,
+but changes summary text and leaves output preservation inconclusive.
+A separate six-run comparison finds no consistent job-time advantage from
+independent-chunk execution. A further 30-run study varies workload size and
+measures reduced weak scaling. Its placement effects are not monotonic with
+size; three-GPU weak time efficiency ranges from 95.6\% to 98.5\% at fixed
+source tokens per GPU. The evidence supports evaluating placement,
+partition granularity and batching jointly, while distinguishing execution
+correctness from summary-quality equivalence.
 \end{abstract}
 
-\section{Problem and study questions}
+\section{Introduction}
+\label{sec:introduction}
 
-Whole reports differ in length and therefore in the number of source chunks
-and downstream merge calls. Equal document counts need not produce equal
-execution demand. At the same time, Spark can dispatch more partitions to a
-worker as it finishes earlier tasks, and local tensor batching can change the
-cost of processing independent chunks.
+Government reports contain findings and supporting detail spread across long
+source texts. GovReport provides such documents and reference summaries for
+studying long-document summarization~\cite{huang2021govreport}. Processing a
+collection with an LLM requires more than distributing document IDs. A report
+may need several chunk-summary calls followed by merges, and generation length
+also affects inference work. Equal numbers of reports can therefore create
+unequal partition durations and extend job completion.
 
-The main comparison tests whether source-token balancing improves
-completed-document throughput beyond native Spark dispatch. Matched workloads
-show how the policy difference changes with document-length variability.
-Strong scaling measures the effect of adding GPU workers.
+Spark provides an established distributed execution framework, including
+partitioned data and task scheduling~\cite{zaharia2012rdd}. A source-aware
+partitioner operates within that framework: it changes which documents share
+a task, while Spark still assigns tasks to available workers. Consequently,
+source-token balancing must be evaluated against native dispatch at competitive
+partition counts. It cannot be credited with all benefits of dynamic scheduling.
 
-A partition-count control checks whether smaller Spark tasks already address
-the imbalance. The batching comparison tests whether faster local inference
-changes the difference between placement policies.
+GPU batching introduces a second control. Combining independent requests in
+one tensor call can change local throughput, but document placement determines
+which requests are available together. Padding, different EOS positions,
+partially filled batches and sequential merges can limit the complete-job gain.
+These interactions make isolated inference throughput insufficient for choosing
+a distributed configuration. The relevant outcome is completed-document
+performance, including preparation and initialization, with output differences
+assessed separately.
 
-\section{System}
-
-\subsection{Inputs and summarization}
-
-The pipeline uses unchanged GovReport documents and their reference
-summaries~\cite{huang2021govreport}. Saved configurations pin the dataset revision
-and the Qwen model/tokenizer revision. Source-only selection creates matched
-workloads with different levels of length variation, as shown in
-Table~\ref{tab:workloads}. A separate natural sample uses uniform sampling.
-Calibration sources are excluded from evaluation by content hash.
-
-Each report is tokenized and divided into ordered source chunks. A persistent
-Qwen2.5-1.5B-Instruct model~\cite{qwen2025technical} summarizes the chunks, then
-combines their outputs through a deterministic merge graph. The graph is fixed
-from source chunk identities and conservative prompt/output budgets. Trace
-validation checks that the merge dependencies preserve every source chunk.
-Each input report must have exactly one final summary. Source and intermediate
-summaries are not silently truncated.
-
-\subsection{Placement and execution}
-
-Policy A shuffles documents with a fixed seed and assigns nearly equal document
-counts to each partition. Policy B sorts documents by source-token count and
-greedily assigns each report to the partition with the smallest token total.
-Both use the same partition count and native Spark GPU-resource scheduling.
-Partition membership is retained across worker counts within a strong-scaling
-series; partitions are not pinned to particular physical GPUs.
-
-The primary document-owned path keeps a report's chunks and merges on its
-owning worker. A supporting independent-chunk path distributes source chunks,
-regroups their summaries in source order, and performs the fixed merges. Its
-shuffle and barrier costs remain part of the measured execution policy.
-
-\subsection{Inference and batching}
-
-The principal study uses FP16 weights and greedy decoding with natural EOS.
-Primary controls use at most 2,048 source tokens per chunk and 256 generated
-tokens per logical call. Fixed tensor batches can contain independent chunk
-requests from multiple reports within a bound of two admitted reports per
-partition. Ready chunks follow FIFO order with no batch-formation wait. Both
-policies use left padding with attention masks and the same EOS handling.
-Merges remain width one. Batch traces record actual widths and padding.
-They also count inactive slots after EOS. Memory peaks are measured for each run.
-
-An optional NF4 weight backend shares the same inference path, keeping FP16
-computation and an unquantized KV cache. A weight-format comparison requires
-capacity evidence for each admitted batch width and a separate quality check.
-It is separate from the principal FP16 A/B study. Estimated-compute placement
-also requires compatible evidence from disjoint calibration data.
-
-\section{Study definitions and measurement}
-\label{sec:study}
-
-\subsection{Calibration and controls}
-
-The primary hardware pool contains three matching RTX 3070 GPUs with 8~GiB
-each. Table~\ref{tab:runtime} records the pinned runtime. Inference uses the
-SDPA attention backend and one PyTorch CPU thread per model replica.
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabular}{ll}
-\hline
-Component & Version \\
-\hline
-Python & 3.12.14 \\
-Apache Spark & 4.0.1 \\
-Java & 21 \\
-PyTorch & 2.6.0 with CUDA 12.4 \\
-Transformers & 4.51.3 \\
-\hline
-\end{tabular}
-\caption{Pinned runtime.}
-\label{tab:runtime}
-\end{table}
-
-Separate calibration used eight unchanged reports, excluded from evaluation
-by source-content hash. All three GPUs passed persistent FP16 inference and
-complete-document execution. Chunk-batch capacity checks covered widths
-$B\in\{1,2,4\}$. A scalar merge check used 32,000 source tokens and forced the
-full 256-token output cap. Measured runs use natural EOS.
-Calibration runs are retained separately and do not count as benchmark repetitions.
-
-The frozen main partition count is $K_{\mathrm{main}}=12$ and the higher chunk
-batch width is $B_{\mathrm{high}}=4$. Source chunks contain at most 2,048 tokens;
-each logical call generates at most 256 tokens. Merge width remains one.
-Each new model replica performs one fixed scalar chunk warmup. Model loading
-and warmup are included in complete-job time.
-
-Table~\ref{tab:workloads} gives source-only statistics from the frozen manifests.
-Selection uses seed 42 and the pinned Qwen tokenizer. Each matched workload
-contains 48 unchanged reports with 488,256 source tokens. The source mix is
-30 GAO reports and 18 CRS reports. Achieved CVs describe their length variation.
-All three matched workloads happen to contain 262 source chunks. Three reports
-in the high-variability workload need only one chunk and therefore no merge.
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabular}{lrrrrr}
-\hline
-Workload & Reports & Source tokens & CV & GAO/CRS & Chunk/merge calls \\
-\hline
-Low & 48 & 488,256 & 0.097 & 30/18 & 262/48 \\
-Moderate & 48 & 488,256 & 0.471 & 30/18 & 262/48 \\
-High & 48 & 488,256 & 0.867 & 30/18 & 262/45 \\
-Natural & 48 & 558,451 & 0.980 & 27/21 & 295/48 \\
-\hline
-\end{tabular}
-\caption{Frozen input statistics and source-derived logical call counts at
-2,048 source tokens per chunk.}
-\label{tab:workloads}
-\end{table}
-
-The natural sample uses seed 42 and uniform sampling without replacement after
-calibration-content exclusion. Selection applies no length or source quotas
-and does not match the other workloads' token totals. Different source texts can still
-produce different generated-token totals and merge work.
-Between-workload runtime differences therefore do not isolate length variability
-alone. The natural sample checks selected policy differences outside workloads
-chosen for length variation. It is not independent evidence for every matched workload.
-
-\subsection{Principal comparisons}
-
-The frozen principal specification defines 24 conditions with three
-repetitions each, giving 72 runs:
+This paper addresses the following questions:
 \begin{enumerate}
-  \item Length variability and strong scaling: policies A/B on each matched
-  workload at chunk width one. GPU count varies from one to three
-  (18 conditions).
-  \item Partition-count control: the high-variability workload, A/B, three GPUs
-  and three partitions at width one (two additional conditions).
-  \item Batching interaction: low/high variability, A/B, three GPUs and
-  chunk batch width four (four additional conditions).
+  \item \textbf{Placement:} At a fixed partition count, when does source-token
+  balancing improve complete-job time relative to equal document counts across
+  the selected length profiles?
+  \item \textbf{Scaling and granularity:} How does scalar execution scale from
+  one to three GPU workers, and how does changing the partition count affect
+  the high-variability policy comparison?
+  \item \textbf{Batching:} How does fixed tensor batching change runtime, the
+  placement-policy contrast, realized batch occupancy and summary outputs?
+  \item \textbf{Execution policy:} Does distributing identical source chunks
+  independently improve complete-job time after regrouping and merging costs?
+  \item \textbf{Workload size:} How does the policy contrast change with report
+  count, and how does runtime change when source volume grows with GPU count?
 \end{enumerate}
-The scalar three-GPU conditions from the first study supply the shared controls
-for the later comparisons. The separate natural check adds four conditions
-and 12 runs. Supporting studies use separate campaigns.
 
-Studies run sequentially. Within each study and repetition, seed 42
-randomizes matched condition blocks and the A/B order within each block.
-Shared controls measured earlier are separated in time from later treatments.
-Time gaps can introduce changes in the shared environment, so interpretation
-must account for variation between repetitions.
-Failures and exclusions retain their evidence. Explicit retries are identified
-as occurring outside the original randomized position.
-The frozen principal campaign is identified by
-\texttt{fc9c2feb908d5e168fa8}; the natural campaign is
-\texttt{d92d0913946d2312cb8e}. Their plans retain hashes of every input and the
-exact source snapshot.
+The contribution is an empirical evaluation of established mechanisms, rather
+than a new scheduling algorithm or summarization model. It combines a
+source-preserving Spark implementation with matched placement and scaling
+comparisons, a targeted batching study, and a separate execution-policy
+comparison. Retained source snapshots, assignments, traces and quality checks
+make the reported findings auditable. The results identify operating conditions
+where a mechanism helps, as well as competitive simpler configurations and
+limits on stronger quality-preserving performance claims.
 
-\subsection{Measurements}
+\section{Background and related work}
+\label{sec:related}
 
-The complete-job clock starts at configuration loading. It includes corpus
-preparation and placement, followed by Spark/model initialization and the
-configured warmup. Timing ends after execution has written the outputs and
-passed trace acceptance. Preparation and initialization spans are also retained
-separately. Spark shutdown occurs after this clock, as does offline quality
-scoring. A warm-start setting does not remove initialization from complete-job
-time.
+\paragraph{Skew and distributed data processing.}
+Spark's RDD abstraction connects explicit data partitioning with a distributed
+execution graph~\cite{zaharia2012rdd}. SkewTune addresses uneven task demand by
+repartitioning unprocessed input at runtime~\cite{kwon2012skewtune}. Our system
+instead compares two source-only document layouts before execution, retaining
+Spark's scheduler and whole-document ownership in the principal study. It
+neither migrates active inference requests nor modifies Spark's scheduler.
+This distinction matters when interpreting shorter worker tails.
 
-For $N$ completed reports, $p$ allocated GPUs and job time $T$, useful throughput
-is $N/T$ reports per second and GPU-time efficiency is $3600N/(pT)$ reports per
-allocated GPU-hour. Strong-scaling speedup is $T_1/T_p$, using the same policy's
-matched one-GPU repetition; scaling efficiency is $T_1/(pT_p)$.
+\paragraph{LLM inference and batching.}
+Orca changes scheduling at the generation-iteration level, permitting an
+execution model more flexible than a batch that runs to
+completion~\cite{yu2022orca}. $S^3$ uses predicted output lengths to improve
+inference resource management~\cite{jin2023s3}. These systems motivate measuring
+generated work and batch behavior. Our system uses fixed Transformers tensor
+batches and a complete replica on each GPU. It evaluates offline document jobs,
+without continuous batching, model parallelism or an online request-latency
+objective. Its measurements are not a comparison against those serving systems.
 
-Analysis retains every repetition and reports the median with its observed
-range and sample standard deviation. Native task durations show worker tails.
-Generation intervals and dependency delays help explain gaps in execution;
-planning costs show the overhead of placement. Overlapping phases are not added
-into wall time, and generation gaps alone do not establish physical GPU idleness.
+\paragraph{Long-document summarization.}
+Huang et al. introduce GovReport and examine attention mechanisms for long
+inputs~\cite{huang2021govreport}. Summ$^N$ uses multiple summarization stages
+to accommodate long documents and dialogues~\cite{zhang2022summn}. Our system
+uses chunk summaries followed by ordered merges, with a pinned pretrained Qwen
+model~\cite{qwen2025technical}. The study changes execution controls rather
+than training a summarizer or establishing a new summarization-quality result.
 
-Quality assessment uses document-macro ROUGE-L and automatic completeness
-checks. Offline evaluation adds ROUGE-1/2 from completed artifacts while retaining
-the same ROUGE-L definition. Matched per-document output hashes identify changes
-in generated text. Additional evaluation writes separate files and leaves
-benchmark evidence unchanged. These checks do not establish factual accuracy
-or coherence.
-Generated-token counts and EOS/cap-hit rates help explain changes in inference
-work. Output comparisons expose differences between policies. Faster execution
-alone does not establish equivalent summary quality.
+\paragraph{Empirical performance evaluation.}
+Ousterhout et al. show why task-level measurements must be related to
+end-to-end Spark performance rather than interpreted in
+isolation~\cite{ousterhout2015}. Kalibera and Jones emphasize accounting for
+variation in benchmarking~\cite{kalibera2013}. We retain individual repetitions
+and observed ranges. Three repetitions describe these executions; they do not
+support a general claim of statistical significance or equivalence. ROUGE
+measures reference overlap~\cite{lin2004rouge}; it is not a factual-consistency
+test.
 
-\section{Results}
+\section{System design and implementation}
+\label{sec:system}
+
+\subsection{Work model and placement policies}
+
+Let document $d$ contain $L_d$ source tokens. With chunk limit $S=2048$, it
+requires $c_d=\lceil L_d/S\rceil$ source chunks and $m_d$ merge calls determined
+before inference. Source-token count is an inexpensive placement proxy, but
+does not determine generation duration: chunk rounding, output lengths,
+padding, merging and execution order also contribute.
+
+Both placement policies assign whole documents to $K$ partitions. Policy A
+sorts document IDs, applies a seeded shuffle, and distributes documents
+round-robin so partition counts differ by at most one. Policy B sorts documents
+by descending source-token count, breaking ties by document ID, then assigns
+each to the partition with the smallest accumulated source-token total,
+breaking ties by partition ID. Policy B seeks to reduce imbalance in
+$\sum_{d\in P_k} L_d$; it does not optimize measured execution time directly.
+Within a partition, both policies process documents in manifest order.
+
+Partition IDs and GPU identities have different meanings. The application
+preserves document membership using explicit integer-keyed Spark partitioning;
+Spark determines the worker that executes each partition. For strong scaling,
+$K$ and document membership stay fixed while the number of allocated workers
+$p$ changes. Neither policy permanently binds a partition to a physical GPU.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/architecture.pdf}
+  \caption{Execution pipeline and experimental control points. (a) In the
+  main study, A/B placement chooses report membership in $K$ partitions; native
+  Spark dispatches those tasks to $p$ GPU workers. Chunk batch width changes
+  inside the fixed two-report window; merges remain scalar. (b) The separate
+  scalar comparison replaces document ownership with a global chunk stage and
+  regrouping before merges. The panels describe alternative experiments. Arrows represent execution
+  dependencies.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Source coverage and deterministic merge topology}
+
+The driver reads canonical source reports, verifies their hashes, tokenizes
+them and builds ordered, nonoverlapping chunks. All source tokens are retained.
+Chunk payloads remain exact token IDs rather than decoded text that is
+tokenized again. Each chunk produces a summary with at most 256 generated
+tokens. The output budget is a maximum; measured inference stops at natural EOS.
+
+The merge graph depends on source chunk IDs and conservative input/output
+budgets, rather than observed summary lengths. Ordered child payloads are joined
+using fixed separator tokens and summarized recursively when necessary.
+Singleton groups carry forward, and a one-chunk document needs no merge call.
+The pinned tokenizer and prompt budget give a safe maximum fan-in of 124 under
+the 32,000-token merge payload cap and 32,768-token model context. Every actual
+request is checked against the limits. Neither source text nor intermediate
+summaries are silently truncated.
+
+The implementation supports recursive merging, but the evaluated workloads
+require only one merge for each multichunk report. In particular, the high
+profile has 262 chunk calls and 45 merges: three of its 48 reports have one
+chunk. Thus the evaluation does not establish performance for deep recursive
+merge graphs. Source coverage means that every required chunk reaches the
+final graph; it does not guarantee retention of every fact in generated text.
+
+\subsection{Persistent replicas and fixed tensor batching}
+
+Each allocated GPU runs one complete FP16 Qwen2.5-1.5B-Instruct replica in a
+reused Python worker process. Host, process, GPU and model-instance identities
+are checked across tasks. A process executes one physical inference call at a
+time. Model weights persist within the job, and autoregressive KV caching is
+used within generation; completed summaries and request KV state are not reused
+across documents or measured runs.
+
+In document-owned execution, a partition admits at most two reports in manifest
+order. Their source chunks form a FIFO queue, processed in groups of at most
+$B$ requests. A group can contain chunks from different reports. Once all chunks
+in the window finish, reports are merged in order at width one. Only then is
+the next window admitted. The same window barrier applies to scalar and batched
+conditions. The pipeline does not continuously refill active tensor batches or
+wait intentionally to form a fuller batch.
+
+Each physical batch is a left-padded tensor passed to one \texttt{generate()}
+call with attention masks and consistent EOS/padding handling. Traces identify
+both physical batches and logical requests, recording actual widths, input
+padding, generated tokens and inactive slots after EOS. Fixed prompts and
+greedy decoding hold the generation policy constant, but do not guarantee
+identical text across different tensor shapes.
+
+\subsection{Independent chunks and execution correctness}
+
+The supporting execution policy numbers source chunks in manifest/source order
+and distributes them round-robin to $K$ partitions. After a global chunk-stage
+barrier, a shuffle regroups chunk summaries by document into saved merge
+partitions. The consumer validates exact chunk membership, restores source
+order and applies the original merge graph. The tested document-owned baseline
+uses token-balanced placement; those same assignments determine merge placement
+in the independent path. This comparison changes the distribution unit,
+barrier structure and location of merging together.
+
+Accepted runs require exactly one nonempty final summary per report, complete
+source and graph coverage, and every required logical call exactly once. The
+controlled Spark configuration disables speculation, dynamic allocation and
+automatic retries; unexpected attempts cannot produce an accepted run. Native
+Spark events and inference traces supplement the output records. These checks
+establish execution integrity, independently of whether summaries preserve text
+or satisfy semantic quality criteria.
+
+\section{Experimental methodology}
+\label{sec:method}
+
+\subsection{Platform, model and calibration}
+
+Experiments use up to three matching RTX 3070 GPUs with 8 GiB each, one GPU and
+one CPU core per executor/task, and one PyTorch CPU thread per replica.
+Increasing $p$ adds worker host resources as well as GPUs; the scaling result
+therefore describes the complete worker configuration. The retained runtime is
+Python 3.12.14, Spark 4.0.1, Java 21, PyTorch 2.6.0 with CUDA 12.4 and
+Transformers 4.51.3. Inference uses SDPA attention, FP16 weights, greedy
+decoding and natural EOS, with at most 256 generated tokens per chunk or merge.
+Assets are locally cached and pinned; network downloads are not part of the
+measured job.
+
+Eight unchanged calibration reports are excluded from evaluation by source
+content hash. Separate retained capacity checks cover chunk widths 1, 2 and 4
+on all three GPUs, complete-document execution, and a scalar merge with a
+32,000-token synthetic payload forced to the output cap. Capacity runs do not
+count as benchmark repetitions. The selected evaluation controls are $K=12$,
+$S=2048$, chunk widths 1 and 4, merge width one, two-report windows and zero
+batch-formation wait. Each new model replica executes one fixed scalar warmup.
+Loading and warmup remain inside complete-job time.
+
+\subsection{Workload construction}
+
+Inputs are unchanged reports from the GovReport \texttt{plain\_text} training
+split, with their reference summaries. The dataset revision is
+\nolinkurl{32feeaede49fed993aef070bc4da09263fd0429a}; model and tokenizer
+revision is \nolinkurl{989aa7980e4cf806f80c7fef2b1adb7bc71aa306}.
+No model fine-tuning is performed. The split supplies inference workloads,
+rather than an evaluation of trained-model generalization.
+
+Source-only selection with seed 42 creates three length profiles matched on
+document count, total source-token volume and GAO/CRS composition
+(Table~\ref{tab:workloads}). CV is the source-length coefficient of variation.
+A separate natural sample uses uniform sampling without replacement after
+calibration-content exclusion, without length or source-composition quotas.
+It has a different token total and may overlap the targeted profiles.
+The measured source-length distributions appear in Appendix~\ref{sec:supporting}.
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/workloads}
+  \caption{Frozen workload statistics. Chunk/merge counts are logical calls
+  derived from the source and fixed graph at $S=2048$, not physical batch counts.}
+  \label{tab:workloads}
+\end{table}
+
+Within a treatment contrast, document IDs, text, references and chunk/merge
+graphs are identical. Across profiles, reports differ. Matching source volume
+and composition does not match generated-token volume or merge demand, so
+between-profile runtime differences do not isolate a causal effect of CV.
+Figure~\ref{fig:partition-loads} shows the actual source-token layouts, which
+motivate the comparison but are not measured runtime predictions.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/partition-loads.pdf}
+  \caption{Assigned source tokens in the frozen $K=12$ layouts. Each point
+  represents a partition, not a GPU. The dotted line is the common mean
+  assignment. B balances source volume more closely; generation and merging
+  remain additional determinants of execution time.}
+  \label{fig:partition-loads}
+\end{figure}
+
+\subsection{Comparison matrix and repetitions}
+
+The principal campaign has 24 conditions and 72 runs. Its eighteen scalar
+conditions combine the low, moderate and high profiles with policies A/B and
+$p\in\{1,2,3\}$ at $K=12$. Two conditions add the high-profile $K=3$ control at
+$p=3$. Four add width-four batching for the low and high profiles under A/B at
+$p=3$, $K=12$. Scalar conditions supply shared controls.
+The natural campaign adds four A/B-by-width conditions and 12 runs at $p=3$,
+$K=12$. All 28 conditions have three repetitions, giving 84 main-study runs.
+The execution-policy campaign separately contains two scalar conditions and
+six runs on the high profile at $p=3$, $K=12$, using fresh document-owned
+controls. It is not part of the principal timing matrix.
+
+A separate workload-size campaign adds ten scalar conditions with three
+repetitions each. At $p=3$, $K=12$, policies A/B process 16, 32 and 48 reports.
+Reduced weak scaling uses $N=16p$ and $K=4p$ for $p=1,2,3$ under each policy.
+The six 48-report runs are shared by these two comparisons, giving 30 distinct
+runs. Together, the separate campaigns contain 120 accepted runs; the main
+study remains the original 84-run set.
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/size-workloads}
+  \caption{Source-selected workload-size family. Mean length is 10,172 tokens
+  in each member; GAO/CRS composition is 5:3. These manifests contain different
+  reports from the principal high profile.}
+  \label{tab:size-workloads}
+\end{table}
+
+The family fixes 162,752 source tokens per GPU in the weak-scaling comparison
+and closely matches length CV (Table~\ref{tab:size-workloads}). Calibration
+sources remain excluded. Family members are not nested samples: each pair
+shares one report, and content differs otherwise. Chunk and merge counts per
+GPU, as well as generated-token totals, are close but not identical. FP16
+inference, chunk size, prompts, scalar merges and two-report FIFO windows retain
+the same controls as the other scalar comparisons.
+
+Studies execute sequentially. Within a study and repetition, seeded
+randomization determines matched condition blocks and A/B order. Pairing is by
+repetition, not simultaneous execution. Principal scalar controls precede later
+partition and batching treatments by 3.3--12.4 hours, leaving possible time
+confounding. All accepted observations are retained; none is excluded or
+selectively replaced because of a slow runtime.
+
+\subsection{Timing, metrics and statistical summaries}
+\label{sec:metrics}
+
+The authoritative driver monotonic clock starts at configuration loading and
+ends after outputs and the acceptance record are written and traces are
+validated. It includes corpus verification and tokenization, graph construction,
+placement, Spark initialization, model loading and warmup, execution, and output
+handling. Spark shutdown and offline quality scoring occur afterward.
+Complete-job time is therefore broader than generation or Spark stage time.
+
+For $N$ completed reports, $p$ allocated GPUs and complete-job duration $T_p$,
+we report useful throughput $Q_p$, allocated GPU-time efficiency $G_p$,
+strong-scaling speedup $S_p$ and scaling efficiency $E_p$:
+\begin{equation}
+  Q_p=\frac{N}{T_p},\qquad
+  G_p=\frac{3600N}{pT_p},\qquad
+  S_p=\frac{T_1}{T_p},\qquad E_p=\frac{S_p}{p}.
+  \label{eq:metrics}
+\end{equation}
+Units are reports/s for $Q_p$ and reports per allocated GPU-hour for $G_p$.
+Each speedup uses the same policy's one-GPU run in the same repetition.
+No batched strong-scaling claim is made because batching has no measured
+one-GPU baseline in this matrix.
+
+For the separate workload-size family, weak time efficiency is
+$W_{p,r}=T_r(16,1)/T_r(16p,p)$ within policy and repetition. Its ideal reference
+is one: runtime stays constant as both source volume and workers grow. This
+differs from strong-scaling efficiency $E_p$, which holds the workload fixed.
+
+For each repetition $r$, positive placement saving favors B:
+\begin{equation}
+  D_r=100\frac{T_{A,r}-T_{B,r}}{T_{A,r}}.
+  \label{eq:placement}
+\end{equation}
+We aggregate paired percentages after calculating them, rather than taking
+the ratio of separate median times. Batching speedup is $T_{B=1,r}/T_{B=4,r}$
+within a workload and policy. To examine interaction in seconds, define
+$I_r=(T_{A,4,r}-T_{B,4,r})-(T_{A,1,r}-T_{B,1,r})$.
+A negative $I_r$ means the absolute A-minus-B contrast becomes smaller.
+Because the baseline duration also changes, this seconds-based interaction
+need not have the same sign as the change in percentage saving $D_r$.
+
+Tables report medians and observed minima/maxima where indicated; figures
+show individual observations or the three order statistics where stated. Full-precision run values and sample standard
+deviations are retained separately. Ranges describe observations, not confidence
+intervals. With three repetitions and stage-separated controls, small effects
+and sign changes warrant descriptive interpretation~\cite{kalibera2013}.
+
+\subsection{Diagnostics, correctness and summary evaluation}
+
+Worker drain is the time from a worker's final native inference-task finish to
+the last worker's finish. The final-worker-only interval is the difference
+between the last and second-last worker finishes, on the driver clock. It
+describes the native task tail; it is not a direct measurement of physical GPU
+idle time. Host-local generation durations, native events and dependency traces
+help explain observed execution. Summed generation time across workers is
+accumulated work, not a wall-time component to add to overlapping stage spans.
+Cross-host monotonic timestamps are not subtracted without clock bounds.
+
+Physical chunk-batch width is measured independently of requested width.
+Padding fraction divides padding tokens by padded input slots; EOS-inactive
+fraction divides filler slots after EOS by active-plus-inactive generated
+slots. A shared physical batch timer is counted once, even though several
+logical requests refer to it. Device-memory peaks come from one-second
+device-wide samples and are distinguished from PyTorch allocator peaks.
+
+Quality evaluation uses \texttt{rouge-score} 0.1.2 with Porter stemming and
+document-macro ROUGE-1/2/L F1 on a 0--1 scale. ROUGE-L is \texttt{rougeL}, not
+sentence-union \texttt{rougeLsum}. Per-document output hashes establish text
+preservation in declared matched comparisons. Identical text passes the
+relative-output rule; changed text is inconclusive because no semantic or
+ROUGE noninferiority margin was declared. Structural acceptance, relative text
+preservation and factual accuracy are different questions.
+
+\section{Results and analysis}
 \label{sec:results}
-\input{results}
 
-\section{Discussion and limitations}
+All 84 main-study runs complete their prescribed work, giving 4,032 document
+executions. Local offline revalidation of the retained campaigns reproduces
+the saved measurements and quality comparisons. No Spark task fails or retries,
+no GPU sampling error is recorded, and each allocated worker loads its model
+once. These observations establish the analyzed execution set, not a claim
+about reliability under faults or arbitrary cluster conditions.
 
-Actual batch occupancy can be lower than the requested width, and variable
-generated work can change inference demand. Scalar merges limit parallel work
-within a report. Native Spark dispatch can reduce worker tails before explicit
-balancing helps. The small GPU pool also limits how far scaling findings extend.
+\subsection{Placement benefits depend on workload and worker count}
+\label{sec:placement-results}
 
-Optional chunk-size or weight-format comparisons change inference demand and
-require separate capacity and quality checks. They support the fixed FP16
-comparison only when its controls are preserved.
+At three GPUs on the high profile, policy B reduces complete-job time in all
+three paired repetitions by \HighSavingMin--\HighSavingMax\%, with median
+\HighSaving\%. The separate job-time medians are \HighTimeA~s for A and
+\HighTimeB~s for B (Table~\ref{tab:scalar}). Both policies process identical
+source documents, generated-token totals and final summary text at scalar width.
+This is the clearest repeated placement benefit in the tested matrix.
 
-\section{Reproduction}
+The effect is not uniform. At three GPUs, the moderate profile favors B in
+each repetition, but its savings range from approximately 0.06\% to 8.29\%.
+The low profile changes sign. At two GPUs, B is slower in every low and moderate
+pair; high-profile pairs change sign. Figure~\ref{fig:policy-effects} makes
+these qualifications visible. One-GPU differences can arise from ordering,
+partition composition and measurement variation; they cannot demonstrate
+inter-GPU load balancing.
 
-Frozen campaigns retain their exact inputs and source snapshots. Plans record
-the randomized run order and expected assignments. Every attempt keeps its raw
-traces alongside outputs and quality inputs. Placement is recomputed inside the
-timed job and checked against the saved assignment.
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/scalar-runtime}
+  \caption{Scalar complete-job medians at $K=12$. B saving is the median paired
+  percentage [observed minimum, maximum], with three repetitions per row.
+  Positive values mean B finishes sooner.}
+  \label{tab:scalar}
+\end{table}
 
-Result bundles preserve this evidence with checksums for local verification.
-Offline analysis revalidates the raw evidence before exporting tables and
-figures. The saved exporter and pinned environment reproduce these outputs
-from the verified local copy.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/policy-effects.pdf}
+  \caption{Paired scalar policy effects at $K=12$. Shapes identify repetitions,
+  black ticks are medians, and vertical spans are observed ranges. The zero line
+  denotes equal complete-job time. All comparisons use the same documents within
+  each profile; profiles contain different texts.}
+  \label{fig:policy-effects}
+\end{figure}
 
-The report build saves its source with attached export provenance and assets.
-It records TeX tool versions and retains compiler logs with file hashes.
-Benchmark tables and figures come from the exporter; scientific values are not
-edited in the report. The retained build can be compiled independently of the
-GPU cluster.
+\subsection{Strong scaling increases throughput with sublinear speedup}
+\label{sec:scaling-results}
 
+Every scalar workload has higher completed-document throughput with more
+workers under both policies. Individual three-worker speedups range from
+2.42 to 2.86 relative to matched one-worker runs. Figure~\ref{fig:scaling} and
+Table~\ref{tab:scaling} preserve each policy's own baseline. The corresponding
+median three-worker efficiencies are below one, so higher total throughput
+does not mean proportionally higher throughput per allocated GPU.
+
+For the high profile, median three-GPU throughput is 0.1121 reports/s for A
+and 0.1222 reports/s for B. At a fixed profile, source-token throughput is
+proportional to document throughput because input volume is constant.
+Startup and preparation are included in every scaling measurement. The
+experiment measures strong scaling of these 48-report jobs. The separate
+workload-size and reduced weak-scaling results appear in
+Section~\ref{sec:workload-scaling}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/strong-scaling.pdf}
+  \caption{Scalar complete-job strong scaling at fixed $K=12$ and fixed
+  membership per policy. Each marker is the median of three same-repetition
+  speedup ratios $T(1)/T(p)$; capped whiskers show their minimum and maximum,
+  not a confidence interval. Lines connect each policy's measured GPU-count
+  settings. The dotted line is the ideal linear reference, not a prediction.}
+  \label{fig:scaling}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/scaling}
+  \caption{Three-worker scalar scaling. $S_3$ is median paired speedup with its
+  observed range; $E_3$ is median paired efficiency. Reports/GPU-h is the median
+  complete-job rate per allocated GPU-hour. All conditions have three repetitions.}
+  \label{tab:scaling}
+\end{table}
+
+\subsection{Shorter tails do not establish superiority over other partition counts}
+\label{sec:granularity-results}
+
+On the high profile with three GPUs and $K=12$, B shortens the final-worker-only
+interval from \TailAMin--\TailAMax~s under A to
+\TailBMin--\TailBMax~s. Median average worker drain falls from 48.9 to
+15.5~s. These observations are consistent with the measured job-time benefit
+in that fixed comparison, but they do not predict the outcome of every native
+Spark layout.
+
+The $K=3$ control changes the interpretation (Table~\ref{tab:partitions}).
+Equal-count execution at $K=3$ has median time 392.8~s, close to B's 392.7~s at
+$K=12$. At $K=3$, B is slower in two repetitions and slightly faster in the
+third. Thus the experiment does not support the expectation that more,
+smaller partitions necessarily improve this workload, or that B dominates
+competitive A configurations. The two partition counts were measured in
+different stages, so the comparison also retains the time-confounding limitation.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/tails-and-granularity.pdf}
+  \caption{High-profile scalar execution with three GPUs. (a) Driver-observed
+  final-worker-only intervals at $K=12$. (b) Complete-job observations for both
+  partition counts, with black median ticks and min/max spans. The runtime axis
+  in (b) is restricted to show differences; markers encode measurements rather
+  than bar lengths. Task tails are not physical GPU-idle measurements.}
+  \label{fig:tails}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/partitions}
+  \caption{High profile, three GPUs, scalar inference. Times and paired B
+  savings are medians [observed minimum, maximum] across three repetitions.
+  The $K=12$ rows reuse the scalar-stage controls.}
+  \label{tab:partitions}
+\end{table}
+
+\subsection{Batching reduces runtime and changes the policy contrast}
+\label{sec:batch-results}
+
+Width four reduces complete-job time in every matched width comparison on
+low, high and natural workloads. Paired speedups range from
+\BatchSpeedMin{} to \BatchSpeedMax{} including initialization and scalar
+merges (Table~\ref{tab:batching}; Figure~\ref{fig:batching}). Generated-token
+totals change slightly and summaries are not identical, so these are measured
+timing gains with an unresolved output-preservation decision.
+
+On the high profile, the A-minus-B time difference becomes smaller under
+batching in every repetition. At width four, paired B savings are
+$-1.18\%$, $+8.78\%$ and $+2.48\%$, compared with consistently positive scalar
+savings. The low-profile contrast also changes sign. Separate speedups from
+placement and batching therefore cannot simply be multiplied to predict their
+combined effect.
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/batching}
+  \caption{Complete-job time medians and median paired width-one/width-four
+  speedup [observed minimum, maximum] at $p=3$, $K=12$. Three repetitions per
+  condition. Principal scalar controls were measured in an earlier stage.
+  Changed text prevents an established output-preservation pass.}
+  \label{tab:batching}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/batching-effects.pdf}
+  \caption{Paired batching effects at three GPUs and $K=12$. (a) Each point
+  is the same-repetition ratio of width-one to width-four complete-job time.
+  The dotted line marks no speedup. (b) The change in the absolute A-minus-B
+  time difference is $(T_{A,4}-T_{B,4})-(T_{A,1}-T_{B,1})$. Negative values
+  mean B's absolute benefit shrinks. Shapes identify repetitions; black ticks
+  show medians. Natural-sample interaction changes sign. Stage-separated
+  principal controls and changed summaries qualify interpretation.}
+  \label{fig:batching}
+\end{figure}
+
+Raw categorical runtime panels are retained in Appendix~\ref{sec:supporting}.
+
+The natural sample qualifies generalization beyond targeted profiles. Scalar
+B savings range from $-5.50\%$ to $+11.41\%$, changing sign. Width four favors
+B in all three repetitions, with savings of 4.27--15.71\%, but its interaction
+with batching changes sign across repetitions. This single sample supports the
+observed batching reduction, not a uniform placement or interaction effect.
+
+\subsection{Realized batches, sequential merges and overhead limit interpretation}
+\label{sec:diagnostics-results}
+
+Requested width four produces mean physical widths of
+\ActualWidthMin--\ActualWidthMax{}, rather than four in every call.
+Table~\ref{tab:occupancy} records padding and inactive EOS slots. These are
+direct accounting outcomes; they do not alone identify why a particular
+partition had too little ready work or prove that a different admission policy
+would be faster.
+
+Merges remain scalar. Their share of summed generation time rises from
+\ScalarMergeMin--\ScalarMergeMax\% in the core scalar study to
+\BatchMergeMin--\BatchMergeMax\% in the width-four conditions. A larger share
+is consistent with faster chunk execution and an unchanged merge width; it is
+not a measured fraction of complete-job wall time. The largest sampled
+width-four device-memory peak is \MemoryPeak~GiB, below the device capacity.
+One-second samples are not exact instantaneous peaks, and the observation does
+not validate a larger width or identify memory occupancy as a performance goal.
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/occupancy}
+  \caption{Width-four batch accounting, medians over three repetitions.
+  Pad is padding/padded input slots; EOS is inactive/total generated slots.
+  Merge is scalar-merge share of summed generation time across workers,
+  not complete-job wall time.}
+  \label{tab:occupancy}
+\end{table}
+
+Across the 84 runs, time outside the measured execution phase is
+\OutsideMin--\OutsideMax~s. Initialization and warmup span
+\InitMin--\InitMax~s, and corpus preparation spans
+\PreparationMin--\PreparationMax~s. Partition assignment takes only
+\AssignmentMin--\AssignmentMax~ms at this workload size. Common tokenization
+is charged to both policies, while Spark/data movement remains in execution.
+The small assignment cost does not establish a general workload-size break-even
+threshold. Nested timers and accumulated worker times are not added into a
+second wall-time total.
+
+Runtime variation remains visible. High-profile A at width four takes 260.11,
+287.92 and 267.07~s. The slowest repetition has less summed generation time
+than the other two, while two workers finish about 55~s before the last.
+Thus accumulated inference work alone does not explain completion. No recorded
+acceptance failure establishes that this observation should be discarded.
+Appendix~\ref{sec:supporting} shows every condition, avoiding selection of only
+the most variable examples.
+
+\subsection{Text preservation holds for scalar comparisons, but not batching}
+\label{sec:quality-results}
+
+All 102 declared main-study comparisons pass structural validation. Of these,
+75 preserve identical text and 27 are inconclusive under the declared rule;
+the changed-text comparisons involve batching. Across the 54 core scalar runs,
+each profile produces the same summary text across policies, worker counts and
+repetitions. Table~\ref{tab:scalar-quality} reports reference overlap for scalar
+outputs, including the separate natural conditions.
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/scalar-quality}
+  \caption{Scalar document-macro ROUGE F1. Repeated identical outputs do not
+  supply independent quality samples. Values across profiles involve different
+  documents and are not a comparison of summarization algorithms.}
+  \label{tab:scalar-quality}
+\end{table}
+
+Width four changes 15--19 final summaries out of 48 relative to width one,
+depending on profile and policy. At width four, A/B also changes five summaries
+on each targeted profile and three on the natural sample. These differences
+recur identically across repetitions within each condition. The main study's
+4,032 document executions contain 254 unique source/reference/summary triples,
+so timing repetitions must not be counted as independent quality observations.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/batching-quality.pdf}
+  \caption{Width-four versus width-one outputs for each workload and policy.
+  (a) Changed final-summary counts. (b) Signed document-macro ROUGE F1 changes
+  on a 0--1 scale. Each point is one matched document-set contrast; identical
+  repetitions are not plotted as independent observations. No equivalence
+  margin or factual-quality decision is represented.}
+  \label{fig:quality}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/quality}
+  \caption{Width four minus width one: changed-text counts and signed macro F1
+  differences. The same per-document output changes recur in all three
+  repetitions. These values do not establish equivalence or factual accuracy.}
+  \label{tab:quality}
+\end{table}
+
+The per-document distributions in Appendix~\ref{sec:supporting} show changes
+on both sides of zero. The ROUGE changes are mixed and small in macro F1 units. Their magnitude
+does not establish noninferiority because no acceptance margin was declared.
+The cause of changed text is not isolated by these experiments. Neither the
+coverage checks nor the reference-overlap metrics establish factual support,
+coherence or retention of every important finding.
+
+\subsection{Independent chunks improve stage balance without a consistent job gain}
+\label{sec:execution-results}
+
+The separate campaign contains six accepted runs on the same high-profile
+documents with three GPUs, $K=12$ and scalar FP16 inference. All three paired
+output checks pass, with identical final text and 262 chunk calls plus 45 merges
+per run. Table~\ref{tab:execution} uses its fresh document-owned controls,
+rather than substituting earlier principal runs.
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/execution-policy}
+  \caption{Separate execution-policy campaign, three paired repetitions.
+  Positive saving favors independent chunks. Both modes use token-balanced
+  whole-document assignments for merge placement and identical source/merge
+  graphs; all final summaries are identical.}
+  \label{tab:execution}
+\end{table}
+
+Median paired time saving is 0.05\%, with observed range $-0.04\%$ to
+$+2.20\%$. Two pairs differ by less than 0.22~s, while the third saves 8.69~s.
+This evidence does not establish a consistent execution-policy speedup.
+
+The independent chunk stage spans 284.95--286.06~s and the merge stage
+61.22--63.34~s. Chunk-task maximum/median duration ratios are 1.087--1.102.
+Final-worker-only intervals are 3.35--6.96~s during chunks and 0.11--2.34~s
+during merges, versus 9.67--12.26~s for combined document-owned tasks. Stages
+contain different work, so their tail intervals are not additive or directly
+interchangeable. The 0.488--0.493~s chunk-to-merge gap includes collection and
+dispatch as well as synchronization. The regroup shuffle writes 351,864 bytes
+per run; counters do not isolate transfer latency. Better chunk-stage balance
+therefore does not by itself imply lower complete-job time when a global
+barrier and separate merge stage are also introduced.
+
+\subsection{Workload size gives mixed placement effects and near-constant weak-scaling time}
+\label{sec:workload-scaling}
+
+All 30 workload-size runs pass offline structural validation, with 864 document
+executions and all 15 declared A/B comparisons preserving identical final text.
+Each condition also preserves text across its three repetitions. The retained
+campaign includes a quota-interrupted attempt and its explicit successful retry;
+only the accepted attempt enters the timing analysis. No Spark task fails or
+retries within the accepted runs. All 31 campaign-linked pre-run checks are
+retained, including the check for the interrupted attempt.
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/size-effects}
+  \caption{Workload-size comparison at three GPUs, $K=12$ and scalar inference.
+  Paired percentage saving is $100(T_A-T_B)/T_A$; median seconds are calculated
+  from the three paired absolute savings. Complete-job time includes preparation
+  and assignment. Positive values favor B.}
+  \label{tab:size-effects}
+\end{table}
+
+Token balancing is faster in two of three 16-report pairs, one of three
+32-report pairs, and all three 48-report pairs (Table~\ref{tab:size-effects}).
+The 48-report savings are 0.48--2.44\%, smaller than in the principal high
+profile, whose source reports differ. The size family therefore provides no
+monotonic policy-benefit trend or universal break-even threshold.
+
+The largest within-condition range is 17.1\% for 32-report A at three GPUs.
+Its second repetition takes 336.27~s, versus 291.19 and 286.61~s, and has an
+83.02~s final-worker-only interval versus 23.85 and 19.17~s. The corresponding
+A/B saving changes from negative to positive. These native completion tails
+help describe the variation; they do not prove external interference or justify
+discarding the slow run. All observations remain included.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/workload-scaling.pdf}
+  \caption{Separate workload-size campaign, three repetitions. (a) All nine
+  paired placement effects at fixed three GPUs and $K=12$. Horizontal offsets
+  separate repetition markers. (b--c) Weak time efficiency at $N=16p$, $K=4p$, separated by policy.
+  Blue circles, orange squares and green triangles show R1--R3.
+  Black diamonds joined by lines show medians.
+  The dotted line is the ideal reference, not a measured treatment. Each
+  policy/repetition uses its own 16-report one-GPU baseline.}
+  \label{fig:workload-scaling}
+\end{figure}
+
+At three GPUs, weak time efficiency is 95.6--98.5\% for A and 96.4--98.3\%
+for B (Figure~\ref{fig:workload-scaling}b). Their medians are 95.8\% and 98.3\%.
+At two GPUs, the respective medians are 96.8\% and 98.0\%. Runtime thus grows
+only modestly over the measured one-to-three-GPU range as source volume grows
+proportionally. This is descriptive evidence for this family, rather than a
+statistical equivalence result or a claim about larger clusters. Generated
+tokens per GPU differ from the one-GPU reference by about $+0.40\%$ at two GPUs
+and $-0.45\%$ at three; content and merge demand also differ.
+
+Time outside Spark execution stays between 36.59 and 38.26~s across the campaign.
+Its share is 20.4--23.6\% for the three-GPU 16-report jobs, versus 9.1--9.4\%
+at 48 reports. Assignment is below 0.86~ms for both policies; B's measured
+sort and greedy assignment together take at most 0.050~ms. Common startup and
+preparation dominate this measured overhead. They remain charged to both
+policies, and no overhead is subtracted again from the paired complete-job
+savings. The evidence does not identify a preparation-cost break-even point.
+
+\section{Discussion and threats to validity}
+\label{sec:discussion}
+
+\subsection{What the comparisons establish}
+
+The results answer the placement question conditionally. Source-token
+balancing helps the high profile at three GPUs and twelve scalar partitions,
+with identical final text. It does not help uniformly across the tested worker
+counts or dominate the observed equal-count $K=3$ configuration. A closer
+source-token balance is consequently useful explanatory evidence, not a
+sufficient optimization objective.
+
+For scaling and granularity, adding workers improves total throughput on the
+fixed scalar jobs, with sublinear three-worker speedup. Changing the partition
+count alters the high-profile policy comparison, and the evidence does not
+support a monotonic benefit from finer tasks. The results justify retaining
+partition count as a comparison control rather than treating it as an
+implementation constant without alternatives.
+
+The separate size family adds a limited weak-scaling result: complete-job time
+remains close to its one-GPU value when source volume grows proportionally.
+Its placement effects vary across repetitions and sizes, so increasing report
+count does not establish a steadily increasing benefit from token balancing.
+
+Batching produces a larger measured runtime reduction than the scalar placement
+contrast in these selected conditions, and changes that contrast. Partial
+batches, padding, inactive EOS slots and scalar merging characterize the
+tested execution. They motivate hypotheses about request supply and dependency
+handling, but no counterfactual scheduler benefit has been measured. For the
+execution-policy question, moving to independent chunks changes the stage
+structure and provides no consistent complete-job improvement in three pairs.
+
+\subsection{Internal and construct validity}
+
+Three repetitions provide limited information about variability. Shared
+principal controls and later treatments are separated in time. Saved pre-run
+probe records are linked to 53 scalar runs; later main-study pool checks did
+not retain their responses. The independent-chunk campaign retains all six
+pre-run checks. None of these establishes continuous absence of unrelated CPU
+or GPU activity. Stable overhead and reproducible text help interpretation but
+do not eliminate possible environmental confounding.
+
+The workload-size campaign retains all 31 linked pre-run checks. Its successful
+retry of the quota-interrupted one-GPU A run occurs after the pause, increasing
+the time separation within that repetition. No probe establishes continuous
+absence of interference, and no accepted timing is excluded on that basis.
+
+The study controls inputs and graph topology within a comparison, but source
+tokens remain a proxy for demand. Across profiles, content and generated work
+differ. Across batch widths, text and generated-token totals can change even
+with the same graph and decoding settings. A faster job is therefore not
+automatically equivalent useful summarization. Structural checks establish
+complete computation, while automatic ROUGE and text hashes leave semantic
+quality and factual consistency unassessed.
+
+Native task tails and bounded host-clock mappings describe observed execution.
+They do not identify exact physical GPU idle intervals or prove a dependency's
+counterfactual contribution to runtime. Device sampling can miss short memory
+or utilization peaks. The instrumentation is common to treatments, but no
+separate instrumentation-overhead ablation is reported. Stage counters and
+summed inference durations must retain their original measurement boundaries.
+
+\subsection{External validity and scope}
+
+Evidence is limited to one small model, GovReport inputs, short generated
+summaries, the fixed tensor backend, 16--48-report workloads and at most three
+matching GPUs. There is no measured comparison with continuous-batching serving
+engines, model parallelism or heterogeneous GPUs. The one natural sample has
+different volume and composition and is not independent replication of all
+targeted profiles. Driver-side corpus preparation and collection also limit
+what can be inferred about much larger datasets.
+
+The retained benchmark set does not establish a workload-size break-even point,
+weak scaling beyond three GPUs, a compute-aware placement advantage, quantization performance or
+changed admission/request-order performance. These are outside the evaluated
+contribution. Likewise, the merge implementation's recursive capability is
+broader than the shallow graphs exercised by these reports. The conclusions apply to the retained comparisons, rather than every proposed
+extension.
+
+\subsection{Reproducibility}
+
+The retained campaign identities are:
+\begin{center}
+\begin{tabular}{ll}
+Principal & \texttt{fc9c2feb908d5e168fa8} \\
+Natural & \texttt{d92d0913946d2312cb8e} \\
+Execution policy & \texttt{2cae44c5ac95a36f61c0} \\
+Workload size & \texttt{146fc453b9c1518ee06b}
+\end{tabular}
+\end{center}
+Retained bundles bind frozen configurations,
+workload manifests, assignments and source snapshots to raw attempts with
+checksums. The analysis uses saved summaries, references, timing and traces;
+it does not require rerunning inference. Successful execution and inconclusive
+output preservation remain separate recorded outcomes.
+
+Report tables and figures are generated from those retained records, with
+paired calculations and full-precision run identifiers preserved in the
+accompanying evidence map. Editable plotting sources and vector figures are
+included. This supports reproduction of the reported local analysis and
+typesetting; it does not assert bitwise reproducibility of new GPU executions
+on another platform.
+
+\begin{samepage}
+\section{Conclusion}
+\label{sec:conclusion}
+
+The evaluation shows that source-aware document placement can reduce complete-job
+time for high-variability scalar summarization on three GPUs at a fixed
+twelve-partition layout. The benefit is conditional: other worker counts give
+mixed effects, and equal-count execution with three partitions is competitive.
+Scalar strong scaling improves throughput but remains sublinear.
+In a separate 30-run size family, three-GPU weak time efficiency is
+95.6--98.5\%, while placement effects do not grow monotonically with workload
+size. No general size threshold for a policy benefit is established.
+
+Fixed width-four batching reduces measured complete-job time by
+\BatchSpeedMin--\BatchSpeedMax{} in paired runs and changes the placement
+contrast. Because some summaries change, the study does not establish a
+quality-preserving batching speedup. Separately, independent-chunk execution
+improves chunk-stage balance without a consistent end-to-end gain. Together,
+these findings support assessing partition layout, task granularity and local
+batching through complete-document measurements, with explicit output-quality
+and evidence limits.
+
+\end{samepage}
+
+
+\clearpage
+\appendix
+\section{Supporting distributions and retained observations}
+\label{sec:supporting}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/source-lengths.pdf}
+  \caption{Empirical cumulative source-length distributions from the four
+  frozen 48-report manifests. Each step represents an unchanged report.
+  The targeted profiles share total source volume and composition; their
+  content differs. The natural sample has a different total volume and can
+  overlap the targeted profiles. These are input statistics, not runtime data.}
+  \label{fig:length-distributions}
+\end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/quality-distributions.pdf}
+  \caption{Per-document ROUGE-L F1 changes, width four minus width one,
+  for 48 paired reports per workload and policy. A/B identify placement
+  policies. Each condition produces identical text across its three timing
+  repetitions, so only one output-set comparison is counted. Zero includes
+  unchanged text and any changed text with equal ROUGE-L. Positive overlap
+  change is not evidence of factual support or semantic noninferiority.}
+  \label{fig:quality-distributions}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/batching-runtime.pdf}
+  \caption{All 36 batching/control job times at three GPUs and $K=12$.
+  Columns identify workloads; rows separate A and B. Shapes identify
+  repetitions and black ticks show medians. The vertical axis is restricted
+  to 235--525 seconds. Horizontal offsets only separate marks; widths are
+  categorical. Principal scalar controls precede later treatments, and
+  summaries change across widths.}
+  \label{fig:batching-raw}
+\end{figure}
+
+\clearpage
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.83\textheight,keepaspectratio]{figures/all-run-variation.pdf}
+  \caption{All 84 main-study observations across 28 conditions. Each value
+  is $100(T/\operatorname{median}(T)-1)$ within its own condition.
+  Labels retain original condition IDs: a/b are placement, p is GPU count,
+  b1/bhigh are scalar/width four and kp denotes $K=3$.
+  R1--R3 denote repetitions. Zero is the condition median, not an acceptance
+  threshold. This descriptive display does not identify contamination or
+  authorize excluding slow valid runs.}
+  \label{fig:variation}
+\end{figure}
+
+\clearpage
+\subsection{Runtime variation}
+\label{sec:rerun-review}
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/rerun-review}
+  \caption{Six largest observed within-condition ranges among all 40 conditions
+  in the separate benchmark cohorts. All rows use three GPUs and $K=12$;
+  w1/w4 identify chunk width. Range is $100(\max T-\min T)/\operatorname{median}T$.
+  This retrospective ranking is descriptive, not an outlier or exclusion test.
+  The full-precision register retains every accepted run.}
+  \label{tab:rerun-review}
+\end{table}
+
+The size-family 16-report A condition provides a second example of native tail
+variation: its final-worker-only intervals are 3.10, 37.19 and 38.25~s, while
+time outside execution stays at 36.63--36.79~s. Summed generation work is
+343.61--345.68~s and generated-token counts and final text are unchanged.
+These measurements describe the longer second and third runs without isolating
+a causal contribution from the tail. The 32-report case is described in
+Section~\ref{sec:workload-scaling}; natural and high-profile batching variation
+appears in Section~\ref{sec:diagnostics-results}.
+
+Across all 120 accepted runs, time outside execution is 36.23--39.20~s and
+assignment is below 1.57~ms. Variation in these overheads is much smaller than
+the largest within-condition job-time differences. Native completion intervals
+remain task-level diagnostics, not direct physical GPU-idle measurements.
+Independent chunk and merge stage tails retain their separate boundaries.
+
+All 120 declared output comparisons across the separate campaigns pass
+structural validation. Ninety-three preserve identical text; 27 remain
+inconclusive under the changed-text rule. Every condition repeats its own final
+text across the three timings. Extra timing repetitions cannot establish
+semantic noninferiority for these changed outputs. No accepted observation is
+excluded.
+
+\clearpage
 \bibliographystyle{unsrt}
+\begingroup
+\small
+\interlinepenalty=10000
 \bibliography{references}
+\endgroup
 \end{document}

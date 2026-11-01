@@ -1,128 +1,93 @@
-# Build and reproduce the final report
+# Paper and figure reproduction
 
-The report describes the system and frozen FP16 study. The audited observations
-in `data/length-scaling-r1.json` supply the first-repetition results. The record
-retains source checksums and the observation count for each condition.
-Complete benchmark exports can also be attached.
-The [proposal](../proposal/proposal.md) defines the study scope and controls.
+The maintained paper is [report.tex](report.tex). The presentation is in
+[../presentation/](../presentation/README.md). Their figures and tables use the
+same retained experiment records. The [evidence map](evidence-map.md) links
+findings to configurations, original archive members and repetitions.
 
-## Build the report
+## Build the paper
 
-From the repository root, use Python 3.12 and a TeX Live installation with
-`latexmk`, `pdflatex` and `bibtex` on `PATH`. The report uses the standard
-`fontenc`, `lmodern`, `geometry`, `graphicx` and `hyperref` packages.
-TeX Live 2026 is used by CI. A local
-[TinyTeX installation](https://yihui.org/tinytex/faq/) can also provide these tools.
-The build script uses only the Python standard library; GPU and plotting
-dependencies are unnecessary for compilation.
+Run from the repository root after `make setup`. Install TeX Live with
+`latexmk`, `pdflatex` and `bibtex` on `PATH`.
 
 ```bash
-.venv/bin/python scripts/build_report.py --output results/report
+make report
 ```
 
-The output directory must be new. The PDF is `results/report/build/report.pdf`.
-The build retains a source snapshot, input hashes, TeX tool versions, compiler
-logs and the PDF checksum. It disables shell escape and fails on compilation
-errors, unresolved references/citations or overflowing boxes. Inspect rendered
-pages as well as the compiler log before sharing the PDF.
+The paper is written to `docs/report/report.pdf`. Each build also saves a source
+snapshot, logs, TeX versions and checksums under ignored `results/report-builds/`.
+Compilation needs only Python's standard library and TeX, with no server settings,
+GPU dependencies or Matplotlib. The builder checks asset hashes and rejects
+unresolved citations, references and overflowing boxes.
 
-`report.tex` contains the system and method; `results.tex` holds the results
-narrative and selected figure inclusions. Citation records
-are shared with the proposal bibliography instead of duplicated. Generated
-assets and build files stay under ignored `results/`, outside tracked source.
-The workload table records the frozen manifests' source-only statistics and
-planned chunk/merge calls. It is separate from measured performance exports.
-The build checks the observation record before deriving its result tables and
-numeric prose values. Those values are not maintained separately in LaTeX.
-The report keeps the first repetition's scope explicit; it does not mark the
-whole campaign complete. Selected raw evidence is retained under
-[`evidence/`](../../evidence/README.md); working copies stay under `results/`.
+PDF builds run after pushes to `main`, including merges. Pull requests receive
+the CPU checks, without compiling or committing a PDF. Download `final-report`
+from the successful **Build LaTeX report** workflow in GitHub Actions. CI uses
+TeX Live 2026. Generated paper PDFs stay outside Git to avoid binary conflicts.
+The source, bibliography, selected figures and their underlying data are tracked.
 
-## Attach measured results
-
-Follow the [operating sequence](../guides/reproducing-experiments.md) to run a
-frozen campaign, retain and verify its [result bundle](../guides/result-bundles.md),
-and produce a fresh [analysis export](../guides/result-exports.md). Use the
-dataset/model revisions and controls saved with that campaign. A source Git
-commit alone may omit changes retained in its frozen source snapshot.
-
-Attach exports by label when building:
+## Regenerate figures and tables
 
 ```bash
-.venv/bin/python scripts/build_report.py \
-  --export principal=/absolute/path/to/principal-export \
-  --export natural=/absolute/path/to/natural-export \
-  --output results/report-with-results
+make publication-assets
+make presentation
+make check-publication
+make report
 ```
 
-Each export must be complete, have purpose `benchmark`, contain only successful
-planned runs in its summary, and match its exporter file hashes. Calibration,
-development, incomplete and altered exports are rejected. This check does not
-replace the exporter's validation of the original raw campaign evidence.
+`publication-assets` reads the retained local evidence and publishes the generated
+`figures/`, `tables/` and shared `data/` as one checked set. Inspect and commit
+those changes together with changes to their plotting source. It also keeps a
+new output under `results/publication-assets/`. Set `OUTPUT` to choose a new
+output directory. The command never starts inference or accesses a server.
+Presentation authoring has its own local runtime setup described in the
+[presentation guide](../presentation/README.md).
 
-The build copies tables, figures, plot data, summary and provenance into
-`source/docs/report/generated/LABEL/`. It includes each conditions table with its
-campaign ID and accepted/planned repetition counts. All other assets remain
-available for selection without adding every diagnostic plot to the report.
-Use the exact filenames listed in the export's `provenance.json`, for example
-this figure from the principal template's high-variability batching comparison:
-
-```tex
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\linewidth]{generated/principal/figures/comparison-batching_interaction-high-batching.pdf}
-  \caption{Change in the A/B job-time contrast with chunk batching.
-    Points and ranges retain the paired observations described in the study.}
-  \label{fig:high-batching}
-\end{figure}
-```
-
-Add selected figure inclusions and interpretation to the tracked `results.tex`;
-build with the same export labels. Keep scientific values in generated assets.
-The full comparison table can be long; select the relevant comparisons or use
-their figures rather than shrinking many pages into one unreadable table.
-Retain run IDs, failed/excluded attempts and output/work differences in the
-underlying export and campaign bundle. Complete timing runs and ROUGE-L scores
-do not establish factual accuracy.
-
-## Recompile a retained build
-
-No original absolute input paths are needed after a build is copied:
+For a comparison that leaves tracked assets untouched:
 
 ```bash
-cd /absolute/path/to/copied-report-build/source/docs/report
-LC_ALL=C SOURCE_DATE_EPOCH=0 FORCE_SOURCE_DATE=1 latexmk -pdf -no-shell-escape \
-  -file-line-error -halt-on-error -interaction=nonstopmode \
-  -outdir=../../../recompiled report.tex
+.venv/bin/python scripts/render_report_figures.py --output results/figure-check
 ```
 
-Use the epoch recorded in `build-manifest.json` if it differs from the default
-zero. Match its TeX tool versions when checking reproducibility; different TeX
-packages or platforms may change PDF bytes or pagination. Preserve the full
-analysis exports and campaign bundles alongside the report build to reproduce
-the scientific values, rather than only typesetting them again.
+The output directory must be new. PDF and SVG figures are vectors; PNGs are
+previews. The manifest binds every published figure, table and shared data file
+to the evidence and rendering source. Compiling the paper uses these checked
+assets rather than rerunning their plots.
 
-## Automatic build after merging
+## Figure and layout choices
 
-The [report workflow](../../.github/workflows/build-report.yml) runs after every
-push to `main`, including merged pull requests. PDF compilation runs only on that
-branch after the update reaches it. Pull requests still receive the CPU checks,
-which do not compile the PDF. The report workflow runs its unit checks and
-builds from versioned inputs using TeX Live 2026.
+The paper uses a single-column academic article layout, with an abstract,
+related work, system design, experimental method, results, discussion and
+conclusion. Wide paired plots and tables stay readable at the printed size.
+A venue's submission template can determine a different column format.
+The title identifies the research question; the author block gives the
+university affiliation without project or course branding.
 
-On GitHub, open **Actions**, select **Build LaTeX report**, then open the successful
-run and download **final-report** under **Artifacts**. The archive contains
-`build/report.pdf`, with the build logs and source snapshot. Artifacts are retained
-for 30 days. The workflow does not commit generated files or fetch ignored
-benchmark evidence. The report and presentation use the same validated result
-exports.
+The main figures show measured paired effects and their individual repetitions,
+with reference lines for zero saving or unit speedup. Native worker tails and
+the K=3 control qualify the fixed-K result. Batching gains appear alongside
+changed-output evidence. Strong scaling and weak scaling retain different
+baselines. Source-length distributions, raw batching times and full variation
+plots provide supporting detail in the appendix.
 
-## Verification
+Implementation diagrams explain the execution rules before the presentation's
+result charts. Their box widths do not represent measured time. Policy A is
+blue and policy B orange. When colour represents repetition instead, R1 is blue,
+R2 orange and R3 green, with different markers as a second visual cue. Categorical
+batch widths also have distinct hues. Waterloo black and gold style the slides;
+using gold for all measurements would make multiple data series hard to compare.
 
-```bash
-.venv/bin/python -m unittest tests.unit.test_report_build -v
-```
+## Evidence and reproduction
 
-Checks cover portable source/assets, unchanged inputs, result eligibility,
-checksum failures, unsafe paths and output conflicts. The actual TeX build and
-rendered-page inspection verify typesetting separately.
+The four benchmark cohorts contain 120 accepted runs. Earlier scalar checkpoints
+overlap the main campaign and are not extra repetitions. The two audited inputs
+in `data/length-scaling.json` and `data/completed-study.json` preserve their
+existing validation contracts. `make report-data OUTPUT=results/report-inputs`
+can reproduce those input records independently. Publication generation also
+reads the separate execution-policy and workload-size evidence.
+
+The [operating guide](../guides/reproducing-experiments.md) covers server access,
+execution and collection. Saved source and configurations reproduce measured
+conditions. The [evidence README](../../evidence/README.md) explains raw archives
+and frozen analysis. No model, corpus cache or private `.env` is required to
+regenerate the publication assets from that evidence.

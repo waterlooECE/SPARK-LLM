@@ -1,0 +1,603 @@
+{
+  "slides": [
+    {
+      "number": 1,
+      "title": "Document Placement and GPU Batching for Distributed Long-Document Summarization",
+      "section": "main",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": []
+    },
+    {
+      "number": 2,
+      "title": "Equal document counts leave unequal source volume",
+      "section": "main",
+      "charts": [
+        "C01"
+      ],
+      "diagrams": [],
+      "finding_ids": []
+    },
+    {
+      "number": 3,
+      "title": "Source-aware placement under native Spark",
+      "section": "main",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": [
+        "E01",
+        "E11"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Complete-document summarization pipeline",
+      "section": "main",
+      "charts": [],
+      "diagrams": [
+        "D01"
+      ],
+      "finding_ids": [
+        "E01"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Placement changes which reports share a Spark task",
+      "section": "main",
+      "charts": [],
+      "diagrams": [
+        "D02"
+      ],
+      "finding_ids": [
+        "E02",
+        "E03"
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Tensor batching combines independent chunk requests",
+      "section": "main",
+      "charts": [],
+      "diagrams": [
+        "D03"
+      ],
+      "finding_ids": [
+        "E06",
+        "E07"
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Matched workloads control volume and source composition",
+      "section": "main",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": []
+    },
+    {
+      "number": 8,
+      "title": "Evaluation measures complete jobs with three repetitions",
+      "section": "main",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": [
+        "E01",
+        "E10"
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Token balancing saves 7.8–11.4% on the high profile",
+      "section": "main",
+      "charts": [
+        "C02"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E02"
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Placement effects depend on workload and worker count",
+      "section": "main",
+      "charts": [
+        "C03"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E02"
+      ]
+    },
+    {
+      "number": 11,
+      "title": "B shortens the native completion tail at K=12",
+      "section": "main",
+      "charts": [
+        "C04"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E04"
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Equal count at K=3 is competitive with B at K=12",
+      "section": "main",
+      "charts": [
+        "C05"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E05"
+      ]
+    },
+    {
+      "number": 13,
+      "title": "Scalar strong scaling increases throughput sublinearly",
+      "section": "main",
+      "charts": [
+        "C06",
+        "C07",
+        "C08"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E03"
+      ]
+    },
+    {
+      "number": 14,
+      "title": "Width four reduces measured complete-job time",
+      "section": "main",
+      "charts": [
+        "N01"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E06",
+        "E08"
+      ]
+    },
+    {
+      "number": 15,
+      "title": "Batching changes the absolute placement benefit",
+      "section": "main",
+      "charts": [
+        "N02"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E06"
+      ]
+    },
+    {
+      "number": 16,
+      "title": "Actual batches include partially filled tensors",
+      "section": "main",
+      "charts": [
+        "N03"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E07"
+      ]
+    },
+    {
+      "number": 17,
+      "title": "Faster batched runs change final summary text",
+      "section": "main",
+      "charts": [
+        "C15"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E09"
+      ]
+    },
+    {
+      "number": 18,
+      "title": "Independent chunks change the stage boundaries",
+      "section": "main",
+      "charts": [],
+      "diagrams": [
+        "D07"
+      ],
+      "finding_ids": [
+        "E11"
+      ]
+    },
+    {
+      "number": 19,
+      "title": "Independent chunks show no consistent job-time advantage",
+      "section": "main",
+      "charts": [
+        "C16"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E11"
+      ]
+    },
+    {
+      "number": 20,
+      "title": "Workload size and weak scaling answer different questions",
+      "section": "main",
+      "charts": [],
+      "diagrams": [
+        "D08"
+      ],
+      "finding_ids": [
+        "E12",
+        "E13"
+      ]
+    },
+    {
+      "number": 21,
+      "title": "Placement gains do not grow steadily with workload size",
+      "section": "main",
+      "charts": [
+        "S01"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E12"
+      ]
+    },
+    {
+      "number": 22,
+      "title": "Runtime changes little as source volume grows with GPUs",
+      "section": "main",
+      "charts": [
+        "S02A",
+        "S02B"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E13"
+      ]
+    },
+    {
+      "number": 23,
+      "title": "The evidence supports conditional conclusions",
+      "section": "main",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": [
+        "E01",
+        "E09",
+        "E10"
+      ]
+    },
+    {
+      "number": 24,
+      "title": "Complete-job performance depends on execution choices",
+      "section": "main",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": [
+        "E02",
+        "E05",
+        "E06",
+        "E09",
+        "E11",
+        "E12",
+        "E13"
+      ]
+    },
+    {
+      "number": 25,
+      "title": "Pinned model, dataset and runtime controls",
+      "section": "appendix",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": []
+    },
+    {
+      "number": 26,
+      "title": "Experimental comparisons",
+      "section": "appendix",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": [
+        "E01",
+        "E11",
+        "E12",
+        "E13"
+      ]
+    },
+    {
+      "number": 27,
+      "title": "Complete-job timing includes startup and preparation",
+      "section": "appendix",
+      "charts": [],
+      "diagrams": [
+        "D04"
+      ],
+      "finding_ids": [
+        "E10"
+      ]
+    },
+    {
+      "number": 28,
+      "title": "Preparation and initialization remain visible in job time",
+      "section": "appendix",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": [
+        "E10"
+      ]
+    },
+    {
+      "number": 29,
+      "title": "Full scalar runtime and paired-effect values",
+      "section": "appendix",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": [
+        "E02"
+      ]
+    },
+    {
+      "number": 30,
+      "title": "Three-GPU throughput per allocated GPU-hour",
+      "section": "appendix",
+      "charts": [
+        "C21"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E03"
+      ]
+    },
+    {
+      "number": 31,
+      "title": "The natural sample gives a bounded external check",
+      "section": "appendix",
+      "charts": [
+        "C17"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E08"
+      ]
+    },
+    {
+      "number": 32,
+      "title": "Padding and EOS consume different tensor slots",
+      "section": "appendix",
+      "charts": [
+        "C18",
+        "C19"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E07"
+      ]
+    },
+    {
+      "number": 33,
+      "title": "Reference-overlap changes have mixed signs",
+      "section": "appendix",
+      "charts": [
+        "C20"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E09"
+      ]
+    },
+    {
+      "number": 34,
+      "title": "Scalar outputs preserve text across the declared contrasts",
+      "section": "appendix",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": [
+        "E09"
+      ]
+    },
+    {
+      "number": 35,
+      "title": "The evaluated merge graphs are shallow",
+      "section": "appendix",
+      "charts": [],
+      "diagrams": [
+        "D05"
+      ],
+      "finding_ids": []
+    },
+    {
+      "number": 36,
+      "title": "Independent chunks add a global stage boundary",
+      "section": "appendix",
+      "charts": [
+        "C22"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E11"
+      ]
+    },
+    {
+      "number": 37,
+      "title": "All scalar repetitions remain in the analysis",
+      "section": "appendix",
+      "charts": [
+        "Vlow",
+        "Vmoderate",
+        "Vhigh"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E10"
+      ]
+    },
+    {
+      "number": 38,
+      "title": "Strong and weak scaling use different baselines",
+      "section": "appendix",
+      "charts": [],
+      "diagrams": [
+        "D09"
+      ],
+      "finding_ids": [
+        "E03",
+        "E13"
+      ]
+    },
+    {
+      "number": 39,
+      "title": "Relationship to established systems research",
+      "section": "appendix",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": []
+    },
+    {
+      "number": 40,
+      "title": "Saved evidence supports local analysis reproduction",
+      "section": "appendix",
+      "charts": [],
+      "diagrams": [
+        "D06"
+      ],
+      "finding_ids": []
+    },
+    {
+      "number": 41,
+      "title": "Variation in the remaining ten conditions",
+      "section": "appendix",
+      "charts": [
+        "Vcontrols",
+        "Vnatural"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E10"
+      ]
+    },
+    {
+      "number": 42,
+      "title": "Measured source-length distributions",
+      "section": "appendix",
+      "charts": [
+        "N06"
+      ],
+      "diagrams": [],
+      "finding_ids": []
+    },
+    {
+      "number": 43,
+      "title": "Per-document reference-overlap changes",
+      "section": "appendix",
+      "charts": [
+        "N07",
+        "N08",
+        "N09"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E09"
+      ]
+    },
+    {
+      "number": 44,
+      "title": "Raw batching times: policy A",
+      "section": "appendix",
+      "charts": [
+        "C09A",
+        "C10A",
+        "C11A"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E06",
+        "E08"
+      ]
+    },
+    {
+      "number": 45,
+      "title": "Raw batching times: policy B",
+      "section": "appendix",
+      "charts": [
+        "C09B",
+        "C10B",
+        "C11B"
+      ],
+      "diagrams": [],
+      "finding_ids": [
+        "E06",
+        "E08"
+      ]
+    },
+    {
+      "number": 46,
+      "title": "Runtime variation across the experimental conditions",
+      "section": "appendix",
+      "charts": [],
+      "diagrams": [],
+      "finding_ids": [
+        "E14"
+      ]
+    }
+  ],
+  "diagrams": [
+    {
+      "identifier": "D01",
+      "slide": 4,
+      "description": "Implemented document-owned pipeline and complete useful work",
+      "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
+    },
+    {
+      "identifier": "D02",
+      "slide": 5,
+      "description": "Exact frozen A/B document membership and source-token totals, high profile K=12",
+      "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
+    },
+    {
+      "identifier": "D03",
+      "slide": 6,
+      "description": "Width one versus width four tensor calls under the same bounded FIFO admission rule",
+      "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
+    },
+    {
+      "identifier": "D07",
+      "slide": 18,
+      "description": "Document-owned execution versus the independent chunk stage and regrouped merge stage",
+      "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
+    },
+    {
+      "identifier": "D08",
+      "slide": 20,
+      "description": "The fixed-resource workload-size comparison and proportional-input weak-scaling comparison",
+      "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
+    },
+    {
+      "identifier": "D04",
+      "slide": 27,
+      "description": "Authoritative complete-job clock and excluded shutdown/offline scoring",
+      "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
+    },
+    {
+      "identifier": "D05",
+      "slide": 35,
+      "description": "Actual one-chunk and nine-chunk evaluated document graphs",
+      "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
+    },
+    {
+      "identifier": "D09",
+      "slide": 38,
+      "description": "Strong versus reduced weak scaling and their distinct denominators",
+      "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
+    },
+    {
+      "identifier": "D06",
+      "slide": 40,
+      "description": "Saved evidence to local validation, scientific analysis and presentation figures",
+      "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
+    }
+  ]
+}

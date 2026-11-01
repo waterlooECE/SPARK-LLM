@@ -155,8 +155,22 @@ print(root / condition["config"])
             arguments+=(--through-stage "$stage")
         fi
         remote env PYTHONPATH="$REMOTE_STUDY/$campaign/source/src" \
-            "$REMOTE_PYTHON" "$REMOTE_STUDY/$campaign/source/scripts/run_experiments.py" \
+            "${STUDY_PYTHON:-$REMOTE_PYTHON}" "$REMOTE_STUDY/$campaign/source/scripts/run_experiments.py" \
             run "$REMOTE_STUDY/$campaign" "${arguments[@]}"
+        ;;
+    run-all|preview-all)
+        arguments=(--local-study "$LOCAL_STUDY" --remote-study "$REMOTE_STUDY"
+            --server "$SERVER" --remote-python "${STUDY_PYTHON:-$REMOTE_PYTHON}")
+        if [[ -n "${SSH_KEY:-}" ]]; then
+            arguments+=(--ssh-key "$SSH_KEY")
+        fi
+        if [[ "$command" = preview-all ]]; then
+            arguments+=(--preview)
+        else
+            require_stopped
+            arguments+=(--background)
+        fi
+        "$python" scripts/run_study.py "${arguments[@]}"
         ;;
     collect)
         require_stopped

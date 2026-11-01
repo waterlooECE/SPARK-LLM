@@ -1,15 +1,27 @@
 import hashlib
 import json
 from pathlib import Path
+import shutil
+import sys
 import tempfile
 import unittest
 
 from scripts.build_report import (
     OBSERVATIONS,
     ROOT,
+    STUDY_RESULTS,
+    checked_study_results,
     checked_export,
     checked_observations,
     prepare_report,
+)
+
+sys.path.insert(0, str(ROOT / "src"))
+
+from spark_llm_summarization.report_figures import (
+    FIGURE_DIRECTORY,
+    FIGURE_INPUTS,
+    checked_report_figures,
 )
 
 
@@ -39,9 +51,9 @@ class ReportBuildTests(unittest.TestCase):
             purpose="benchmark",
             complete=True,
             output_files={
-                path.relative_to(self.export)
-                .as_posix(): hashlib.sha256(path.read_bytes())
-                .hexdigest()
+                path.relative_to(self.export).as_posix(): hashlib.sha256(
+                    path.read_bytes()
+                ).hexdigest()
                 for path in self.export.rglob("*")
                 if path.is_file() and path.name != "provenance.json"
             },
@@ -75,6 +87,12 @@ class ReportBuildTests(unittest.TestCase):
         self.assertNotIn(str(self.root), (generated / "campaigns.tex").read_text())
         self.assertTrue((source / "docs/report/references.bib").is_file())
         self.assertTrue((source / "scripts/build_report.py").is_file())
+
+        for path in (ROOT / FIGURE_DIRECTORY).iterdir():
+            self.assertEqual(
+                (source / FIGURE_DIRECTORY / path.name).read_bytes(), path.read_bytes()
+            )
+
         self.assertEqual(
             before,
             {
@@ -84,23 +102,146 @@ class ReportBuildTests(unittest.TestCase):
             },
         )
 
-    def test_source_only_report_and_existing_output(self):
+    def test_versioned_exports_report_and_existing_output(self):
         source = prepare_report(self.root / "report", [])
 
         self.assertTrue((source / "docs/report/report.tex").is_file())
-        self.assertFalse((source / "docs/report/generated/campaigns.tex").exists())
+        self.assertTrue((source / "docs/report/generated/campaigns.tex").exists())
+        self.assertTrue(
+            (
+                source / "docs/report/generated/execution-policy/provenance.json"
+            ).is_file()
+        )
         self.assertTrue((source / OBSERVATIONS).is_file())
         values = (source / "docs/report/generated/observations/values.tex").read_text()
 
         self.assertIn(r"\newcommand{\ObservedConditions}{18}", values)
-        self.assertIn(r"\newcommand{\HighReduction}{11.4}", values)
+        self.assertIn(r"\newcommand{\HighReduction}{8.3}", values)
+        self.assertIn(r"\newcommand{\ObservedRuns}{54}", values)
+        self.assertIn(r"\newcommand{\ObservedRepetitions}{3}", values)
         times = (
             source / "docs/report/generated/observations/observed-runtime.tex"
         ).read_text()
 
-        self.assertIn("High & 2 & 554.2 & 554.4 & -0.1", times)
+        self.assertIn("High & 2 & 556.4 & 567.8 & -0.1 [-2.6, 2.4]", times)
+        self.assertTrue(
+            (source / "docs/report/figures/tails-and-granularity.pdf").is_file()
+        )
+        self.assertFalse(
+            (
+                source / "docs/report/generated/observations/tails-and-granularity.pdf"
+            ).exists()
+        )
         with self.assertRaises(FileExistsError):
             prepare_report(self.root / "report", [])
+
+    def test_execution_policy_table_keeps_all_pairs_and_the_negative_saving(self):
+        source = prepare_report(self.root / "execution-policy", [])
+        output = source / "docs/report/generated/execution-policy"
+        table = (output / "execution-policy-pairs.tex").read_text()
+
+        self.assertIn("1 & 387.04 & 386.83 & +0.21 & +0.05", table)
+        self.assertIn("2 & 387.45 & 387.60 & -0.15 & -0.04", table)
+        self.assertIn("3 & 394.42 & 385.73 & +8.69 & +2.20", table)
+        self.assertIn(
+            r"\newcommand{\ExecutionPolicyPairs}{3}",
+            (output / "values.tex").read_text(),
+        )
+
+    def test_execution_policy_publication_rejects_missing_or_changed_outputs(self):
+        from spark_llm_summarization.reporting import write_execution_policy_tables
+
+        original = json.loads(
+            (
+                ROOT / "evidence/execution-policy/export/campaign-summary.json"
+            ).read_text()
+        )
+        for fault in ("missing_pair", "changed_output", "changed_graph", "batched"):
+            summary = json.loads(json.dumps(original))
+            pairs = summary["execution_policy_comparisons"][0]["repetitions"]
+            if fault == "missing_pair":
+                pairs.pop()
+            elif fault == "changed_output":
+                pairs[1]["output_hashes_equal"] = False
+            elif fault == "changed_graph":
+                pairs[1]["processing_graph_equal"] = False
+            else:
+                pairs[1]["candidate"]["requested_chunk_width"] = 4
+
+            with self.subTest(fault=fault), self.assertRaises(ValueError):
+                write_execution_policy_tables(self.root / fault, summary)
+
+    def test_complete_study_keeps_changed_text_inconclusive_in_generated_results(self):
+        source = prepare_report(self.root / "completed-study", [])
+        values = (source / "docs/report/generated/study/values.tex").read_text()
+
+        self.assertIn(r"\newcommand{\StudyRuns}{84}", values)
+        self.assertIn(r"\newcommand{\StudyQualityPairs}{102}", values)
+        self.assertIn(r"\newcommand{\StudyIdenticalPairs}{75}", values)
+        self.assertIn(r"\newcommand{\StudyChangedPairs}{27}", values)
+        quality = (
+            source / "docs/report/generated/study/batching-quality.tex"
+        ).read_text()
+        self.assertIn("Low & B & 19", quality)
+        self.assertIn("-0.00222", quality)
+        self.assertTrue((source / "src/spark_llm_summarization/reporting.py").is_file())
+        self.assertTrue((source / "docs/report/figures/batching-runtime.pdf").is_file())
+        self.assertFalse(
+            (source / "docs/report/generated/study/batching-runtime.pdf").exists()
+        )
+
+    def test_report_figures_reject_stale_inputs_changed_assets_and_unsafe_scope(self):
+        original = json.loads((ROOT / FIGURE_DIRECTORY / "provenance.json").read_text())
+
+        for fault in (
+            "input_changed",
+            "figure_changed",
+            "figure_missing",
+            "unsafe_scope",
+        ):
+            root = self.root / fault
+            figures = root / FIGURE_DIRECTORY
+            shutil.copytree(ROOT / "docs/report", root / "docs/report")
+
+            for name in FIGURE_INPUTS:
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+
+            if fault == "input_changed":
+                (root / FIGURE_INPUTS[0]).write_text("changed scientific observations")
+            elif fault == "figure_changed":
+                (figures / "tails-and-granularity.pdf").write_bytes(b"changed figure")
+            elif fault == "figure_missing":
+                (figures / "tails-and-granularity.pdf").unlink()
+            else:
+                manifest = json.loads(json.dumps(original))
+                manifest["output_files"]["../outside.pdf"] = "0" * 64
+                (figures / "provenance.json").write_text(json.dumps(manifest))
+
+            with self.subTest(fault=fault), self.assertRaises(ValueError):
+                checked_report_figures(root)
+
+    def test_complete_study_rejects_missing_partner_and_changed_quality_decision(self):
+        original = json.loads((ROOT / STUDY_RESULTS).read_text())
+        path = self.root / "completed-study.json"
+        for fault in ("missing_partner", "quality_pass", "changed_timing"):
+            data = json.loads(json.dumps(original))
+            if fault == "missing_partner":
+                data["observations"].pop()
+            elif fault == "quality_pass":
+                data["quality"]["natural"]["acceptance"]["status"] = "pass"
+            else:
+                data["observations"][0]["complete_job_seconds"] += 1
+            data["records_sha256"] = hashlib.sha256(
+                json.dumps(
+                    data["observations"], sort_keys=True, allow_nan=False
+                ).encode()
+            ).hexdigest()
+            path.write_text(json.dumps(data))
+
+            with self.subTest(fault=fault), self.assertRaises(ValueError):
+                checked_study_results(path)
 
     def test_observations_reject_tampering_and_incomplete_repetitions(self):
         original = json.loads((ROOT / OBSERVATIONS).read_text())
@@ -110,6 +251,11 @@ class ReportBuildTests(unittest.TestCase):
             "missing_cell",
             "wrong_throughput",
             "missing_provenance",
+            "duplicate_repetition",
+            "wrong_repetition_scope",
+            "bad_phase_accounting",
+            "changed_quality",
+            "wrong_figure",
         ):
             data = json.loads(json.dumps(original))
 
@@ -117,6 +263,16 @@ class ReportBuildTests(unittest.TestCase):
                 data["observations"].pop()
             elif fault == "missing_provenance":
                 del data["provenance"]
+            elif fault == "duplicate_repetition":
+                data["observations"][-1] = data["observations"][0]
+            elif fault == "wrong_repetition_scope":
+                data["repetitions"] = [1]
+            elif fault == "bad_phase_accounting":
+                data["observations"][0]["outside_execution_seconds"] += 100
+            elif fault == "changed_quality":
+                data["observations"][0]["rouge1_f1"] += 0.01
+            elif fault == "wrong_figure":
+                data["figure_sha256"]["tails-and-granularity.pdf"] = "0" * 64
             else:
                 data["observations"][0]["complete_job_seconds"] += 100
 

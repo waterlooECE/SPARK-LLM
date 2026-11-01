@@ -92,7 +92,7 @@ and quantization comparisons remain separate supporting studies.
 ## Verification
 
 ```bash
-.venv/bin/python -m unittest tests.unit.test_principal_campaigns tests.unit.test_experiments -v
+make test
 ```
 
 The checks freeze both templates without model loading, verify scope and shared

@@ -125,117 +125,152 @@ def _native_execution_stages(result, tasks):
 
 
 def _destinations(result, mode, count):
-    partitions = read_json(result / "partition-results.json")
+    """Validate placement and return destinations in their recorded order."""
+    partition_results = read_json(result / "partition-results.json")
     assignments = read_json(result / "assignments.json")["assignments"]
     plans = read_json(result / "plans.json")
     phases = ("document",) if mode == "document_owned" else ("chunks", "merges")
 
     if Counter(
-        (row.get("phase", "document"), row["partition_id"]) for row in partitions
+        (partition_result.get("phase", "document"), partition_result["partition_id"])
+        for partition_result in partition_results
     ) != Counter((phase, index) for phase in phases for index in range(count)):
         raise ValueError(
             "Physical partition results do not cover required execution stages"
         )
 
     expected_phase = "merges" if mode == "independent_chunks" else "document"
-    expected = Counter((row["document_id"], row["partition_id"]) for row in assignments)
-    actual = Counter(
-        (identifier, row["partition_id"])
-        for row in partitions if row.get("phase", "document") == expected_phase
-        for identifier in row["document_ids"]
+    destination_partitions = [
+        partition_result
+        for partition_result in partition_results
+        if partition_result.get("phase", "document") == expected_phase
+    ]
+    expected_destinations = Counter(
+        (assignment["document_id"], assignment["partition_id"])
+        for assignment in assignments
     )
+    actual_destinations = Counter()
+    for partition_result in destination_partitions:
+        for document_id in partition_result["document_ids"]:
+            actual_destinations[document_id, partition_result["partition_id"]] += 1
 
-    if actual != expected:
+    if actual_destinations != expected_destinations:
         raise ValueError("Execution results changed document/merge placement")
 
-    destinations = [
-        dict(
-            document_id=identifier,
-            partition_id=row["partition_id"], host=row["task"]["host"],
-        )
-        for row in partitions if row.get("phase", "document") == expected_phase
-        for identifier in row["document_ids"]
-    ]
+    destinations = []
+    for partition_result in destination_partitions:
+        for document_id in partition_result["document_ids"]:
+            destinations.append(
+                dict(
+                    document_id=document_id,
+                    partition_id=partition_result["partition_id"],
+                    host=partition_result["task"]["host"],
+                )
+            )
 
     if mode == "document_owned":
         return dict(document_destinations=destinations)
 
     layout = read_json(result / "chunk-layout.json")
     manifest = read_json(result / "input-manifest.json")
-    expected_chunks = [
-        (document["document_id"], index)
+    expected_chunk_order = [
+        (document["document_id"], chunk_id)
         for document in manifest["documents"]
-        for index in range(plans[document["document_id"]]["chunk_count"])
+        for chunk_id in range(plans[document["document_id"]]["chunk_count"])
     ]
-    recorded_chunks = [(row["document_id"], row["chunk_id"]) for row in layout]
+    recorded_chunk_order = [
+        (layout_entry["document_id"], layout_entry["chunk_id"])
+        for layout_entry in layout
+    ]
     source_lengths = {
-        row["document_id"]: row["source_token_count"] for row in manifest["documents"]
+        document["document_id"]: document["source_token_count"]
+        for document in manifest["documents"]
     }
-    size = read_json(result / "resolved-config.json")["chunking"]["max_source_tokens"]
+    chunk_source_tokens = read_json(result / "resolved-config.json")["chunking"][
+        "max_source_tokens"
+    ]
 
-    if recorded_chunks != expected_chunks or any(
-        row["partition_id"] != index % count for index, row in enumerate(layout)
+    if recorded_chunk_order != expected_chunk_order or any(
+        layout_entry["partition_id"] != index % count
+        for index, layout_entry in enumerate(layout)
     ):
         raise ValueError(
             "Independent chunk layout changed source order or destinations"
         )
 
     if any(
-        row["source_token_count"]
-        != min(size, source_lengths[row["document_id"]] - row["chunk_id"] * size)
-        for row in layout
+        layout_entry["source_token_count"]
+        != min(
+            chunk_source_tokens,
+            source_lengths[layout_entry["document_id"]]
+            - layout_entry["chunk_id"] * chunk_source_tokens,
+        )
+        for layout_entry in layout
     ):
         raise ValueError(
             "Recorded chunk token counts differ from the source boundaries"
         )
 
-    actual_chunks = Counter(
-        (chunk["document_id"], chunk["chunk_id"], row["partition_id"])
-        for row in partitions if row["phase"] == "chunks"
-        for chunk in row["chunk_summaries"]
-    )
+    chunk_partitions = [
+        partition_result
+        for partition_result in partition_results
+        if partition_result["phase"] == "chunks"
+    ]
+    actual_chunks = Counter()
+    for partition_result in chunk_partitions:
+        for chunk_summary in partition_result["chunk_summaries"]:
+            actual_chunks[
+                chunk_summary["document_id"],
+                chunk_summary["chunk_id"],
+                partition_result["partition_id"],
+            ] += 1
+
     expected_chunks = Counter(
-        (row["document_id"], row["chunk_id"], row["partition_id"]) for row in layout
+        (entry["document_id"], entry["chunk_id"], entry["partition_id"])
+        for entry in layout
     )
 
     if actual_chunks != expected_chunks:
         raise ValueError("Chunk results do not cover the recorded layout exactly once")
 
-    for row in partitions:
-        if row["phase"] != "merges":
-            continue
-
+    for partition_result in destination_partitions:
         final_ids = [
-            execution["summary"]["document_id"] for execution in row["executions"]
+            execution["summary"]["document_id"]
+            for execution in partition_result["executions"]
         ]
 
-        if final_ids != row["document_ids"]:
+        if final_ids != partition_result["document_ids"]:
             raise ValueError(
                 "Regrouped results have missing or duplicate final documents"
             )
 
-        for execution in row["executions"]:
-            identifier = execution["summary"]["document_id"]
+        for execution in partition_result["executions"]:
+            document_id = execution["summary"]["document_id"]
             chunks = [ChunkSummary(**chunk) for chunk in execution["chunk_summaries"]]
             ordered = restore_summaries(
-                identifier, chunks, plans[identifier]["chunk_count"]
+                document_id, chunks, plans[document_id]["chunk_count"]
             )
 
-            if chunks != list(ordered) or execution["plan"] != plans[identifier]:
+            if chunks != list(ordered) or execution["plan"] != plans[document_id]:
                 raise ValueError(
                     "Regrouping changed source order or the fixed merge graph"
                 )
 
+    chunk_destinations = []
+    for partition_result in chunk_partitions:
+        for chunk_summary in partition_result["chunk_summaries"]:
+            chunk_destinations.append(
+                dict(
+                    document_id=chunk_summary["document_id"],
+                    chunk_id=chunk_summary["chunk_id"],
+                    partition_id=partition_result["partition_id"],
+                    host=partition_result["task"]["host"],
+                )
+            )
+
     return dict(
         merge_destinations=destinations,
-        chunk_destinations=[
-            dict(
-                document_id=chunk["document_id"], chunk_id=chunk["chunk_id"],
-                partition_id=row["partition_id"], host=row["task"]["host"],
-            )
-            for row in partitions if row["phase"] == "chunks"
-            for chunk in row["chunk_summaries"]
-        ],
+        chunk_destinations=chunk_destinations,
     )
 
 

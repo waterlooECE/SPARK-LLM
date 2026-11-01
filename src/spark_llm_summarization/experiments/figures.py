@@ -4,6 +4,11 @@ from collections import defaultdict
 import textwrap
 
 from spark_llm_summarization.experiments.export_data import DELAYS
+from spark_llm_summarization.experiments.chart_style import (
+    BAR_COLORS,
+    WATERLOO_COLORS,
+    series_style,
+)
 
 
 PURPOSES = dict(
@@ -83,6 +88,7 @@ def _performance(data, directory, banner):
             ),
         ):
             for position, condition in enumerate(conditions):
+                color = series_style(condition["policy"])["color"]
                 values = [
                     row[metric]
                     for row in observations
@@ -108,7 +114,7 @@ def _performance(data, directory, banner):
                     values,
                     [position + offset for offset in offsets],
                     s=16,
-                    color="C0",
+                    color=color,
                     alpha=0.65,
                     zorder=3,
                 )
@@ -183,9 +189,16 @@ def _comparisons(data, directory, banner):
                     )
                     for level in levels
                 ]
-                color = f"C{index % 10}"
+                style = series_style(label, index)
+                color = style["color"]
                 axis.plot(
-                    levels, medians, marker="D", markersize=4, label=label, color=color
+                    levels,
+                    medians,
+                    markersize=5,
+                    linewidth=1.9,
+                    drawstyle="default",
+                    label=label,
+                    **style,
                 )
                 for level in levels:
                     point = local.get(level)
@@ -337,8 +350,10 @@ def _heterogeneity(data, directory, banner):
                         )
                         for row in local
                     ],
-                    marker="D",
+                    drawstyle="default",
+                    linewidth=1.9,
                     label=policy.replace("_", " "),
+                    **series_style(policy, policy_index),
                 )
                 for row in local:
                     stats = row["statistics"][metric]
@@ -435,9 +450,9 @@ def _diagnostics(data, directory, banner):
                     left=lower,
                     height=0.45,
                     color=(
-                        "C0"
+                        BAR_COLORS[0]
                         if call["call_id"].rsplit("/", 1)[-1].startswith("chunk:")
-                        else "C1"
+                        else BAR_COLORS[1]
                     ),
                 )
 
@@ -460,8 +475,8 @@ def _diagnostics(data, directory, banner):
         )
         task_axis.legend(
             handles=[
-                Patch(color="C0", label="Chunks"),
-                Patch(color="C1", label="Merges"),
+                Patch(color=BAR_COLORS[0], label="Chunks"),
+                Patch(color=BAR_COLORS[1], label="Merges"),
                 Patch(color="lightgray", label="Alignment bounds"),
             ],
             fontsize=7,
@@ -477,7 +492,7 @@ def _diagnostics(data, directory, banner):
                     call[key],
                     left=left,
                     height=0.6,
-                    color=f"C{index}",
+                    color=BAR_COLORS[index % len(BAR_COLORS)],
                     label=names[index] if position == 0 else None,
                 )
                 left += call[key]
@@ -513,6 +528,8 @@ def render_figures(data, directory):
             "Install the pinned analysis extra to render figures"
         ) from exc
 
+    from cycler import cycler
+
     directory.mkdir()
     banner = PURPOSES[data["purpose"]] + " | " + data["campaign_id"]
 
@@ -529,6 +546,7 @@ def render_figures(data, directory):
                 "figure.titlesize": 10,
                 "pdf.fonttype": 42,
                 "text.usetex": False,
+                "axes.prop_cycle": cycler(color=WATERLOO_COLORS),
             }
         )
 

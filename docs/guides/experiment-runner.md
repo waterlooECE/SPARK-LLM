@@ -127,6 +127,12 @@ group and records interruption; a hard-killed runner leaves an identifiable
 unfinished attempt. The launcher preflight still prevents starting a new job
 while an old Spark application remains active.
 
+For the checkpoint controller, use the existing study command with
+`--retry-run RUN_ID` after reviewing that run's incomplete attempt. The
+controller checks the idle pool before a retry and preserves every earlier
+attempt when collecting the new outcome. Its receipts include the retry's
+attempt number. Ordinary resumes do not retry incomplete work.
+
 `--max-runs N` bounds one invocation while leaving the frozen order unchanged.
 For staged campaigns, `--through-stage LABEL` runs only the prefix ending at
 that stage. Before advancing, the runner requires valid successful latest

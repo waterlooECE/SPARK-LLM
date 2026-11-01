@@ -1,0 +1,95 @@
+{
+  "source": "evidence/all-study-review/review.json",
+  "source_sha256": "d28a32d4dfb02217123b9ce3f03ac7dfc3b43b45bd9aa35ed79afc1ffdd00e5e",
+  "table": [
+    [
+      "Condition",
+      "R1 (s)",
+      "R2 (s)",
+      "R3 (s)",
+      "Range (%)"
+    ],
+    [
+      "Size N32 / A / w1",
+      "291.19",
+      "336.27",
+      "286.61",
+      "17.05"
+    ],
+    [
+      "Size N16 / A / w1",
+      "158.98",
+      "179.45",
+      "179.74",
+      "11.57"
+    ],
+    [
+      "Natural / A / w1",
+      "504.40",
+      "504.15",
+      "449.72",
+      "10.85"
+    ],
+    [
+      "High / A / w4",
+      "260.11",
+      "287.92",
+      "267.07",
+      "10.42"
+    ],
+    [
+      "Natural / A / w4",
+      "323.96",
+      "316.43",
+      "295.53",
+      "8.99"
+    ],
+    [
+      "High / A / w1",
+      "445.73",
+      "410.96",
+      "428.22",
+      "8.12"
+    ]
+  ],
+  "selection": "Six largest observed within-condition ranges among all 40 conditions, retaining R1-R3. No significance threshold or exclusion rule.",
+  "condition_ids": [
+    "n32-a-p3-b1",
+    "n16-a-p3-b1",
+    "natural-a-p3-b1",
+    "high-a-p3-bhigh",
+    "natural-a-p3-bhigh",
+    "high-a-p3-b1"
+  ],
+  "decision": {
+    "accepted_runs": 120,
+    "conditions": 40,
+    "excluded_runs": [],
+    "launch_decision": "not_started_no_required_reruns",
+    "optional_confirmation": "If greater precision is needed, predeclare fresh randomized matched conditions with their partners and retain original observations. Do not rerun only slow A measurements.",
+    "quality": {
+      "identical_text": 93,
+      "inconclusive_changed_text": 27,
+      "interpretation": "Different campaign comparison sets; timing repeats cannot establish semantic noninferiority for changed text.",
+      "structural_pass": 120
+    },
+    "reason": "All accepted runs pass structural checks. No documented contamination or failed acceptance requires replacement. Timing variation remains evidence, not a significance test or exclusion rule.",
+    "repetitions": [
+      1,
+      2,
+      3
+    ],
+    "required_reruns": [],
+    "resolved_interruption": [
+      {
+        "accepted_for_analysis": false,
+        "attempt": "attempt-0001",
+        "file_count": 75,
+        "run_id": "r003-n16-a-p1-b1",
+        "source_archive": "evidence/workload-scaling/campaign.tar.gz"
+      }
+    ],
+    "retained_attempts": 121,
+    "stage_tail_interpretation": "Native task completion intervals are not physical GPU idle time. Independent chunk/merge tails are not additive with combined document-owned tails."
+  }
+}

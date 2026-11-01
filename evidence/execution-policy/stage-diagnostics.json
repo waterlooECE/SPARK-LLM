@@ -1,0 +1,367 @@
+{
+  "campaign_id": "2cae44c5ac95a36f61c0",
+  "input_metrics_sha256": {
+    "attempts/r001-document-owned/attempt-0001/result/metrics.json": "f4a340df8d442eab32730efee418175c430458ecc96f8192aa732ed720ba6a2b",
+    "attempts/r001-independent-chunks/attempt-0001/result/metrics.json": "a9b119b1f3cac43e69a1eede83175e2191e9545db254031072520de99798e037",
+    "attempts/r002-document-owned/attempt-0001/result/metrics.json": "5996ea63d6443004a0aa2c197b28ca5440bd9dbd17923a4571a33f393aaac524",
+    "attempts/r002-independent-chunks/attempt-0001/result/metrics.json": "7008b0c6e995044607bc4917987a4c83058465762f8632b39b43c21c921be7fe",
+    "attempts/r003-document-owned/attempt-0001/result/metrics.json": "2edf1f3e65c1554a10393f5966e5cc48c121e6b2969822abf8cbd24d834a2aa4",
+    "attempts/r003-independent-chunks/attempt-0001/result/metrics.json": "23490029e8fb3de06840517d6dbfe5accf57d027b30fe08f1d6e39c058f2eaab"
+  },
+  "interpretation": "Stage-specific final-worker-only intervals use driver-clock native task finishes. Stages contain different work. Intervals are not physical GPU idle time and are not added to wall time.",
+  "observations": [
+    {
+      "complete_job_seconds": 387.041143841,
+      "mode": "document_owned",
+      "native_execution_stages": {
+        "2": {
+          "finish_ms": 1793536184208,
+          "launch_ms": 1793536183663,
+          "shuffle_read_bytes": 0,
+          "shuffle_write_bytes": 932823,
+          "task_count": 12
+        },
+        "3": {
+          "finish_ms": 1793536533112,
+          "launch_ms": 1793536184217,
+          "shuffle_read_bytes": 932823,
+          "shuffle_write_bytes": 0,
+          "task_count": 12
+        }
+      },
+      "outside_execution_seconds": 37.52943281800003,
+      "phases": {
+        "document": {
+          "count": 12,
+          "final_worker_only_seconds": 12.262,
+          "max_to_median": 1.1356844564197848,
+          "maximum_seconds": 95.046,
+          "median_seconds": 83.6905,
+          "native_span_seconds": 348.895,
+          "p95_min_tasks": 20
+        }
+      },
+      "repetition": 1,
+      "run_id": "r001-document-owned",
+      "work": {
+        "cap_hit_calls": 158,
+        "chunk_calls": 262,
+        "eos_calls": 149,
+        "eos_inactive_slots": 0,
+        "generated_tokens": 63533,
+        "input_tokens": 556147,
+        "merge_calls": 45,
+        "padding_tokens": 0,
+        "payload_input_tokens": 540482,
+        "payload_tokens": 63384,
+        "prompt_tokens": 15665
+      }
+    },
+    {
+      "complete_job_seconds": 386.828514207,
+      "mode": "independent_chunks",
+      "native_execution_stages": {
+        "2": {
+          "finish_ms": 1793536584425,
+          "launch_ms": 1793536583798,
+          "shuffle_read_bytes": 0,
+          "shuffle_write_bytes": 1025253,
+          "task_count": 12
+        },
+        "3": {
+          "finish_ms": 1793536869381,
+          "launch_ms": 1793536584435,
+          "shuffle_read_bytes": 1025253,
+          "shuffle_write_bytes": 0,
+          "task_count": 12
+        },
+        "5": {
+          "finish_ms": 1793536869869,
+          "launch_ms": 1793536869409,
+          "shuffle_read_bytes": 0,
+          "shuffle_write_bytes": 351864,
+          "task_count": 12
+        },
+        "6": {
+          "finish_ms": 1793536933216,
+          "launch_ms": 1793536869874,
+          "shuffle_read_bytes": 351864,
+          "shuffle_write_bytes": 0,
+          "task_count": 12
+        }
+      },
+      "outside_execution_seconds": 37.268913723000026,
+      "phases": {
+        "chunks": {
+          "count": 12,
+          "final_worker_only_seconds": 4.164,
+          "max_to_median": 1.0994900139605117,
+          "maximum_seconds": 77.182,
+          "median_seconds": 70.19800000000001,
+          "native_span_seconds": 284.946,
+          "p95_min_tasks": 20
+        },
+        "merges": {
+          "count": 12,
+          "final_worker_only_seconds": 2.336,
+          "max_to_median": 1.2611968865637362,
+          "maximum_seconds": 19.768,
+          "median_seconds": 15.674,
+          "native_span_seconds": 63.342,
+          "p95_min_tasks": 20
+        }
+      },
+      "repetition": 1,
+      "run_id": "r001-independent-chunks",
+      "work": {
+        "cap_hit_calls": 158,
+        "chunk_calls": 262,
+        "eos_calls": 149,
+        "eos_inactive_slots": 0,
+        "generated_tokens": 63533,
+        "input_tokens": 556147,
+        "merge_calls": 45,
+        "padding_tokens": 0,
+        "payload_input_tokens": 540482,
+        "payload_tokens": 63384,
+        "prompt_tokens": 15665
+      }
+    },
+    {
+      "complete_job_seconds": 387.450721581,
+      "mode": "document_owned",
+      "native_execution_stages": {
+        "2": {
+          "finish_ms": 1793536987585,
+          "launch_ms": 1793536987024,
+          "shuffle_read_bytes": 0,
+          "shuffle_write_bytes": 932823,
+          "task_count": 12
+        },
+        "3": {
+          "finish_ms": 1793537337012,
+          "launch_ms": 1793536987595,
+          "shuffle_read_bytes": 932823,
+          "shuffle_write_bytes": 0,
+          "task_count": 12
+        }
+      },
+      "outside_execution_seconds": 37.39394876399996,
+      "phases": {
+        "document": {
+          "count": 12,
+          "final_worker_only_seconds": 11.815,
+          "max_to_median": 1.1389706485922348,
+          "maximum_seconds": 97.128,
+          "median_seconds": 85.27699999999999,
+          "native_span_seconds": 349.417,
+          "p95_min_tasks": 20
+        }
+      },
+      "repetition": 2,
+      "run_id": "r002-document-owned",
+      "work": {
+        "cap_hit_calls": 158,
+        "chunk_calls": 262,
+        "eos_calls": 149,
+        "eos_inactive_slots": 0,
+        "generated_tokens": 63533,
+        "input_tokens": 556147,
+        "merge_calls": 45,
+        "padding_tokens": 0,
+        "payload_input_tokens": 540482,
+        "payload_tokens": 63384,
+        "prompt_tokens": 15665
+      }
+    },
+    {
+      "complete_job_seconds": 387.598968523,
+      "mode": "independent_chunks",
+      "native_execution_stages": {
+        "2": {
+          "finish_ms": 1793537394509,
+          "launch_ms": 1793537393869,
+          "shuffle_read_bytes": 0,
+          "shuffle_write_bytes": 1025253,
+          "task_count": 12
+        },
+        "3": {
+          "finish_ms": 1793537680275,
+          "launch_ms": 1793537394519,
+          "shuffle_read_bytes": 1025253,
+          "shuffle_write_bytes": 0,
+          "task_count": 12
+        },
+        "5": {
+          "finish_ms": 1793537680758,
+          "launch_ms": 1793537680300,
+          "shuffle_read_bytes": 0,
+          "shuffle_write_bytes": 351864,
+          "task_count": 12
+        },
+        "6": {
+          "finish_ms": 1793537743748,
+          "launch_ms": 1793537680763,
+          "shuffle_read_bytes": 351864,
+          "shuffle_write_bytes": 0,
+          "task_count": 12
+        }
+      },
+      "outside_execution_seconds": 37.583523345,
+      "phases": {
+        "chunks": {
+          "count": 12,
+          "final_worker_only_seconds": 3.349,
+          "max_to_median": 1.1016750195055776,
+          "maximum_seconds": 78.366,
+          "median_seconds": 71.1335,
+          "native_span_seconds": 285.756,
+          "p95_min_tasks": 20
+        },
+        "merges": {
+          "count": 12,
+          "final_worker_only_seconds": 0.113,
+          "max_to_median": 1.3066248880931066,
+          "maximum_seconds": 20.433,
+          "median_seconds": 15.638,
+          "native_span_seconds": 62.985,
+          "p95_min_tasks": 20
+        }
+      },
+      "repetition": 2,
+      "run_id": "r002-independent-chunks",
+      "work": {
+        "cap_hit_calls": 158,
+        "chunk_calls": 262,
+        "eos_calls": 149,
+        "eos_inactive_slots": 0,
+        "generated_tokens": 63533,
+        "input_tokens": 556147,
+        "merge_calls": 45,
+        "padding_tokens": 0,
+        "payload_input_tokens": 540482,
+        "payload_tokens": 63384,
+        "prompt_tokens": 15665
+      }
+    },
+    {
+      "complete_job_seconds": 385.725413314,
+      "mode": "independent_chunks",
+      "native_execution_stages": {
+        "2": {
+          "finish_ms": 1793537804288,
+          "launch_ms": 1793537803651,
+          "shuffle_read_bytes": 0,
+          "shuffle_write_bytes": 1025253,
+          "task_count": 12
+        },
+        "3": {
+          "finish_ms": 1793538090353,
+          "launch_ms": 1793537804298,
+          "shuffle_read_bytes": 1025253,
+          "shuffle_write_bytes": 0,
+          "task_count": 12
+        },
+        "5": {
+          "finish_ms": 1793538090837,
+          "launch_ms": 1793538090378,
+          "shuffle_read_bytes": 0,
+          "shuffle_write_bytes": 351864,
+          "task_count": 12
+        },
+        "6": {
+          "finish_ms": 1793538152057,
+          "launch_ms": 1793538090842,
+          "shuffle_read_bytes": 351864,
+          "shuffle_write_bytes": 0,
+          "task_count": 12
+        }
+      },
+      "outside_execution_seconds": 37.18248033399999,
+      "phases": {
+        "chunks": {
+          "count": 12,
+          "final_worker_only_seconds": 6.956,
+          "max_to_median": 1.0868989542104182,
+          "maximum_seconds": 76.753,
+          "median_seconds": 70.6165,
+          "native_span_seconds": 286.055,
+          "p95_min_tasks": 20
+        },
+        "merges": {
+          "count": 12,
+          "final_worker_only_seconds": 0.209,
+          "max_to_median": 1.2618705495417823,
+          "maximum_seconds": 19.759,
+          "median_seconds": 15.6585,
+          "native_span_seconds": 61.215,
+          "p95_min_tasks": 20
+        }
+      },
+      "repetition": 3,
+      "run_id": "r003-independent-chunks",
+      "work": {
+        "cap_hit_calls": 158,
+        "chunk_calls": 262,
+        "eos_calls": 149,
+        "eos_inactive_slots": 0,
+        "generated_tokens": 63533,
+        "input_tokens": 556147,
+        "merge_calls": 45,
+        "padding_tokens": 0,
+        "payload_input_tokens": 540482,
+        "payload_tokens": 63384,
+        "prompt_tokens": 15665
+      }
+    },
+    {
+      "complete_job_seconds": 394.415236388,
+      "mode": "document_owned",
+      "native_execution_stages": {
+        "2": {
+          "finish_ms": 1793538215672,
+          "launch_ms": 1793538215128,
+          "shuffle_read_bytes": 0,
+          "shuffle_write_bytes": 932823,
+          "task_count": 12
+        },
+        "3": {
+          "finish_ms": 1793538571982,
+          "launch_ms": 1793538215682,
+          "shuffle_read_bytes": 932823,
+          "shuffle_write_bytes": 0,
+          "task_count": 12
+        }
+      },
+      "outside_execution_seconds": 37.499116335,
+      "phases": {
+        "document": {
+          "count": 12,
+          "final_worker_only_seconds": 9.673,
+          "max_to_median": 1.1337863195067657,
+          "maximum_seconds": 97.28,
+          "median_seconds": 85.801,
+          "native_span_seconds": 356.3,
+          "p95_min_tasks": 20
+        }
+      },
+      "repetition": 3,
+      "run_id": "r003-document-owned",
+      "work": {
+        "cap_hit_calls": 158,
+        "chunk_calls": 262,
+        "eos_calls": 149,
+        "eos_inactive_slots": 0,
+        "generated_tokens": 63533,
+        "input_tokens": 556147,
+        "merge_calls": 45,
+        "padding_tokens": 0,
+        "payload_input_tokens": 540482,
+        "payload_tokens": 63384,
+        "prompt_tokens": 15665
+      }
+    }
+  ],
+  "output_preservation": "pass",
+  "required_output_pairs": 3
+}

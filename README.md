@@ -35,14 +35,17 @@ source and configurations; local analysis uses verified result snapshots.
 - `tests/`: automated checks and fixtures.
 - `docs/`: project documentation and presentation materials.
 - `data/`: ignored corpus inputs and prepared manifests.
-- `evidence/`: versioned experiment checkpoints with raw evidence and measurements.
+- `evidence/`: compressed raw checkpoints and checked analysis data.
 - `results/`: ignored working copies and generated outputs.
 - `local/`: ignored personal notes and archived working files.
+- `research/`: cited sources and assessments that explain study decisions.
 
 ## Documentation
 
-- [Presentation](docs/spark-llm.pptx)
+- [Paper source](docs/report/report.tex)
+- [Presentation](docs/presentation/presentation.pptx)
 - [Saved experiment evidence](evidence/README.md)
+- [Study findings](docs/findings.md)
 - [Experiments and expected mechanisms](docs/experiments.md)
 - [Architecture](docs/architecture.md)
 - [Approach diagrams](docs/diagrams.md)

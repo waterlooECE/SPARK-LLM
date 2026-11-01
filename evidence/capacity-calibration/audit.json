@@ -1,0 +1,835 @@
+{
+  "budget_complete": true,
+  "capacity": [
+    {
+      "config": {
+        "batching": {
+          "chunk_width": 1,
+          "formation_wait_ms": 0,
+          "max_inflight_documents": 2,
+          "merge_width": 1,
+          "ready_order": "fifo"
+        },
+        "cache": {
+          "local_files_only": true,
+          "model_dir": "",
+          "reuse_completed_summaries": false,
+          "reuse_model": true,
+          "use_kv_cache": true
+        },
+        "chunking": {
+          "max_source_tokens": 2048
+        },
+        "dataset": {
+          "config": "plain_text",
+          "name": "launch/gov_report",
+          "revision": "32feeaede49fed993aef070bc4da09263fd0429a",
+          "split": "train"
+        },
+        "execution": {
+          "cpu_threads": 1,
+          "gpu_workers": 3,
+          "partition_policy": "equal_count",
+          "partitions": 12,
+          "scheduling_mode": "document_owned",
+          "seed": 42
+        },
+        "generation": {
+          "do_sample": false,
+          "max_new_tokens": 256,
+          "stop_at_eos": true
+        },
+        "instrumentation": {
+          "gpu_sample_interval_seconds": 1.0
+        },
+        "merge": {
+          "max_source_tokens": 32000,
+          "separator": "\n\n",
+          "singleton_policy": "carry",
+          "strategy": "fixed_recursive"
+        },
+        "model": {
+          "attention_implementation": "sdpa",
+          "context_window": 32768,
+          "name": "Qwen/Qwen2.5-1.5B-Instruct",
+          "precision": "float16",
+          "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+          "weight_format": "fp16"
+        },
+        "prompts": {
+          "chunk": "Summarize the following report excerpt. Preserve the main findings and key facts. Return only the summary.",
+          "merge": "Combine the following ordered summaries into one concise report summary. Preserve the main findings and key facts, and remove repetition. Return only the summary."
+        },
+        "quality": {
+          "review_sample_size": 5,
+          "review_seed": 42
+        },
+        "runtime": {
+          "cuda": "12.4",
+          "java_major": 21,
+          "packages": {
+            "huggingface-hub": "0.30.2",
+            "jinja2": "3.1.6",
+            "numpy": "2.1.3",
+            "pyspark": "4.0.1",
+            "safetensors": "0.5.3",
+            "tokenizers": "0.21.1",
+            "torch": "2.6.0+cu124",
+            "transformers": "4.51.3"
+          },
+          "python": "3.12.14"
+        },
+        "spark": {
+          "application_ui_port": 17384,
+          "driver_host": "ecetesla1.uwaterloo.ca",
+          "driver_port": 17379,
+          "expected_hosts": [
+            "ecetesla1",
+            "ecetesla2",
+            "ecetesla4"
+          ],
+          "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+          "master": "spark://ecetesla1.uwaterloo.ca:17377",
+          "master_ui": "http://ecetesla1.uwaterloo.ca:17380",
+          "worker_python": "/tmp/itiapkin/spark-llm/venv/bin/python"
+        },
+        "startup": {
+          "mode": "warm",
+          "warmup_calls": 1
+        }
+      },
+      "directory": "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/step-04-fp16-batching-calibration-fixed-20261030T220803Z/capacity-refresh/snapshot/result",
+      "hosts": [
+        "ecetesla1",
+        "ecetesla2",
+        "ecetesla4"
+      ],
+      "software": {
+        ".python-version": "f50159fad3f4319868eb38717b91d55843c41e9803014c8de05e116a6d0bcfdc",
+        "pyproject.toml": "9330af608cd7aa9f43d612c132acea2236edd5d5665c814b6ed8ffea838c836e",
+        "src/spark_llm_summarization/__init__.py": "3e4076a52e6069f526a3b5248c062fbeda4bb79c5b903d1d40fd6c261adda585",
+        "src/spark_llm_summarization/artifacts.py": "41680c7419f747079154e4b406c1e3e100e568097e71792256a7eeacff94d6dd",
+        "src/spark_llm_summarization/config.py": "01cfa7bcbdee07bcb703ec8e59716c368b43e53e92c3d8c8a75a6cfcc57d6da7",
+        "src/spark_llm_summarization/data/__init__.py": "abb408becc26abe319f68fb12c9ea85a90f7eafedddaee168544cfad39b744e6",
+        "src/spark_llm_summarization/data/govreport.py": "040306f99348c902dc17890cebe933e3e9627790a69bc50d24d142e3b14cbba1",
+        "src/spark_llm_summarization/data/size_workloads.py": "0d48948262f8c300b0bb1bdd6425e3476f98aec3e9d9ae6dd450f883ffecd812",
+        "src/spark_llm_summarization/data/tokenization.py": "9be2a0461ef64dac677b87662b93adeb8750e18d05ff1876da59661bc9140219",
+        "src/spark_llm_summarization/data/workloads.py": "3aded5e42ae9f517391d5fc7df54fe182478e583b25ce9966c56e5e46b9af48a",
+        "src/spark_llm_summarization/execution/__init__.py": "79b59cfcda087858fb96d96a00dac75ccbbfa566601c83cf94941e66bd049096",
+        "src/spark_llm_summarization/execution/chunks.py": "df65e6cdb31570d03322c352e3743c9a9507a1b8e8b42fb0db4a0c02fcfb5fec",
+        "src/spark_llm_summarization/execution/documents.py": "1ff01fa40c0c7569d88f479ea0105c2a27d43d2b076950f54c1ca06b33d760b1",
+        "src/spark_llm_summarization/execution/environment.py": "42544e4d1656b02f0a2a1ae059daca8fb1a9cc6a2d903b3e0010fca97cb71499",
+        "src/spark_llm_summarization/execution/pipeline.py": "f62b982d0f4ac946b2b2e2ed2466f300e701d6d8659468d4ee5e37860df3a5f5",
+        "src/spark_llm_summarization/execution/spark.py": "6b6b961950725509630fd6324cf436ebb441faee6ff19d90115d77aec10de51a",
+        "src/spark_llm_summarization/experiments/__init__.py": "df66f39f1da6e239b72da052588e42c6303656f1bfea1bf6a2706d95541379fc",
+        "src/spark_llm_summarization/experiments/analysis.py": "a5f15fec0effa3da92c2de694bd715eb31570c183f309dd58548cded1bf3352c",
+        "src/spark_llm_summarization/experiments/bundles.py": "9a30c44109d42331b62d4cfe2ee8b9962cf59fca561428d5a7d26ea5389d99c7",
+        "src/spark_llm_summarization/experiments/calibration.py": "244c237f0330b86ef3b1ed0b0171509456b1a689b53ca7471045f43572da7a99",
+        "src/spark_llm_summarization/experiments/capacity.py": "d78de284df5c51edd443dbf340082d8359a7fd2aec164ef05b7ba8fc8d3c3843",
+        "src/spark_llm_summarization/experiments/chunk_sizes.py": "f05cafe37f092d61b7112aa1d6f7a392c0117bc3b24f725093276638897d8bde",
+        "src/spark_llm_summarization/experiments/comparisons.py": "be12e2ede32483ffcfc774f76304a170c676a28043e1c39a90f2264e3a9d44db",
+        "src/spark_llm_summarization/experiments/compute_cost.py": "3af9690965c6de57513d27518e8db72dc97ceb71bc811ce9fd343927f939a199",
+        "src/spark_llm_summarization/experiments/export_data.py": "2e157f95fed0eee0a24c33a2bbd0c39a7721b785c40b0ad196e4223efa5e4d15",
+        "src/spark_llm_summarization/experiments/exports.py": "4fc10b339c7a70cb6f11dea57595ebba6382e8590ea723f3539686de8fdb281c",
+        "src/spark_llm_summarization/experiments/figures.py": "dcb3c42c6e926ac573498c1d173cc99516ee9ca39732be008f71658ee5daca21",
+        "src/spark_llm_summarization/experiments/quantization.py": "aada428859458dfba93e3eaa5e93baba770b86edf5adda85a46a9b8a969ae766",
+        "src/spark_llm_summarization/experiments/runner.py": "591e7845d65231e4d265d5f1cb4d7e1692d8feccb4eca62067486e6e561f7a66",
+        "src/spark_llm_summarization/experiments/sensitivity.py": "905eed87402b3b3d426e13ee0fb2c1af5dca1c63cb9d3df13590701294ba245a",
+        "src/spark_llm_summarization/measurement/__init__.py": "0abe4f3a015753b1a85ca9365da5025cf876fcb63ad6878e885188482154f918",
+        "src/spark_llm_summarization/measurement/gpu_sampler.py": "5494adf334828c780ba02d9c5ea1af005f99ac4158148ae5429d19e1ae163d85",
+        "src/spark_llm_summarization/measurement/metrics.py": "8829c05608b4aa97597edf0ed515d33567533943a9a7ddbf282ebf765eeb1e3a",
+        "src/spark_llm_summarization/measurement/quality.py": "62f6800a64fc2f6bfbfee81d910be55d8f14e4ca06d28021d26dcc937f8a6771",
+        "src/spark_llm_summarization/measurement/traces.py": "66e6d96a6d19101f73b2a77d2f2ae441c0d9d984782c23ee57d41807d1f7816e",
+        "src/spark_llm_summarization/models.py": "47e8dbcef9127e7c09ebf6e9bfa4da80a398e7e3462bf940792e5855b89bac9a",
+        "src/spark_llm_summarization/partitioning/__init__.py": "a3a7e2a5946319c107cd9709ec6037c14d5e00c2c9025415941c5a2e2e379f40",
+        "src/spark_llm_summarization/partitioning/cost_model.py": "9620e427fbbfbf1061e3a417bbb508756de07140af9a437ce0d51d735c6118ac",
+        "src/spark_llm_summarization/partitioning/equal_count.py": "2b671bd4637ed685a289650e2349d241c4abc00fd2b7d76f70266c8e56969617",
+        "src/spark_llm_summarization/partitioning/estimated_compute.py": "c6f78744221ca1af0c2934492ee784aa68cd3896504181f14248d16639e29b5b",
+        "src/spark_llm_summarization/partitioning/planning.py": "9cd65523edae5cff7c390d57610ecf9fb7632aeb3727e2804451136a728625c3",
+        "src/spark_llm_summarization/partitioning/token_balanced.py": "4aee80a79a7e81ac2a98262640396a5e7c824c06baa002de629a2b042f16d659",
+        "src/spark_llm_summarization/partitioning/totals.py": "afac94512d4e13fee1e5ce0c94dcbde135b6409426800314b56ad97cd56282bb",
+        "src/spark_llm_summarization/partitioning/validation.py": "368ac656fc430ade17714b5eb86ab45efbfaaab9c2b9a7d2d6c524da7a96a020",
+        "src/spark_llm_summarization/summarization/__init__.py": "605adf567d5b0e070ee032f760aaad73b778e024c82dbcc4690daa940a982458",
+        "src/spark_llm_summarization/summarization/batching.py": "b729ffcd611fc54c453e82d235403fb654c077f1728831cf44dd87535da26dc1",
+        "src/spark_llm_summarization/summarization/chunking.py": "a2a16aa759c996f209ecfe8b47253180449f1d7d9ebd0b409ae887603308fff0",
+        "src/spark_llm_summarization/summarization/inference.py": "a457a22660bde60a25655a9c0ee5de2a4e9df538020578c6380f398bba4d63ef",
+        "src/spark_llm_summarization/summarization/loading.py": "04833a191c6d9cb771a04ae6fad9f62688969328ef912d175a31329b8c3e7232",
+        "src/spark_llm_summarization/summarization/merge.py": "b757eff3d75780ca097098185a6eba45ff1ebac6daa7ee8cd021010b03725968",
+        "src/spark_llm_summarization/summarization/prompting.py": "ae751c305bca1558464f834fe4a78ebc59d148c051845643821bec99a1aae943",
+        "src/spark_llm_summarization/summarization/workflow.py": "b1ef49436a6baf9853753c798a797fdc125408cdae566995f4e4e2479cc1d2f3",
+        "uv.lock": "a65ecf8bce79bec1f96a092c26feb117174a966d1e1a9198a62d5086be6a3c13"
+      },
+      "widths": [
+        1,
+        2,
+        4
+      ]
+    }
+  ],
+  "capacity_coverage": [
+    {
+      "capacity_proven_hosts": [
+        "ecetesla1",
+        "ecetesla2",
+        "ecetesla4"
+      ],
+      "condition_id": "calibration-a-b1",
+      "missing_configured_hosts": []
+    },
+    {
+      "capacity_proven_hosts": [
+        "ecetesla1",
+        "ecetesla2",
+        "ecetesla4"
+      ],
+      "condition_id": "calibration-b-b1",
+      "missing_configured_hosts": []
+    },
+    {
+      "capacity_proven_hosts": [
+        "ecetesla1",
+        "ecetesla2",
+        "ecetesla4"
+      ],
+      "condition_id": "calibration-a-b2",
+      "missing_configured_hosts": []
+    },
+    {
+      "capacity_proven_hosts": [
+        "ecetesla1",
+        "ecetesla2",
+        "ecetesla4"
+      ],
+      "condition_id": "calibration-b-b2",
+      "missing_configured_hosts": []
+    },
+    {
+      "capacity_proven_hosts": [
+        "ecetesla1",
+        "ecetesla2",
+        "ecetesla4"
+      ],
+      "condition_id": "calibration-a-b4",
+      "missing_configured_hosts": []
+    },
+    {
+      "capacity_proven_hosts": [
+        "ecetesla1",
+        "ecetesla2",
+        "ecetesla4"
+      ],
+      "condition_id": "calibration-b-b4",
+      "missing_configured_hosts": []
+    }
+  ],
+  "estimates": [
+    {
+      "complete_job_median_seconds": 166.074849552,
+      "condition_id": "calibration-a-b1",
+      "interpretation": "Complete-job time already includes initialization and warmup. Extra launcher time includes submission/shutdown/analysis. Reservation GPU-hours are a planning allowance, not measured GPU busy time.",
+      "known": true,
+      "launcher_extra_median_seconds": 3.509190136999848,
+      "nominal_reservation_gpu_hours": 0.16958403968899982,
+      "observed_range_seconds": [
+        166.074849552,
+        166.074849552
+      ],
+      "pilots": 1,
+      "planned_complete_job_seconds": 166.074849552,
+      "planned_job_gpu_hours": 0.13839570796,
+      "planned_runs": 1,
+      "reserve_fraction": 0.2
+    },
+    {
+      "complete_job_median_seconds": 140.829831033,
+      "condition_id": "calibration-b-b1",
+      "interpretation": "Complete-job time already includes initialization and warmup. Extra launcher time includes submission/shutdown/analysis. Reservation GPU-hours are a planning allowance, not measured GPU busy time.",
+      "known": true,
+      "launcher_extra_median_seconds": 3.3970887149999953,
+      "nominal_reservation_gpu_hours": 0.14422691974799998,
+      "observed_range_seconds": [
+        140.829831033,
+        140.829831033
+      ],
+      "pilots": 1,
+      "planned_complete_job_seconds": 140.829831033,
+      "planned_job_gpu_hours": 0.1173581925275,
+      "planned_runs": 1,
+      "reserve_fraction": 0.2
+    },
+    {
+      "complete_job_median_seconds": 127.614034346,
+      "condition_id": "calibration-a-b2",
+      "interpretation": "Complete-job time already includes initialization and warmup. Extra launcher time includes submission/shutdown/analysis. Reservation GPU-hours are a planning allowance, not measured GPU busy time.",
+      "known": true,
+      "launcher_extra_median_seconds": 3.4099368740000244,
+      "nominal_reservation_gpu_hours": 0.13102397122,
+      "observed_range_seconds": [
+        127.614034346,
+        127.614034346
+      ],
+      "pilots": 1,
+      "planned_complete_job_seconds": 127.614034346,
+      "planned_job_gpu_hours": 0.10634502862166667,
+      "planned_runs": 1,
+      "reserve_fraction": 0.2
+    },
+    {
+      "complete_job_median_seconds": 109.521129495,
+      "condition_id": "calibration-b-b2",
+      "interpretation": "Complete-job time already includes initialization and warmup. Extra launcher time includes submission/shutdown/analysis. Reservation GPU-hours are a planning allowance, not measured GPU busy time.",
+      "known": true,
+      "launcher_extra_median_seconds": 3.406616561000618,
+      "nominal_reservation_gpu_hours": 0.11292774605600062,
+      "observed_range_seconds": [
+        109.521129495,
+        109.521129495
+      ],
+      "pilots": 1,
+      "planned_complete_job_seconds": 109.521129495,
+      "planned_job_gpu_hours": 0.0912676079125,
+      "planned_runs": 1,
+      "reserve_fraction": 0.2
+    },
+    {
+      "complete_job_median_seconds": 109.515475204,
+      "condition_id": "calibration-a-b4",
+      "interpretation": "Complete-job time already includes initialization and warmup. Extra launcher time includes submission/shutdown/analysis. Reservation GPU-hours are a planning allowance, not measured GPU busy time.",
+      "known": true,
+      "launcher_extra_median_seconds": 3.468576551000112,
+      "nominal_reservation_gpu_hours": 0.1129840517550001,
+      "observed_range_seconds": [
+        109.515475204,
+        109.515475204
+      ],
+      "pilots": 1,
+      "planned_complete_job_seconds": 109.515475204,
+      "planned_job_gpu_hours": 0.09126289600333333,
+      "planned_runs": 1,
+      "reserve_fraction": 0.2
+    },
+    {
+      "complete_job_median_seconds": 92.154913767,
+      "condition_id": "calibration-b-b4",
+      "interpretation": "Complete-job time already includes initialization and warmup. Extra launcher time includes submission/shutdown/analysis. Reservation GPU-hours are a planning allowance, not measured GPU busy time.",
+      "known": true,
+      "launcher_extra_median_seconds": 3.399059700000109,
+      "nominal_reservation_gpu_hours": 0.09555397346700009,
+      "observed_range_seconds": [
+        92.154913767,
+        92.154913767
+      ],
+      "pilots": 1,
+      "planned_complete_job_seconds": 92.154913767,
+      "planned_job_gpu_hours": 0.0767957614725,
+      "planned_runs": 1,
+      "reserve_fraction": 0.2
+    }
+  ],
+  "format_version": 1,
+  "interpretation": [
+    "No inference-time or cross-workload extrapolation fills missing pilots.",
+    "Occupancy evidence does not replace maximum-input/output capacity tests on every required GPU.",
+    "Capacity diagnostics are synthetic forced-cap work and never supply complete-job budget estimates.",
+    "No configuration is selected automatically from these diagnostics. Freeze settings before measured comparisons."
+  ],
+  "known_planned_job_gpu_hours": 0.6214251944975,
+  "missing_pilot_conditions": [],
+  "rejected_runs": [],
+  "runs": [
+    {
+      "budget_key": "37d1f40d886ff99d8cc24901193f8ee8659c2e8a863d407d88425ded72013848",
+      "chunk_batch_widths": {
+        "1": 67
+      },
+      "complete_job_seconds": 166.074849552,
+      "directory": "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/step-04-fp16-batching-calibration-fixed-20261030T220803Z/checkpoint-06/attempts/r001-calibration-a-b1/attempt-0001/result",
+      "full_width_observed_by_host": {
+        "ecetesla1": true,
+        "ecetesla2": true,
+        "ecetesla4": true
+      },
+      "gpu_workers": 3,
+      "human_review_status": "pending",
+      "manifest_sha256": "93f1bcd276276ba77367d6e003bad4d4b307c01f4f30d666ebd2eed89136d73a",
+      "mode": "calibration",
+      "partial_chunk_batches": 0,
+      "partitions": 12,
+      "policy": "equal_count",
+      "requested_chunk_width": 1,
+      "rouge_l_f1": 0.1823245665451457,
+      "startup": {
+        "finish_monotonic_ns": 13443760929089,
+        "seconds": 24.614652731,
+        "start_monotonic_ns": 13419146276358
+      },
+      "work": {
+        "cap_hit_calls": 38,
+        "chunk_calls": 67,
+        "eos_calls": 37,
+        "eos_inactive_slots": 0,
+        "generated_tokens": 14981,
+        "input_tokens": 146559,
+        "merge_calls": 8,
+        "padding_tokens": 0,
+        "payload_input_tokens": 142753,
+        "payload_tokens": 14944,
+        "prompt_tokens": 3806
+      },
+      "workers": {
+        "ecetesla1": {
+          "document_gpu_generation_seconds": 126.374938294,
+          "end_of_job_drain_seconds": 0,
+          "gpu_sample_count": 128,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.233993782,
+          "observed_python_task_window_seconds": 126.608932076,
+          "pytorch_peak_allocated_bytes": 3678456320,
+          "pytorch_peak_reserved_bytes": 4016046080,
+          "sampled_device_memory_peak_bytes": 4231004160,
+          "sampled_device_utilization_mean_percent": 85.21875,
+          "task_occupancy_seconds": 126.73
+        },
+        "ecetesla2": {
+          "document_gpu_generation_seconds": 68.056557441,
+          "end_of_job_drain_seconds": 58.268,
+          "gpu_sample_count": 130,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.295162072,
+          "observed_python_task_window_seconds": 68.351719513,
+          "pytorch_peak_allocated_bytes": 3339813888,
+          "pytorch_peak_reserved_bytes": 3560964096,
+          "sampled_device_memory_peak_bytes": 3775922176,
+          "sampled_device_utilization_mean_percent": 44.95384615384615,
+          "task_occupancy_seconds": 68.463
+        },
+        "ecetesla4": {
+          "document_gpu_generation_seconds": 46.627837843,
+          "end_of_job_drain_seconds": 75.631,
+          "gpu_sample_count": 125,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 4.352077415,
+          "observed_python_task_window_seconds": 50.979915258,
+          "pytorch_peak_allocated_bytes": 3339813888,
+          "pytorch_peak_reserved_bytes": 3560964096,
+          "sampled_device_memory_peak_bytes": 3775922176,
+          "sampled_device_utilization_mean_percent": 30.536,
+          "task_occupancy_seconds": 47.456
+        }
+      }
+    },
+    {
+      "budget_key": "0b488473f64a90df296cd8d3374c75e6fe23a6d073f1594c60349633141d9e8f",
+      "chunk_batch_widths": {
+        "1": 3,
+        "2": 32
+      },
+      "complete_job_seconds": 127.614034346,
+      "directory": "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/step-04-fp16-batching-calibration-fixed-20261030T220803Z/checkpoint-06/attempts/r001-calibration-a-b2/attempt-0001/result",
+      "full_width_observed_by_host": {
+        "ecetesla1": true,
+        "ecetesla2": true,
+        "ecetesla4": true
+      },
+      "gpu_workers": 3,
+      "human_review_status": "pending",
+      "manifest_sha256": "93f1bcd276276ba77367d6e003bad4d4b307c01f4f30d666ebd2eed89136d73a",
+      "mode": "calibration",
+      "partial_chunk_batches": 3,
+      "partitions": 12,
+      "policy": "equal_count",
+      "requested_chunk_width": 2,
+      "rouge_l_f1": 0.18102908194968464,
+      "startup": {
+        "finish_monotonic_ns": 13773182659395,
+        "seconds": 24.542489872,
+        "start_monotonic_ns": 13748640169523
+      },
+      "work": {
+        "cap_hit_calls": 37,
+        "chunk_calls": 67,
+        "eos_calls": 38,
+        "eos_inactive_slots": 2086,
+        "generated_tokens": 14987,
+        "input_tokens": 146589,
+        "merge_calls": 8,
+        "padding_tokens": 4526,
+        "payload_input_tokens": 142783,
+        "payload_tokens": 14949,
+        "prompt_tokens": 3806
+      },
+      "workers": {
+        "ecetesla1": {
+          "document_gpu_generation_seconds": 89.908431608,
+          "end_of_job_drain_seconds": 0,
+          "gpu_sample_count": 93,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.213422882,
+          "observed_python_task_window_seconds": 90.12185449,
+          "pytorch_peak_allocated_bytes": 3678303232,
+          "pytorch_peak_reserved_bytes": 4242538496,
+          "sampled_device_memory_peak_bytes": 4459593728,
+          "sampled_device_utilization_mean_percent": 91.61290322580645,
+          "task_occupancy_seconds": 90.243
+        },
+        "ecetesla2": {
+          "document_gpu_generation_seconds": 36.375059884,
+          "end_of_job_drain_seconds": 49.57,
+          "gpu_sample_count": 94,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 4.187338582,
+          "observed_python_task_window_seconds": 40.562398466,
+          "pytorch_peak_allocated_bytes": 3517267968,
+          "pytorch_peak_reserved_bytes": 3915382784,
+          "sampled_device_memory_peak_bytes": 4132438016,
+          "sampled_device_utilization_mean_percent": 34.659574468085104,
+          "task_occupancy_seconds": 37.159
+        },
+        "ecetesla4": {
+          "document_gpu_generation_seconds": 52.084688074,
+          "end_of_job_drain_seconds": 37.757,
+          "gpu_sample_count": 93,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.292470164,
+          "observed_python_task_window_seconds": 52.377158238,
+          "pytorch_peak_allocated_bytes": 3517267968,
+          "pytorch_peak_reserved_bytes": 3915382784,
+          "sampled_device_memory_peak_bytes": 4132438016,
+          "sampled_device_utilization_mean_percent": 50.75268817204301,
+          "task_occupancy_seconds": 52.485
+        }
+      }
+    },
+    {
+      "budget_key": "b7cdbe7472fb1c2b1810d025d85b82b8ccfcc4a4795ecb5547a58c393c0685ae",
+      "chunk_batch_widths": {
+        "1": 1,
+        "2": 2,
+        "3": 2,
+        "4": 14
+      },
+      "complete_job_seconds": 109.515475204,
+      "directory": "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/step-04-fp16-batching-calibration-fixed-20261030T220803Z/checkpoint-06/attempts/r001-calibration-a-b4/attempt-0001/result",
+      "full_width_observed_by_host": {
+        "ecetesla1": true,
+        "ecetesla2": true,
+        "ecetesla4": true
+      },
+      "gpu_workers": 3,
+      "human_review_status": "pending",
+      "manifest_sha256": "93f1bcd276276ba77367d6e003bad4d4b307c01f4f30d666ebd2eed89136d73a",
+      "mode": "calibration",
+      "partial_chunk_batches": 5,
+      "partitions": 12,
+      "policy": "equal_count",
+      "requested_chunk_width": 4,
+      "rouge_l_f1": 0.1823601635945091,
+      "startup": {
+        "finish_monotonic_ns": 14140595146000,
+        "seconds": 24.596555127,
+        "start_monotonic_ns": 14115998590873
+      },
+      "work": {
+        "cap_hit_calls": 37,
+        "chunk_calls": 67,
+        "eos_calls": 38,
+        "eos_inactive_slots": 3591,
+        "generated_tokens": 14965,
+        "input_tokens": 146557,
+        "merge_calls": 8,
+        "padding_tokens": 7220,
+        "payload_input_tokens": 142751,
+        "payload_tokens": 14927,
+        "prompt_tokens": 3806
+      },
+      "workers": {
+        "ecetesla1": {
+          "document_gpu_generation_seconds": 71.73151207,
+          "end_of_job_drain_seconds": 0,
+          "gpu_sample_count": 75,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.20567301,
+          "observed_python_task_window_seconds": 71.93718508,
+          "pytorch_peak_allocated_bytes": 3936372736,
+          "pytorch_peak_reserved_bytes": 4439670784,
+          "sampled_device_memory_peak_bytes": 4654628864,
+          "sampled_device_utilization_mean_percent": 91.41333333333333,
+          "task_occupancy_seconds": 72.056
+        },
+        "ecetesla2": {
+          "document_gpu_generation_seconds": 41.932732472,
+          "end_of_job_drain_seconds": 29.715,
+          "gpu_sample_count": 77,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.283110987,
+          "observed_python_task_window_seconds": 42.215843459,
+          "pytorch_peak_allocated_bytes": 3936372736,
+          "pytorch_peak_reserved_bytes": 4439670784,
+          "sampled_device_memory_peak_bytes": 4656726016,
+          "sampled_device_utilization_mean_percent": 48.96103896103896,
+          "task_occupancy_seconds": 42.34
+        },
+        "ecetesla4": {
+          "document_gpu_generation_seconds": 33.21806491,
+          "end_of_job_drain_seconds": 34.513,
+          "gpu_sample_count": 75,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 4.21385172,
+          "observed_python_task_window_seconds": 37.43191663,
+          "pytorch_peak_allocated_bytes": 3901388800,
+          "pytorch_peak_reserved_bytes": 4439670784,
+          "sampled_device_memory_peak_bytes": 4656726016,
+          "sampled_device_utilization_mean_percent": 39.973333333333336,
+          "task_occupancy_seconds": 34.001
+        }
+      }
+    },
+    {
+      "budget_key": "a17b102613bae1383a536b2c65443313a364211f2624c725241cf414b2b51cd2",
+      "chunk_batch_widths": {
+        "1": 67
+      },
+      "complete_job_seconds": 140.829831033,
+      "directory": "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/step-04-fp16-batching-calibration-fixed-20261030T220803Z/checkpoint-06/attempts/r001-calibration-b-b1/attempt-0001/result",
+      "full_width_observed_by_host": {
+        "ecetesla1": true,
+        "ecetesla2": true,
+        "ecetesla4": true
+      },
+      "gpu_workers": 3,
+      "human_review_status": "pending",
+      "manifest_sha256": "93f1bcd276276ba77367d6e003bad4d4b307c01f4f30d666ebd2eed89136d73a",
+      "mode": "calibration",
+      "partial_chunk_batches": 0,
+      "partitions": 12,
+      "policy": "token_balanced",
+      "requested_chunk_width": 1,
+      "rouge_l_f1": 0.1823245665451457,
+      "startup": {
+        "finish_monotonic_ns": 13620558030664,
+        "seconds": 24.486834905,
+        "start_monotonic_ns": 13596071195759
+      },
+      "work": {
+        "cap_hit_calls": 38,
+        "chunk_calls": 67,
+        "eos_calls": 37,
+        "eos_inactive_slots": 0,
+        "generated_tokens": 14981,
+        "input_tokens": 146559,
+        "merge_calls": 8,
+        "padding_tokens": 0,
+        "payload_input_tokens": 142753,
+        "payload_tokens": 14944,
+        "prompt_tokens": 3806
+      },
+      "workers": {
+        "ecetesla1": {
+          "document_gpu_generation_seconds": 66.717524206,
+          "end_of_job_drain_seconds": 36.241,
+          "gpu_sample_count": 106,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.295880276,
+          "observed_python_task_window_seconds": 67.013404482,
+          "pytorch_peak_allocated_bytes": 3339813888,
+          "pytorch_peak_reserved_bytes": 3560964096,
+          "sampled_device_memory_peak_bytes": 3775922176,
+          "sampled_device_utilization_mean_percent": 54.160377358490564,
+          "task_occupancy_seconds": 67.132
+        },
+        "ecetesla2": {
+          "document_gpu_generation_seconds": 70.542350575,
+          "end_of_job_drain_seconds": 28.83,
+          "gpu_sample_count": 107,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 3.889528539,
+          "observed_python_task_window_seconds": 74.431879114,
+          "pytorch_peak_allocated_bytes": 3339813888,
+          "pytorch_peak_reserved_bytes": 3560964096,
+          "sampled_device_memory_peak_bytes": 3775922176,
+          "sampled_device_utilization_mean_percent": 55.52336448598131,
+          "task_occupancy_seconds": 71.467
+        },
+        "ecetesla4": {
+          "document_gpu_generation_seconds": 103.153913578,
+          "end_of_job_drain_seconds": 0,
+          "gpu_sample_count": 106,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.108172571,
+          "observed_python_task_window_seconds": 103.262086149,
+          "pytorch_peak_allocated_bytes": 3678456320,
+          "pytorch_peak_reserved_bytes": 4016046080,
+          "sampled_device_memory_peak_bytes": 4231004160,
+          "sampled_device_utilization_mean_percent": 83.5754716981132,
+          "task_occupancy_seconds": 103.374
+        }
+      }
+    },
+    {
+      "budget_key": "dfb8d5a290c165ab6efc4bd2fe3af554f3f2e17732b92f192c0736ac847be3ba",
+      "chunk_batch_widths": {
+        "1": 3,
+        "2": 32
+      },
+      "complete_job_seconds": 109.521129495,
+      "directory": "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/step-04-fp16-batching-calibration-fixed-20261030T220803Z/checkpoint-06/attempts/r001-calibration-b-b2/attempt-0001/result",
+      "full_width_observed_by_host": {
+        "ecetesla1": true,
+        "ecetesla2": true,
+        "ecetesla4": true
+      },
+      "gpu_workers": 3,
+      "human_review_status": "pending",
+      "manifest_sha256": "93f1bcd276276ba77367d6e003bad4d4b307c01f4f30d666ebd2eed89136d73a",
+      "mode": "calibration",
+      "partial_chunk_batches": 3,
+      "partitions": 12,
+      "policy": "token_balanced",
+      "requested_chunk_width": 2,
+      "rouge_l_f1": 0.18102908194968464,
+      "startup": {
+        "finish_monotonic_ns": 13912832171455,
+        "seconds": 24.494309528,
+        "start_monotonic_ns": 13888337861927
+      },
+      "work": {
+        "cap_hit_calls": 37,
+        "chunk_calls": 67,
+        "eos_calls": 38,
+        "eos_inactive_slots": 2086,
+        "generated_tokens": 14987,
+        "input_tokens": 146589,
+        "merge_calls": 8,
+        "padding_tokens": 4526,
+        "payload_input_tokens": 142783,
+        "payload_tokens": 14949,
+        "prompt_tokens": 3806
+      },
+      "workers": {
+        "ecetesla1": {
+          "document_gpu_generation_seconds": 51.295606706,
+          "end_of_job_drain_seconds": 20.259,
+          "gpu_sample_count": 75,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.287536642,
+          "observed_python_task_window_seconds": 51.583143348,
+          "pytorch_peak_allocated_bytes": 3517267968,
+          "pytorch_peak_reserved_bytes": 3915382784,
+          "sampled_device_memory_peak_bytes": 4132438016,
+          "sampled_device_utilization_mean_percent": 61.89333333333333,
+          "task_occupancy_seconds": 51.716
+        },
+        "ecetesla2": {
+          "document_gpu_generation_seconds": 55.190134291,
+          "end_of_job_drain_seconds": 12.266,
+          "gpu_sample_count": 77,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 4.41062853,
+          "observed_python_task_window_seconds": 59.600762821,
+          "pytorch_peak_allocated_bytes": 3517267968,
+          "pytorch_peak_reserved_bytes": 3915382784,
+          "sampled_device_memory_peak_bytes": 4132438016,
+          "sampled_device_utilization_mean_percent": 65.15584415584415,
+          "task_occupancy_seconds": 56.115
+        },
+        "ecetesla4": {
+          "document_gpu_generation_seconds": 71.768678548,
+          "end_of_job_drain_seconds": 0,
+          "gpu_sample_count": 75,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.089244,
+          "observed_python_task_window_seconds": 71.857922548,
+          "pytorch_peak_allocated_bytes": 3678303232,
+          "pytorch_peak_reserved_bytes": 4156555264,
+          "sampled_device_memory_peak_bytes": 4371513344,
+          "sampled_device_utilization_mean_percent": 89.70666666666666,
+          "task_occupancy_seconds": 71.976
+        }
+      }
+    },
+    {
+      "budget_key": "65ea76a3c5133ce2e278b066d735966f976a9686b316ba552adca37f3cb9823a",
+      "chunk_batch_widths": {
+        "1": 1,
+        "2": 2,
+        "3": 2,
+        "4": 14
+      },
+      "complete_job_seconds": 92.154913767,
+      "directory": "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/step-04-fp16-batching-calibration-fixed-20261030T220803Z/checkpoint-06/attempts/r001-calibration-b-b4/attempt-0001/result",
+      "full_width_observed_by_host": {
+        "ecetesla1": true,
+        "ecetesla2": true,
+        "ecetesla4": true
+      },
+      "gpu_workers": 3,
+      "human_review_status": "pending",
+      "manifest_sha256": "93f1bcd276276ba77367d6e003bad4d4b307c01f4f30d666ebd2eed89136d73a",
+      "mode": "calibration",
+      "partial_chunk_batches": 5,
+      "partitions": 12,
+      "policy": "token_balanced",
+      "requested_chunk_width": 4,
+      "rouge_l_f1": 0.1823601635945091,
+      "startup": {
+        "finish_monotonic_ns": 14035376185092,
+        "seconds": 24.781846679,
+        "start_monotonic_ns": 14010594338413
+      },
+      "work": {
+        "cap_hit_calls": 37,
+        "chunk_calls": 67,
+        "eos_calls": 38,
+        "eos_inactive_slots": 3591,
+        "generated_tokens": 14965,
+        "input_tokens": 146557,
+        "merge_calls": 8,
+        "padding_tokens": 7220,
+        "payload_input_tokens": 142751,
+        "payload_tokens": 14927,
+        "prompt_tokens": 3806
+      },
+      "workers": {
+        "ecetesla1": {
+          "document_gpu_generation_seconds": 54.156538463,
+          "end_of_job_drain_seconds": 0,
+          "gpu_sample_count": 58,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.068257115,
+          "observed_python_task_window_seconds": 54.224795578,
+          "pytorch_peak_allocated_bytes": 3936372736,
+          "pytorch_peak_reserved_bytes": 4353687552,
+          "sampled_device_memory_peak_bytes": 4568645632,
+          "sampled_device_utilization_mean_percent": 89.48275862068965,
+          "task_occupancy_seconds": 54.341
+        },
+        "ecetesla2": {
+          "document_gpu_generation_seconds": 53.482040359,
+          "end_of_job_drain_seconds": 0.337,
+          "gpu_sample_count": 60,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 0.4097213,
+          "observed_python_task_window_seconds": 53.891761659,
+          "pytorch_peak_allocated_bytes": 3936372736,
+          "pytorch_peak_reserved_bytes": 4439670784,
+          "sampled_device_memory_peak_bytes": 4656726016,
+          "sampled_device_utilization_mean_percent": 79.43333333333334,
+          "task_occupancy_seconds": 54.004
+        },
+        "ecetesla4": {
+          "document_gpu_generation_seconds": 39.667834624,
+          "end_of_job_drain_seconds": 10.229,
+          "gpu_sample_count": 58,
+          "gpu_sample_error_count": 0,
+          "no_document_generation_in_task_window_seconds": 4.324305221,
+          "observed_python_task_window_seconds": 43.992139845,
+          "pytorch_peak_allocated_bytes": 3901388800,
+          "pytorch_peak_reserved_bytes": 4439670784,
+          "sampled_device_memory_peak_bytes": 4656726016,
+          "sampled_device_utilization_mean_percent": 62.1551724137931,
+          "task_occupancy_seconds": 40.47
+        }
+      }
+    }
+  ]
+}

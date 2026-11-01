@@ -1,0 +1,8 @@
+campaign_id,purpose,run_id,call_id,admission_delay_seconds,gpu_execution_seconds,output_processing_seconds,preparation_seconds,queue_wait_seconds
+2cae44c5ac95a36f61c0,benchmark,r001-document-owned,GAO_GAO-07-567T/chunk:0,0.000295988,1.385820313,0.000722181,0.000821038,0.000239461
+2cae44c5ac95a36f61c0,benchmark,r001-independent-chunks,GAO_GAO-07-567T/chunk:0,0.000472381,1.394216403,0.000577568,0.000862736,0.00020676
+2cae44c5ac95a36f61c0,benchmark,r002-document-owned,GAO_GAO-07-567T/chunk:0,0.000297601,1.410386193,0.000554927,0.0008327,0.000252827
+2cae44c5ac95a36f61c0,benchmark,r002-independent-chunks,GAO_GAO-08-546/chunk:6,3.642876172,1.372987254,0.000455642,0.000840962,0.000279839
+2cae44c5ac95a36f61c0,benchmark,r002-independent-chunks,GAO_GAO-08-546/merge:0:0,0.00031622,3.756199645,0.00068595,0.001077681,0.000262931
+2cae44c5ac95a36f61c0,benchmark,r003-independent-chunks,GAO_GAO-07-567T/chunk:0,0.000409262,1.50598276,0.000542122,0.000790511,0.000209475
+2cae44c5ac95a36f61c0,benchmark,r003-document-owned,GAO_GAO-07-567T/chunk:0,0.000345261,1.408630556,0.000511665,0.000896371,0.000304914

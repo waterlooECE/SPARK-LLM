@@ -56,7 +56,10 @@ The [report build](../report/how-to.md) attaches complete benchmark exports by
 label, checks their file hashes and snapshots tables/figures under relative
 paths. It includes the conditions table; select additional figures and comparisons
 when writing the results. Development and incomplete exports remain useful for
-diagnostics but cannot be attached as measured report findings.
+diagnostics but cannot be attached through the whole-campaign build option.
+The report also uses separately audited scalar and complete-study records;
+their scope and quality decisions are described in the report guide. This does not relax
+whole-campaign export acceptance.
 
 `figures/` contains standalone vector PDF and PNG versions of each plotted view:
 
@@ -111,7 +114,7 @@ The [bundle tool](result-bundles.md) can also preserve an export directory.
 ## Verification
 
 ```bash
-.venv/bin/python -m unittest tests.unit.test_exports tests.unit.test_experiments -v
+make test
 ```
 
 Checks cover known effect/scaling values, signed effects, unavailable levels,
