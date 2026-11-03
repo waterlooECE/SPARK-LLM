@@ -16,6 +16,92 @@ from tests.fixtures.campaigns import CampaignFixture
 
 
 class CampaignExportsTests(CampaignFixture, unittest.TestCase):
+    def test_scalar_size_campaign_keeps_quality_and_changed_work_explicit(self):
+        from spark_llm_summarization.artifacts import write_json
+        from spark_llm_summarization.measurement.summary_validation import validate_summaries
+
+        conditions = [dict(id=f"s{size}", manifest=str(self.calibration),
+                           partition_policy="token_balanced", chunk_source_tokens=size,
+                           chunk_width=1) for size in (2, 4, 8, 16)]
+        comparison = dict(id="scalar", kind="scalar_chunk_size",
+                          conditions=[condition["id"] for condition in conditions])
+        directory, plan = self.freeze(repetitions=1, conditions=conditions,
+                                      comparisons=[comparison])
+        self.execute(directory, executor=self.successful_executor)
+        report = report_campaign(directory)["scalar_chunk_size"][0]
+        self.assertTrue(report["complete"])
+        self.assertEqual(len(report["contrasts"]), 3)
+        self.assertFalse(report["contrasts"][0]["repetitions"][0]["processing_graph_equal"])
+
+        requirements = self.root / "scalar-pairs.json"
+        write_json(requirements, dict(format_version=1, name="scalar", campaign_id=plan["campaign_id"],
+                                     policy="identical_summary_text", comparisons=[["r001-s2", f"r001-s{size}"] for size in (4, 8, 16)]))
+        quality = validate_summaries(directory, self.root / "scalar-quality", requirements=requirements)
+        self.assertEqual(quality["acceptance"]["structural_validation"], "pass")
+        self.assertEqual(quality["acceptance"]["assessed_comparisons"], 3)
+
+    def test_input_volume_freezes_executes_exports_and_declares_missing_partners(self):
+        from spark_llm_summarization.experiments.chunk_sizes import (
+            input_volume_requirements,
+        )
+        from spark_llm_summarization.experiments.exports import export_campaign
+        from spark_llm_summarization.measurement.summary_validation import (
+            validate_summaries,
+        )
+
+        cells = [(size, 1) for size in (2, 4, 8, 12, 16)]
+        cells.extend((2, width) for width in (2, 4, 6, 8))
+        conditions = [
+            dict(
+                id=f"s{size}-b{width}",
+                manifest=str(self.calibration),
+                partition_policy="token_balanced",
+                chunk_source_tokens=size,
+                chunk_width=width,
+            )
+            for size, width in cells
+        ]
+        comparison = dict(
+            id="volume",
+            kind="input_volume",
+            conditions=[condition["id"] for condition in conditions],
+        )
+        directory, plan = self.freeze(
+            repetitions=1, conditions=conditions, comparisons=[comparison]
+        )
+        requirements = input_volume_requirements(
+            plan, lambda name: read_json(directory / name)
+        )
+        self.assertEqual(len(requirements["comparisons"]), 12)
+        self.assertEqual(len(plan["order"]), 9)
+        self.assertEqual(
+            len({condition["assignments_sha256"] for condition in plan["conditions"]}), 1
+        )
+        pending = report_campaign(directory)["input_volume"][0]
+        self.assertTrue(all(not pair["complete"] for pair in pending["contrasts"]))
+
+        self.execute(directory, executor=self.successful_executor)
+        report = report_campaign(directory)["input_volume"][0]
+        self.assertTrue(report["complete"])
+        self.assertEqual(len(report["contrasts"]), 12)
+        wider = [pair for pair in report["contrasts"] if pair["kind"] == "wider_batch"]
+        self.assertEqual([pair["level"] for pair in wider], [2, 4, 6, 8])
+        self.assertTrue(
+            all(pair["repetitions"][0]["processing_graph_equal"] for pair in wider)
+        )
+
+        from spark_llm_summarization.artifacts import write_json
+
+        required_path = self.root / "input-volume-pairs.json"
+        write_json(required_path, requirements)
+        quality = validate_summaries(
+            directory, self.root / "input-volume-quality", requirements=required_path
+        )
+        self.assertEqual(quality["acceptance"]["assessed_comparisons"], 12)
+        self.assertEqual(quality["acceptance"]["structural_validation"], "pass")
+        exported = export_campaign(directory, self.root / "input-volume-export")
+        self.assertTrue(exported["complete"])
+
     def test_chunk_size_grid_freezes_and_reports_from_exact_coverage_traces(self):
         conditions = [
             dict(

@@ -6,6 +6,11 @@ candidate partition layouts offline. Policy C is available as `estimated_compute
 the same source-cost and placement implementation as the offline diagnostic.
 No new GPU policy is selected automatically.
 
+The retained [nine-run A/B/C comparison](../../evidence/estimated-compute/README.md)
+provides raw measurements, output checks and local analysis-reproduction commands.
+Its [findings](../findings.md) distinguish partition-task balance from complete-job
+runtime. The calibration screen remains separate evidence.
+
 ## Prepare separate calibration inputs
 
 Use the existing calibration pool, which must already be disjoint from every
@@ -38,6 +43,12 @@ execution for both subsets. It measures stage costs on the comparable GPU pool;
 it does not validate distributed performance or replace three-GPU capacity
 checks. Keep runtime, prompts, graph budgets, startup, queue/admission rules and
 CPU threads fixed. Failed or contaminated runs remain retained by the runner.
+
+For remote execution with a local copy after every run, use the sequential
+controller described in the [reproduction guide](reproducing-experiments.md).
+It accepts calibration campaigns as well as benchmarks. Select the calibration
+campaign directory with `--campaigns`; its frozen order and calibration purpose
+are preserved, and each transferred outcome is verified before the next run.
 
 ## Fit once, then evaluate
 

@@ -56,12 +56,12 @@ Do not replace it with a newer inference checkout.
 To regenerate publication assets without extraction, run:
 
 ```bash
-.venv/bin/python research_review/report/figure_sources/prepare_workload_scaling.py
-.venv/bin/python research_review/report/build_report.py
+make publication-assets
+make report
 ```
 
-The [selected-document build instructions](../../research_review/README.md)
-cover the other figures and the editable PowerPoint. See the
+The [paper build instructions](../../docs/report/how-to.md)
+cover the publication assets and link the editable PowerPoint workflow. See the
 [findings](../../docs/findings.md#workload-size-and-reduced-weak-scaling) for
 interpretation. This study uses different source reports from the principal
 high profile. Its limited weak scaling does not establish performance beyond

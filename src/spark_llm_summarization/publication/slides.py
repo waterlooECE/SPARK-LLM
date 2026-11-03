@@ -4,7 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 from statistics import median
-import tarfile
+
+from .inputs import PublicationInputs
 
 MAIN_ID = "fc9c2feb908d5e168fa8"
 NATURAL_ID = "d92d0913946d2312cb8e"
@@ -79,38 +80,37 @@ class SlideData:
                 evidence_status=evidence,
             )
 
-        with tarfile.open(
-            self.root / "evidence/full-study/principal.tar.gz"
-        ) as archive:
-            plan = json.load(archive.extractfile("results/plan.json"))
-            condition = next(
-                (c for c in plan["conditions"] if c["id"] == "high-a-p3-b1")
-            )
-            member = "results/" + condition["assignments"]
-            assignment = json.load(archive.extractfile(member))
-            tokens, counts = ([0] * 12, [0] * 12)
+        inputs = PublicationInputs(self.root)
+        archive_name = "evidence/full-study/principal.tar.gz"
+        plan = inputs.member(archive_name, "results/plan.json")
+        condition = next(
+            (c for c in plan["conditions"] if c["id"] == "high-a-p3-b1")
+        )
+        member = "results/" + condition["assignments"]
+        assignment = inputs.member(archive_name, member)
+        tokens, counts = ([0] * 12, [0] * 12)
 
-            for document in assignment["assignments"]:
-                partition = document["partition_id"]
-                tokens[partition] += document["source_token_count"]
-                counts[partition] += 1
+        for document in assignment["assignments"]:
+            partition = document["partition_id"]
+            tokens[partition] += document["source_token_count"]
+            counts[partition] += 1
 
-            assert set(counts) == {4}
+        assert set(counts) == {4}
 
-            add(
-                "C01",
-                "Equal counts leave unequal source volume",
-                [str(i + 1) for i in range(12)],
-                [{"name": "Source tokens", "values": [n / 1000 for n in tokens]}],
-                [],
-                "Sum frozen source_token_count by partition, divided by 1000",
-                "thousand source tokens",
-            )
-            charts["C01"]["original_source"] = dict(
-                archive="evidence/full-study/principal.tar.gz",
-                member=member,
-                kind="frozen source-derived assignment, not runtime measurements",
-            )
+        add(
+            "C01",
+            "Equal counts leave unequal source volume",
+            [str(i + 1) for i in range(12)],
+            [{"name": "Source tokens", "values": [n / 1000 for n in tokens]}],
+            [],
+            "Sum frozen source_token_count by partition, divided by 1000",
+            "thousand source tokens",
+        )
+        charts["C01"]["original_source"] = dict(
+            archive="evidence/full-study/principal.tar.gz",
+            member=member,
+            kind="frozen source-derived assignment, not runtime measurements",
+        )
 
         a, b = [select("high", policy) for policy in POLICIES]
         add(

@@ -19,8 +19,10 @@ from spark_llm_summarization.experiments.bundles import result_file_signatures
 from spark_llm_summarization.experiments.export_data import (
     collect_export_data,
     PERFORMANCE,
+    WORK_AWARE_METRICS,
 )
 from spark_llm_summarization.experiments.figures import PURPOSES, render_figures
+from spark_llm_summarization.experiments.performance import METRIC_DEFINITIONS
 from spark_llm_summarization.experiments.runner import campaign_lock
 
 
@@ -101,6 +103,34 @@ def _write_tex(path, title, headers, rows, layout):
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def _policy_pair_rows(report):
+    """Keep every planned A/B repetition, including unavailable partners."""
+    rows = []
+
+    for group in report.get("policy_comparisons", []):
+        context = {
+            key: group[key]
+            for key in (
+                "pair_key", "manifest_sha256", "profile", "gpu_workers", "partitions"
+            )
+        }
+        for pair in group["repetitions"]:
+            rows.append(
+                dict(
+                    **context,
+                    **pair,
+                    available=True,
+                    equal_count_state="success",
+                    token_balanced_state="success",
+                )
+            )
+
+        for pair in group["incomplete_repetitions"]:
+            rows.append(dict(**context, **pair, available=False))
+
+    return sorted(rows, key=lambda row: (row["pair_key"], row["repetition"]))
+
+
 def write_tables(data, report, output):
     output.mkdir()
     scope = dict(campaign_id=data["campaign_id"], purpose=data["purpose"])
@@ -143,6 +173,53 @@ def write_tables(data, report, output):
         ("dependencies", data["dependencies"], ("run_id", "call_id")),
     ):
         _write_csv(output / (filename + ".csv"), rows, scope=scope, columns=columns)
+
+    work_columns = (
+        "run_id",
+        "condition_id",
+        "state",
+        "repetition",
+        "gpu_workers",
+        "partitions",
+        "chunk_source_tokens",
+        "chunk_width",
+        "document_count",
+        "source_tokens",
+        "complete_job_seconds",
+        "documents_per_second",
+        "source_tokens_per_second",
+        "documents_per_allocated_gpu_hour",
+        *WORK_AWARE_METRICS,
+    )
+    work_rows = [
+        {key: run[key] for key in work_columns if key in run}
+        for run in data["runs"]
+    ]
+    _write_csv(
+        output / "work-aware.csv", work_rows, scope=scope, columns=work_columns
+    )
+
+    _write_csv(
+        output / "policy-pairs.csv",
+        _policy_pair_rows(report),
+        scope=scope,
+        columns=(
+            "pair_key",
+            "manifest_sha256",
+            "profile",
+            "gpu_workers",
+            "partitions",
+            "repetition",
+            "equal_count_run",
+            "token_balanced_run",
+            "equal_count_state",
+            "token_balanced_state",
+            "available",
+            "seconds_saved",
+            "log_time_ratio",
+            "start_gap_seconds",
+        ),
+    )
 
     if "execution_policy_comparisons" in report:
         pairs = [
@@ -254,6 +331,34 @@ def export_campaign(campaign, output):
             staged = Path(temporary)
             write_new(staged / "campaign-summary.json", report)
             write_new(staged / "plot-data.json", data)
+
+            if "analysis_plan" in data:
+                protocol = campaign / data["analysis_plan"]["path"]
+                (staged / "analysis-plan.json").write_bytes(protocol.read_bytes())
+
+            write_new(
+                staged / "metric-definitions.json",
+                dict(
+                    format_version=1,
+                    metrics={
+                        **METRIC_DEFINITIONS,
+                        "work_chunk_calls": "Logical source-chunk summarization requests; a tensor batch can contain several requests.",
+                        "work_merge_calls": "Logical merge requests; merges use width one.",
+                        "work_generated_tokens": "Generated tokens across all chunk and merge requests, including intermediate summaries.",
+                        "log_time_ratio": "Natural logarithm ln(T_A / T_B), using matched complete-job times. Positive means B completed sooner; zero means equal time.",
+                        "start_gap_seconds": "Absolute difference between the original A/B driver start wall timestamps, in seconds; not an idle interval.",
+                    },
+                    interpretation=[
+                        "Complete-job throughput includes preparation and startup; summed generation intervals are a different denominator.",
+                        "Changing chunk size changes the prescribed graph and generated work. Its timing ratio is a pipeline configuration tradeoff.",
+                        "Generated tokens measure execution work, not useful summary content or factual correctness.",
+                        "Device samples cover initialization through completion and are device-wide; polling can miss instantaneous memory peaks.",
+                        "PyTorch allocated and reserved peaks are distinct from sampled device memory; per-worker maxima need not occur together.",
+                        "Worker drain intervals and no-generation windows do not establish physical GPU idleness or causal scheduling overhead.",
+                        "Only validated successful runs have performance values. Missing or failed observations stay unavailable; a zero denominator is not reported as zero throughput.",
+                    ],
+                ),
+            )
             write_tables(data, report, staged / "tables")
             figures = render_figures(data, staged / "figures")
             _save_exporter(staged)
@@ -288,6 +393,7 @@ def export_campaign(campaign, output):
                     "NA and n=0 preserve unavailable data; ranges describe observed min/max, not confidence intervals.",
                     "Matched contrasts use each comparison's existing paired repetitions and baseline rules.",
                     "Nested phases and dependency rows may overlap; do not add them into job wall time.",
+                    "Work-aware rates and diagnostics use the definitions and denominators in metric-definitions.json.",
                     "Calibration/development exports are not benchmark findings; manual quality review status remains explicit.",
                 ],
                 output_files={
@@ -296,6 +402,10 @@ def export_campaign(campaign, output):
                     if path.is_file()
                 },
             )
+
+            if "analysis_plan" in data:
+                provenance["analysis_plan"] = data["analysis_plan"]
+
             write_new(staged / "provenance.json", provenance)
             output.mkdir()
             try:

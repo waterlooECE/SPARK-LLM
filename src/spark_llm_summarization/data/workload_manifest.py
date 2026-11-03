@@ -63,6 +63,21 @@ def validate_records(records: list[dict], *, positive_tokens: bool = False) -> N
                 raise ValueError(f"Invalid {key} for {identifier}")
 
 
+def eligible_records(records: list[dict]) -> tuple[list[dict], dict]:
+    """Keep the first document ID per nonempty source, regardless of input order."""
+    unique, empty = {}, 0
+    for row in sorted(records, key=lambda record: record["document_id"]):
+        if row["source_token_count"] == 0:
+            empty += 1
+        else:
+            unique.setdefault(row["text_sha256"], row)
+
+    return list(unique.values()), dict(
+        excluded_empty_reports=empty,
+        excluded_duplicate_texts=len(records) - empty - len(unique),
+    )
+
+
 def _validate_natural_selection(rows, selection):
     if (
         selection.get("method") != "uniform_without_replacement"
@@ -115,6 +130,45 @@ def _validate_natural_selection(rows, selection):
     if len(hashes) != len(rows) or hashes & set(excluded):
         raise ValueError(
             "Natural workload repeats source content or overlaps calibration"
+        )
+
+    fresh_controls = {
+        "previous_benchmark_text_hashes",
+        "excluded_previously_benchmarked_sources",
+        "source_order_seed",
+    }
+    if not fresh_controls.intersection(selection):
+        return
+
+    if not fresh_controls.issubset(selection):
+        raise ValueError(
+            "Fresh natural workloads need benchmark exclusions and an order seed"
+        )
+
+    previous = selection["previous_benchmark_text_hashes"]
+    previous_count = selection["excluded_previously_benchmarked_sources"]
+    if (
+        type(selection["source_order_seed"]) is not int
+        or type(previous_count) is not int
+        or previous_count < 1
+        or not isinstance(previous, list)
+        or any(
+            not isinstance(value, str)
+            or len(value) != 64
+            or any(character not in "0123456789abcdef" for character in value)
+            for value in previous
+        )
+        or previous != sorted(set(previous))
+        or len(previous) != previous_count
+        or set(previous) & set(excluded)
+    ):
+        raise ValueError(
+            "Invalid prior benchmark exclusions or fresh source-order seed"
+        )
+
+    if hashes & set(previous):
+        raise ValueError(
+            "Fresh natural workload overlaps prior benchmark source content"
         )
 
 

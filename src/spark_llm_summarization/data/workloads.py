@@ -8,6 +8,7 @@ import random
 import statistics
 
 from spark_llm_summarization.data.workload_manifest import (
+    eligible_records as _eligible_records,
     text_hash,
     validate_records,
     validate_workload_manifest,
@@ -148,21 +149,6 @@ def select_profile(pool, quotas, mean, cv, seed, profile, *, source_targets=None
     selected.sort(key=lambda row: ties[row["document_id"]])
 
     return selected
-
-
-def _eligible_records(records):
-    """Keep one stable representative per nonempty source text."""
-    unique, empty = {}, 0
-    for row in sorted(records, key=lambda r: r["document_id"]):
-        if row["source_token_count"] == 0:
-            empty += 1
-        else:
-            unique.setdefault(row["text_sha256"], row)
-
-    return list(unique.values()), dict(
-        excluded_empty_reports=empty,
-        excluded_duplicate_texts=len(records) - empty - len(unique),
-    )
 
 
 def build_workloads(

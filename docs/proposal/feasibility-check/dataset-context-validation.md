@@ -1,5 +1,14 @@
 # Dataset and Context Feasibility Validation
 
+**Evidence context, November 2, 2026.** These notes preserve the feasibility
+design. The measured implementation adopted exact token slicing rather than the
+sentence-aware alternative mentioned below; see the
+[consolidated proposal](../proposal.md#3-experimental-system) and
+[completed-study evidence map](../../report/evidence-map.md). The saved
+record-level corpus index supports the aggregate token and chunk arithmetic.
+Exact ID/length lists for the historical 300-report selections were not
+recovered locally, so their table remains a documented historical observation.
+
 ## Purpose
 
 We validated the remaining feasibility-pilot requirements for the proposal:
@@ -39,7 +48,10 @@ The complete 17,519-document training split was tokenized with the exact Qwen to
 | Maximum chunks/document | 167 |
 | Malformed records | 0 |
 | Empty records | 0 |
-| Exact duplicate records beyond the first copy | 15 |
+| Exact duplicate source texts beyond the first copy | 15 |
+
+Duplicate identity here uses `text_sha256`. The same index has ten repeated
+source/reference pairs beyond first copies when both hashes define identity.
 
 Token-length percentiles:
 

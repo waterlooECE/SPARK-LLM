@@ -5,11 +5,18 @@ The complete FP16 study contains **84 accepted runs**, with three repetitions of
 sample contributes 12. Every run processes 48 unchanged reports. The
 [evidence index](../evidence/README.md) describes the retained raw archives and
 reproduction commands. A separate six-run execution-policy comparison and
-30-run workload-size/weak-scaling study bring the retained set to 120 accepted
-runs in distinct cohorts. [Per-run diagnostics](../evidence/full-study/runs.csv) and
-the [main-study ranked review](../evidence/full-study/rerun-review.csv) retain
-the original 84-run diagnostics. The [combined review](../evidence/all-study-review/README.md)
-covers all 120 accepted runs and 40 conditions.
+30-run workload-size/weak-scaling study, followed by nine compute-placement
+runs, bring the first five cohorts to 129 accepted runs. The separate chunk-size
+and input-shape cohorts add 27 and nine accepted runs, respectively, for
+**165 accepted benchmark runs across seven cohorts**.
+
+[Per-run diagnostics](../evidence/full-study/runs.csv) and the
+[main-study ranked review](../evidence/full-study/rerun-review.csv) retain the
+original 84-run diagnostics. The
+[combined review](../evidence/all-study-review/README.md)
+covers the four earlier campaigns: 120 accepted runs and 40 conditions. The
+[compute-placement review](../evidence/estimated-compute/README.md) covers its
+separate nine runs and three conditions.
 
 ## Placement depends on task granularity
 
@@ -61,6 +68,14 @@ consume about 15.1% to 18.2% of generated slots. Merges account for roughly
 width-four device-memory peak is 4.34 GiB, below 8 GiB. These observations do not
 establish the capacity or benefit of a larger width.
 
+The [boundary analysis](report/data/diagnostics_data.json) checks actual chunk
+batch membership against FIFO windows in all 84 main-study runs. In the six
+R1 width-four conditions, intermediate window ends account for 9–14 partial
+batches per job and final partition ends for 8–12. These boundaries explain
+where partial batches occur; their removal would not by itself establish a
+runtime gain. The paper's native task timelines retain all three high-profile
+scalar A/B repetitions and distinguish partition demand from worker completion.
+
 ## Quality and correctness
 
 All **102 required comparisons pass structural validation**. Of these,
@@ -88,9 +103,35 @@ no quality margin was declared for changed text. The results do not establish
 quality equivalence or factual accuracy. Extra timing repetitions cannot resolve
 that evaluation gap. The cause of the text differences is not established here.
 
+The stopping analysis selects R1 scalar A at three GPUs and K=12 for each
+profile. Between 77.1% and 91.7% of those final calls reach the 256-token cap
+without EOS. Final outputs can be chunk or merge results, so their cap counts
+are reported separately from stage totals. Width-four final-cap counts range
+from 37 to 43 of 48 reports across its six workload/policy conditions. Counts
+repeat within each condition. Reaching the cap does not prove an erroneous or
+unfinished summary; complete source coverage does not establish semantic
+adequacy under this generation budget.
+
+Checks against the saved sources also establish concrete content errors. The
+R1 scalar A output for `GAO_GAO-11-299` says the plan "fails to meet six out of six
+legislative conditions," whereas the source meets four and partially meets two. This is a
+one-chunk report with no merge. `GAO_GAO-14-417T` attributes the permanent
+recovery-audit program to the wrong law and calls contractors beneficiaries'
+primary contacts where the source says providers. `GAO_GAO-01-729` first notes
+absent targets and then lists those activities among missed targets.
+
+Complete source processing also loses central content in selected outputs.
+`GAO_GAO-10-850` omits the source's reporting-system design lessons, and
+`CRS_R41416` concentrates on appendix cases and ends `Convicted in February 200`.
+These endings match accepted output hashes. The
+[source/output locators](report/evidence-map.md#source-checked-summary-counterexamples)
+identify the original records. These cases establish limitations without
+estimating their prevalence, changing recorded scores, or resolving changed-text
+semantic equivalence. Repeated identical text can repeat the same error.
+
 ## Combined review and rerun decision
 
-All **120 accepted runs pass structural checks**, with no failed or retried
+All **120 accepted runs in the original four campaigns pass structural checks**, with no failed or retried
 Spark tasks or GPU sampler errors within those accepted runs. The raw archives
 retain 121 attempts: 120 accepted measurements and the quota-interrupted first
 attempt for `r003-n16-a-p1-b1`. Its explicit retry succeeded and is already
@@ -137,7 +178,7 @@ natural scalar A run in repetition 3 also has more even worker completion.
 Native task-to-host assignments differ across repetitions. These are retained
 observed scheduling outcomes, not established contamination.
 
-Across all 120 accepted runs, time outside execution ranges from 36.23 to
+Across the original 120 accepted runs, time outside execution ranges from 36.23 to
 39.20 s and assignment remains below 1.57 ms. The relative overhead share grows
 as execution shortens. Driver phases are disjoint; accumulated generation work
 and native tail intervals must not be added to wall time. Independent chunk
@@ -153,8 +194,8 @@ establish a reason to exclude an observation.
 
 Any optional confirmation should retain the originals and use a fresh randomized
 matched block. Replacing only slow A measurements would bias the comparison.
-Across the campaigns, all 120 declared output comparisons pass structural
-validation; 93 preserve identical text and 27 remain inconclusive. Every
+Across the five campaigns, all 129 declared output comparisons pass structural
+validation; 102 preserve identical text and 27 remain inconclusive. Every
 condition repeats its own text across timings. More timing repetitions cannot
 establish semantic noninferiority for changed summaries.
 
@@ -275,3 +316,151 @@ The selected [report](report/report.tex) and
 include these results with their separate cohort and timing limits. The
 [shared figure data](report/data/workload_scaling_data.json)
 links the new panels to full-precision paired records and original run IDs.
+
+## Estimated compute improves task balance without a consistent job-time gain
+
+The [separate A/B/C campaign](../evidence/estimated-compute/README.md) contains
+nine accepted runs on the original high workload, with three GPUs, K=12 and
+scalar FP16 inference. Its fresh controls are separate from earlier A/B timings.
+Every run processes the same 48 reports with 262 chunk calls and 45 merges,
+generating 63,533 tokens. All nine declared output comparisons pass with
+identical final summaries.
+
+| Policy | R1 job time (s) | R2 (s) | R3 (s) | Task max/median range |
+|---|---:|---:|---:|---:|
+| A: equal count | 389.54 | 418.90 | 431.18 | 1.511–1.534 |
+| B: token balanced | 388.08 | 398.24 | 390.13 | 1.131–1.154 |
+| C: estimated compute | 385.36 | 394.52 | 397.97 | 1.058–1.071 |
+
+C saves 1.07%, 5.82% and 7.70% against A. Against B, it saves 0.70% and 0.93%,
+then takes 2.01% longer. Better calibration prediction and more even partition
+durations therefore do not establish a consistent runtime gain over token
+balancing. The held-out calibration screen uses four distinct reports, and one
+long report accounts for 92.9% of its absolute-error reduction.
+
+C's final-worker-only intervals are 6.772, 4.662 and 26.755 seconds. B's are
+8.975, 22.894 and 10.881 seconds. The ordering reverses in R3, alongside the
+runtime ordering. These native completion intervals describe the final worker
+tail, not physical GPU idleness or a counterfactual scheduler benefit.
+C's assignment phase takes 3.44–3.59 ms versus B's 0.61–0.70 ms; the millisecond
+cost does not explain multi-second job differences. Time outside execution is
+37.32–38.73 seconds across the campaign.
+
+A's within-condition runtime range is 9.94%, versus C's 3.20% and B's 2.60%.
+All timings remain included. There are no failed/retried Spark tasks or GPU-sample
+errors, and all nine pre-run pool checks are retained. These snapshots cannot
+establish continuously absent interference. No mandatory rerun or exclusion is
+identified. The result supports retaining token balancing as the simpler
+comparator; it does not establish a broader advantage for policy C.
+
+## Chunk-size sensitivity and width-two batching
+
+The [separate chunk-size cohort](../evidence/chunk-size-benchmark/README.md)
+contains 27 accepted runs on the same high-profile 48 reports, policy B, three
+GPUs and twelve partitions. Width-two paired speedups span 1.247–1.276 at
+2,048 source tokens and 1.071–1.108 at 4,096. At 8,192 and 12,288, every pair
+is slower with batching: speedups span 0.927–0.949 and 0.783–0.804.
+
+Increasing scalar chunk size reduces median job time from 391.44 to 177.84 s,
+but changes the processing graph: chunk/merge calls fall from 262/45 to 58/8
+and generated tokens from 63,533 to 15,493. This is a whole-pipeline effect,
+with different outputs, rather than a quality-preserving inference speedup.
+The 12,288-token width-two condition reaches 7.45 GiB PyTorch reserved memory
+and 7.64 GiB sampled device memory. The 16,384-token width-two condition has
+one failed OOM attempt and two deferred repetitions, with no imputed values.
+That failure batches two requests, containing 16,384 and 6,853 source tokens,
+with padding to a common formatted length. It is a different shape from the
+successful 32,000-token scalar input and sixteen 2,000-token requests below.
+It does not establish a scalar context-length limit.
+
+All 33 available output pairs pass structural validation but change text;
+relative preservation remains inconclusive. Six of the 39 required pairs lack
+a partner, leaving the overall acceptance status failed for incomplete evidence.
+At the four complete sizes, batching changes 16, 16, 12 and eight summaries,
+respectively. Repetitions within each condition preserve identical output sets.
+ROUGE-1/2/L measure reference overlap, without establishing factual accuracy.
+
+The third 2,048-token scalar and batched runs have final-worker-only intervals
+of 80.0 and 63.3 s, compared with 3.0–12.9 s earlier. Their paired batching gain
+remains positive. No accepted run has failed/retried Spark tasks or GPU sample
+errors. These diagnostics do not identify contamination or justify removing
+those timings; all are retained. The raw failed attempt and capacity evidence
+remain separate from the accepted timing set.
+
+## Sixteen short requests versus one long request
+
+The [input-shape benchmark](../evidence/input-shape-benchmark/README.md)
+contains nine accepted runs: three repetitions of 2,000-token chunks at widths
+one and sixteen, and 32,000-token chunks at width one. It uses the same high
+48-report workload, policy B, three GPUs, twelve partitions, FP16, a two-report
+FIFO window and a 256-token output allowance per request.
+
+| Source tokens / requested width | Median job time (s) | Observed range (s) | Chunk / merge calls | Generated tokens |
+|---|---:|---:|---:|---:|
+| 2,000 / 1 | 384.57 | 384.17–388.90 | 267 / 45 | 63,580 |
+| 2,000 / 16 | 221.50 | 217.02–222.57 | 267 / 45 | 63,429 |
+| 32,000 / 1 | 160.01 | 159.90–160.85 | 50 / 2 | 12,019 |
+
+Within matched repetitions, widening the short-input batch gives 1.734–1.772
+complete-job speedup over short scalar execution. The long scalar condition
+gives 2.388–2.430 over that same baseline. Dividing wide-batch time by long-scalar
+time gives 1.357–1.391. The long-input result changes the processing graph and
+generated work; it does not establish a quality-preserving inference speedup.
+Width sixteen also underfills: 267 chunk requests form 32 physical batches,
+with mean width 8.34375 and only five full batches in each repetition.
+
+Median complete-job throughput is 0.1248, 0.2167 and 0.3000 reports/s for
+short scalar, short-wide and long scalar input, respectively. The corresponding
+rates are 149.8, 260.0 and 360.0 reports per allocated GPU-hour. Generated-token
+rates are 165.3, 286.4 and 75.1 tokens/s: the fastest document completion
+condition generates less text. These rates include preparation and model
+startup; they do not measure GPU-kernel throughput. Exact per-run values and
+observed ranges are retained in the shared input-shape data and throughput table.
+
+Memory ordering depends on the metric and repetition. Maximum worker PyTorch
+reserved memory is 6.666, 6.666 and 7.141 GiB for width sixteen, versus 6.912 GiB
+in each long-scalar run. The width-sixteen third run's sampled device peak is
+6.868 GiB. Reserved memory includes allocator cache; one-second device samples
+can miss instantaneous peaks. These records do not establish a uniform memory
+advantage for either shape.
+
+All nine required output comparisons pass structural checks but change text.
+Widening the short-input batch changes 19 of 48 final summaries; long scalar
+execution changes 45 relative to either short-input condition. Output sets are
+identical across the three timings within each condition, so timing repetitions
+are not independent quality samples. Relative preservation remains inconclusive;
+ROUGE overlap does not establish factual accuracy or equivalence.
+
+All nine timings remain included. There are no failed or retried Spark tasks or
+GPU-sample errors. Within-condition job-time ranges are 0.59%–2.51% of their
+medians. This variation alone identifies no mandatory rerun or exclusion. The
+[`input-shape-comparison` figure](report/figures/input-shape-comparison.pdf) and
+[shared data](report/data/input_shape_data.json) retain every repetition.
+
+## Input-shape and larger scalar calibration
+
+The [input-shape calibration](../evidence/input-volume-calibration/README.md)
+contains nine single-run configurations on sixteen disjoint reports. At 2,048
+tokens, complete-job time is 179.58 s at width one, 108.90 s at width six and
+112.87 s at width eight. The last condition has mean actual width 5.45. These
+observations describe batch underfilling and diminishing timing gains in this
+sample, without establishing a statistically supported ordering of six and eight.
+Larger scalar chunks also change chunk/merge work and final text. All twelve
+required output pairs pass structural checks but remain inconclusive for
+preservation.
+
+A [separate scalar calibration](../evidence/large-scalar-calibration/README.md)
+uses a fresh 16,384-token control and the same sixteen reports. Times are
+98.29 s at 16,384, 96.00 s at 18,000, 96.68 s at 20,000 and 96.73 s at 24,000.
+Each larger size changes four summaries. Mean ROUGE-L is 0.21125 for the control
+and 0.20164, 0.21032 and 0.20076, respectively. All three output pairs are
+structurally valid, but preservation remains inconclusive. These single timings
+cannot establish the best length or larger-corpus throughput.
+
+[Synthetic scalar checks](../evidence/large-scalar-capacity/README.md) pass at
+all three larger sizes on every GPU, including forced full output and the
+longest scalar merge. At 24,000, chunk reserved memory peaks at 5.648 GiB and
+merge reserved memory at 7.254 GiB. This does not reverse the separate width-two
+OOM or demonstrate a throughput benefit from filling memory. All thirteen
+calibration timings remain outside the 165-run benchmark evidence. The earlier
+156-run scope predates the separate nine-run input-shape benchmark.

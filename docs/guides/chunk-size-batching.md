@@ -1,5 +1,9 @@
 # Chunk size and batching
 
+For the comparison of one longer input with several fixed 2,048-token inputs,
+use the separate [input-volume study](input-volume.md). This guide describes
+the rectangular size-by-width design retained by the earlier campaign.
+
 This optional supporting experiment compares source chunk size and fixed tensor
 batching on the same unchanged documents. Larger chunks change the number of
 chunk and merge calls and may change summary quality. They also increase the
@@ -8,6 +12,17 @@ input length of each tensor row. The existing inference path uses a growing
 must be checked for each size and batch width together. The largest feasible
 size is a capacity observation; throughput at that size requires a separate
 measurement.
+
+The retained [three-GPU capacity screen](../../evidence/chunk-size-capacity/README.md)
+contains verified uniform width-one/two proofs for all five candidate sizes,
+with exact allocated/reserved peaks and frozen source. Those historical checks
+did not test long padded batches. The 16,384-token, width-two measured condition
+subsequently ran out of GPU memory on a padded batch despite passing calibration.
+Uniform synthetic capacity and a calibration subset do not establish capacity
+for every batch shape in the evaluation workload.
+The separate [padding-aware screen](../../evidence/chunk-size-padding-capacity/README.md)
+passes on all three GPUs through 12,288 tokens and reproduces the 16,384-token,
+width-two OOM. These are capacity observations, separate from benchmark timings.
 
 ## Select feasible settings
 
@@ -27,18 +42,24 @@ new shared output directory every time. For example:
 
 ```bash
 .venv/bin/python scripts/submit_cluster.py \
-  --config configs/local-two-gpu.toml scripts/check_batch_capacity.py \
-  --config configs/local-two-gpu.toml --chunk-source-tokens 4096 --widths 1 2 \
+  --config configs/local.toml scripts/check_batch_capacity.py \
+  --config configs/local.toml --chunk-source-tokens 4096 --widths 1 2 \
   --output /absolute/shared/path/to/capacity-s4096
 ```
 
 The override is saved in `resolved-config.json`. The diagnostic forces full
-chunks and the full output allowance on every allocated GPU and checks the
-longest scalar merge. Retain failures and successful memory evidence using the
-[calibration procedure](calibration.md). Review device memory and allocated/
+chunks, left-padded full/half-length batches and the full output allowance on
+every allocated GPU, and checks the longest scalar merge. Retain failures and
+successful memory evidence using the [calibration procedure](calibration.md).
+Review device memory and allocated/
 reserved peaks, then run complete calibration documents to check actual batch
 occupancy, exact source coverage, accepted summaries and quality at each setting.
 Synthetic success alone is insufficient for a measured condition.
+
+Use `--widths 1` for a separate scalar-only proof. This lets a larger size be
+checked without requiring width two to fit. A failed diagnostic records its
+requested widths and source limit; it does not establish success for an earlier
+width in that invocation. Keep any successful scalar-only proof separately.
 
 Choose a common higher width that fits every retained size. A size that fits at
 width one may fail at width two. Record that limitation; use a smaller size for

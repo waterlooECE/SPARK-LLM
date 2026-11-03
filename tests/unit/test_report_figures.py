@@ -90,3 +90,87 @@ class ReportFigureTests(unittest.TestCase):
 
         for figure in plotted.values():
             plt.close(figure)
+
+    def test_comparison_views_keep_all_run_and_source_observations(self):
+        import tempfile
+        from matplotlib import pyplot as plt
+        from spark_llm_summarization.publication.comparisons import ComparisonAssets
+        from spark_llm_summarization.publication.inputs import PublicationInputs
+
+        root = Path(__file__).resolve().parents[2]
+        captured = []
+        source_figures = []
+        quality_figures = []
+
+        def capture(figure, name):
+            if name == "all-run-variation":
+                captured.extend(figure.axes)
+            if name == "source-lengths":
+                source_figures.append(figure)
+            elif name == "quality-distributions":
+                quality_figures.append(figure)
+            else:
+                plt.close(figure)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            (output / "data").mkdir()
+            renderer = ComparisonAssets(root, output)
+            with plt.rc_context(), mock.patch.object(renderer, "save", capture):
+                renderer.render()
+            comparison_data = json.loads(
+                (output / "data/comparison_data.json").read_text()
+            )
+
+        count = 0
+        for axis in captured:
+            lower, upper = axis.get_xlim()
+            for series in axis.collections:
+                points = series.get_offsets()
+                for value, _ in points:
+                    self.assertGreaterEqual(value, lower)
+                    self.assertLessEqual(value, upper)
+                count += len(points)
+
+        self.assertEqual(count, 84)
+
+        figure = source_figures[0]
+        figure.canvas.draw()
+        axis = figure.axes[0]
+        self.assertLessEqual(
+            axis.get_legend().get_window_extent().y1, axis.get_window_extent().y0
+        )
+        inputs = PublicationInputs(root)
+        manifests = comparison_data["charts"]["N06"]["manifests"]
+        self.assertEqual(len({line.get_color() for line in axis.lines}), 4)
+
+        for line in axis.lines:
+            self.assertEqual(line.get_linestyle(), "-")
+            source = manifests[line.get_label().lower()]
+            manifest = inputs.member(source["archive"], source["member"])
+            lengths = sorted(
+                document["source_token_count"] / 1000
+                for document in manifest["documents"]
+            )
+            self.assertEqual(list(line.get_xdata()[1::2]), lengths)
+            self.assertEqual(
+                list(line.get_ydata()[2::2]), [n / 48 for n in range(1, 49)]
+            )
+
+        plt.close(figure)
+
+        for figure in quality_figures:
+            figure.canvas.draw()
+            for axis in figure.axes:
+                legend = axis.get_legend()
+                if legend is not None:
+                    self.assertFalse(
+                        legend.get_window_extent().overlaps(axis.get_window_extent())
+                    )
+
+                for line in axis.lines:
+                    if line.get_label() in {"A", "B"}:
+                        self.assertEqual(line.get_linestyle(), "-")
+                        self.assertEqual(len(line.get_xdata()[1::2]), 48)
+
+            plt.close(figure)

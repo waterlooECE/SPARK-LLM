@@ -50,7 +50,7 @@ remains a separate prerequisite for measured runs.
 ## Partition-count sensitivity
 
 Use A/B at `K=p` and one larger fixed `K`, with the same manifest, GPU count,
-scalar chunks and other controls. For example, reuse the main `K_main` cells:
+chunk width and other controls. For example, reuse the main `K_main` cells:
 
 ```toml
 [[comparisons]]
@@ -63,6 +63,13 @@ conditions = ["high-equal-kp", "high-balanced-kp", "high-equal-b1", "high-balanc
 by the larger `K`, plus the change in token-balancing benefit. These job times
 already include placement and scheduling costs; no overhead is subtracted again.
 Task ratios, generated work and quality remain visible for interpretation.
+
+Same-K A/B summaries do not require the cross-K partners to finish. They report
+the signed seconds difference and `ln(T_A / T_B)`, with the original driver
+start-time gap. The [exported policy-pair table](result-exports.md) retains all
+planned repetitions and marks unavailable partners explicitly. Workloads and
+partition counts stay in separate groups. The four-cell K contrast still needs
+all four accepted conditions in a repetition.
 
 ## Completeness and verification
 

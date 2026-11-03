@@ -13,7 +13,42 @@ from spark_llm_summarization.execution.spark import (
 from spark_llm_summarization.models import Chunk
 
 
-def probe(rows, *, config, widths, replicas):
+CAPACITY_WIDTHS = (1, 2, 4, 6, 8, 16)
+
+
+def validate_capacity_widths(widths: list[int], *, legacy: bool = False) -> None:
+    """Require an increasing tested prefix; legacy proofs stop at width four."""
+    candidates = CAPACITY_WIDTHS[:3] if legacy else CAPACITY_WIDTHS
+    prefixes = [list(candidates[:count]) for count in range(1, len(candidates) + 1)]
+    if (
+        not isinstance(widths, list)
+        or any(type(width) is not int for width in widths)
+        or widths not in prefixes
+    ):
+        raise ValueError("Capacity widths must be a prefix of 1, 2, 4, 6, 8, 16 in order")
+
+
+def capacity_cases(config: dict, widths: list[int]) -> list[tuple[str, tuple[int, ...]]]:
+    """Cover full rows, left-padded batches and the longest scalar merge."""
+    chunk_limit = config["chunking"]["max_source_tokens"]
+    cases = []
+
+    for width in widths:
+        cases.append(("chunk_batch", (chunk_limit,) * width))
+
+        if width > 1:
+            if chunk_limit < 2:
+                raise ValueError("Padded capacity checks require a chunk limit above one")
+
+            lengths = (chunk_limit,) + (chunk_limit // 2,) * (width - 1)
+            cases.append(("padded_chunk_batch", lengths))
+
+    cases.append(("longest_merge", (config["merge"]["max_source_tokens"],)))
+    return cases
+
+
+def probe(rows, *, config, widths, replicas, output):
+    """Retain each worker's progress, including the shape of a failed case."""
     from pyspark import TaskContext
     from spark_llm_summarization.summarization.inference import get_worker_summarizer
 
@@ -30,22 +65,46 @@ def probe(rows, *, config, widths, replicas):
 
     model.on_event = lambda event, fields: events.append(dict(event=event, **fields))
     records = []
+    progress = Path(output) / "workers" / f"{task['host']}-{task['pid']}.json"
+    current_case = None
+
+    def save_progress(success, **fields):
+        temporary = progress.with_suffix(".tmp")
+        write_json(
+            temporary,
+            dict(
+                success=success,
+                task=task,
+                model_identity=model.identity(),
+                formatter=model.formatter.description(),
+                records=records,
+                **fields,
+            ),
+        )
+        temporary.replace(progress)
 
     try:
         token = model.formatter.encode(" inspection")[0]
 
-        for width in widths:
+        for kind, lengths in capacity_cases(config, widths):
+            width = len(lengths)
+            current_case = dict(kind=kind, width=width, payload_source_tokens=lengths)
             calls.clear()
             events.clear()
-            chunks = [
-                Chunk(
-                    "__capacity__",
-                    i,
-                    (token,) * config["chunking"]["max_source_tokens"],
+            save_progress(False, current_case=current_case)
+
+            if kind == "longest_merge":
+                model._generate_payload(
+                    (token,) * lengths[0],
+                    stage="merge",
+                    force_output_limit=True,
                 )
-                for i in range(width)
-            ]
-            model.summarize_chunks(chunks, force_output_limit=True)
+            else:
+                chunks = [
+                    Chunk("__capacity__", index, (token,) * length)
+                    for index, length in enumerate(lengths)
+                ]
+                model.summarize_chunks(chunks, force_output_limit=True)
 
             if len(calls) != width or any(
                 call.generated_tokens != model.max_new_tokens for call in calls
@@ -54,38 +113,30 @@ def probe(rows, *, config, widths, replicas):
 
             records.append(
                 dict(
-                    kind="chunk_batch",
-                    width=width,
+                    **current_case,
                     measurements=tuple(calls),
                     events=tuple(events),
                 )
             )
+            save_progress(False, current_case=None)
 
-        calls.clear()
-        events.clear()
-        model._generate_payload(
-            (token,) * config["merge"]["max_source_tokens"],
-            stage="merge",
-            force_output_limit=True,
-        )
-
-        if len(calls) != 1 or calls[0].generated_tokens != model.max_new_tokens:
-            raise ValueError("Merge capacity output differs")
-
-        records.append(
-            dict(
-                kind="longest_merge",
-                width=1,
-                measurements=tuple(calls),
-                events=tuple(events),
-            )
-        )
+        save_progress(True, current_case=None)
         yield dict(
             task=task,
             model_identity=model.identity(),
             formatter=model.formatter.description(),
             records=records,
         )
+    except Exception as exc:
+        save_progress(
+            False,
+            current_case=current_case,
+            error_type=type(exc).__name__,
+            error=str(exc),
+            measurements=tuple(calls),
+            events=tuple(events),
+        )
+        raise
     finally:
         model.on_event = None
         model.on_measurement = None
@@ -110,12 +161,13 @@ def main():
         config["chunking"]["max_source_tokens"] = args.chunk_source_tokens
         validate_config(config)
 
-    if args.widths not in ([1, 2], [1, 2, 4]):
-        parser.error(
-            "Probe widths 1,2 first; add 4 only after width-two evidence is reviewed"
-        )
+    try:
+        validate_capacity_widths(args.widths)
+    except ValueError as error:
+        parser.error(str(error))
 
     args.output.mkdir(parents=True, exist_ok=False)
+    (args.output / "workers").mkdir()
     write_json(args.output / "resolved-config.json", config)
     save_source_snapshot(args.output)
     context = None
@@ -136,7 +188,13 @@ def main():
         rows = (
             context.parallelize(range(workers), workers)
             .mapPartitions(
-                partial(probe, config=config, widths=args.widths, replicas=replicas),
+                partial(
+                    probe,
+                    config=config,
+                    widths=args.widths,
+                    replicas=replicas,
+                    output=str(args.output.resolve()),
+                ),
             )
             .collect()
         )
@@ -150,15 +208,18 @@ def main():
             args.output / "capacity.json",
             dict(
                 success=True,
+                format_version=2,
                 kind="synthetic_maximum_capacity",
                 widths=args.widths,
                 worker_pool=pool,
                 workers=rows,
-                interpretation="Forced output cap, full configured chunks and longest merge. Not natural summarization or job-time evidence.",
+                interpretation="Forced output cap, full configured chunks, left-padded batches and longest merge. Not natural summarization or job-time evidence.",
             ),
         )
     except Exception as exc:
-        write_json(args.output / "failure.json", dict(error=str(exc)))
+        write_json(
+            args.output / "failure.json", dict(error=str(exc), widths=args.widths)
+        )
         raise
     finally:
         if context:

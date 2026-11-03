@@ -35,6 +35,11 @@ These were character counts, not Qwen token counts. We later measured the full t
 
 ## Tokenizer audit result
 
+These historical notes use exact token slicing, which the measured pipeline
+also adopted. The [context note](dataset-context-validation.md) explains the
+earlier sentence-aware alternative and the evidence limits of the 300-report
+selections.
+
 The Qwen tokenizer audit confirmed:
 
 - **17,519 documents**;
@@ -47,7 +52,9 @@ The Qwen tokenizer audit confirmed:
 - **95,822** chunks under the pilot’s exact token-slicing calculation (not the planned sentence-aware chunk count; see [context validation](dataset-context-validation.md));
 - **0 malformed records**;
 - **0 empty records**;
-- **15 exact duplicate records beyond the first copy**.
+- **15 exact duplicate source texts beyond the first copy**, using `text_sha256`.
+
+Ten source/reference pairs repeat beyond first copies when both hashes are used.
 
 We also constructed feasibility-only 300-document workloads with the same Government Accountability Office (**GAO**) / Congressional Research Service (**CRS**) composition and closely matched total source-token volume:
 

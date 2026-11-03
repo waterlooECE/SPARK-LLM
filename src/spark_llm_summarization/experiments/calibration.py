@@ -95,10 +95,18 @@ def summarize_costs(samples, *, count, p, reserve_fraction):
 
 
 def validate_capacity(proof, config):
+    """Validate tested shapes; legacy proofs do not establish padded coverage."""
+    from spark_llm_summarization.experiments.capacity import (
+        capacity_cases,
+        validate_capacity_widths,
+    )
     from spark_llm_summarization.summarization.loading import validate_model_identity
 
-    if proof["widths"] not in ([1, 2], [1, 2, 4]):
-        raise ValueError("Capacity widths must include sequential width-one/two tests")
+    version = proof.get("format_version", 1)
+    if version not in (1, 2):
+        raise ValueError("Unsupported capacity proof format")
+
+    validate_capacity_widths(proof["widths"], legacy=version == 1)
 
     workers = proof["workers"]
     pool = {
@@ -125,24 +133,37 @@ def validate_capacity(proof, config):
         records = {
             (record["kind"], record["width"]): record for record in row["records"]
         }
-        expected = {("chunk_batch", width) for width in proof["widths"]} | {
-            ("longest_merge", 1)
-        }
+        if version == 1:
+            chunk_limit = config["chunking"]["max_source_tokens"]
+            cases = {
+                ("chunk_batch", width): (chunk_limit,) * width
+                for width in proof["widths"]
+            }
+            cases["longest_merge", 1] = (config["merge"]["max_source_tokens"],)
+        else:
+            cases = {
+                (kind, len(lengths)): lengths
+                for kind, lengths in capacity_cases(config, proof["widths"])
+            }
 
-        if len(records) != len(row["records"]) or set(records) != expected:
+        if len(records) != len(row["records"]) or set(records) != set(cases):
             raise ValueError("Capacity records incomplete")
 
         for (kind, width), record in records.items():
-            stage = "chunk" if kind == "chunk_batch" else "merge"
-            payload = config["chunking" if stage == "chunk" else "merge"][
-                "max_source_tokens"
-            ]
-            input_tokens = payload + row["formatter"]["wrapper_tokens"][stage]
+            stage = "merge" if kind == "longest_merge" else "chunk"
+            payload_lengths = cases[kind, width]
+            wrapper = row["formatter"]["wrapper_tokens"][stage]
+            input_lengths = [length + wrapper for length in payload_lengths]
+
+            if version == 2 and record.get("payload_source_tokens") != list(
+                payload_lengths
+            ):
+                raise ValueError("Capacity payload shape differs")
 
             if len(record["measurements"]) != width:
                 raise ValueError("Capacity tensor width differs")
 
-            for measurement in record["measurements"]:
+            for measurement, input_tokens in zip(record["measurements"], input_lengths):
                 if (
                     measurement["stage"] != stage
                     or measurement["input_tokens"] != input_tokens
@@ -161,6 +182,19 @@ def validate_capacity(proof, config):
                 event["batch_width"] != width for event in requests
             ):
                 raise ValueError("No actual tensor-width evidence")
+
+            if version == 2:
+                for request, payload, input_tokens in zip(
+                    requests, payload_lengths, input_lengths
+                ):
+                    if (
+                        request.get("stage") != stage
+                        or request.get("payload_input_tokens") != payload
+                        or request.get("input_tokens") != input_tokens
+                        or request.get("padding_tokens")
+                        != max(input_lengths) - input_tokens
+                    ):
+                        raise ValueError("Capacity request/padding evidence differs")
 
             finishes = [
                 event
@@ -328,6 +362,10 @@ def calibration_report(
                 directory=str(directory),
                 hosts=sorted(row["task"]["host"] for row in proof["workers"]),
                 widths=proof["widths"],
+                padded_batches_checked=(
+                    proof.get("format_version", 1) == 2
+                    and any(width > 1 for width in proof["widths"])
+                ),
                 config=config,
                 software=saved_software(directory),
             )
@@ -362,6 +400,7 @@ def calibration_report(
                 missing.append(condition["id"])
 
             compatible = set()
+            padded = set()
             scientific_controls = (
                 "runtime",
                 "model",
@@ -385,13 +424,22 @@ def calibration_report(
 
                 if same_runtime and same_threads and same_inference and width_proven:
                     compatible.update(proof["hosts"])
+                    if proof["padded_batches_checked"]:
+                        padded.update(proof["hosts"])
 
             expected = set(config["spark"]["expected_hosts"])
+            needs_padding = config["batching"]["chunk_width"] > 1
+            covered = padded if needs_padding else compatible
             coverage.append(
                 dict(
                     condition_id=condition["id"],
-                    capacity_proven_hosts=sorted(compatible),
-                    missing_configured_hosts=sorted(expected - compatible),
+                    capacity_proven_hosts=sorted(covered),
+                    missing_configured_hosts=sorted(expected - covered),
+                    uniform_capacity_proven_hosts=sorted(compatible),
+                    padded_batch_proven_hosts=sorted(padded) if needs_padding else [],
+                    missing_padded_batch_hosts=sorted(expected - padded)
+                    if needs_padding
+                    else [],
                 )
             )
 

@@ -1,0 +1,207 @@
+{
+  "format_version": 1,
+  "kind": "synthetic_maximum_capacity_screen",
+  "gpu_workers": 3,
+  "chunk_widths": [
+    1,
+    2
+  ],
+  "fixed_output_tokens": 256,
+  "longest_merge_payload_tokens": 32000,
+  "cases": [
+    {
+      "source_chunk_tokens": 2048,
+      "success": true,
+      "widths": [
+        1,
+        2
+      ],
+      "gpu_workers": 3,
+      "reused": true,
+      "archive": "s2048.tar.gz",
+      "archive_sha256": "71bebc1dd993fe9181fcca4397f5c565a6801ae4a2d0aa8ac48d91eaf8a145d6",
+      "proof_sha256": "a094e8df8554bf1957f3a464253b7d4b89d0425a279d1433c4536189bfa5f16e",
+      "bundle_files": 65
+    },
+    {
+      "source_chunk_tokens": 4096,
+      "success": true,
+      "widths": [
+        1,
+        2
+      ],
+      "gpu_workers": 3,
+      "reused": false,
+      "archive": "s4096.tar.gz",
+      "archive_sha256": "25fc2f8cabd653d63abda2e82da7fec9ea9d0d4f3a79ca163ef63d2ff0f76143",
+      "proof_sha256": "064a7e1d159ea1b2e28605a9e67f77a05494ee6474dc982960915ca80b0d2194",
+      "bundle_files": 77
+    },
+    {
+      "source_chunk_tokens": 8192,
+      "success": true,
+      "widths": [
+        1,
+        2
+      ],
+      "gpu_workers": 3,
+      "reused": false,
+      "archive": "s8192.tar.gz",
+      "archive_sha256": "f2e7ee19b79a403b23238b2d83255f2e79c667ca08cd9ac2044440a6b4c6a1fb",
+      "proof_sha256": "39659b199b9f9357e5d368263568270ee5cee345a9affab76f9ac54020d4ab7e",
+      "bundle_files": 77
+    },
+    {
+      "source_chunk_tokens": 12288,
+      "success": true,
+      "widths": [
+        1,
+        2
+      ],
+      "gpu_workers": 3,
+      "reused": false,
+      "archive": "s12288.tar.gz",
+      "archive_sha256": "a67c4ff7316d7a73373391be231613399bf9aa32a63f5fc43e8f3743a35e3c27",
+      "proof_sha256": "d129b29ad98f8bedbdd4a2135b62ec11a6feee40477db61db58b93ab1230c9ee",
+      "bundle_files": 77
+    },
+    {
+      "source_chunk_tokens": 16384,
+      "success": true,
+      "widths": [
+        1,
+        2
+      ],
+      "gpu_workers": 3,
+      "reused": false,
+      "archive": "s16384.tar.gz",
+      "archive_sha256": "2d5225aa7ef747230b0ce4cd86a3fb5e8447a72ead479cee8ff0c8200f0fe5b1",
+      "proof_sha256": "2379c9bea2145f3ac02e0589e696254edfae1596874b2764cc00c0cbe7c88e23",
+      "bundle_files": 77
+    }
+  ],
+  "failed_candidates": [],
+  "memory_records": [
+    {
+      "source_chunk_tokens": 2048,
+      "kind": "chunk_batch",
+      "width": 1,
+      "maximum_allocated_bytes": 3339813888,
+      "maximum_reserved_bytes": 3477078016,
+      "reused": true
+    },
+    {
+      "source_chunk_tokens": 2048,
+      "kind": "chunk_batch",
+      "width": 2,
+      "maximum_allocated_bytes": 3499051008,
+      "maximum_reserved_bytes": 3779067904,
+      "reused": true
+    },
+    {
+      "source_chunk_tokens": 2048,
+      "kind": "longest_merge",
+      "width": 1,
+      "maximum_allocated_bytes": 6152332800,
+      "maximum_reserved_bytes": 6866075648,
+      "reused": true
+    },
+    {
+      "source_chunk_tokens": 4096,
+      "kind": "chunk_batch",
+      "width": 1,
+      "maximum_allocated_bytes": 3493413888,
+      "maximum_reserved_bytes": 3831496704,
+      "reused": false
+    },
+    {
+      "source_chunk_tokens": 4096,
+      "kind": "chunk_batch",
+      "width": 2,
+      "maximum_allocated_bytes": 3887747072,
+      "maximum_reserved_bytes": 4278190080,
+      "reused": false
+    },
+    {
+      "source_chunk_tokens": 4096,
+      "kind": "longest_merge",
+      "width": 1,
+      "maximum_allocated_bytes": 6151826432,
+      "maximum_reserved_bytes": 7069499392,
+      "reused": false
+    },
+    {
+      "source_chunk_tokens": 8192,
+      "kind": "chunk_batch",
+      "width": 1,
+      "maximum_allocated_bytes": 3882100736,
+      "maximum_reserved_bytes": 4345298944,
+      "reused": false
+    },
+    {
+      "source_chunk_tokens": 8192,
+      "kind": "chunk_batch",
+      "width": 2,
+      "maximum_allocated_bytes": 4668182528,
+      "maximum_reserved_bytes": 5232394240,
+      "reused": false
+    },
+    {
+      "source_chunk_tokens": 8192,
+      "kind": "longest_merge",
+      "width": 1,
+      "maximum_allocated_bytes": 6151739392,
+      "maximum_reserved_bytes": 6956253184,
+      "reused": false
+    },
+    {
+      "source_chunk_tokens": 12288,
+      "kind": "chunk_batch",
+      "width": 1,
+      "maximum_allocated_bytes": 4272334848,
+      "maximum_reserved_bytes": 4733272064,
+      "reused": false
+    },
+    {
+      "source_chunk_tokens": 12288,
+      "kind": "chunk_batch",
+      "width": 2,
+      "maximum_allocated_bytes": 5448617984,
+      "maximum_reserved_bytes": 6060769280,
+      "reused": false
+    },
+    {
+      "source_chunk_tokens": 12288,
+      "kind": "longest_merge",
+      "width": 1,
+      "maximum_allocated_bytes": 6151478272,
+      "maximum_reserved_bytes": 7784628224,
+      "reused": false
+    },
+    {
+      "source_chunk_tokens": 16384,
+      "kind": "chunk_batch",
+      "width": 1,
+      "maximum_allocated_bytes": 4662568960,
+      "maximum_reserved_bytes": 5211422720,
+      "reused": false
+    },
+    {
+      "source_chunk_tokens": 16384,
+      "kind": "chunk_batch",
+      "width": 2,
+      "maximum_allocated_bytes": 6229053440,
+      "maximum_reserved_bytes": 6979321856,
+      "reused": false
+    },
+    {
+      "source_chunk_tokens": 16384,
+      "kind": "longest_merge",
+      "width": 1,
+      "maximum_allocated_bytes": 6151787008,
+      "maximum_reserved_bytes": 6979321856,
+      "reused": false
+    }
+  ],
+  "interpretation": "Synthetic maximum-input/output checks only. PyTorch reserved memory includes allocator caching and is not total device memory. These checks do not establish natural-document occupancy, throughput or summary quality."
+}

@@ -15,11 +15,44 @@ Temporary reviews and superseded working checkpoints stay in ignored local stora
 | [Complete FP16 study](full-study/) | 84 runs across all principal and natural conditions | `fc9c2feb908d5e168fa8`, `d92d0913946d2312cb8e` |
 | [Execution policy](execution-policy/) | Six matched document-owned/independent-chunk runs | `2cae44c5ac95a36f61c0` |
 | [Workload size and reduced weak scaling](workload-scaling/) | 30 runs across ten scalar conditions, three repetitions | `146fc453b9c1518ee06b` |
+| [Compute placement](estimated-compute/) | Nine fresh A/B/C runs on the original high workload | `227ec603ab2b17f4d49c` |
+| [Chunk size and width-two batching](chunk-size-benchmark/) | 27 accepted runs, one OOM and two deferred; compact records with original receipts | `e5d3e6fdb0cab112e29d` |
+| [Short-wide versus long-scalar input](input-shape-benchmark/) | Nine accepted runs, three repetitions per shape; all nine output comparisons structurally valid, preservation inconclusive | `a29b08707fe3b39580df` |
 | [Length scaling](length-scaling/) | All 54 scalar runs, three repetitions per condition | `fc9c2feb908d5e168fa8` |
 
-The [combined timing and rerun review](all-study-review/README.md) joins all
+The [combined timing and rerun review](all-study-review/README.md) joins the earlier
 120 accepted runs across 40 conditions without duplicating raw archives. It
 retains every condition's three timings and records no mandatory reruns.
+
+The seven benchmark cohorts now contain 165 accepted runs. Historical records
+with 84, 120, 129 or 156 runs retain their earlier scopes; overlapping scalar
+checkpoints add no observations. Calibration and synthetic capacity checks are
+separate from this total.
+
+The separate [compute-cost calibration](compute-cost-calibration/README.md)
+retains six calibration runs with a fixed fit/held-out split and a reproduced
+cost-model screen. Those runs are not part of the benchmark count.
+
+The [chunk-size capacity screen](chunk-size-capacity/README.md) retains synthetic
+three-GPU uniform-batch checks at widths one and two for all five source sizes.
+It includes the reused 2,048-token proof and four new larger-size probes.
+These checks are separate from benchmark timings and natural-summary evaluation.
+
+The [padded-batch capacity investigation](chunk-size-padding-capacity/README.md)
+retains the subsequent benchmark OOM and five padding-aware checks. Padded
+width-two checks pass through 12,288 tokens; the 16,384-token check fails.
+The original uniform proofs remain unchanged and do not establish long padded
+batch capacity.
+
+The [complete-document chunk-size calibration](chunk-size-calibration/README.md)
+retains ten successful runs on 16 disjoint reports. It checks actual batch
+occupancy and source coverage at all five sizes. All 13 output comparisons pass
+structural checks but change text, so output preservation remains inconclusive.
+
+The [short-chunk batch capacity screen](short-chunk-batch-capacity/README.md)
+validates padded 2,048-token FP16 batches through width eight on all three GPUs.
+Its compact original proofs and memory records are separate from the earlier
+size-by-width study and from natural-workload timing evidence.
 
 The complete FP16 checkpoint contains both finished campaigns. The scalar
 checkpoint retains the earlier analysis used by the report and figure checks.
@@ -39,9 +72,19 @@ their analysis or in `docs/report/figures/`.
 To regenerate the selected report graphs, use the checked records under
 `docs/report/data/` and follow the [report guide](../docs/report/how-to.md).
 Those plotting and report-build commands do not require archive extraction,
-server access or model inference.
+server access or model inference. They also work when all raw archives are absent.
+[`publication-inputs/`](publication-inputs/README.md) supplies the frozen workload
+layouts and trace-derived diagnostics alongside the existing per-run CSV/JSON
+records. It retains original configurations and timing receipts for all 129
+accepted benchmark runs, including the workload-size retry's separate attempts.
+No repetitions or inconclusive quality decisions are removed.
 `make report-data OUTPUT=results/report-data` prepares the checked report inputs
 from these retained diagnostics; see [report input preparation](../docs/report/how-to.md#evidence-and-reproduction).
+
+The separate [input-shape records](input-shape-benchmark/README.md) retain their
+own original receipts and checked analysis. To reproduce their frozen export,
+offline quality scoring and `--purpose benchmark` review from the complete raw
+bundle, follow the [input-shape guide](../docs/guides/input-volume.md#retained-calibration-and-offline-review).
 
 The `.tar.gz` files preserve the complete raw checkpoints. Each has an archive
 SHA-256 companion and an internal manifest with per-file checksums. They include
@@ -49,6 +92,8 @@ traces and generated summaries, with the frozen configuration and source needed
 to revalidate each run. Repeated source snapshots and selected corpus records
 are part of that provenance, rather than additional plotting inputs. They do
 not contain installed environments, model weights or full dataset caches.
+Archive hashes in the compact manifest identify the original sources; routine
+publication builds do not claim to have reread or revalidated those archives.
 
 Keep the original archives unchanged. Extract working copies under ignored
 `results/` only when validating raw evidence or rerunning the full offline
@@ -243,3 +288,9 @@ checks on the calibration workload. The historical local paths inside the audit
 identify its original receipts; they are not inputs to publication generation.
 These checks do not supply extra benchmark repetitions or capacity guarantees
 for other chunk sizes or weight formats.
+
+The separate [input-shape calibration](input-volume-calibration/README.md) and
+[larger scalar calibration](large-scalar-calibration/README.md) retain thirteen
+single-run document observations. [Scalar capacity](large-scalar-capacity/README.md)
+retains original three-GPU proofs through 24,000 source tokens. These compact
+records supply supporting publication assets without adding benchmark repetitions.

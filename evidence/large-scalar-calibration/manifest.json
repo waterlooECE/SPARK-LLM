@@ -1,0 +1,35 @@
+{
+  "format_version": 1,
+  "purpose": "calibration",
+  "campaign_id": "526e2bea83affc21ada7",
+  "archive": {
+    "name": "calibration-evaluation-complete.tar.gz",
+    "sha256": "c4d6cdb1c0f06c7b7753de9668645d9f0950a08bcb6c5bb63c8bb3a1e1671bc5",
+    "bytes": 2716961
+  },
+  "original_members": {
+    "attempts/r001-s16384-b1/attempt-0001/result/resolved-config.json": "28255eee143e67414d7fbe7d557a9f5d333b95828715fabc88e078f5405ab058",
+    "attempts/r001-s16384-b1/attempt-0001/result/timing.json": "2cc2bfbb645ff3a60b39209883cfa52e0d9be3aeaabb4b21316850a30876612e",
+    "attempts/r001-s18000-b1/attempt-0001/result/resolved-config.json": "bc73853f28c5885cd76236ced96e2922f35bf8453cf1907236107731a24455e1",
+    "attempts/r001-s18000-b1/attempt-0001/result/timing.json": "e371dd8af6765a039b0e72a716835dde213e9a63f50e5b3ee2b59b4bdf73b050",
+    "attempts/r001-s20000-b1/attempt-0001/result/resolved-config.json": "fc72ebfe1bf55b081dcbc1f142a9943a3707e8776b4425329d897a30efb85a28",
+    "attempts/r001-s20000-b1/attempt-0001/result/timing.json": "8b4d4e5618d9d08efb05c5b87a3561e0f8582dd6fb8ca9979f779100a2727bfb",
+    "attempts/r001-s24000-b1/attempt-0001/result/resolved-config.json": "9409eb3c9829f8f3c3a65720378adec01ff956505bb87b3db7e33115d8f8255c",
+    "attempts/r001-s24000-b1/attempt-0001/result/timing.json": "cdf35c98b22251ee5514f46195d298f283996c79665d3f005d30c5363ebfc466",
+    "campaign-spec.toml": "885cbfaf846f161082c255a0349fa793df35b0d28e4dc7f5d9f37840909c626e",
+    "inputs/assignments/87c231128074bc7c95424edc86f3281b7287314a2291d9a801e2bc459ae33424.json": "87c231128074bc7c95424edc86f3281b7287314a2291d9a801e2bc459ae33424",
+    "inputs/configs/28255eee143e67414d7fbe7d557a9f5d333b95828715fabc88e078f5405ab058.json": "28255eee143e67414d7fbe7d557a9f5d333b95828715fabc88e078f5405ab058",
+    "inputs/configs/9409eb3c9829f8f3c3a65720378adec01ff956505bb87b3db7e33115d8f8255c.json": "9409eb3c9829f8f3c3a65720378adec01ff956505bb87b3db7e33115d8f8255c",
+    "inputs/configs/bc73853f28c5885cd76236ced96e2922f35bf8453cf1907236107731a24455e1.json": "bc73853f28c5885cd76236ced96e2922f35bf8453cf1907236107731a24455e1",
+    "inputs/configs/fc72ebfe1bf55b081dcbc1f142a9943a3707e8776b4425329d897a30efb85a28.json": "fc72ebfe1bf55b081dcbc1f142a9943a3707e8776b4425329d897a30efb85a28",
+    "inputs/workloads/9f8ac233578c8e2177c07a910711714443fa243cacc87f57fa1094cb979e5967.json": "9f8ac233578c8e2177c07a910711714443fa243cacc87f57fa1094cb979e5967",
+    "plan.json": "fb78ac242182e82d47a0c808a4dba8d5d5a04ea873724490e682701fb15cb40e",
+    "plan.sha256": "435052a51a51470aeea045cd30ba2a7ba305de4a563130cc59b10b4751d222f8"
+  },
+  "files": {
+    "analysis-provenance.json": "2f3c46ab956252eab0087e545c9cd10bfa3030bca03ad9955d3a1e7b2675fb87",
+    "analysis.json": "f46446d1af817d67c4dc7a33b8aad89bbb1bc293d3af85da97e3851c13d26cf1",
+    "required-pairs.json": "7fcd60533f476f2582011c3b275eac1ee5589be7c3d84302945a46561ec6a214",
+    "runs.csv": "6079aa4e33595ae33766dc6e73701a761a3e3e79dc5e322fb468e4d4f299290d"
+  }
+}

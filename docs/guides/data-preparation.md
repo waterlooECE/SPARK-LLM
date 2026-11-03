@@ -1,10 +1,11 @@
 # Data preparation and workload manifests
 
-This block runs on CPUs. Install the pinned data extra without Torch/CUDA:
+This block runs on CPUs. Use the pinned development environment for data
+preparation and local checks without Torch/CUDA:
 
 ```bash
-uv sync --frozen --extra data
-.venv/bin/python -m unittest discover -s tests/unit -v
+make setup
+make test
 ```
 
 The adapter implements the [pinned GovReport loader's](https://huggingface.co/datasets/launch/gov_report/blob/32feeaede49fed993aef070bc4da09263fd0429a/gov_report.py)
@@ -92,6 +93,44 @@ the proposal does not treat it as independent evidence for all strata. The
 length-matched `sizes` selector accepts only low/moderate/high references.
 
 ## Verify and replay
+
+### Fresh natural workloads
+
+The retained [AF manifests](../../configs/workloads/af/) use separate sampling
+and source-order seeds. Before preparing their campaign, replay them against the
+pinned corpus index:
+
+```bash
+.venv/bin/python scripts/replay_source_selection.py \
+  --index data/processed/corpus-index.json \
+  --output results/source-selection/af-replay.json
+```
+
+The command reads the three retained AF manifests by default. `--manifests`
+accepts other saved selections. The output must be a new file; source manifests
+and historical records are never rewritten.
+
+Replay keeps the first document ID for each nonempty source text, then excludes
+24 calibration and 285 previously benchmarked sources. Those exclusions are
+recovered from checked original workload records across the seven benchmark
+cohorts and the separate calibration inputs, rather than trusted from the AF
+manifests alone. Corpus-index identity, dataset/tokenizer metadata and every
+selected record must agree. Standard manifest validation also rejects declared
+benchmark leakage and malformed fresh-selection controls before execution.
+
+Each draw samples without replacement from the sorted eligible IDs, then uses
+its separate source-order seed to shuffle the selected records. Replay verifies
+exact membership, order and statistics. The saved AF draws reproduce from a
+17,195-source pool and contain 2,808 distinct sources, with pairwise overlaps
+64, 68 and 62. The receipt preserves these overlaps and input checksums. Timing
+repetitions do not create additional source selections.
+
+This check uses indexed metadata without loading a tokenizer, raw report text
+or a model. It does not replace the raw-content check below or authorize the
+proposed campaign. The [experiment plan](../proposal/experiment-plan.md) defines
+the other execution requirements.
+
+### Raw source replay
 
 With the pinned assets already cached:
 

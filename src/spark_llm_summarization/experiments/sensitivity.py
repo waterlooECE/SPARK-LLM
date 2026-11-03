@@ -56,9 +56,11 @@ def validate_sensitivity(kind, selected, read):
             del config["batching"]["chunk_width"]
         else:
             del execution["partitions"]
-
-            if config["batching"]["chunk_width"] != 1:
-                raise ValueError("The partition-count control requires scalar chunks")
+            width = config["batching"]["chunk_width"]
+            if type(width) is not int or width < 1:
+                raise ValueError(
+                    "Partition-count comparisons need a positive fixed width"
+                )
 
         controls.append(config)
         cells.append((policy, level))
@@ -92,6 +94,48 @@ def validate_sensitivity(kind, selected, read):
         )
 
     return levels
+
+
+def partition_count_requirements(plan, read):
+    """Declare same-K A/B and same-policy cross-K pairs before results exist."""
+    conditions = {condition["id"]: condition for condition in plan["conditions"]}
+    pairs = {}
+    for group in plan.get("comparisons", []):
+        if group["kind"] != "partition_count":
+            continue
+
+        selected = [conditions[identifier] for identifier in group["conditions"]]
+        levels = validate_sensitivity("partition_count", selected, read)
+        cells = {}
+        for condition in selected:
+            level = read(condition["config"])["execution"]["partitions"]
+            cells[(condition["policy"], level)] = condition["id"]
+        condition_pairs = [
+            (cells["equal_count", level], cells["token_balanced", level])
+            for level in levels
+        ]
+        condition_pairs.extend(
+            (cells[policy, levels[0]], cells[policy, levels[1]])
+            for policy in ("equal_count", "token_balanced")
+        )
+        for baseline, candidate in condition_pairs:
+            for repetition in range(1, plan["repetitions"] + 1):
+                pair = (
+                    f"r{repetition:03d}-{baseline}",
+                    f"r{repetition:03d}-{candidate}",
+                )
+                pairs.setdefault(frozenset(pair), list(pair))
+
+    if not pairs:
+        raise ValueError("Declare partition-count comparisons before scoring")
+
+    return dict(
+        format_version=1,
+        name="partition-count-output-comparisons",
+        campaign_id=plan["campaign_id"],
+        policy="identical_summary_text",
+        comparisons=list(pairs.values()),
+    )
 
 
 def chunk_batch_evidence(row, requested_width):
@@ -192,6 +236,23 @@ def sensitivity_reports(plan, rows, read):
 
                 if kind == "batching_interaction":
                     cell.update(chunk_batch_evidence(row, level))
+                elif configs[row["condition_id"]]["batching"]["chunk_width"] > 1:
+                    width = configs[row["condition_id"]]["batching"]["chunk_width"]
+                    cell["requested_chunk_width"] = width
+                    cell.update(chunk_batch_evidence(row, width))
+
+                    if "work_aware_performance" in row:
+                        cell["work_aware_performance"] = {
+                            "documents_per_second": row["documents_per_second"],
+                            "source_tokens_per_second": row["source_tokens_per_second"],
+                            "documents_per_allocated_gpu_hour": row[
+                                "documents_per_allocated_gpu_hour"
+                            ],
+                            **row["work_aware_performance"],
+                        }
+
+                    if "start_wall_time_ns" in row:
+                        cell["start_wall_time_ns"] = row["start_wall_time_ns"]
 
                 cells[(row["policy"], level)] = cell
 
@@ -221,6 +282,23 @@ def sensitivity_reports(plan, rows, read):
                     - cells[(policy, levels[1])]["complete_job_seconds"]
                     for policy in ("equal_count", "token_balanced")
                 }
+                if all("start_wall_time_ns" in cell for cell in cells.values()):
+                    result["same_k_policy_start_gap_seconds"] = {
+                        str(level): abs(
+                            cells[("equal_count", level)]["start_wall_time_ns"]
+                            - cells[("token_balanced", level)]["start_wall_time_ns"]
+                        )
+                        / 1e9
+                        for level in levels
+                    }
+                    result["cross_k_start_gap_seconds"] = {
+                        policy: abs(
+                            cells[(policy, levels[0])]["start_wall_time_ns"]
+                            - cells[(policy, levels[1])]["start_wall_time_ns"]
+                        )
+                        / 1e9
+                        for policy in ("equal_count", "token_balanced")
+                    }
 
             repetitions.append(result)
 
@@ -251,6 +329,16 @@ def sensitivity_reports(plan, rows, read):
                 )
                 for policy in ("equal_count", "token_balanced")
             }
+            width = configs[selected[0]["id"]]["batching"]["chunk_width"]
+            if width > 1:
+                report["fixed_chunk_width"] = width
+                report["interpretation"] += (
+                    " Chunk width is fixed across K. Partition membership can change "
+                    "batch partners, achieved widths, padding and generated text; "
+                    "retain the per-cell batching and work evidence. Cross-K "
+                    "partners share a repetition but need not be adjacent; "
+                    "reported start gaps use the original driver wall clock."
+                )
 
         results[kind].append(report)
 

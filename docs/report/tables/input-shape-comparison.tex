@@ -1,0 +1,10 @@
+\begin{tabular}{rrrrrrrr}
+\toprule
+Source tokens & \multicolumn{3}{c}{Complete-job time (s)} & Chunk/merge & Generated & Mean & Peak reserved \\
+$\times$ width & R1 & R2 & R3 & calls & tokens & width & (GiB) \\
+\midrule
+2,000 $\times$ 1 & 384.57 & 384.17 & 388.90 & 267/45 & 63,580 & 1.00 & 3.62 \\
+2,000 $\times$ 16 & 217.02 & 221.50 & 222.57 & 267/45 & 63,429 & 8.34 & 7.14 \\
+32,000 $\times$ 1 & 159.90 & 160.85 & 160.01 & 50/2 & 12,019 & 1.00 & 6.91 \\
+\bottomrule
+\end{tabular}

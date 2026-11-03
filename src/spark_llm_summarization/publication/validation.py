@@ -9,6 +9,15 @@ import re
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
+from .chunk_sizes import checked_chunk_sizes
+from .input_shapes import (
+    CONTRASTS,
+    REPETITIONS,
+    SHAPES,
+    checked_input_shapes,
+    input_shape_throughput,
+)
+
 NS = {
     "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
     "c": "http://schemas.openxmlformats.org/drawingml/2006/chart",
@@ -34,6 +43,9 @@ CHART_FINDINGS = {
     "C20": ["E09"],
     "C21": ["E03"],
     "C22": ["E11"],
+    "C23": ["E15"],
+    "C24": ["E15"],
+    "C25": ["E15"],
     "S01": ["E12"],
     "S02": ["E13"],
     "N01": ["E06", "E08"],
@@ -43,6 +55,10 @@ CHART_FINDINGS = {
     "N07": ["E09"],
     "N08": ["E09"],
     "N09": ["E09"],
+    "H01": [],
+    "H02": [],
+    "I01": ["E19"],
+    "I02": ["E19"],
 }
 
 
@@ -60,10 +76,32 @@ def build_evidence_register(root: Path) -> dict:
         runs = list(csv.DictReader(stream))
 
     indexed = {(run["campaign_id"], run["run_id"]): run for run in runs}
-    if len(indexed) != 120:
+    if len(indexed) != 129:
         raise ValueError(
-            "The publication register must cover 120 distinct accepted runs"
+            "The publication register must cover 129 distinct accepted runs"
         )
+
+    input_shapes = checked_input_shapes(root)
+    claims["E19"] = [
+        dict(campaign_id=input_shapes["campaign_id"], run_id=run["run_id"])
+        for run in input_shapes["observations"]
+    ]
+    cohorts = (
+        ("chunk-size-benchmark", checked_chunk_sizes(root)),
+        ("input-shape-benchmark", input_shapes),
+    )
+    for name, cohort in cohorts:
+        for run in cohort["observations"]:
+            receipt = f"attempts/{run['run_id']}/attempt-0001/result"
+            indexed[(cohort["campaign_id"], run["run_id"])] = dict(
+                run,
+                source_directory=f"evidence/{name}/original",
+                timing_member=f"{receipt}/timing.json",
+                config_member=f"{receipt}/resolved-config.json",
+            )
+
+    if len(indexed) != 165:
+        raise ValueError("The evidence register must cover 165 distinct accepted runs")
 
     def expand(references):
         keys = dict.fromkeys((row["campaign_id"], row["run_id"]) for row in references)
@@ -96,6 +134,11 @@ def build_evidence_register(root: Path) -> dict:
                 "report_finding_ids": sorted(findings),
                 "supporting_runs": expand(
                     [row for finding in sorted(findings) for row in claims[finding]]
+                    + [
+                        row
+                        for identifier in slide["charts"]
+                        for row in charts[identifier]["source_runs"]
+                    ]
                 ),
             }
         )
@@ -116,12 +159,226 @@ def build_evidence_register(root: Path) -> dict:
     )
 
 
+def _input_shape_slide_assets(root: Path) -> tuple[dict, dict, dict]:
+    """Project checked shared figure data into jittered native charts and one table."""
+    benchmark = checked_input_shapes(root)
+    source = "docs/report/data/input_shape_data.json"
+    payload = load_json(root / source)
+    source_digest = hashlib.sha256((root / source).read_bytes()).hexdigest()
+    runs = {
+        (run["chunk_source_tokens"], run["chunk_width"], run["repetition"]): run
+        for run in benchmark["observations"]
+    }
+    contrasts = {contrast["kind"]: contrast for contrast in benchmark["contrasts"]}
+    expected_runtime = [
+        [runs[*shape, repetition]["complete_job_seconds"] for shape in SHAPES]
+        for repetition in REPETITIONS
+    ]
+    expected_paired = [
+        [
+            next(
+                pair["speedup"]
+                for pair in contrasts[kind]["repetitions"]
+                if pair["repetition"] == repetition
+            )
+            for kind, *_ in CONTRASTS
+        ]
+        for repetition in REPETITIONS
+    ]
+    if (
+        payload["purpose"] != "benchmark"
+        or payload["campaign_id"] != benchmark["campaign_id"]
+        or payload["observations"] != benchmark["observations"]
+        or payload["acceptance"] != benchmark["acceptance"]
+        or set(payload["source_runs"]) != {run["run_id"] for run in runs.values()}
+        or len(payload["source_runs"]) != 9
+        or payload["runtime_categories"]
+        != [f"{size:,} × {width}" for size, width in SHAPES]
+        or len(payload["paired_categories"]) != 3
+    ):
+        raise ValueError(
+            "Input-shape shared publication data differ from the benchmark"
+        )
+
+    sources = dict(payload["source_sha256"])
+    if payload["source"] not in sources:
+        raise ValueError("Input-shape shared data lack the analysis source hash")
+
+    for name, expected in sources.items():
+        if hashlib.sha256((root / name).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Input-shape publication source changed: {name}")
+
+    sources[source] = source_digest
+
+    source_runs = [
+        dict(campaign_id=benchmark["campaign_id"], run_id=identifier)
+        for identifier in payload["source_runs"]
+    ]
+    charts = {}
+    for identifier, name, expected, title, units, formula in (
+        (
+            "I01",
+            "runtime",
+            expected_runtime,
+            "Repeated input-shape complete-job time",
+            "seconds",
+            "Raw complete_job_seconds for all three accepted repetitions",
+        ),
+        (
+            "I02",
+            "paired",
+            expected_paired,
+            "Paired input-shape complete-job time ratios",
+            "ratio",
+            "Named baseline time / candidate time within each repetition; the equal-source-token contrast is long scalar / short batch",
+        ),
+    ):
+        original = payload[f"{name}_series"]
+        if (
+            len(original) != 3
+            or [series["name"] for series in original]
+            != [f"R{rep}" for rep in REPETITIONS]
+            or [series["values"] for series in original] != expected
+            or any(series["xValues"] != [0, 1, 2] for series in original)
+        ):
+            raise ValueError(
+                f"Input-shape shared chart coordinates differ: {identifier}"
+            )
+
+        series = [
+            dict(
+                name=row["name"],
+                values=row["values"],
+                xValues=[value + offset for value in row["xValues"]],
+            )
+            for row, offset in zip(original, (-0.08, 0, 0.08), strict=True)
+        ]
+        if identifier == "I02":
+            series.append(dict(name="No change", values=[1, 1], xValues=[-0.4, 2.4]))
+
+        charts[identifier] = dict(
+            title=title,
+            categories=[],
+            source_categories=payload[f"{name}_categories"],
+            series=series,
+            source_runs=source_runs,
+            formula=formula
+            + "; category positions 0, 1, 2 have horizontal repetition offsets -0.08, 0, +0.08 only",
+            units=units,
+            evidence_status="Nine accepted runs; all output comparisons structurally pass, changed-text preservation remains inconclusive",
+            source=source,
+            source_sha256=source_digest,
+        )
+
+    throughput = input_shape_throughput(benchmark)
+    if payload.get("throughput") != throughput:
+        raise ValueError("Input-shape throughput differs from original work and timing")
+
+    throughput_table = [
+        [cell.replace("\n", " ") for cell in row] for row in throughput["table"]
+    ]
+    return charts, {"I03": payload["table"], "I04": throughput_table}, sources
+
+
+def refresh_calibration_slide_data(root: Path) -> None:
+    """Refresh native supporting-study assets and bind the deck to checked sources."""
+    directory = root / "docs/presentation/data"
+    data = load_json(directory / "chart-data.json")
+    calibration = load_json(root / "docs/report/data/calibration_data.json")
+    projections = {
+        "L01": (
+            "input-volume",
+            [0, 1, 2, 5, 3],
+            [
+                "Tokens/chunk",
+                "Chunks/call",
+                "Job time (s)",
+                "Mean width",
+                "Chunk/merge calls",
+            ],
+        ),
+        "L02": (
+            "large-scalar",
+            [0, 2, 3, 4],
+            ["Tokens/chunk", "Job time (s)", "Chunk/merge calls", "Generated tokens"],
+        ),
+        "L03": ("capacity", [0, 1, 2, 3], calibration["tables"]["capacity"][0]),
+    }
+    for identifier, (name, columns, header) in projections.items():
+        data["tables"][identifier] = [header] + [
+            [row[column] for column in columns]
+            for row in calibration["tables"][name][1:]
+        ]
+
+    chunk_source = "docs/report/data/chunk_size_data.json"
+    data["tables"]["H03"] = load_json(root / chunk_source)["table"]
+    data["source_sha256"][chunk_source] = hashlib.sha256(
+        (root / chunk_source).read_bytes()
+    ).hexdigest()
+
+    charts, tables, sources = _input_shape_slide_assets(root)
+    data["charts"].update(charts)
+    data["tables"].update(tables)
+    data["source_sha256"].update(sources)
+
+    for name, expected in data["source_sha256"].items():
+        if hashlib.sha256((root / name).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Presentation source changed: {name}")
+
+    (directory / "chart-data.json").write_text(json.dumps(data, indent=2) + "\n")
+    provenance = load_json(directory / "provenance.json")
+    provenance["input_files"].update(data["source_sha256"])
+    for name in (
+        "scripts/update_calibration_presentation.mjs",
+        "docs/presentation/data/style.json",
+        "src/spark_llm_summarization/publication/validation.py",
+    ):
+        provenance["input_files"][name] = hashlib.sha256(
+            (root / name).read_bytes()
+        ).hexdigest()
+
+    for name in provenance["output_files"]:
+        provenance["output_files"][name] = hashlib.sha256(
+            (root / name).read_bytes()
+        ).hexdigest()
+
+    (directory / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
+
+
 def points(element: ET.Element, cache: str) -> list[str]:
     entries = element.findall(f"c:{cache}//c:pt", NS)
     return [
         point.find("c:v", NS).text
         for point in sorted(entries, key=lambda point: int(point.get("idx")))
     ]
+
+
+def check_axis_bounds(chart: ET.Element, expected: dict, identifier: str) -> None:
+    """Reject explicit value-axis limits that hide any retained observation."""
+    for axis in chart.findall(".//c:valAx", NS):
+        position = axis.find("c:axPos", NS).get("val")
+        coordinate = "values" if position in {"l", "r"} else "xValues"
+        values = [
+            value
+            for series in expected["series"]
+            for value in series.get(coordinate, [])
+        ]
+        if not values:
+            continue
+
+        for name, observed in (("min", min(values)), ("max", max(values))):
+            boundary = axis.find(f"c:scaling/c:{name}", NS)
+            if boundary is None:
+                continue
+
+            limit = float(boundary.get("val"))
+            outside = (
+                observed < limit - 1e-12 if name == "min" else observed > limit + 1e-12
+            )
+            if outside:
+                raise ValueError(
+                    f"Chart axis excludes an observation: {identifier}/{name}={limit}, value={observed}"
+                )
 
 
 def verify_presentation(root: Path, register: dict) -> dict:
@@ -155,6 +412,22 @@ def verify_presentation(root: Path, register: dict) -> dict:
         if hashlib.sha256((root / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Presentation source changed: {name}")
 
+    chunk_table = load_json(root / "docs/report/data/chunk_size_data.json")["table"]
+    if data["tables"].get("H03") != chunk_table:
+        raise ValueError("Chunk-size native table source differs: H03")
+
+    charts, tables, sources = _input_shape_slide_assets(root)
+    for identifier, expected in charts.items():
+        if data["charts"].get(identifier) != expected:
+            raise ValueError(f"Input-shape native chart source differs: {identifier}")
+    for identifier, values in tables.items():
+        if data["tables"].get(identifier) != values:
+            raise ValueError(f"Input-shape native table source differs: {identifier}")
+    if any(
+        data["source_sha256"].get(name) != digest for name, digest in sources.items()
+    ):
+        raise ValueError("Presentation omits an input-shape source hash")
+
     checked = 0
     with ZipFile(directory / "presentation.pptx") as archive:
         for slide in manifest["slides"]:
@@ -164,6 +437,21 @@ def verify_presentation(root: Path, register: dict) -> dict:
                 archive.read(f"ppt/slides/_rels/slide{number}.xml.rels")
             )
             targets = {item.get("Id"): item.get("Target") for item in relationships}
+            if table_key := slide.get("native_table"):
+                tables = document.findall(".//a:tbl", NS)
+                if len(tables) != 1:
+                    raise ValueError(f"Native table count differs on slide {number}")
+
+                values = [
+                    [
+                        "".join(text.text or "" for text in cell.findall(".//a:t", NS))
+                        for cell in row.findall("a:tc", NS)
+                    ]
+                    for row in tables[0].findall("a:tr", NS)
+                ]
+                if values != data["tables"][table_key]:
+                    raise ValueError(f"Native table values differ: {table_key}")
+
             references = document.findall(".//c:chart", NS)
             if len(references) != len(slide["charts"]):
                 raise ValueError(f"Native chart count differs on slide {number}")
@@ -177,8 +465,39 @@ def verify_presentation(root: Path, register: dict) -> dict:
                 chart = ET.fromstring(archive.read(member))
                 series = chart.findall(".//c:ser", NS)
                 expected = data["charts"][identifier]
+                check_axis_bounds(chart, expected, identifier)
                 if len(series) != len(expected["series"]):
                     raise ValueError(f"Series count differs: {identifier}")
+
+                if identifier in {"I01", "I02"}:
+                    if chart.find(".//c:scatterChart", NS) is None or chart.findall(
+                        ".//c:errBars", NS
+                    ):
+                        raise ValueError(
+                            f"Input-shape chart must show raw scatter points: {identifier}"
+                        )
+
+                    text = " ".join(
+                        item.text or "" for item in document.findall(".//a:t", NS)
+                    )
+                    if any(
+                        category not in text
+                        for category in expected["source_categories"]
+                    ):
+                        raise ValueError(
+                            f"Input-shape native category labels differ: {identifier}"
+                        )
+
+                    for actual, original in zip(
+                        series, expected["series"], strict=True
+                    ):
+                        marker = actual.find("c:marker/c:symbol", NS)
+                        if original["name"] != "No change" and (
+                            marker is None or marker.get("val") == "none"
+                        ):
+                            raise ValueError(
+                                f"Input-shape repetition marker is missing: {identifier}"
+                            )
 
                 for actual, original in zip(series, expected["series"], strict=True):
                     for cache, values in (

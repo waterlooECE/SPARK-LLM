@@ -1,0 +1,96 @@
+{
+  "batching": {
+    "chunk_width": 1,
+    "formation_wait_ms": 0,
+    "max_inflight_documents": 2,
+    "merge_width": 1,
+    "ready_order": "fifo"
+  },
+  "cache": {
+    "local_files_only": true,
+    "model_dir": "",
+    "reuse_completed_summaries": false,
+    "reuse_model": true,
+    "use_kv_cache": true
+  },
+  "chunking": {
+    "max_source_tokens": 32000
+  },
+  "dataset": {
+    "config": "plain_text",
+    "name": "launch/gov_report",
+    "revision": "32feeaede49fed993aef070bc4da09263fd0429a",
+    "split": "train"
+  },
+  "execution": {
+    "cpu_threads": 1,
+    "gpu_workers": 3,
+    "partition_policy": "token_balanced",
+    "partitions": 12,
+    "scheduling_mode": "document_owned",
+    "seed": 42
+  },
+  "generation": {
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "stop_at_eos": true
+  },
+  "instrumentation": {
+    "gpu_sample_interval_seconds": 1.0
+  },
+  "merge": {
+    "max_source_tokens": 32000,
+    "separator": "\n\n",
+    "singleton_policy": "carry",
+    "strategy": "fixed_recursive"
+  },
+  "model": {
+    "attention_implementation": "sdpa",
+    "context_window": 32768,
+    "name": "Qwen/Qwen2.5-1.5B-Instruct",
+    "precision": "float16",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "weight_format": "fp16"
+  },
+  "prompts": {
+    "chunk": "Summarize the following report excerpt. Preserve the main findings and key facts. Return only the summary.",
+    "merge": "Combine the following ordered summaries into one concise report summary. Preserve the main findings and key facts, and remove repetition. Return only the summary."
+  },
+  "quality": {
+    "review_sample_size": 5,
+    "review_seed": 42
+  },
+  "runtime": {
+    "cuda": "12.4",
+    "java_major": 21,
+    "packages": {
+      "huggingface-hub": "0.30.2",
+      "jinja2": "3.1.6",
+      "numpy": "2.1.3",
+      "pyspark": "4.0.1",
+      "safetensors": "0.5.3",
+      "tokenizers": "0.21.1",
+      "torch": "2.6.0+cu124",
+      "transformers": "4.51.3"
+    },
+    "python": "3.12.14"
+  },
+  "spark": {
+    "application_ui_port": 17384,
+    "driver_host": "ecetesla1.uwaterloo.ca",
+    "driver_port": 17379,
+    "expected_hosts": [
+      "ecetesla1",
+      "ecetesla2",
+      "ecetesla4"
+    ],
+    "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+    "master": "spark://ecetesla1.uwaterloo.ca:17377",
+    "master_ui": "http://ecetesla1.uwaterloo.ca:17380",
+    "worker_python": "/tmp/itiapkin/spark-llm/venv/bin/python"
+  },
+  "startup": {
+    "mode": "warm",
+    "warmup_calls": 1
+  }
+}

@@ -2,6 +2,7 @@
 
 from collections import Counter
 import csv
+import math
 from pathlib import Path
 
 from spark_llm_summarization.artifacts import fingerprint, json_bytes, read_json
@@ -14,9 +15,14 @@ from spark_llm_summarization.experiments.runner import (
 from spark_llm_summarization.experiments.comparisons import supporting_reports
 from spark_llm_summarization.measurement.metrics import describe
 from spark_llm_summarization.experiments.sensitivity import sensitivity_reports
+from spark_llm_summarization.experiments.performance import work_aware_metrics
 from spark_llm_summarization.experiments.chunk_sizes import (
     KIND as CHUNK_SIZE_KIND,
+    INPUT_VOLUME_KIND,
+    SCALAR_KIND,
     chunk_size_reports,
+    input_volume_reports,
+    scalar_size_reports,
 )
 from spark_llm_summarization.experiments.quantization import (
     KIND as QUANTIZATION_KIND,
@@ -35,7 +41,14 @@ def _load_run_records(directory, plan, conditions) -> tuple[list[dict], list[dic
     inference_conditions = {
         identifier
         for group in plan.get("comparisons", [])
-        if group["kind"] in {CHUNK_SIZE_KIND, QUANTIZATION_KIND, EXECUTION_POLICY_KIND}
+        if group["kind"]
+        in {
+            CHUNK_SIZE_KIND,
+            INPUT_VOLUME_KIND,
+            SCALAR_KIND,
+            QUANTIZATION_KIND,
+            EXECUTION_POLICY_KIND,
+        }
         for identifier in group["conditions"]
     }
     batching_conditions = {
@@ -45,11 +58,24 @@ def _load_run_records(directory, plan, conditions) -> tuple[list[dict], list[dic
         in {
             "batching_interaction",
             CHUNK_SIZE_KIND,
+            INPUT_VOLUME_KIND,
+            SCALAR_KIND,
             QUANTIZATION_KIND,
             EXECUTION_POLICY_KIND,
         }
         for identifier in group["conditions"]
     }
+    batched_partition_conditions = set()
+    for group in plan.get("comparisons", []):
+        if group["kind"] != "partition_count":
+            continue
+
+        for identifier in group["conditions"]:
+            config = read_json(directory / conditions[identifier]["config"])
+            if config["batching"]["chunk_width"] > 1:
+                batched_partition_conditions.add(identifier)
+
+    batching_conditions.update(batched_partition_conditions)
     run_records, attempt_records = [], []
     execution_conditions = {
         identifier
@@ -96,9 +122,10 @@ def _load_run_records(directory, plan, conditions) -> tuple[list[dict], list[dic
             try:
                 attempt = attempt_paths[-1]
                 metrics = validate_attempt(directory, plan, condition, attempt)
-                quality, accepted = (
+                quality, accepted, timing = (
                     read_json(attempt / "result/quality.json"),
                     read_json(attempt / "result/accepted.json"),
+                    read_json(attempt / "result/timing.json"),
                 )
                 run_record.update(
                     result=str((attempt / "result").relative_to(directory)),
@@ -115,6 +142,7 @@ def _load_run_records(directory, plan, conditions) -> tuple[list[dict], list[dic
                     plan_sha256=fingerprint(read_json(attempt / "result/plans.json")),
                     output_hashes=accepted["summaries"],
                     driver_phases=metrics["driver_phases"],
+                    start_wall_time_ns=timing["start_wall_time_ns"],
                     task_max_to_median=metrics["document_partition_tasks"][
                         "max_to_median"
                     ],
@@ -124,6 +152,11 @@ def _load_run_records(directory, plan, conditions) -> tuple[list[dict], list[dic
                     run_record["realized_batch_widths"] = metrics[
                         "realized_batch_widths"
                     ]
+
+                if condition["id"] in batched_partition_conditions:
+                    run_record["work_aware_performance"] = work_aware_metrics(
+                        metrics, config["batching"]["chunk_width"]
+                    )
 
                 if condition["id"] in inference_conditions:
                     run_record["work_by_stage"] = metrics["work_by_stage"]
@@ -182,81 +215,143 @@ def _condition_summaries(conditions, run_records, repetitions) -> dict:
     return by_condition
 
 
-def _policy_comparisons(conditions, run_records, repetitions) -> list[dict]:
-    """Compare matched A/B repetitions while preserving their fixed graph."""
-    paired = []
+def _policy_contrast(equal_count_run, token_balanced_run, repetition) -> dict:
+    """Compare one accepted A/B pair using its original job timings."""
+    if equal_count_run["plan_sha256"] != token_balanced_run["plan_sha256"]:
+        raise ValueError("A policy pair changed the frozen processing graph")
 
-    for key in sorted({c["pair_key"] for c in conditions.values()}):
-        members = [
-            c
-            for c in conditions.values()
-            if c["pair_key"] == key and c["policy"] in {"equal_count", "token_balanced"}
-        ]
+    equal_count_seconds = equal_count_run["complete_job_seconds"]
+    token_balanced_seconds = token_balanced_run["complete_job_seconds"]
+    if any(
+        not math.isfinite(seconds) or seconds <= 0
+        for seconds in (equal_count_seconds, token_balanced_seconds)
+    ):
+        raise ValueError("Policy timings must be finite and positive")
 
-        if {c["policy"] for c in members} != {"equal_count", "token_balanced"}:
+    equal_count_start = equal_count_run.get("start_wall_time_ns")
+    token_balanced_start = token_balanced_run.get("start_wall_time_ns")
+    start_gap = (
+        abs(token_balanced_start - equal_count_start) / 1e9
+        if equal_count_start is not None and token_balanced_start is not None
+        else None
+    )
+
+    return dict(
+        repetition=repetition,
+        equal_count_run=equal_count_run["run_id"],
+        token_balanced_run=token_balanced_run["run_id"],
+        seconds_saved=equal_count_seconds - token_balanced_seconds,
+        percent_time_saved=100 * (1 - token_balanced_seconds / equal_count_seconds),
+        balanced_over_equal_count_speedup=equal_count_seconds / token_balanced_seconds,
+        log_time_ratio=math.log(equal_count_seconds) - math.log(token_balanced_seconds),
+        equal_count_start_wall_time_ns=equal_count_start,
+        token_balanced_start_wall_time_ns=token_balanced_start,
+        start_gap_seconds=start_gap,
+        equal_count_generated_tokens=equal_count_run["work"]["generated_tokens"],
+        token_balanced_generated_tokens=token_balanced_run["work"]["generated_tokens"],
+        output_hashes_equal=equal_count_run["output_hashes"]
+        == token_balanced_run["output_hashes"],
+        rouge_l_f1_difference=token_balanced_run["rouge_l_f1"]
+        - equal_count_run["rouge_l_f1"],
+    )
+
+
+def _policy_repetition(records, pair_key, repetition) -> dict:
+    """Index planned A/B rows without silently replacing duplicate records."""
+    selected = {}
+    for run in records:
+        if (
+            run["pair_key"] != pair_key
+            or run["repetition"] != repetition
+            or run["policy"] not in {"equal_count", "token_balanced"}
+        ):
             continue
 
-        contrasts = []
-        for repetition in range(1, repetitions + 1):
-            group = {
-                run["policy"]: run
-                for run in run_records
-                if run["pair_key"] == key
-                and run["repetition"] == repetition
-                and run["state"] == "success"
-                and run["policy"] in {"equal_count", "token_balanced"}
-            }
+        if run["policy"] in selected:
+            raise ValueError("Duplicate policy record in a matched repetition")
 
-            if len(group) != 2:
+        selected[run["policy"]] = run
+
+    if set(selected) != {"equal_count", "token_balanced"}:
+        raise ValueError("A policy comparison is missing a planned run record")
+
+    return selected
+
+
+def _policy_comparisons(conditions, run_records, repetitions) -> list[dict]:
+    """Compare matched A/B repetitions while retaining unavailable partners."""
+    paired = []
+
+    for key in sorted({condition["pair_key"] for condition in conditions.values()}):
+        members = [
+            condition
+            for condition in conditions.values()
+            if condition["pair_key"] == key
+            and condition["policy"] in {"equal_count", "token_balanced"}
+        ]
+        if {condition["policy"] for condition in members} != {
+            "equal_count",
+            "token_balanced",
+        }:
+            continue
+
+        if len(members) != 2:
+            raise ValueError("A policy comparison needs one condition per policy")
+
+        metadata = {
+            field: members[0][field]
+            for field in ("manifest_sha256", "profile", "gpu_workers", "partitions")
+        }
+        if any(
+            member[field] != value
+            for member in members
+            for field, value in metadata.items()
+        ):
+            raise ValueError("A policy comparison changed workload or execution controls")
+
+        contrasts, incomplete = [], []
+        for repetition in range(1, repetitions + 1):
+            group = _policy_repetition(run_records, key, repetition)
+            equal_count_run = group["equal_count"]
+            token_balanced_run = group["token_balanced"]
+            unavailable = [
+                run["run_id"] for run in group.values() if run["state"] != "success"
+            ]
+            if unavailable:
+                incomplete.append(
+                    dict(
+                        repetition=repetition,
+                        equal_count_run=equal_count_run["run_id"],
+                        token_balanced_run=token_balanced_run["run_id"],
+                        equal_count_state=equal_count_run["state"],
+                        token_balanced_state=token_balanced_run["state"],
+                        unavailable_runs=sorted(unavailable),
+                    )
+                )
                 continue
 
-            equal_count_run, token_balanced_run = (
-                group["equal_count"],
-                group["token_balanced"],
-            )
-
-            if equal_count_run["plan_sha256"] != token_balanced_run["plan_sha256"]:
-                raise ValueError("A policy pair changed the frozen processing graph")
-
             contrasts.append(
-                dict(
-                    repetition=repetition,
-                    equal_count_run=equal_count_run["run_id"],
-                    token_balanced_run=token_balanced_run["run_id"],
-                    seconds_saved=equal_count_run["complete_job_seconds"]
-                    - token_balanced_run["complete_job_seconds"],
-                    percent_time_saved=100
-                    * (
-                        1
-                        - token_balanced_run["complete_job_seconds"]
-                        / equal_count_run["complete_job_seconds"]
-                    ),
-                    balanced_over_equal_count_speedup=equal_count_run[
-                        "complete_job_seconds"
-                    ]
-                    / token_balanced_run["complete_job_seconds"],
-                    equal_count_generated_tokens=equal_count_run["work"][
-                        "generated_tokens"
-                    ],
-                    token_balanced_generated_tokens=token_balanced_run["work"][
-                        "generated_tokens"
-                    ],
-                    output_hashes_equal=equal_count_run["output_hashes"]
-                    == token_balanced_run["output_hashes"],
-                    rouge_l_f1_difference=token_balanced_run["rouge_l_f1"]
-                    - equal_count_run["rouge_l_f1"],
-                )
+                _policy_contrast(equal_count_run, token_balanced_run, repetition)
             )
 
         paired.append(
             dict(
                 pair_key=key,
-                condition_ids=sorted(c["id"] for c in members),
+                condition_ids=sorted(condition["id"] for condition in members),
+                **metadata,
+                expected_repetitions=repetitions,
+                completed_repetitions=len(contrasts),
                 complete=len(contrasts) == repetitions,
                 repetitions=contrasts,
-                seconds_saved=describe([c["seconds_saved"] for c in contrasts]),
+                incomplete_repetitions=incomplete,
+                seconds_saved=describe(
+                    [contrast["seconds_saved"] for contrast in contrasts]
+                ),
                 percent_time_saved=describe(
-                    [c["percent_time_saved"] for c in contrasts]
+                    [contrast["percent_time_saved"] for contrast in contrasts]
+                ),
+                log_time_ratio=describe(
+                    [contrast["log_time_ratio"] for contrast in contrasts]
                 ),
             )
         )
@@ -489,6 +584,19 @@ def summarize_campaign(directory):
 
     if chunk_sizes:
         result["chunk_size_batching"] = chunk_sizes
+
+    input_volume = input_volume_reports(
+        plan, run_records, lambda path: read_json(directory / path)
+    )
+
+    if input_volume:
+        result["input_volume"] = input_volume
+
+    scalar_sizes = scalar_size_reports(
+        plan, run_records, lambda path: read_json(directory / path)
+    )
+    if scalar_sizes:
+        result["scalar_chunk_size"] = scalar_sizes
 
     quantization = quantization_reports(
         plan, run_records, lambda path: read_json(directory / path)

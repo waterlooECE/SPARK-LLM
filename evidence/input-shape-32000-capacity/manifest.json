@@ -1,0 +1,32 @@
+{
+  "format_version": 1,
+  "requested_shapes": [
+    [
+      2000,
+      16
+    ],
+    [
+      32000,
+      1
+    ]
+  ],
+  "archives": {
+    "scalar-32000": {
+      "sha256": "c1fbf1f30a6e7fb5d319ef4e3d8b1af9424a8b7ade94c949067702e972f40661",
+      "local_directory": "results/experiments/input-volume-32000-capacity-20261102/s32000"
+    },
+    "batch-2000-width16": {
+      "sha256": "f82970080f16d01dfbd6ba3fe359f7e2b8034266b9cec57b6d84985ceaedbf21",
+      "local_directory": "results/experiments/short2000-wide16-capacity-20261102"
+    }
+  },
+  "files": {
+    "batch-2000-config.json": "f37a71f3d90012ffe393b3d23052ef7901d9d619f52442cfa5936f34becda574",
+    "batch-2000-width16.json": "b8d8e4e3c4b3ced1b951499739729ae6e887520817e83f41557dc80e5e5ef716",
+    "batch-source-hashes.json": "6325ab6e7f465108f0d20b71d7e0521e8d8ef56e6cfb7349d253dd6c51d6e552",
+    "memory.csv": "520892c378f4ef6c01da26e5c065cddfabad14623c5ff00aafe7e9f2d8024876",
+    "runtime-compatibility.json": "dcd4194ddd9b0df41ae625661137d8c9d751ab5199dcc0d6651e618ee6341a33",
+    "scalar-32000-config.json": "51cacf929b2f26f3cd523676bf876ffb9cffc4f801315e12fc5790da0a758b34",
+    "scalar-32000.json": "99e1ec6dbf17b831b17a28c22c98ee6bc128c32b1f0ae2ced4707079686f8863"
+  }
+}

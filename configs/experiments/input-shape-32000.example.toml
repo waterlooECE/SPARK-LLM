@@ -1,0 +1,41 @@
+format_version = 1
+base_config = "../local.toml"
+purpose = "benchmark"
+repetitions = 3
+run_order_seed = 20261105
+calibration_manifest = "../../data/processed/workloads-development/calibration.json"
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity during the run"
+
+[[conditions]]
+id = "s2000-b1"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2000
+chunk_width = 1
+
+[[conditions]]
+id = "s2000-b16"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2000
+chunk_width = 16
+
+[[conditions]]
+id = "s32000-b1"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 32000
+chunk_width = 1
+
+[[comparisons]]
+id = "short-sixteen-versus-long-one"
+kind = "input_volume"
+conditions = ["s2000-b1", "s2000-b16", "s32000-b1"]

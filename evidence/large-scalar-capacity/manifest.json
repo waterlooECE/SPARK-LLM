@@ -1,0 +1,35 @@
+{
+  "format_version": 1,
+  "purpose": "synthetic_scalar_capacity",
+  "source_tokens": [
+    18000,
+    20000,
+    24000
+  ],
+  "width": 1,
+  "workers": 3,
+  "forced_output_tokens": 256,
+  "archives": {
+    "s18000/capacity.tar.gz": {
+      "sha256": "bd7eba5d9d69c6a79bc182316ba0185e7b46019bfe46e28fd76e4aa12c5f1b2f",
+      "bytes": 188086
+    },
+    "s20000/capacity.tar.gz": {
+      "sha256": "c67c82753a7c03a6940e90d6cb2c39ac4105b31aefe1631ec41f692f08c89083",
+      "bytes": 188068
+    },
+    "s24000/capacity.tar.gz": {
+      "sha256": "69df666111d62fcb8ac47a7a64bebb4eb437560ef62cf48286ddc87fc3d49acd",
+      "bytes": 188075
+    }
+  },
+  "files": {
+    "s24000.json": "c5fabb374c0e7f903948927975d5d09b7943ab44e3f1f5387db9b5b106eaaced",
+    "memory.csv": "9c08494b3153f5b6e6dc989353af89843ab1fc3cac27d6c2f16c7921ffcf5ac1",
+    "s18000.json": "59b4e57f5cd47d6b1bd917a361a0cae68546b5cbf2ca42a3858c52fa3effd41f",
+    "s18000-config.json": "bc73853f28c5885cd76236ced96e2922f35bf8453cf1907236107731a24455e1",
+    "s24000-config.json": "9409eb3c9829f8f3c3a65720378adec01ff956505bb87b3db7e33115d8f8255c",
+    "s20000-config.json": "fc72ebfe1bf55b081dcbc1f142a9943a3707e8776b4425329d897a30efb85a28",
+    "s20000.json": "f12b992a4458ea224472b2c3bb08e4d7679ec29fa5b07149c7b1207204d0e5e9"
+  }
+}

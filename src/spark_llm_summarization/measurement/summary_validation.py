@@ -180,6 +180,13 @@ def _default_pairs(report):
             for row in group["repetitions"]
         )
 
+    for group in report.get("input_volume", []) + report.get("scalar_chunk_size", []):
+        for contrast in group["contrasts"]:
+            pairs.extend(
+                (row["baseline"]["run_id"], row["candidate"]["run_id"])
+                for row in contrast["repetitions"]
+            )
+
     return pairs
 
 
@@ -309,6 +316,9 @@ def _matching_controls(baseline, candidate, plan, read):
             config["execution"].setdefault("scheduling_mode", "document_owned")
             config["model"].setdefault("weight_format", "fp16")
             del config["execution"][treatment]
+
+            if treatment == "partition_policy":
+                config.pop("compute_cost", None)
 
         if controls[0] != controls[1]:
             raise ValueError("Required comparison changes fixed summarization controls")

@@ -23,6 +23,7 @@ LABELS = dict(
     seconds_saved="Seconds saved",
     percent_time_saved="Time saved (%)",
     balanced_over_equal_count_speedup="B over A speedup",
+    log_time_ratio="ln(T_A / T_B)",
     speedup="Speedup",
     efficiency="Strong-scaling efficiency",
     weak_time_efficiency="Weak time efficiency",
@@ -61,6 +62,65 @@ def _save(figure, directory, name):
     return [name + ".pdf", name + ".png"]
 
 
+def _condition_metric_panel(
+    axis, conditions, observations, metric, *, work_aware=False
+):
+    """Show every available repetition and the condition's observed range."""
+    for position, condition in enumerate(conditions):
+        style = series_style(condition["policy"])
+        values = [
+            row[metric]
+            for row in observations
+            if row["condition_id"] == condition["condition_id"]
+            and row.get(metric) is not None
+        ]
+
+        if not values:
+            axis.text(
+                0.02,
+                position,
+                "NA",
+                transform=axis.get_yaxis_transform(),
+                va="center",
+                color="gray",
+            )
+            continue
+
+        offsets = [
+            (index - (len(values) - 1) / 2) * 0.06
+            for index in range(len(values))
+        ]
+        marker = {"marker": style["marker"]} if work_aware else {}
+        axis.scatter(
+            values,
+            [position + offset for offset in offsets],
+            s=16,
+            color=style["color"],
+            alpha=0.65,
+            zorder=3,
+            **marker,
+        )
+        statistics = condition["statistics"]
+        if work_aware and metric in condition["work_aware_statistics"]:
+            statistics = condition["work_aware_statistics"]
+
+        stats = statistics[metric]
+        axis.plot(
+            [stats["minimum"], stats["maximum"]],
+            [position, position],
+            color="black",
+            linewidth=1,
+        )
+        axis.scatter(
+            [stats["median"]],
+            [position],
+            marker="D",
+            color="black",
+            s=23,
+            zorder=4,
+        )
+
+
 def _performance(data, directory, banner):
     groups = defaultdict(list)
     successful = [row for row in data["runs"] if row["state"] == "success"]
@@ -87,52 +147,7 @@ def _performance(data, directory, banner):
                 "documents_per_allocated_gpu_hour",
             ),
         ):
-            for position, condition in enumerate(conditions):
-                color = series_style(condition["policy"])["color"]
-                values = [
-                    row[metric]
-                    for row in observations
-                    if row["condition_id"] == condition["condition_id"]
-                ]
-
-                if not values:
-                    axis.text(
-                        0.02,
-                        position,
-                        "NA",
-                        transform=axis.get_yaxis_transform(),
-                        va="center",
-                        color="gray",
-                    )
-                    continue
-
-                offsets = [
-                    (index - (len(values) - 1) / 2) * 0.06
-                    for index in range(len(values))
-                ]
-                axis.scatter(
-                    values,
-                    [position + offset for offset in offsets],
-                    s=16,
-                    color=color,
-                    alpha=0.65,
-                    zorder=3,
-                )
-                stats = condition["statistics"][metric]
-                axis.plot(
-                    [stats["minimum"], stats["maximum"]],
-                    [position, position],
-                    color="black",
-                    linewidth=1,
-                )
-                axis.scatter(
-                    [stats["median"]],
-                    [position],
-                    marker="D",
-                    color="black",
-                    s=23,
-                    zorder=4,
-                )
+            _condition_metric_panel(axis, conditions, observations, metric)
 
             axis.set_xlabel(LABELS[metric])
             axis.set_xlim(left=0)
@@ -151,6 +166,61 @@ def _performance(data, directory, banner):
             f"{banner}\n{profile} workload {manifest[:10]} | dots: repetitions; diamond/range: median/min-max"
         )
         paths.extend(_save(figure, directory, f"performance-{profile}-{manifest[:10]}"))
+
+    return paths
+
+
+def _work_aware(data, directory, banner):
+    """Pair whole-job throughput with generated work and realized chunk batching."""
+    groups = defaultdict(list)
+    successful = [row for row in data["runs"] if row["state"] == "success"]
+
+    for condition in data["conditions"]:
+        groups[(condition["profile"], condition["manifest_sha256"])].append(condition)
+
+    metrics = (
+        ("source_tokens_per_second", "Source tokens / complete-job s"),
+        ("work_generated_tokens", "Generated tokens (chunk + merge)"),
+        ("mean_chunk_batch_width", "Mean actual chunk batch width"),
+        ("padding_input_slot_percent", "Chunk input padding (%)"),
+    )
+    paths = []
+
+    for (profile, manifest), conditions in sorted(groups.items()):
+        if any("work_aware_statistics" not in condition for condition in conditions):
+            continue
+
+        members = {row["condition_id"] for row in conditions}
+        observations = [row for row in successful if row["condition_id"] in members]
+        if not observations:
+            continue
+
+        figure = _figure(15.4, max(4.1, 2.3 + 0.43 * len(conditions)))
+        axes = figure.subplots(1, len(metrics), sharey=True)
+        for axis, (metric, label) in zip(axes, metrics):
+            _condition_metric_panel(
+                axis, conditions, observations, metric, work_aware=True
+            )
+            axis.set_xlabel(label)
+            right_limit = axis.get_xlim()[1]
+            axis.set_xlim(left=-0.04 * right_limit)
+            axis.grid(axis="x", alpha=0.25)
+
+        axes[0].set_yticks(
+            range(len(conditions)),
+            [
+                textwrap.fill(row["condition_id"], 34)
+                + f"  [{row['completed_repetitions']}/{row['expected_repetitions']}]"
+                for row in conditions
+            ],
+        )
+        axes[0].invert_yaxis()
+        figure.suptitle(
+            f"{banner}\n{profile} workload {manifest[:10]}\n"
+            "Markers: repetitions; diamond/range: median/min-max, not confidence intervals\n"
+            "Generated work can differ; throughput is not normalized for generated work"
+        )
+        paths.extend(_save(figure, directory, f"work-aware-{profile}-{manifest[:10]}"))
 
     return paths
 
@@ -249,10 +319,18 @@ def _comparisons(data, directory, banner):
             axis.set_xticks(levels)
             axis.set_xlim(levels[0] - 0.2 * spacing, levels[-1] + 0.2 * spacing)
             axis.set_ylabel(LABELS[metric])
+            if metric == "log_time_ratio":
+                axis.axhline(0, color="gray", linewidth=0.8, zorder=0)
+                axis.margins(y=0.12)
+
             axis.set_xlabel(
                 {
                     "chunk_batching": "Source chunk tokens",
                     "chunk_size": "Source chunk tokens",
+                    "scalar_chunk_size": "Source chunk tokens",
+                    "input_volume_longer_input": "Source tokens in the scalar input",
+                    "input_volume_wider_batch": "Requested short-chunk batch width",
+                    "input_volume_equal_source_tokens": "Nominal source tokens per full call",
                     "workload_size": "Documents",
                     "batching_interaction": "Higher requested batch width",
                     "partition_count": "Higher partition count",
@@ -552,6 +630,7 @@ def render_figures(data, directory):
 
         return (
             _performance(data, directory, banner)
+            + _work_aware(data, directory, banner)
             + _heterogeneity(data, directory, banner)
             + _comparisons(data, directory, banner)
             + _diagnostics(data, directory, banner)

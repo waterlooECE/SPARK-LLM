@@ -286,12 +286,22 @@ class EstimatedComputeTests(unittest.TestCase):
             for run in plan["order"]:
                 attempt = moved / "attempts" / run["run_id"] / "attempt-0001"
                 (attempt / "result").mkdir(parents=True)
+                start_ns = 10**18 + run["order_index"] * 200 * 10**9
+                elapsed_ns = metrics["complete_job_seconds"] * 10**9
                 values = {
                     "status.json": dict(success=True),
                     "result/plans.json": {"same": "graph"},
                     "result/accepted.json": dict(summaries={"a": "hash"}),
                     "result/quality.json": dict(
                         mean=dict(fmeasure=0.5), human_review_status="pending"
+                    ),
+                    "result/timing.json": dict(
+                        start_wall_time_ns=start_ns,
+                        finish_wall_time_ns=start_ns + elapsed_ns,
+                        start_monotonic_ns=start_ns,
+                        finish_monotonic_ns=start_ns + elapsed_ns,
+                        complete_job_seconds=metrics["complete_job_seconds"],
+                        phases={},
                     ),
                 }
                 for name, value in values.items():

@@ -1,0 +1,98 @@
+format_version = 1
+base_config = "../local.toml"
+purpose = "benchmark"
+repetitions = 3
+run_order_seed = 20261102
+calibration_manifest = "../../data/processed/workloads-development/calibration.json"
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity during the run"
+
+[[conditions]]
+id = "s2048-b1"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+
+[[conditions]]
+id = "s4096-b1"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 4096
+chunk_width = 1
+
+[[conditions]]
+id = "s8192-b1"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 8192
+chunk_width = 1
+
+[[conditions]]
+id = "s12288-b1"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 12288
+chunk_width = 1
+
+[[conditions]]
+id = "s16384-b1"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 16384
+chunk_width = 1
+
+[[conditions]]
+id = "s2048-b2"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 2
+
+[[conditions]]
+id = "s2048-b4"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 4
+
+[[conditions]]
+id = "s2048-b6"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 6
+
+[[conditions]]
+id = "s2048-b8"
+manifest = "../../data/processed/workloads-development/high.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 8
+
+[[comparisons]]
+id = "long-input-versus-short-batch"
+kind = "input_volume"
+conditions = [
+    "s2048-b1", "s4096-b1", "s8192-b1", "s12288-b1", "s16384-b1",
+    "s2048-b2", "s2048-b4", "s2048-b6", "s2048-b8",
+]

@@ -90,6 +90,11 @@ natural-workload throughput. Use disjoint complete-job calibration documents to
 choose feasible widths with memory headroom. Less weight memory does not remove
 KV-cache growth, scalar-merge cost, padding or generation differences.
 
+For the [short-input batch sweep](input-volume.md), the diagnostic also accepts
+the ordered prefixes `1 2 4 6` and `1 2 4 6 8`. Validate each retained wider
+prefix separately for each weight format. Legacy uniform-only proofs do not
+establish padded capacity for these settings.
+
 ## Freeze, run and interpret the comparison
 
 The [candidate template](../../configs/experiments/quantization.example.toml)

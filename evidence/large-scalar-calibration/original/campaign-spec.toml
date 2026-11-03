@@ -1,0 +1,44 @@
+format_version = 1
+base_config = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/input-volume-preparation-20261102/inputs/sweep-base.json"
+purpose = "calibration"
+repetitions = 1
+run_order_seed = 20261103
+calibration_manifest = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/input-volume-preparation-20261102/inputs/calibration.json"
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity during the run"
+[[conditions]]
+id = "s16384-b1"
+manifest = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/input-volume-preparation-20261102/inputs/calibration.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 16384
+chunk_width = 1
+[[conditions]]
+id = "s18000-b1"
+manifest = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/input-volume-preparation-20261102/inputs/calibration.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 18000
+chunk_width = 1
+[[conditions]]
+id = "s20000-b1"
+manifest = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/input-volume-preparation-20261102/inputs/calibration.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 20000
+chunk_width = 1
+[[conditions]]
+id = "s24000-b1"
+manifest = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/input-volume-preparation-20261102/inputs/calibration.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 24000
+chunk_width = 1
+[[comparisons]]
+id = "larger-scalar-inputs"
+kind = "scalar_chunk_size"
+conditions = ["s16384-b1", "s18000-b1", "s20000-b1", "s24000-b1"]

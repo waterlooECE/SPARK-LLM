@@ -1,7 +1,6 @@
 """Check report publication against retained measurements and damaged inputs."""
 
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from spark_llm_summarization import report_data
+from spark_llm_summarization.publication.inputs import INPUT_FILES
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,25 +26,22 @@ class ReportDataTests(unittest.TestCase):
             report_data.OBSERVATIONS,
             "scripts/publish_report_data.py",
             "src/spark_llm_summarization/report_data.py",
+            "src/spark_llm_summarization/publication/inputs.py",
+            "src/spark_llm_summarization/artifacts.py",
+            *INPUT_FILES,
         ]
         for checkpoint in ("full-study", "length-scaling"):
             names.extend(
                 path.relative_to(ROOT).as_posix()
                 for path in (ROOT / "evidence" / checkpoint).iterdir()
-                if path.is_file()
+                if path.is_file() and not path.name.endswith(".tar.gz")
             )
 
         for name in names:
             source, target = ROOT / name, self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
 
-            if name.endswith(".tar.gz"):
-                try:
-                    os.link(source, target)
-                except OSError:
-                    shutil.copyfile(source, target)
-            else:
-                shutil.copyfile(source, target)
+            shutil.copyfile(source, target)
 
     def update_study(self, change):
         directory = self.root / "evidence/full-study"
@@ -56,9 +53,14 @@ class ReportDataTests(unittest.TestCase):
         provenance = json.loads(provenance_path.read_text())
         provenance["output_files"]["study.json"] = report_data.sha256(path)
         provenance_path.write_text(json.dumps(provenance))
+        compact_path = self.root / "evidence/publication-inputs/manifest.json"
+        compact = json.loads(compact_path.read_text())
+        compact["input_files"]["evidence/full-study/study.json"] = report_data.sha256(path)
+        compact_path.write_text(json.dumps(compact))
 
     def test_records_reproduce_without_an_existing_complete_study_target(self):
         self.assertFalse((self.root / report_data.STUDY_RESULTS).exists())
+        self.assertFalse(list(self.root.rglob("*.tar.gz")))
         inputs = {
             path.relative_to(self.root): report_data.sha256(path)
             for path in self.root.rglob("*")
@@ -161,7 +163,7 @@ class ReportDataTests(unittest.TestCase):
         command = [
             sys.executable,
             "-S",
-            str(ROOT / "scripts/publish_report_data.py"),
+            str(self.root / "scripts/publish_report_data.py"),
             "--output",
             str(self.output),
         ]

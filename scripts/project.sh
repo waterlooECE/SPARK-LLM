@@ -119,7 +119,11 @@ if status.exists():
 else:
     for campaign in sorted(study.glob("*/plan.json")):
         report = campaign.parent / "reports/summary.json"
-        state = json.loads(report.read_text())["run_states"] if report.exists() else "not started"
+        if report.exists():
+            state = json.loads(report.read_text())["run_states"]
+        else:
+            state = "no completed-run report yet"
+
         print(campaign.parent.name, state)
 ' "$REMOTE_STUDY"
         if [[ -f "$LOCAL_STUDY/status.json" ]]; then
@@ -145,7 +149,8 @@ print(root / condition["config"])
     freeze)
         require_stopped
         [[ "$spec" = /* ]] || { printf 'SPEC must be an absolute path on the server.\n' >&2; exit 1; }
-        remote "$REMOTE_PYTHON" "$REMOTE_CODE/scripts/run_experiments.py" freeze \
+        remote env PYTHONPATH="$REMOTE_CODE/src" \
+            "$REMOTE_PYTHON" "$REMOTE_CODE/scripts/run_experiments.py" freeze \
             --spec "$spec" --output "$REMOTE_STUDY/$campaign"
         ;;
     run)
@@ -161,15 +166,31 @@ print(root / condition["config"])
     run-all|preview-all)
         arguments=(--local-study "$LOCAL_STUDY" --remote-study "$REMOTE_STUDY"
             --server "$SERVER" --remote-python "${STUDY_PYTHON:-$REMOTE_PYTHON}")
+
         if [[ -n "${SSH_KEY:-}" ]]; then
             arguments+=(--ssh-key "$SSH_KEY")
         fi
+
+        if [[ -n "${STUDY_CAMPAIGNS:-}" ]]; then
+            read -r -a selected_campaigns <<< "$STUDY_CAMPAIGNS"
+            arguments+=(--campaigns "${selected_campaigns[@]}")
+        fi
+
+        if [[ -n "${STUDY_DEFERRALS:-}" ]]; then
+            arguments+=(--deferrals "$STUDY_DEFERRALS")
+        fi
+
+        if [[ -n "${STUDY_MAX_HOURS:-}" ]]; then
+            arguments+=(--max-hours "$STUDY_MAX_HOURS")
+        fi
+
         if [[ "$command" = preview-all ]]; then
             arguments+=(--preview)
         else
             require_stopped
             arguments+=(--background)
         fi
+
         "$python" scripts/run_study.py "${arguments[@]}"
         ;;
     collect)
@@ -188,6 +209,12 @@ print(root / condition["config"])
         "$python" scripts/bundle_results.py verify "$archive"
         "$python" scripts/bundle_results.py extract "$archive" --output "$evidence"
         "$python" scripts/bundle_results.py verify "$archive" --directory "$evidence"
+        "$python" -c '
+import sys
+from spark_llm_summarization.experiments.study import seed_local_campaigns
+for name in seed_local_campaigns(sys.argv[1], sys.argv[2]):
+    print("Prepared local campaign:", name)
+' "$LOCAL_STUDY" "$evidence"
         pointer "$tag.tar.gz" "$LOCAL_STUDY/bundles/study.tar.gz"
         pointer "$tag.tar.gz.sha256" "$LOCAL_STUDY/bundles/study.tar.gz.sha256"
         pointer "snapshots/$tag" "$LOCAL_STUDY/evidence"

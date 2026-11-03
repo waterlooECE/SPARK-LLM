@@ -1,0 +1,44 @@
+{
+  "format_version": 1,
+  "purpose": "compact_publication_inputs",
+  "validation_scope": "Raw archive SHA-256 and every bundle member verified at preparation",
+  "source_archives": {
+    "evidence/full-study/principal.tar.gz": {
+      "sha256": "89b3f070a6765efe18e7928fda60ed9789e8e143bb12c23ae48b2d6cfd380762",
+      "size_bytes": 97345852
+    },
+    "evidence/full-study/natural.tar.gz": {
+      "sha256": "8b090c5095a3670ec896617b859ad6790bb047ed8d2d0c110b563fea26962d12",
+      "size_bytes": 18070806
+    },
+    "evidence/execution-policy/campaign.tar.gz": {
+      "sha256": "f9310eabd8b632b386e6e56e35d0a92225882c0c6149c75ffbbc4b5fbd70178a",
+      "size_bytes": 9377949
+    },
+    "evidence/workload-scaling/campaign.tar.gz": {
+      "sha256": "43c80520ebc3ebf4dd4b95d130f6642707d7cb3966af537088d3df3f547e4ef3",
+      "size_bytes": 28271559
+    },
+    "evidence/estimated-compute/campaign.tar.gz": {
+      "sha256": "d1b3082b118df15da7c2df2f1010daa45f861fe6775aed1617cc5beb26953150",
+      "size_bytes": 13131906
+    },
+    "evidence/length-scaling/study.tar.gz": {
+      "sha256": "f1562de5c93bf1e9ed9272ff548d2cf627321f4cac983d0bab63b54afcb8e9cb",
+      "size_bytes": 73306388
+    }
+  },
+  "input_files": {
+    "evidence/full-study/study.json": "96a584afe43572cb1fba1b678d56df2c38edd9218d2c215be92349ec174f4f6d"
+  },
+  "producer_files": {
+    "scripts/prepare_publication_inputs.py": "5c105b84c6d4ee625294f017e56850244903f7cba5f6c1b06d4c615cdad86c32",
+    "src/spark_llm_summarization/publication/inputs.py": "7d7f8051dd25849de209d16d0de0af4e25a5fe440f3a786e02959b799a0d3ce7",
+    "src/spark_llm_summarization/publication/diagnostics.py": "5b3e62586414bacd11f75426ee833d00666a918cec0352416752602c3f8635f1",
+    "src/spark_llm_summarization/experiments/bundles.py": "1a4441c4404cf0ba67968e6fc44902c0e78ea2756f59790bd63b7bd647c051f9"
+  },
+  "output_files": {
+    "members.json": "e86ea7910cf7af847ed2315f5eb047482bf74b6e137d4ba0a5bd8b8b4dc2ae92",
+    "diagnostics.json": "8f54841293239adf16c443d964793ccaf6032e6e0c79d01323de1c73162797dd"
+  }
+}

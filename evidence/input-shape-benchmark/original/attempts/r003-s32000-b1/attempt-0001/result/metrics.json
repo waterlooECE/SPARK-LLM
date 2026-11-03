@@ -1,0 +1,3634 @@
+{
+  "format_version": 1,
+  "complete_job_seconds": 160.011225931,
+  "documents_per_second": 0.2999789528560861,
+  "source_tokens_per_second": 3051.385908452108,
+  "documents_per_allocated_gpu_hour": 359.97474342730334,
+  "source_tokens": 488256,
+  "document_count": 48,
+  "allocated_gpus": 3,
+  "llm_stage_seconds": 122.204,
+  "llm_stage_driver_launch_ms": 1793659491103,
+  "llm_stage_driver_finish_ms": 1793659613307,
+  "document_partition_tasks": {
+    "count": 12,
+    "median_seconds": 30.683,
+    "maximum_seconds": 33.293,
+    "max_to_median": 1.085063390150898,
+    "p95_min_tasks": 20
+  },
+  "empty_document_partitions": 0,
+  "scheduling_mode": "document_owned",
+  "task_statistics_by_phase": {
+    "document": {
+      "count": 12,
+      "median_seconds": 30.683,
+      "maximum_seconds": 33.293,
+      "max_to_median": 1.085063390150898,
+      "p95_min_tasks": 20
+    }
+  },
+  "dependency_receipts": [],
+  "work": {
+    "input_tokens": 491896,
+    "payload_input_tokens": 489282,
+    "prompt_tokens": 2614,
+    "generated_tokens": 12019,
+    "payload_tokens": 12006,
+    "padding_tokens": 0,
+    "eos_inactive_slots": 0,
+    "eos_calls": 13,
+    "cap_hit_calls": 39,
+    "chunk_calls": 50,
+    "merge_calls": 2
+  },
+  "work_by_stage": {
+    "chunk": {
+      "input_tokens": 490756,
+      "payload_input_tokens": 488256,
+      "prompt_tokens": 2500,
+      "generated_tokens": 11534,
+      "payload_tokens": 11522,
+      "padding_tokens": 0,
+      "eos_inactive_slots": 0,
+      "generate_timer_seconds": 351.41855750919785,
+      "gpu_execution_seconds": 351.442597949
+    },
+    "merge": {
+      "input_tokens": 1140,
+      "payload_input_tokens": 1026,
+      "prompt_tokens": 114,
+      "generated_tokens": 485,
+      "payload_tokens": 484,
+      "padding_tokens": 0,
+      "eos_inactive_slots": 0,
+      "generate_timer_seconds": 7.2879097780096345,
+      "gpu_execution_seconds": 7.288735216
+    }
+  },
+  "realized_batch_widths": {
+    "1": 52
+  },
+  "workers": {
+    "ecetesla1": {
+      "document_gpu_generation_seconds": 116.624133633,
+      "observed_python_task_window_seconds": 117.048191129,
+      "no_document_generation_in_task_window_seconds": 0.424057496,
+      "task_occupancy_seconds": 117.164,
+      "end_of_job_drain_seconds": 5.039,
+      "gpu_sample_count": 124,
+      "gpu_sample_error_count": 0,
+      "sampled_device_utilization_mean_percent": 88.49193548387096,
+      "sampled_device_memory_peak_bytes": 7636779008,
+      "pytorch_peak_allocated_bytes": 6154135552,
+      "pytorch_peak_reserved_bytes": 7421820928
+    },
+    "ecetesla2": {
+      "document_gpu_generation_seconds": 120.464477953,
+      "observed_python_task_window_seconds": 120.905703699,
+      "no_document_generation_in_task_window_seconds": 0.441225746,
+      "task_occupancy_seconds": 121.024,
+      "end_of_job_drain_seconds": 1.179,
+      "gpu_sample_count": 125,
+      "gpu_sample_error_count": 0,
+      "sampled_device_utilization_mean_percent": 91.128,
+      "sampled_device_memory_peak_bytes": 6342836224,
+      "pytorch_peak_allocated_bytes": 5340918272,
+      "pytorch_peak_reserved_bytes": 6127878144
+    },
+    "ecetesla4": {
+      "document_gpu_generation_seconds": 121.642721579,
+      "observed_python_task_window_seconds": 122.086269945,
+      "no_document_generation_in_task_window_seconds": 0.443548366,
+      "task_occupancy_seconds": 122.204,
+      "end_of_job_drain_seconds": 0,
+      "gpu_sample_count": 124,
+      "gpu_sample_error_count": 0,
+      "sampled_device_utilization_mean_percent": 93.9274193548387,
+      "sampled_device_memory_peak_bytes": 6191841280,
+      "pytorch_peak_allocated_bytes": 5318067200,
+      "pytorch_peak_reserved_bytes": 5976883200
+    }
+  },
+  "document_tasks": [
+    {
+      "partition_id": 0,
+      "task": {
+        "host": "ecetesla1",
+        "pid": 2142553,
+        "stage_id": 3,
+        "partition_id": 0,
+        "task_attempt_id": 19,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+        ]
+      },
+      "launch_time_ms": 1793659491104,
+      "finish_time_ms": 1793659522660,
+      "duration_seconds": 31.556,
+      "document_count": 1,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 13,
+        "Executor Deserialize CPU Time": 11097403,
+        "Executor Run Time": 31536,
+        "Executor CPU Time": 39189286,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 9645,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 0,
+          "Local Blocks Fetched": 1,
+          "Fetch Wait Time": 0,
+          "Remote Bytes Read": 0,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 84233,
+          "Total Records Read": 1,
+          "Remote Requests Duration": 0,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    },
+    {
+      "partition_id": 1,
+      "task": {
+        "host": "ecetesla1",
+        "pid": 2142553,
+        "stage_id": 3,
+        "partition_id": 1,
+        "task_attempt_id": 23,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+        ]
+      },
+      "launch_time_ms": 1793659522659,
+      "finish_time_ms": 1793659555268,
+      "duration_seconds": 32.609,
+      "document_count": 2,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 1,
+        "Executor Deserialize CPU Time": 1369408,
+        "Executor Run Time": 32602,
+        "Executor CPU Time": 9782408,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 10983,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 1,
+          "Local Blocks Fetched": 1,
+          "Fetch Wait Time": 1,
+          "Remote Bytes Read": 6986,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 70541,
+          "Total Records Read": 2,
+          "Remote Requests Duration": 6,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    },
+    {
+      "partition_id": 2,
+      "task": {
+        "host": "ecetesla1",
+        "pid": 2142553,
+        "stage_id": 3,
+        "partition_id": 2,
+        "task_attempt_id": 26,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+        ]
+      },
+      "launch_time_ms": 1793659555267,
+      "finish_time_ms": 1793659576861,
+      "duration_seconds": 21.594,
+      "document_count": 4,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 1,
+        "Executor Deserialize CPU Time": 1327911,
+        "Executor Run Time": 21588,
+        "Executor CPU Time": 6640424,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 10060,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 2,
+          "Local Blocks Fetched": 2,
+          "Fetch Wait Time": 0,
+          "Remote Bytes Read": 11556,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 67167,
+          "Total Records Read": 4,
+          "Remote Requests Duration": 4,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    },
+    {
+      "partition_id": 3,
+      "task": {
+        "host": "ecetesla2",
+        "pid": 479559,
+        "stage_id": 3,
+        "partition_id": 3,
+        "task_attempt_id": 20,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+        ]
+      },
+      "launch_time_ms": 1793659491104,
+      "finish_time_ms": 1793659520854,
+      "duration_seconds": 29.75,
+      "document_count": 4,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 13,
+        "Executor Deserialize CPU Time": 10299771,
+        "Executor Run Time": 29731,
+        "Executor CPU Time": 43055419,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 11223,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 3,
+          "Local Blocks Fetched": 1,
+          "Fetch Wait Time": 0,
+          "Remote Bytes Read": 59178,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 17229,
+          "Total Records Read": 4,
+          "Remote Requests Duration": 17,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    },
+    {
+      "partition_id": 4,
+      "task": {
+        "host": "ecetesla4",
+        "pid": 3524088,
+        "stage_id": 3,
+        "partition_id": 4,
+        "task_attempt_id": 18,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+        ]
+      },
+      "launch_time_ms": 1793659491103,
+      "finish_time_ms": 1793659519799,
+      "duration_seconds": 28.696,
+      "document_count": 4,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 12,
+        "Executor Deserialize CPU Time": 9807473,
+        "Executor Run Time": 28676,
+        "Executor CPU Time": 38062351,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 11315,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 1,
+          "Local Blocks Fetched": 3,
+          "Fetch Wait Time": 1,
+          "Remote Bytes Read": 5944,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 69637,
+          "Total Records Read": 4,
+          "Remote Requests Duration": 10,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    },
+    {
+      "partition_id": 5,
+      "task": {
+        "host": "ecetesla4",
+        "pid": 3524088,
+        "stage_id": 3,
+        "partition_id": 5,
+        "task_attempt_id": 21,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+        ]
+      },
+      "launch_time_ms": 1793659519798,
+      "finish_time_ms": 1793659549891,
+      "duration_seconds": 30.093,
+      "document_count": 4,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 1,
+        "Executor Deserialize CPU Time": 1322229,
+        "Executor Run Time": 30086,
+        "Executor CPU Time": 6878619,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 12341,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 1,
+          "Local Blocks Fetched": 3,
+          "Fetch Wait Time": 4,
+          "Remote Bytes Read": 7117,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 68065,
+          "Total Records Read": 4,
+          "Remote Requests Duration": 7,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    },
+    {
+      "partition_id": 6,
+      "task": {
+        "host": "ecetesla4",
+        "pid": 3524088,
+        "stage_id": 3,
+        "partition_id": 6,
+        "task_attempt_id": 24,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+        ]
+      },
+      "launch_time_ms": 1793659549890,
+      "finish_time_ms": 1793659580014,
+      "duration_seconds": 30.124,
+      "document_count": 4,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 1,
+        "Executor Deserialize CPU Time": 1333051,
+        "Executor Run Time": 30118,
+        "Executor CPU Time": 5987998,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 11649,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 2,
+          "Local Blocks Fetched": 2,
+          "Fetch Wait Time": 0,
+          "Remote Bytes Read": 21295,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 56769,
+          "Total Records Read": 4,
+          "Remote Requests Duration": 2,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    },
+    {
+      "partition_id": 7,
+      "task": {
+        "host": "ecetesla4",
+        "pid": 3524088,
+        "stage_id": 3,
+        "partition_id": 7,
+        "task_attempt_id": 28,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+        ]
+      },
+      "launch_time_ms": 1793659580014,
+      "finish_time_ms": 1793659613307,
+      "duration_seconds": 33.293,
+      "document_count": 5,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 1,
+        "Executor Deserialize CPU Time": 1204510,
+        "Executor Run Time": 33287,
+        "Executor CPU Time": 6298261,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 14659,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 2,
+          "Local Blocks Fetched": 3,
+          "Fetch Wait Time": 0,
+          "Remote Bytes Read": 24326,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 57063,
+          "Total Records Read": 5,
+          "Remote Requests Duration": 3,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    },
+    {
+      "partition_id": 8,
+      "task": {
+        "host": "ecetesla2",
+        "pid": 479559,
+        "stage_id": 3,
+        "partition_id": 8,
+        "task_attempt_id": 22,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+        ]
+      },
+      "launch_time_ms": 1793659520854,
+      "finish_time_ms": 1793659552096,
+      "duration_seconds": 31.242,
+      "document_count": 5,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 1,
+        "Executor Deserialize CPU Time": 1298485,
+        "Executor Run Time": 31236,
+        "Executor CPU Time": 5947425,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 13825,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 2,
+          "Local Blocks Fetched": 3,
+          "Fetch Wait Time": 0,
+          "Remote Bytes Read": 27187,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 41436,
+          "Total Records Read": 5,
+          "Remote Requests Duration": 1,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    },
+    {
+      "partition_id": 9,
+      "task": {
+        "host": "ecetesla2",
+        "pid": 479559,
+        "stage_id": 3,
+        "partition_id": 9,
+        "task_attempt_id": 25,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+        ]
+      },
+      "launch_time_ms": 1793659552095,
+      "finish_time_ms": 1793659583970,
+      "duration_seconds": 31.875,
+      "document_count": 5,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 1,
+        "Executor Deserialize CPU Time": 1281753,
+        "Executor Run Time": 31869,
+        "Executor CPU Time": 5660547,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 14347,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 4,
+          "Local Blocks Fetched": 1,
+          "Fetch Wait Time": 0,
+          "Remote Bytes Read": 48121,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 27055,
+          "Total Records Read": 5,
+          "Remote Requests Duration": 3,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    },
+    {
+      "partition_id": 10,
+      "task": {
+        "host": "ecetesla1",
+        "pid": 2142553,
+        "stage_id": 3,
+        "partition_id": 10,
+        "task_attempt_id": 27,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+        ]
+      },
+      "launch_time_ms": 1793659576860,
+      "finish_time_ms": 1793659608268,
+      "duration_seconds": 31.408,
+      "document_count": 5,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 1,
+        "Executor Deserialize CPU Time": 1241919,
+        "Executor Run Time": 31402,
+        "Executor CPU Time": 6168089,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 13395,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 3,
+          "Local Blocks Fetched": 2,
+          "Fetch Wait Time": 0,
+          "Remote Bytes Read": 52486,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 27901,
+          "Total Records Read": 5,
+          "Remote Requests Duration": 2,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    },
+    {
+      "partition_id": 11,
+      "task": {
+        "host": "ecetesla2",
+        "pid": 479559,
+        "stage_id": 3,
+        "partition_id": 11,
+        "task_attempt_id": 29,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+        ]
+      },
+      "launch_time_ms": 1793659583969,
+      "finish_time_ms": 1793659612128,
+      "duration_seconds": 28.159,
+      "document_count": 5,
+      "llm_work": true,
+      "native_metrics": {
+        "Executor Deserialize Time": 1,
+        "Executor Deserialize CPU Time": 1391360,
+        "Executor Run Time": 28152,
+        "Executor CPU Time": 6200949,
+        "Peak Execution Memory": 0,
+        "Peak On Heap Execution Memory": 0,
+        "Peak Off Heap Execution Memory": 0,
+        "Result Size": 12929,
+        "JVM GC Time": 0,
+        "Result Serialization Time": 0,
+        "Memory Bytes Spilled": 0,
+        "Disk Bytes Spilled": 0,
+        "Shuffle Read Metrics": {
+          "Remote Blocks Fetched": 2,
+          "Local Blocks Fetched": 3,
+          "Fetch Wait Time": 0,
+          "Remote Bytes Read": 29151,
+          "Remote Bytes Read To Disk": 0,
+          "Local Bytes Read": 52380,
+          "Total Records Read": 5,
+          "Remote Requests Duration": 2,
+          "Push Based Shuffle": {
+            "Corrupt Merged Block Chunks": 0,
+            "Merged Fetch Fallback Count": 0,
+            "Merged Remote Blocks Fetched": 0,
+            "Merged Local Blocks Fetched": 0,
+            "Merged Remote Chunks Fetched": 0,
+            "Merged Local Chunks Fetched": 0,
+            "Merged Remote Bytes Read": 0,
+            "Merged Local Bytes Read": 0,
+            "Merged Remote Requests Duration": 0
+          }
+        },
+        "Shuffle Write Metrics": {
+          "Shuffle Bytes Written": 0,
+          "Shuffle Write Time": 0,
+          "Shuffle Records Written": 0
+        },
+        "Input Metrics": {
+          "Bytes Read": 0,
+          "Records Read": 0
+        },
+        "Output Metrics": {
+          "Bytes Written": 0,
+          "Records Written": 0
+        },
+        "Updated Blocks": []
+      },
+      "phase": "document"
+    }
+  ],
+  "host_clock_alignment": {
+    "ecetesla1": {
+      "offset_lower_ns": 1793384784098485559,
+      "offset_upper_ns": 1793384784213007543,
+      "consistent": true,
+      "uncertainty_seconds": 0.114521984
+    },
+    "ecetesla2": {
+      "offset_lower_ns": 1792687449681710333,
+      "offset_upper_ns": 1792687449799184711,
+      "consistent": true,
+      "uncertainty_seconds": 0.117474378
+    },
+    "ecetesla4": {
+      "offset_lower_ns": 1791548647085091189,
+      "offset_upper_ns": 1791548647202451061,
+      "consistent": true,
+      "uncertainty_seconds": 0.117359872
+    }
+  },
+  "call_timeline": [
+    {
+      "call_id": "GAO_GAO-10-850/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274707011736431,
+          "driver_seconds_interval": [
+            37.678530979,
+            37.793052963
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274707012044482,
+          "driver_seconds_interval": [
+            37.67883903,
+            37.793361014
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274707012404701,
+          "driver_seconds_interval": [
+            37.679199249,
+            37.793721233
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274707017048251,
+          "driver_seconds_interval": [
+            37.683842799,
+            37.798364783
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274726638618469,
+          "driver_seconds_interval": [
+            57.305413017,
+            57.419935001
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274726639324892,
+          "driver_seconds_interval": [
+            57.30611944,
+            57.420641424
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-10-850/chunk:1",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274707011736431,
+          "driver_seconds_interval": [
+            37.678530979,
+            37.793052963
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274726640327292,
+          "driver_seconds_interval": [
+            57.30712184,
+            57.421643824
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274726640645342,
+          "driver_seconds_interval": [
+            57.30743989,
+            57.421961874
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274726642782434,
+          "driver_seconds_interval": [
+            57.309576982,
+            57.424098966
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274735000425394,
+          "driver_seconds_interval": [
+            65.667219942,
+            65.781741926
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274735001131897,
+          "driver_seconds_interval": [
+            65.667926445,
+            65.782448429
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-10-850/merge:0:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274735001131897,
+          "driver_seconds_interval": [
+            65.667926445,
+            65.782448429
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274735002134017,
+          "driver_seconds_interval": [
+            65.668928565,
+            65.783450549
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274735002451466,
+          "driver_seconds_interval": [
+            65.669246014,
+            65.783767998
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274735003416546,
+          "driver_seconds_interval": [
+            65.670211094,
+            65.784733078
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274738444394430,
+          "driver_seconds_interval": [
+            69.111188978,
+            69.225710962
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274738445074833,
+          "driver_seconds_interval": [
+            69.111869381,
+            69.226391365
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-10-530T/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274738560756097,
+          "driver_seconds_interval": [
+            69.227550645,
+            69.342072629
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274738562820732,
+          "driver_seconds_interval": [
+            69.22961528,
+            69.344137264
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274738563199066,
+          "driver_seconds_interval": [
+            69.229993614,
+            69.344515598
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274738564530798,
+          "driver_seconds_interval": [
+            69.231325346,
+            69.34584733
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274742848702539,
+          "driver_seconds_interval": [
+            73.515497087,
+            73.630019071
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274742849425843,
+          "driver_seconds_interval": [
+            73.516220391,
+            73.630742375
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_R41952/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274738562469419,
+          "driver_seconds_interval": [
+            69.229263967,
+            69.343785951
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274742850153236,
+          "driver_seconds_interval": [
+            73.516947784,
+            73.631469768
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274742850387317,
+          "driver_seconds_interval": [
+            73.517181865,
+            73.631703849
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274742854910108,
+          "driver_seconds_interval": [
+            73.521704656,
+            73.63622664
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274762505831423,
+          "driver_seconds_interval": [
+            93.172625971,
+            93.287147955
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274762507148668,
+          "driver_seconds_interval": [
+            93.173943216,
+            93.2884652
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_R41952/chunk:1",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274738562469419,
+          "driver_seconds_interval": [
+            69.229263967,
+            69.343785951
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274762508068453,
+          "driver_seconds_interval": [
+            93.174863001,
+            93.289384985
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274762508406210,
+          "driver_seconds_interval": [
+            93.175200758,
+            93.289722742
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274762509705551,
+          "driver_seconds_interval": [
+            93.176500099,
+            93.291022083
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274767201753029,
+          "driver_seconds_interval": [
+            97.868547577,
+            97.983069561
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274767202487244,
+          "driver_seconds_interval": [
+            97.869281792,
+            97.983803776
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_R41952/merge:0:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274767202487244,
+          "driver_seconds_interval": [
+            97.869281792,
+            97.983803776
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274767203537155,
+          "driver_seconds_interval": [
+            97.870331703,
+            97.984853687
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274767203880603,
+          "driver_seconds_interval": [
+            97.870675151,
+            97.985197135
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274767204700249,
+          "driver_seconds_interval": [
+            97.871494797,
+            97.986016781
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274771052457581,
+          "driver_seconds_interval": [
+            101.719252129,
+            101.833774113
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274771053201435,
+          "driver_seconds_interval": [
+            101.719995983,
+            101.834517967
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_R43324/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274771171382163,
+          "driver_seconds_interval": [
+            101.838176711,
+            101.952698695
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274771172210966,
+          "driver_seconds_interval": [
+            101.839005514,
+            101.953527498
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274771172476297,
+          "driver_seconds_interval": [
+            101.839270845,
+            101.953792829
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274771174077177,
+          "driver_seconds_interval": [
+            101.840871725,
+            101.955393709
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274776586505200,
+          "driver_seconds_interval": [
+            107.253299748,
+            107.367821732
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274776587295350,
+          "driver_seconds_interval": [
+            107.254089898,
+            107.368611882
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_RS22188/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274771171847401,
+          "driver_seconds_interval": [
+            101.838641949,
+            101.953163933
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274776588117651,
+          "driver_seconds_interval": [
+            107.254912199,
+            107.369434183
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274776588462873,
+          "driver_seconds_interval": [
+            107.255257421,
+            107.369779405
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274776589368922,
+          "driver_seconds_interval": [
+            107.25616347,
+            107.370685454
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274777874383880,
+          "driver_seconds_interval": [
+            108.541178428,
+            108.655700412
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274777874995494,
+          "driver_seconds_interval": [
+            108.541790042,
+            108.656312026
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_T-HEHS-98-146/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274777876443666,
+          "driver_seconds_interval": [
+            108.543238214,
+            108.657760198
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274777878089831,
+          "driver_seconds_interval": [
+            108.544884379,
+            108.659406363
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274777878354019,
+          "driver_seconds_interval": [
+            108.545148567,
+            108.659670551
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274777879414910,
+          "driver_seconds_interval": [
+            108.546209458,
+            108.660731442
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274782342485153,
+          "driver_seconds_interval": [
+            113.009279701,
+            113.123801685
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274782343352760,
+          "driver_seconds_interval": [
+            113.010147308,
+            113.124669292
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_RCED-99-45/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274777877790636,
+          "driver_seconds_interval": [
+            108.544585184,
+            108.659107168
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274782344141107,
+          "driver_seconds_interval": [
+            113.010935655,
+            113.125457639
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274782344459097,
+          "driver_seconds_interval": [
+            113.011253645,
+            113.125775629
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274782349056629,
+          "driver_seconds_interval": [
+            113.015851177,
+            113.130373161
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274792645928684,
+          "driver_seconds_interval": [
+            123.312723232,
+            123.427245216
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274792646612945,
+          "driver_seconds_interval": [
+            123.313407493,
+            123.427929477
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-10-678/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274792761942214,
+          "driver_seconds_interval": [
+            123.428736762,
+            123.543258746
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274792762781327,
+          "driver_seconds_interval": [
+            123.429575875,
+            123.544097859
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274792763083007,
+          "driver_seconds_interval": [
+            123.429877555,
+            123.544399539
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274792765459800,
+          "driver_seconds_interval": [
+            123.432254348,
+            123.546776332
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274801502868898,
+          "driver_seconds_interval": [
+            132.169663446,
+            132.28418543
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274801503568648,
+          "driver_seconds_interval": [
+            132.170363196,
+            132.28488518
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_RS20147/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274792762438641,
+          "driver_seconds_interval": [
+            123.429233189,
+            123.543755173
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274801504377544,
+          "driver_seconds_interval": [
+            132.171172092,
+            132.285694076
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274801504668092,
+          "driver_seconds_interval": [
+            132.17146264,
+            132.285984624
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274801505752688,
+          "driver_seconds_interval": [
+            132.172547236,
+            132.28706922
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274803053018705,
+          "driver_seconds_interval": [
+            133.719813253,
+            133.834335237
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274803053580825,
+          "driver_seconds_interval": [
+            133.720375373,
+            133.834897357
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-01-816/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274803054954867,
+          "driver_seconds_interval": [
+            133.721749415,
+            133.836271399
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274803055696226,
+          "driver_seconds_interval": [
+            133.722490774,
+            133.837012758
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274803055943943,
+          "driver_seconds_interval": [
+            133.722738491,
+            133.837260475
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274803057219218,
+          "driver_seconds_interval": [
+            133.724013766,
+            133.83853575
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274807916296699,
+          "driver_seconds_interval": [
+            138.583091247,
+            138.697613231
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274807917130682,
+          "driver_seconds_interval": [
+            138.58392523,
+            138.698447214
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_R44619/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274803055451123,
+          "driver_seconds_interval": [
+            133.722245671,
+            133.836767655
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274807918104870,
+          "driver_seconds_interval": [
+            138.584899418,
+            138.699421402
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274807918431667,
+          "driver_seconds_interval": [
+            138.585226215,
+            138.699748199
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274807920178532,
+          "driver_seconds_interval": [
+            138.58697308,
+            138.701495064
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274814250721120,
+          "driver_seconds_interval": [
+            144.917515668,
+            145.032037652
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274814251595820,
+          "driver_seconds_interval": [
+            144.918390368,
+            145.032912352
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-08-546/chunk:0",
+      "host": "ecetesla1",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 274814253456860,
+          "driver_seconds_interval": [
+            144.920251408,
+            145.034773392
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 274814253805298,
+          "driver_seconds_interval": [
+            144.920599846,
+            145.03512183
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 274814254077231,
+          "driver_seconds_interval": [
+            144.920871779,
+            145.035393763
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 274814256470946,
+          "driver_seconds_interval": [
+            144.923265494,
+            145.037787478
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 274824053835188,
+          "driver_seconds_interval": [
+            154.720629736,
+            154.83515172
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 274824054593358,
+          "driver_seconds_interval": [
+            154.721387906,
+            154.83590989
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-13-659/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972041426757770,
+          "driver_seconds_interval": [
+            37.676777092,
+            37.79425147
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972041428112514,
+          "driver_seconds_interval": [
+            37.678131836,
+            37.795606214
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972041428327730,
+          "driver_seconds_interval": [
+            37.678347052,
+            37.79582143
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972041430152711,
+          "driver_seconds_interval": [
+            37.680172033,
+            37.797646411
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972048439144445,
+          "driver_seconds_interval": [
+            44.689163767,
+            44.806638145
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972048439911892,
+          "driver_seconds_interval": [
+            44.689931214,
+            44.807405592
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_RL33461/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972041427825393,
+          "driver_seconds_interval": [
+            37.677844715,
+            37.795319093
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972048440713824,
+          "driver_seconds_interval": [
+            44.690733146,
+            44.808207524
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972048441010042,
+          "driver_seconds_interval": [
+            44.691029364,
+            44.808503742
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972048444533726,
+          "driver_seconds_interval": [
+            44.694553048,
+            44.812027426
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972063329328185,
+          "driver_seconds_interval": [
+            59.579347507,
+            59.696821885
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972063330032664,
+          "driver_seconds_interval": [
+            59.580051986,
+            59.697526364
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_RL32185/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972063331635907,
+          "driver_seconds_interval": [
+            59.581655229,
+            59.699129607
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972063332261897,
+          "driver_seconds_interval": [
+            59.582281219,
+            59.699755597
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972063332518150,
+          "driver_seconds_interval": [
+            59.582537472,
+            59.70001185
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972063333806740,
+          "driver_seconds_interval": [
+            59.583826062,
+            59.70130044
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972068441643718,
+          "driver_seconds_interval": [
+            64.69166304,
+            64.809137418
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972068442385276,
+          "driver_seconds_interval": [
+            64.692404598,
+            64.809878976
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-17-749T/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972063331992098,
+          "driver_seconds_interval": [
+            59.58201142,
+            59.699485798
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972068443196074,
+          "driver_seconds_interval": [
+            64.693215396,
+            64.810689774
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972068443452077,
+          "driver_seconds_interval": [
+            64.693471399,
+            64.810945777
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972068444499432,
+          "driver_seconds_interval": [
+            64.694518754,
+            64.811993132
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972071052614565,
+          "driver_seconds_interval": [
+            67.302633887,
+            67.420108265
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972071053330214,
+          "driver_seconds_interval": [
+            67.303349536,
+            67.420823914
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_RCED-99-4/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972071172794635,
+          "driver_seconds_interval": [
+            67.422813957,
+            67.540288335
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972071173504213,
+          "driver_seconds_interval": [
+            67.423523535,
+            67.540997913
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972071173825499,
+          "driver_seconds_interval": [
+            67.423844821,
+            67.541319199
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972071176563221,
+          "driver_seconds_interval": [
+            67.426582543,
+            67.544056921
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972081358727847,
+          "driver_seconds_interval": [
+            77.608747169,
+            77.726221547
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972081359548163,
+          "driver_seconds_interval": [
+            77.609567485,
+            77.727041863
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-12-307/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972071173188398,
+          "driver_seconds_interval": [
+            67.42320772,
+            67.540682098
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972081360321091,
+          "driver_seconds_interval": [
+            77.610340413,
+            77.727814791
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972081360607210,
+          "driver_seconds_interval": [
+            77.610626532,
+            77.72810091
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972081361600242,
+          "driver_seconds_interval": [
+            77.611619564,
+            77.729093942
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972084137907095,
+          "driver_seconds_interval": [
+            80.387926417,
+            80.505400795
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972084138688288,
+          "driver_seconds_interval": [
+            80.38870761,
+            80.506181988
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-02-954T/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972084140510574,
+          "driver_seconds_interval": [
+            80.390529896,
+            80.508004274
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972084141447481,
+          "driver_seconds_interval": [
+            80.391466803,
+            80.508941181
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972084141677564,
+          "driver_seconds_interval": [
+            80.391696886,
+            80.509171264
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972084143189094,
+          "driver_seconds_interval": [
+            80.393208416,
+            80.510682794
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972090303636900,
+          "driver_seconds_interval": [
+            86.553656222,
+            86.6711306
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972090304309579,
+          "driver_seconds_interval": [
+            86.554328901,
+            86.671803279
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_NSIAD-97-194/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972084141158085,
+          "driver_seconds_interval": [
+            80.391177407,
+            80.508651785
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972090304975555,
+          "driver_seconds_interval": [
+            86.554994877,
+            86.672469255
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972090305218693,
+          "driver_seconds_interval": [
+            86.555238015,
+            86.672712393
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972090307295859,
+          "driver_seconds_interval": [
+            86.557315181,
+            86.674789559
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972097551389298,
+          "driver_seconds_interval": [
+            93.80140862,
+            93.918882998
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972097552119625,
+          "driver_seconds_interval": [
+            93.802138947,
+            93.919613325
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-03-285/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972097554028154,
+          "driver_seconds_interval": [
+            93.804047476,
+            93.921521854
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972097554390487,
+          "driver_seconds_interval": [
+            93.804409809,
+            93.921884187
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972097554627774,
+          "driver_seconds_interval": [
+            93.804647096,
+            93.922121474
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972097555802469,
+          "driver_seconds_interval": [
+            93.805821791,
+            93.923296169
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972102295201731,
+          "driver_seconds_interval": [
+            98.545221053,
+            98.662695431
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972102295897583,
+          "driver_seconds_interval": [
+            98.545916905,
+            98.663391283
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-11-299/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972102415839242,
+          "driver_seconds_interval": [
+            98.665858564,
+            98.783332942
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972102416980935,
+          "driver_seconds_interval": [
+            98.667000257,
+            98.784474635
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972102417273787,
+          "driver_seconds_interval": [
+            98.667293109,
+            98.784767487
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972102418197308,
+          "driver_seconds_interval": [
+            98.66821663,
+            98.785691008
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972106412194621,
+          "driver_seconds_interval": [
+            102.662213943,
+            102.779688321
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972106412877388,
+          "driver_seconds_interval": [
+            102.66289671,
+            102.780371088
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_R40789/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972102416711757,
+          "driver_seconds_interval": [
+            98.666731079,
+            98.784205457
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972106413509630,
+          "driver_seconds_interval": [
+            102.663528952,
+            102.78100333
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972106413800950,
+          "driver_seconds_interval": [
+            102.663820272,
+            102.78129465
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972106416379882,
+          "driver_seconds_interval": [
+            102.666399204,
+            102.783873582
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972114758506138,
+          "driver_seconds_interval": [
+            111.00852546,
+            111.125999838
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972114759270309,
+          "driver_seconds_interval": [
+            111.009289631,
+            111.126764009
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_R42873/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972114761041619,
+          "driver_seconds_interval": [
+            111.011060941,
+            111.128535319
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972114761783237,
+          "driver_seconds_interval": [
+            111.011802559,
+            111.129276937
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972114762023260,
+          "driver_seconds_interval": [
+            111.012042582,
+            111.12951696
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972114764191658,
+          "driver_seconds_interval": [
+            111.01421098,
+            111.131685358
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972123214617191,
+          "driver_seconds_interval": [
+            119.464636513,
+            119.582110891
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972123215381673,
+          "driver_seconds_interval": [
+            119.465400995,
+            119.582875373
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_NSIAD-99-30/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972114761539608,
+          "driver_seconds_interval": [
+            111.01155893,
+            111.129033308
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972123216328138,
+          "driver_seconds_interval": [
+            119.46634746,
+            119.583821838
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972123216619287,
+          "driver_seconds_interval": [
+            119.466638609,
+            119.584112987
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972123217878851,
+          "driver_seconds_interval": [
+            119.467898173,
+            119.585372551
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972128266179320,
+          "driver_seconds_interval": [
+            124.516198642,
+            124.63367302
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972128266833022,
+          "driver_seconds_interval": [
+            124.516852344,
+            124.634326722
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-07-70/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972128268149785,
+          "driver_seconds_interval": [
+            124.518169107,
+            124.635643485
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972128268384497,
+          "driver_seconds_interval": [
+            124.518403819,
+            124.635878197
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972128268607868,
+          "driver_seconds_interval": [
+            124.51862719,
+            124.636101568
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972128270059054,
+          "driver_seconds_interval": [
+            124.520078376,
+            124.637552754
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972134169483840,
+          "driver_seconds_interval": [
+            130.419503162,
+            130.53697754
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972134170237972,
+          "driver_seconds_interval": [
+            130.420257294,
+            130.537731672
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_R45068/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972134289422923,
+          "driver_seconds_interval": [
+            130.539442245,
+            130.656916623
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972134290661689,
+          "driver_seconds_interval": [
+            130.540681011,
+            130.658155389
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972134290921729,
+          "driver_seconds_interval": [
+            130.540941051,
+            130.658415429
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972134292278878,
+          "driver_seconds_interval": [
+            130.5422982,
+            130.659772578
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972139189402673,
+          "driver_seconds_interval": [
+            135.439421995,
+            135.556896373
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972139190289825,
+          "driver_seconds_interval": [
+            135.440309147,
+            135.557783525
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_RL31357/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972134290285700,
+          "driver_seconds_interval": [
+            130.540305022,
+            130.6577794
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972139190947496,
+          "driver_seconds_interval": [
+            135.440966818,
+            135.558441196
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972139191251649,
+          "driver_seconds_interval": [
+            135.441270971,
+            135.558745349
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972139193624142,
+          "driver_seconds_interval": [
+            135.443643464,
+            135.561117842
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972145116958192,
+          "driver_seconds_interval": [
+            141.366977514,
+            141.484451892
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972145117822973,
+          "driver_seconds_interval": [
+            141.367842295,
+            141.485316673
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-08-665/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972145119851908,
+          "driver_seconds_interval": [
+            141.36987123,
+            141.487345608
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972145120773245,
+          "driver_seconds_interval": [
+            141.370792567,
+            141.488266945
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972145120998440,
+          "driver_seconds_interval": [
+            141.371017762,
+            141.48849214
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972145123397393,
+          "driver_seconds_interval": [
+            141.373416715,
+            141.490891093
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972154361034878,
+          "driver_seconds_interval": [
+            150.6110542,
+            150.728528578
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972154361837531,
+          "driver_seconds_interval": [
+            150.611856853,
+            150.729331231
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-09-976/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972145120498818,
+          "driver_seconds_interval": [
+            141.37051814,
+            141.487992518
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972154362534756,
+          "driver_seconds_interval": [
+            150.612554078,
+            150.730028456
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972154362772043,
+          "driver_seconds_interval": [
+            150.612791365,
+            150.730265743
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972154364383211,
+          "driver_seconds_interval": [
+            150.614402533,
+            150.731876911
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972160911649811,
+          "driver_seconds_interval": [
+            157.161669133,
+            157.279143511
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972160912328330,
+          "driver_seconds_interval": [
+            157.162347652,
+            157.27982203
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-07-567T/chunk:0",
+      "host": "ecetesla2",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 972160913646045,
+          "driver_seconds_interval": [
+            157.163665367,
+            157.281139745
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 972160913971719,
+          "driver_seconds_interval": [
+            157.163991041,
+            157.281465419
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 972160914232170,
+          "driver_seconds_interval": [
+            157.164251492,
+            157.28172587
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 972160915112871,
+          "driver_seconds_interval": [
+            157.165132193,
+            157.282606571
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 972162327804247,
+          "driver_seconds_interval": [
+            158.577823569,
+            158.695297947
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 972162328555784,
+          "driver_seconds_interval": [
+            158.578575106,
+            158.696049484
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-14-376/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110844021586273,
+          "driver_seconds_interval": [
+            37.674986451,
+            37.792346323
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110844022562746,
+          "driver_seconds_interval": [
+            37.675962924,
+            37.793322796
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110844022841356,
+          "driver_seconds_interval": [
+            37.676241534,
+            37.793601406
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110844026491412,
+          "driver_seconds_interval": [
+            37.67989159,
+            37.797251462
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110858679909137,
+          "driver_seconds_interval": [
+            52.333309315,
+            52.450669187
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110858680643799,
+          "driver_seconds_interval": [
+            52.334043977,
+            52.451403849
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_RL34002/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110844022280519,
+          "driver_seconds_interval": [
+            37.675680697,
+            37.793040569
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110858681419077,
+          "driver_seconds_interval": [
+            52.334819255,
+            52.452179127
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110858681804166,
+          "driver_seconds_interval": [
+            52.335204344,
+            52.452564216
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110858683661174,
+          "driver_seconds_interval": [
+            52.337061352,
+            52.454421224
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110865733665346,
+          "driver_seconds_interval": [
+            59.387065524,
+            59.504425396
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110865734365503,
+          "driver_seconds_interval": [
+            59.387765681,
+            59.505125553
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_RS22022/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110865735881615,
+          "driver_seconds_interval": [
+            59.389281793,
+            59.506641665
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110865736726983,
+          "driver_seconds_interval": [
+            59.390127161,
+            59.507487033
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110865737043334,
+          "driver_seconds_interval": [
+            59.390443512,
+            59.507803384
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110865738215573,
+          "driver_seconds_interval": [
+            59.391615751,
+            59.508975623
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110869957178665,
+          "driver_seconds_interval": [
+            63.610578843,
+            63.727938715
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110869957994178,
+          "driver_seconds_interval": [
+            63.611394356,
+            63.728754228
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-02-542/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110865736380396,
+          "driver_seconds_interval": [
+            59.389780574,
+            59.507140446
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110869959220799,
+          "driver_seconds_interval": [
+            63.612620977,
+            63.729980849
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110869959587133,
+          "driver_seconds_interval": [
+            63.612987311,
+            63.730347183
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110869961195616,
+          "driver_seconds_interval": [
+            63.614595794,
+            63.731955666
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110872593546177,
+          "driver_seconds_interval": [
+            66.246946355,
+            66.364306227
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110872594235444,
+          "driver_seconds_interval": [
+            66.247635622,
+            66.364995494
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-06-598T/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110872713239235,
+          "driver_seconds_interval": [
+            66.366639413,
+            66.483999285
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110872714700153,
+          "driver_seconds_interval": [
+            66.368100331,
+            66.485460203
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110872715099529,
+          "driver_seconds_interval": [
+            66.368499707,
+            66.485859579
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110872717187468,
+          "driver_seconds_interval": [
+            66.370587646,
+            66.487947518
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110880097645546,
+          "driver_seconds_interval": [
+            73.751045724,
+            73.868405596
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110880098416766,
+          "driver_seconds_interval": [
+            73.751816944,
+            73.869176816
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-02-942/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110872713855145,
+          "driver_seconds_interval": [
+            66.367255323,
+            66.484615195
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110880099216379,
+          "driver_seconds_interval": [
+            73.752616557,
+            73.869976429
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110880099565541,
+          "driver_seconds_interval": [
+            73.752965719,
+            73.870325591
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110880101130523,
+          "driver_seconds_interval": [
+            73.754530701,
+            73.871890573
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110885473745493,
+          "driver_seconds_interval": [
+            79.127145671,
+            79.244505543
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110885474473343,
+          "driver_seconds_interval": [
+            79.127873521,
+            79.245233393
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_R43544/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110885475981198,
+          "driver_seconds_interval": [
+            79.129381376,
+            79.246741248
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110885477382966,
+          "driver_seconds_interval": [
+            79.130783144,
+            79.248143016
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110885477685150,
+          "driver_seconds_interval": [
+            79.131085328,
+            79.2484452
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110885478915037,
+          "driver_seconds_interval": [
+            79.132315215,
+            79.249675087
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110889855042306,
+          "driver_seconds_interval": [
+            83.508442484,
+            83.625802356
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110889855754185,
+          "driver_seconds_interval": [
+            83.509154363,
+            83.626514235
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-09-16/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110885477028765,
+          "driver_seconds_interval": [
+            79.130428943,
+            79.247788815
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110889856465213,
+          "driver_seconds_interval": [
+            83.509865391,
+            83.627225263
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110889856839001,
+          "driver_seconds_interval": [
+            83.510239179,
+            83.627599051
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110889860543067,
+          "driver_seconds_interval": [
+            83.513943245,
+            83.631303117
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110902685748995,
+          "driver_seconds_interval": [
+            96.339149173,
+            96.456509045
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110902686513523,
+          "driver_seconds_interval": [
+            96.339913701,
+            96.457273573
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-11-822T/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110902805439200,
+          "driver_seconds_interval": [
+            96.458839378,
+            96.57619925
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110902806433817,
+          "driver_seconds_interval": [
+            96.459833995,
+            96.577193867
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110902806787537,
+          "driver_seconds_interval": [
+            96.460187715,
+            96.577547587
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110902808190306,
+          "driver_seconds_interval": [
+            96.461590484,
+            96.578950356
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110907405413798,
+          "driver_seconds_interval": [
+            101.058813976,
+            101.176173848
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110907406260008,
+          "driver_seconds_interval": [
+            101.059660186,
+            101.177020058
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-03-544T/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110902806090606,
+          "driver_seconds_interval": [
+            96.459490784,
+            96.576850656
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110907407029274,
+          "driver_seconds_interval": [
+            101.060429452,
+            101.177789324
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110907407367576,
+          "driver_seconds_interval": [
+            101.060767754,
+            101.178127626
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110907409031654,
+          "driver_seconds_interval": [
+            101.062431832,
+            101.179791704
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110913027583318,
+          "driver_seconds_interval": [
+            106.680983496,
+            106.798343368
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110913028391227,
+          "driver_seconds_interval": [
+            106.681791405,
+            106.799151277
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_RL34003/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110913030756924,
+          "driver_seconds_interval": [
+            106.684157102,
+            106.801516974
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110913031804470,
+          "driver_seconds_interval": [
+            106.685204648,
+            106.80256452
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110913032084723,
+          "driver_seconds_interval": [
+            106.685484901,
+            106.802844773
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110913035078714,
+          "driver_seconds_interval": [
+            106.688478892,
+            106.805838764
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110925076012452,
+          "driver_seconds_interval": [
+            118.72941263,
+            118.846772502
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110925076825490,
+          "driver_seconds_interval": [
+            118.730225668,
+            118.84758554
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_R42568/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110913031445680,
+          "driver_seconds_interval": [
+            106.684845858,
+            106.80220573
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110925078123113,
+          "driver_seconds_interval": [
+            118.731523291,
+            118.848883163
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110925078520014,
+          "driver_seconds_interval": [
+            118.731920192,
+            118.849280064
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110925080743446,
+          "driver_seconds_interval": [
+            118.734143624,
+            118.851503496
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110932809714817,
+          "driver_seconds_interval": [
+            126.463114995,
+            126.580474867
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110932810512777,
+          "driver_seconds_interval": [
+            126.463912955,
+            126.581272827
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-04-9/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110932931940216,
+          "driver_seconds_interval": [
+            126.585340394,
+            126.702700266
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110932932827483,
+          "driver_seconds_interval": [
+            126.586227661,
+            126.703587533
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110932933208815,
+          "driver_seconds_interval": [
+            126.586608993,
+            126.703968865
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110932936466578,
+          "driver_seconds_interval": [
+            126.589866756,
+            126.707226628
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110944507405627,
+          "driver_seconds_interval": [
+            138.160805805,
+            138.278165677
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110944508481316,
+          "driver_seconds_interval": [
+            138.161881494,
+            138.279241366
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_RL33733/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110932932505191,
+          "driver_seconds_interval": [
+            126.585905369,
+            126.703265241
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110944509499978,
+          "driver_seconds_interval": [
+            138.162900156,
+            138.280260028
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110944509871772,
+          "driver_seconds_interval": [
+            138.16327195,
+            138.280631822
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110944511562699,
+          "driver_seconds_interval": [
+            138.164962877,
+            138.282322749
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110949484975827,
+          "driver_seconds_interval": [
+            143.138376005,
+            143.255735877
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110949485716680,
+          "driver_seconds_interval": [
+            143.139116858,
+            143.25647673
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "CRS_R42406/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110949487528533,
+          "driver_seconds_interval": [
+            143.140928711,
+            143.258288583
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110949488466394,
+          "driver_seconds_interval": [
+            143.141866572,
+            143.259226444
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110949488738512,
+          "driver_seconds_interval": [
+            143.14213869,
+            143.259498562
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110949489987074,
+          "driver_seconds_interval": [
+            143.143387252,
+            143.260747124
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110954105036428,
+          "driver_seconds_interval": [
+            147.758436606,
+            147.875796478
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110954105887467,
+          "driver_seconds_interval": [
+            147.759287645,
+            147.876647517
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-16-871T/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110949488048294,
+          "driver_seconds_interval": [
+            143.141448472,
+            143.258808344
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110954106770345,
+          "driver_seconds_interval": [
+            147.760170523,
+            147.877530395
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110954107076377,
+          "driver_seconds_interval": [
+            147.760476555,
+            147.877836427
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110954108178134,
+          "driver_seconds_interval": [
+            147.761578312,
+            147.878938184
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110958301526365,
+          "driver_seconds_interval": [
+            151.954926543,
+            152.072286415
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110958302379368,
+          "driver_seconds_interval": [
+            151.955779546,
+            152.073139418
+          ]
+        }
+      }
+    },
+    {
+      "call_id": "GAO_GAO-05-179/chunk:0",
+      "host": "ecetesla4",
+      "timestamps": {
+        "dependency_ready_ns": {
+          "local_monotonic_ns": 2110958304199857,
+          "driver_seconds_interval": [
+            151.957600035,
+            152.074959907
+          ]
+        },
+        "queue_entry_ns": {
+          "local_monotonic_ns": 2110958304548257,
+          "driver_seconds_interval": [
+            151.957948435,
+            152.075308307
+          ]
+        },
+        "dispatch_ns": {
+          "local_monotonic_ns": 2110958304960126,
+          "driver_seconds_interval": [
+            151.958360304,
+            152.075720176
+          ]
+        },
+        "gpu_start_ns": {
+          "local_monotonic_ns": 2110958306981030,
+          "driver_seconds_interval": [
+            151.960381208,
+            152.07774108
+          ]
+        },
+        "gpu_end_ns": {
+          "local_monotonic_ns": 2110966102130787,
+          "driver_seconds_interval": [
+            159.755530965,
+            159.872890837
+          ]
+        },
+        "output_available_ns": {
+          "local_monotonic_ns": 2110966102992035,
+          "driver_seconds_interval": [
+            159.756392213,
+            159.873752085
+          ]
+        }
+      }
+    }
+  ],
+  "driver_wall_vs_monotonic_drift_seconds": 3.4669999990910583e-06,
+  "driver_phases": {
+    "configuration_loading": {
+      "start_monotonic_ns": 274669222402502,
+      "finish_monotonic_ns": 274669222702568,
+      "seconds": 0.000300066
+    },
+    "corpus_preparation": {
+      "start_monotonic_ns": 274669307282495,
+      "finish_monotonic_ns": 274680986830879,
+      "seconds": 11.679548384,
+      "components_seconds": {
+        "raw_resolution_and_checksums_seconds": 0.634360876,
+        "tokenizer_initialization_seconds": 0.985244776,
+        "source_tokenization_seconds": 0.741580147,
+        "raw_read_and_canonicalization_seconds": 9.283853094999916,
+        "selection_and_verification_other_seconds": 0.013738769000083195,
+        "chunk_and_merge_planning_seconds": 0.020313979
+      }
+    },
+    "partition_assignment": {
+      "start_monotonic_ns": 274680987320593,
+      "finish_monotonic_ns": 274680988035201,
+      "seconds": 0.000714608,
+      "components_seconds": {
+        "sort_seconds": 1.0279e-05,
+        "greedy_assignment_seconds": 3.3383e-05
+      }
+    },
+    "spark_context_startup": {
+      "start_monotonic_ns": 274680999582694,
+      "finish_monotonic_ns": 274681739819146,
+      "seconds": 0.740236452
+    },
+    "allocation_model_initialization_and_warmup": {
+      "start_monotonic_ns": 274681740288592,
+      "finish_monotonic_ns": 274706277267099,
+      "seconds": 24.536978507
+    },
+    "spark_repartition_and_document_execution": {
+      "start_monotonic_ns": 274706278623498,
+      "finish_monotonic_ns": 274829102009047,
+      "seconds": 122.823385549
+    },
+    "write_outputs": {
+      "start_monotonic_ns": 274829102517866,
+      "finish_monotonic_ns": 274829111198991,
+      "seconds": 0.008681125
+    },
+    "flush_and_verify_traces": {
+      "start_monotonic_ns": 274829111518564,
+      "finish_monotonic_ns": 274829232352426,
+      "seconds": 0.120833862
+    }
+  },
+  "stage_submission_to_first_launch_seconds": {
+    "0": 0.053,
+    "1": 0.004,
+    "2": 0.006,
+    "3": 0.004
+  },
+  "model_initialization": [
+    {
+      "host": "ecetesla1",
+      "pid": 2142553,
+      "gpu_uuid": "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f",
+      "model_instance_id": "341396b702c546e1a8a284f0a5dabd7d",
+      "model_load_count": 1,
+      "model_load_seconds": 3.0269563109613955,
+      "inference": {
+        "weight_format": "fp16",
+        "compute_dtype": "float16",
+        "device": "cuda:0",
+        "parameter_storage_dtypes": [
+          "float16"
+        ],
+        "quantized_linear_layers": 0,
+        "backend_packages": {},
+        "model_memory_footprint_bytes": 3087428864,
+        "kv_cache": {
+          "quantized": false,
+          "dtype_policy": "model_compute_dtype"
+        }
+      }
+    },
+    {
+      "host": "ecetesla4",
+      "pid": 3524088,
+      "gpu_uuid": "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17",
+      "model_instance_id": "eedad635596747a1b95a279f3b82e63b",
+      "model_load_count": 1,
+      "model_load_seconds": 3.210427320096642,
+      "inference": {
+        "weight_format": "fp16",
+        "compute_dtype": "float16",
+        "device": "cuda:0",
+        "parameter_storage_dtypes": [
+          "float16"
+        ],
+        "quantized_linear_layers": 0,
+        "backend_packages": {},
+        "model_memory_footprint_bytes": 3087428864,
+        "kv_cache": {
+          "quantized": false,
+          "dtype_policy": "model_compute_dtype"
+        }
+      }
+    },
+    {
+      "host": "ecetesla2",
+      "pid": 479559,
+      "gpu_uuid": "GPU-d00dd644-76e0-7092-a76f-db22479362de",
+      "model_instance_id": "0b54c9dbf54944eea8d664111bf3b505",
+      "model_load_count": 1,
+      "model_load_seconds": 3.166573729016818,
+      "inference": {
+        "weight_format": "fp16",
+        "compute_dtype": "float16",
+        "device": "cuda:0",
+        "parameter_storage_dtypes": [
+          "float16"
+        ],
+        "quantized_linear_layers": 0,
+        "backend_packages": {},
+        "model_memory_footprint_bytes": 3087428864,
+        "kv_cache": {
+          "quantized": false,
+          "dtype_policy": "model_compute_dtype"
+        }
+      }
+    }
+  ],
+  "startup_warmup_calls": 3,
+  "spark_failed_tasks": 0,
+  "spark_retried_tasks": 0,
+  "observed_completion_chain": {
+    "terminal_document_id": "GAO_GAO-05-179",
+    "terminal_task": {
+      "host": "ecetesla4",
+      "pid": 3524088,
+      "stage_id": 3,
+      "partition_id": 7,
+      "task_attempt_id": 28,
+      "attempt_number": 0,
+      "gpu_addresses": [
+        "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+      ]
+    },
+    "latest_predecessor_chain": [
+      {
+        "call_id": "GAO_GAO-05-179/chunk:0",
+        "predecessor_ids": [],
+        "dependency_ready_ns": 2110958304199857,
+        "admission_delay_seconds": 0.0003484,
+        "queue_wait_seconds": 0.000411869,
+        "preparation_seconds": 0.002020904,
+        "gpu_execution_seconds": 7.795149757,
+        "output_processing_seconds": 0.000861248,
+        "prior_gpu_call_id": "GAO_GAO-16-871T/chunk:0",
+        "observed_gpu_busy_during_ready_to_dispatch_seconds": 0.0
+      }
+    ]
+  },
+  "interpretation": [
+    "Complete job includes corpus preparation, initialization/warmup, written summaries and trace completeness; excludes Spark shutdown and quality scoring.",
+    "Task counters and nested driver phases overlap; do not sum them into a wall-time breakdown.",
+    "Stage submission-to-launch includes resource waits, not just scheduler CPU cost.",
+    "Device utilization samples cover initialization through completion and are not per-process utilization.",
+    "No-generation windows include CPU work and waiting; they are not proof of physical GPU idleness.",
+    "Clock offsets are bounded by driver task launch/finish, with 1 ms timestamp rounding allowance; cross-host event order is uncertain within these bounds.",
+    "Independent chunk mode includes a global chunk barrier and regroup shuffle; consumer receipt timestamps are local availability, not remote production times.",
+    "The terminal task is driver-observed. Its latest-predecessor chain and resource links describe observed delays, not counterfactual scheduling causality."
+  ]
+}

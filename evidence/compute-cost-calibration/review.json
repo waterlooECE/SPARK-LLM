@@ -1,0 +1,85 @@
+{
+  "campaign_id": "67da6578b4761d0196f3",
+  "completed_and_locally_verified_runs": 6,
+  "fit_unique_documents": 4,
+  "held_out_unique_documents": 4,
+  "held_out_observations": 12,
+  "model_and_screen_reproduced": true,
+  "generation_source_files_match": 10,
+  "prediction_errors": {
+    "compute": {
+      "mean_absolute_relative_error": 0.12531165703428673,
+      "mean_absolute_seconds": 2.606747207969113
+    },
+    "token": {
+      "mean_absolute_relative_error": 0.20714110174032693,
+      "mean_absolute_seconds": 10.040704570920623
+    }
+  },
+  "per_document": [
+    {
+      "document_id": "CRS_R44388",
+      "source_tokens": 10023,
+      "observations": 3,
+      "observed_mean_seconds": 20.671212726583082,
+      "compute_mae_seconds": 0.07402948524880297,
+      "token_mae_seconds": 0.6185633526297943,
+      "compute_mae_lower": true
+    },
+    {
+      "document_id": "CRS_R45340",
+      "source_tokens": 2774,
+      "observations": 3,
+      "observed_mean_seconds": 7.642346499254927,
+      "compute_mae_seconds": 3.105503620676851,
+      "token_mae_seconds": 1.750114747909369,
+      "compute_mae_lower": false
+    },
+    {
+      "document_id": "CRS_RL34620",
+      "source_tokens": 65135,
+      "observations": 3,
+      "observed_mean_seconds": 103.81435768981464,
+      "compute_mae_seconds": 6.9074133491182295,
+      "token_mae_seconds": 34.53838748822895,
+      "compute_mae_lower": true
+    },
+    {
+      "document_id": "GAO_GAO-10-852T",
+      "source_tokens": 4936,
+      "observations": 3,
+      "observed_mean_seconds": 13.740271773732578,
+      "compute_mae_seconds": 0.3400423768325697,
+      "token_mae_seconds": 3.2557526949143827,
+      "compute_mae_lower": true
+    }
+  ],
+  "without_longest_mae_seconds": {
+    "compute": 1.1731918275860744,
+    "token": 1.874810265151182
+  },
+  "longest_share_of_absolute_error_reduction": 0.9292148444654373,
+  "target_manifest_sha256": "9a3b33bea9599123d066da43828e73cbbe0965ed6daa7ffcde19d754bc1bffb4",
+  "partition_count": 12,
+  "placements": {
+    "equal_count": {
+      "predicted_max_seconds": 128.88500724816305,
+      "predicted_mean_seconds": 88.0697557221558,
+      "predicted_max_to_mean": 1.4634423155977863
+    },
+    "estimated_compute": {
+      "predicted_max_seconds": 93.72881896725933,
+      "predicted_mean_seconds": 88.0697557221558,
+      "predicted_max_to_mean": 1.0642566020389206
+    },
+    "token_balanced": {
+      "predicted_max_seconds": 97.0612829978927,
+      "predicted_mean_seconds": 88.0697557221558,
+      "predicted_max_to_mean": 1.1020955173771974
+    }
+  },
+  "compute_partition_groups_differ_from_b": true,
+  "predicted_max_reduction_vs_b": 0.03433360787849593,
+  "decision": "prepare_targeted_abc_comparison_subject_to_three_gpu_development_validation",
+  "measured_distributed_speedup": false
+}

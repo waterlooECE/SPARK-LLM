@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "source_chunk_tokens": 2048,
+  "successful_max_widths": [
+    6,
+    8
+  ],
+  "gpu_workers": 3,
+  "forced_output_tokens": 256,
+  "longest_merge_source_tokens": 32000,
+  "archives": {
+    "width-6/capacity.tar.gz": {
+      "sha256": "87f19299b9973d4ac0dd1dbf7a0fcf9d6d0a708f2e1f89b99e7dda3f79febda0",
+      "bytes": 197913
+    },
+    "width-8/capacity.tar.gz": {
+      "sha256": "9787c34c6f42867809776e41c3e2f80d5a157167118bc1eb23459a4a313038ea",
+      "bytes": 200342
+    }
+  },
+  "files": {
+    "memory.csv": "86b23953388a80fd8f94707aaa079609d112480d9a851a4d2c118b77437a6942",
+    "occupancy-screen.json": "37c8203ecb7ebd721a11717eec0273db5523c5620818ab17135e5224f9d7203f",
+    "resolved-config.json": "727c7fca9dd7650f3f3e9f1cf6e2a0016ec45cbbd347c5f4492b36c110c5450a",
+    "source-hashes.json": "8589c799d69de8eef135ddc00a57035060f0bd8d77b782011af41ac6457727f2",
+    "width-6.json": "773fe95f7a44005fec3c2f3ecc8fdffdbec191e00f3d0394c63deddcbadc3158",
+    "width-8.json": "8d7cec6918a7983899a8db07adb0017f50c319e219c8f26855d1e9cd8dddd716"
+  },
+  "scope": "Synthetic capacity and CPU dispatch evidence only; no natural-workload throughput or quality claim"
+}

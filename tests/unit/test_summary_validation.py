@@ -187,6 +187,54 @@ class SummaryValidationTests(unittest.TestCase):
         saved_command = self.output / "source/scripts/validate_summaries.py"
         self.assertTrue(saved_command.is_file())
 
+    def test_policy_c_placement_evidence_preserves_matched_summary_controls(self):
+        candidate = read_json(self.campaign / "b.json")
+        candidate["execution"]["partition_policy"] = "estimated_compute"
+        candidate["compute_cost"] = dict(model={"placement": "model"}, screen={})
+        self.save(self.campaign / "b.json", candidate)
+        requirements = self.save_requirements()
+
+        for policy in ("equal_count", "token_balanced"):
+            with self.subTest(baseline=policy):
+                baseline = read_json(self.campaign / "a.json")
+                baseline["execution"]["partition_policy"] = policy
+                self.save(self.campaign / "a.json", baseline)
+
+                report = validate_summaries(
+                    self.campaign, self.root / policy, requirements=requirements
+                )
+
+                self.assertEqual(report["acceptance"]["status"], "pass")
+                self.assertEqual(
+                    report["acceptance"]["comparisons"][0]["controls_basis"],
+                    "pair_key",
+                )
+
+    def test_policy_c_still_rejects_changed_inference_controls(self):
+        requirements = self.save_requirements()
+        original = read_json(self.campaign / "b.json")
+
+        for section, field, value in (
+            ("prompts", "chunk", "Changed prompt"),
+            ("generation", "max_new_tokens", 128),
+            ("chunking", "max_source_tokens", 4096),
+            ("batching", "chunk_width", 2),
+        ):
+            with self.subTest(section=section):
+                candidate = deepcopy(original)
+                candidate["execution"]["partition_policy"] = "estimated_compute"
+                candidate["compute_cost"] = dict(model={}, screen={})
+                candidate[section][field] = value
+                self.save(self.campaign / "b.json", candidate)
+
+                report = validate_summaries(
+                    self.campaign, self.root / section, requirements=requirements
+                )
+
+                decision = report["acceptance"]["comparisons"][0]
+                self.assertEqual(decision["structural_validation"], "fail")
+                self.assertIn("fixed summarization controls", decision["reason"])
+
     def test_changed_outputs_report_paired_declines_without_a_quality_pass_claim(self):
         path = self.result("b") / "summaries.json"
         summaries = read_json(path)

@@ -35,7 +35,8 @@ make check-publication
 make report
 ```
 
-`publication-assets` reads the retained local evidence and publishes the generated
+`publication-assets` reads the checked compact inputs and retained CSV/JSON records,
+then publishes the generated
 `figures/`, `tables/` and shared `data/` as one checked set. Inspect and commit
 those changes together with changes to their plotting source. It also keeps a
 new output under `results/publication-assets/`. Set `OUTPUT` to choose a new
@@ -49,7 +50,8 @@ For a comparison that leaves tracked assets untouched:
 .venv/bin/python scripts/render_report_figures.py --output results/figure-check
 ```
 
-The output directory must be new. PDF and SVG figures are vectors; PNGs are
+These commands work without the raw `.tar.gz` archives. The output directory must
+be new. PDF and SVG figures are vectors; PNGs are
 previews. The manifest binds every published figure, table and shared data file
 to the evidence and rendering source. Compiling the paper uses these checked
 assets rather than rerunning their plots.
@@ -71,23 +73,69 @@ baselines. Source-length distributions, raw batching times and full variation
 plots provide supporting detail in the appendix.
 
 Implementation diagrams explain the execution rules before the presentation's
-result charts. Their box widths do not represent measured time. Policy A is
-blue and policy B orange. When colour represents repetition instead, R1 is blue,
-R2 orange and R3 green, with different markers as a second visual cue. Categorical
-batch widths also have distinct hues. Waterloo black and gold style the slides;
-using gold for all measurements would make multiple data series hard to compare.
+result charts. Their box widths do not represent measured time. Policy comparisons use
+blue for policy A and orange for B. Presentation bars use contrasting green
+shades, as described in the presentation guide. When colour represents repetition,
+R1 is blue, R2 orange and R3 green, with different markers as a second visual cue.
+Batch widths use a light-to-dark sage-green sequence, with thin white separators
+between stacked segments. Stronger colours remain useful for thin lines and
+small markers. Architecture boxes use pale grey, blue and peach fills.
+The slides use near-black text and a thin gold top strip. Dark secondary hues distinguish measured
+series on white. ECDFs use solid curves with contrasting colours and sparse
+markers in the paper. Dense strong-scaling views label every policy/repetition
+combination and use blue/orange policy median lines. The slide legend uses two rows to
+keep the policy/repetition key clear of the axes.
 
 ## Evidence and reproduction
 
-The four benchmark cohorts contain 120 accepted runs. Earlier scalar checkpoints
-overlap the main campaign and are not extra repetitions. The two audited inputs
+The original five benchmark cohorts contain 129 accepted runs. A separate
+[chunk-size cohort](../../evidence/chunk-size-benchmark/README.md) adds 27
+accepted runs and retains its failed/deferred cell. The separate
+[input-shape benchmark](../../evidence/input-shape-benchmark/README.md) adds nine,
+bringing the total to 165 accepted runs across seven cohorts. The earlier
+84-, 120-, 129- and 156-run records retain their original scopes.
+
+Earlier scalar checkpoints overlap the main campaign and are not extra
+repetitions. The two audited inputs
 in `data/length-scaling.json` and `data/completed-study.json` preserve their
 existing validation contracts. `make report-data OUTPUT=results/report-inputs`
 can reproduce those input records independently. Publication generation also
-reads the separate execution-policy and workload-size evidence.
+reads the separate execution-policy, workload-size and compute-placement evidence.
+
+The `input-shape-comparison` figure, `tables/input-shape-comparison.tex` and
+`data/input_shape_data.json` use all nine input-shape runs and retain their
+inconclusive changed-text decisions. Its compact original receipts are separate
+from the historical 129-run input register. The
+[input-shape guide](../guides/input-volume.md#retained-calibration-and-offline-review)
+also gives the frozen-export, quality-scoring and benchmark-review commands.
+
+The checked inputs in `evidence/publication-inputs/` retain frozen plans and
+workload layouts, with original per-attempt configurations and timing receipts.
+They also retain stopping counts and partial-batch membership derived from the
+principal/natural traces. Native task timelines preserve driver-clock launch and
+finish bounds from the saved metrics. The generated `data/diagnostics_data.json`
+retains the run selection and counts; `data/weak_execution_data.json` retains
+the declared weak-scaling pairs with the execution-phase ratios.
 
 The [operating guide](../guides/reproducing-experiments.md) covers server access,
 execution and collection. Saved source and configurations reproduce measured
 conditions. The [evidence README](../../evidence/README.md) explains raw archives
-and frozen analysis. No model, corpus cache or private `.env` is required to
-regenerate the publication assets from that evidence.
+and frozen analysis. No model, corpus cache, private `.env` or raw archive is
+required to regenerate the publication assets.
+
+To independently rebuild the compact inputs, place the six source archives and
+their `.sha256` companions at the paths listed in
+[`manifest.json`](../../evidence/publication-inputs/manifest.json), then run:
+
+```bash
+make prepare-publication-inputs OUTPUT=results/compact-input-check
+diff -r evidence/publication-inputs results/compact-input-check
+```
+
+Preparation verifies every archive and bundled file before retaining selected
+original member text and deriving the trace diagnostics. The manifest records
+archive/member identities and the preparation source hashes. A source change can
+change the manifest even when both data payloads match. Routine builds verify
+the compact files and retained analysis; they do not repeat raw-trace validation
+or rescore summaries. Those operations use the separate archive-based commands
+in the [evidence guide](../../evidence/README.md).

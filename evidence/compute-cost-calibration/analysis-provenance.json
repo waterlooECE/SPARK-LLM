@@ -1,0 +1,25 @@
+{
+  "campaign_id": "67da6578b4761d0196f3",
+  "inputs": {
+    "campaign.tar.gz": "e680cf2fca2617985c9079b8065a3fcaab2b716eaccf6c98315ce3c11d18cf44",
+    "control.tar.gz": "1ae94efc45f6415144052dc94acbe72028fc129ed7a66a1dedf9b5e4cb64021e",
+    "model.json": "052b04d23c16a90a4afcba5c66ff80aad892a5de883372a3def7f11fd3b43e8b",
+    "screen.json": "c57b08fd9390447e4d102517a27136f9602856f5b1344cefff6eae65d66e4cfa",
+    "target-high.json": "9a3b33bea9599123d066da43828e73cbbe0965ed6daa7ffcde19d754bc1bffb4"
+  },
+  "derived_outputs": {
+    "review.json": "446c75260a3bdfb47db18678ac4ec18076c76e8297cb9cb0043c0804aee207cf",
+    "review.md": "d0ca9bab5eb16879d0a7dcb3eff70212a71ba847d22c757672207f042a416f5a",
+    "held-out-documents.csv": "a41f02dcc258f91159694e8922abb7e1ac68d3fd9603a2e463fc16a41042510a",
+    "held-out-repetitions.csv": "b9f4089fe8a2a8a498b45e6df0714c1126701a72b44ff88f3648a46b6aeaf831",
+    "validation.json": "4d426f198ef6fae7b8ce388a1436ea214e02bc8d4f608db96f4ebcb708d6a423"
+  },
+  "definitions": {
+    "mean_absolute_seconds": "mean(abs(predicted_seconds - observed_generation_seconds)) over the recorded document-run observations",
+    "without_longest": "same mean after omitting every repetition of the longest held-out source; coefficients remain frozen",
+    "longest_share": "absolute-error reduction for the longest held-out source divided by total absolute-error reduction",
+    "predicted_max_reduction": "1 - max(C predicted partition seconds) / max(B predicted partition seconds)"
+  },
+  "generation_model_refitted_for_diagnostics": false,
+  "three_host_smoke_hardware_matches_calibration": true
+}
