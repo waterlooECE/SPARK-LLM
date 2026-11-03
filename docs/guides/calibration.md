@@ -20,9 +20,20 @@ On the configured driver, using the existing authorized cluster:
 The launcher and diagnostic each receive their configuration. Ordinary GPU
 Python tasks reuse initialized replicas. Every allocated GPU processes full
 configured chunks at widths one and two, then the longest configured merge at
-width one. The diagnostic forces the full output cap to check worst-case memory.
+width one. Every width above one also processes a left-padded batch containing
+one full chunk and half-length chunks. Padding can select a different attention
+mask path, so equal-length rows alone do not establish padded-batch capacity.
+The diagnostic forces the full output cap in every case.
 
 Width four (`--widths 1 2 4`) can be tested after width-two evidence supports it.
+The ordered ladder also supports widths six, eight and sixteen. For example,
+`--chunk-source-tokens 2000 --widths 1 2 4 6 8 16` checks up to sixteen
+2,000-token source requests per tensor call, including padded batches. This is
+32,000 nominal source tokens across the full batch; each row has its own prompt
+and output allowance.
+
+Use `--widths 1` when only scalar capacity is being checked. That proof covers
+width one and the longest merge; it does not establish width-two capacity.
 Errors/OOMs fail the diagnostic without a retry or reduction of widths and limits.
 For chunk-size comparisons, `--chunk-source-tokens` checks another source limit
 without changing the base file. Each invocation saves its resolved limit; see
@@ -30,8 +41,16 @@ without changing the base file. Each invocation saves its resolved limit; see
 
 `capacity.json` records model/host/PID/GPU identity, exact formatted input counts,
 actual tensor widths, output counts, generation timers and allocated/reserved
-memory peaks, with source and lockfile hashes. It is labeled synthetic capacity
-work. Forced-cap outputs are not natural summaries or quality/job-time evidence.
+memory peaks. Its directory retains the imported package source and hashes;
+dependency-file snapshots are saved only when available to the launched script.
+A package-only snapshot does not establish lockfile equality. The diagnostic is
+labeled synthetic capacity work. Forced-cap outputs are not natural summaries
+or quality/job-time evidence.
+Per-worker progress under `workers/` retains completed cases and the failing
+shape when a later case fails. A failed invocation is not a successful proof.
+Version-two proofs include padded batches. Historical version-one proofs remain
+valid for the uniform shapes they tested; the evidence report lists missing
+padded-batch host coverage separately.
 All configured GPUs need compatible capacity proofs before a complete pool is
 considered covered. Host coverage is historical evidence; revalidate after
 runtime/hardware changes. A two-GPU diagnostic does not establish three-GPU

@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from .publication.inputs import INPUT_FILES
+
 FIGURE_DIRECTORY = "docs/report/figures"
 FIGURE_NAMES = (
     "all-run-variation",
@@ -12,6 +14,11 @@ FIGURE_NAMES = (
     "batching-effects",
     "batching-quality",
     "batching-runtime",
+    "chunk-size-batching",
+    "input-calibration",
+    "input-shape-comparison",
+    "estimated-compute",
+    "native-task-timelines",
     "partition-loads",
     "policy-effects",
     "quality-distributions",
@@ -21,26 +28,45 @@ FIGURE_NAMES = (
     "workload-scaling",
 )
 FIGURE_INPUTS = (
+    "evidence/input-shape-benchmark/analysis.json",
+    "evidence/input-shape-benchmark/manifest.json",
+    "evidence/input-volume-calibration/analysis.json",
+    "evidence/input-volume-calibration/manifest.json",
+    "evidence/large-scalar-calibration/analysis.json",
+    "evidence/large-scalar-calibration/manifest.json",
+    "evidence/large-scalar-capacity/manifest.json",
+    "evidence/chunk-size-benchmark/analysis.json",
+    "evidence/chunk-size-benchmark/manifest.json",
     "docs/report/data/completed-study.json",
     "evidence/full-study/study.json",
-    "evidence/full-study/principal.tar.gz",
-    "evidence/full-study/natural.tar.gz",
+    "evidence/full-study/principal.tar.gz.sha256",
+    "evidence/full-study/natural.tar.gz.sha256",
     "evidence/execution-policy/stage-diagnostics.json",
     "evidence/execution-policy/export/tables/execution-policy-pairs.csv",
     "evidence/workload-scaling/analysis.json",
     "evidence/workload-scaling/run-register.csv",
     "evidence/all-study-review/review.json",
+    "evidence/estimated-compute/analysis.json",
+    "evidence/estimated-compute/analysis-provenance.json",
+    *INPUT_FILES,
+    "src/spark_llm_summarization/artifacts.py",
     "scripts/render_report_figures.py",
     "src/spark_llm_summarization/report_figures.py",
     *(
         f"src/spark_llm_summarization/publication/{name}.py"
         for name in (
             "__init__",
+            "inputs",
             "study",
             "system",
             "comparisons",
             "workload",
             "variation",
+            "compute",
+            "diagnostics",
+            "chunk_sizes",
+            "calibration",
+            "input_shapes",
             "slides",
             "style",
         )
@@ -103,8 +129,21 @@ def render_report_figures(root: Path, output: Path) -> dict:
     from .publication.comparisons import ComparisonAssets
     from .publication.workload import WorkloadAssets
     from .publication.variation import VariationAssets
+    from .publication.compute import ComputeAssets
+    from .publication.diagnostics import DiagnosticAssets
+    from .publication.chunk_sizes import ChunkSizeAssets
+    from .publication.calibration import CalibrationAssets
+    from .publication.input_shapes import InputShapeAssets
     from .publication.slides import SlideData
-    from .publication.style import REPETITION_COLORS, BATCH_COLORS
+    from .publication.style import (
+        REPETITION_COLORS,
+        BATCH_COLORS,
+        BRAND_COLORS,
+        WORKLOAD_COLORS,
+        POLICY_REPETITION_COLORS,
+        POLICY_MEDIAN_COLORS,
+        PALETTE_SOURCE,
+    )
 
     output = output.resolve()
     if output.is_relative_to(root.resolve() / "evidence"):
@@ -122,13 +161,27 @@ def render_report_figures(root: Path, output: Path) -> dict:
             ComparisonAssets,
             WorkloadAssets,
             VariationAssets,
+            ComputeAssets,
+            DiagnosticAssets,
+            ChunkSizeAssets,
+            CalibrationAssets,
+            InputShapeAssets,
             SlideData,
         ):
             renderer(root, output).render()
 
     (output / "data/style.json").write_text(
         json.dumps(
-            dict(repetitions=REPETITION_COLORS, batch_widths=BATCH_COLORS), indent=2
+            dict(
+                repetitions=REPETITION_COLORS,
+                batch_widths=BATCH_COLORS,
+                brand=BRAND_COLORS,
+                workloads=WORKLOAD_COLORS,
+                policy_repetitions=POLICY_REPETITION_COLORS,
+                policy_medians=POLICY_MEDIAN_COLORS,
+                source=PALETTE_SOURCE,
+            ),
+            indent=2,
         )
         + "\n"
     )

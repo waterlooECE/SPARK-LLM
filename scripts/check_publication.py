@@ -13,6 +13,7 @@ def main():
     from spark_llm_summarization.report_figures import checked_report_figures
     from spark_llm_summarization.publication.validation import (
         build_evidence_register,
+        refresh_calibration_slide_data,
         verify_presentation,
     )
 
@@ -24,6 +25,9 @@ def main():
     )
     args = parser.parse_args()
     checked_report_figures(ROOT)
+    if args.write_register:
+        refresh_calibration_slide_data(ROOT)
+
     register = build_evidence_register(ROOT)
     checks = verify_presentation(ROOT, register)
     path = ROOT / "docs/presentation/data/evidence-register.json"

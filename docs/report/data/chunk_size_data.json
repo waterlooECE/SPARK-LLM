@@ -1,0 +1,712 @@
+{
+  "campaign_id": "e5d3e6fdb0cab112e29d",
+  "source": "evidence/chunk-size-benchmark/analysis.json",
+  "source_sha256": "c8a242b81599d63739f6ac1d41ef775bbf55fb080305eee5caa01e2a868055c4",
+  "runtime_series": [
+    {
+      "name": "Width 1, R1",
+      "xValues": [
+        2.0,
+        4.0,
+        8.0,
+        12.0,
+        16.0
+      ],
+      "values": [
+        391.442238983,
+        276.658141582,
+        215.081441618,
+        190.141466888,
+        174.367234367
+      ]
+    },
+    {
+      "name": "Width 1, R2",
+      "xValues": [
+        2.0,
+        4.0,
+        8.0,
+        12.0,
+        16.0
+      ],
+      "values": [
+        388.800547315,
+        283.753856969,
+        215.407617004,
+        190.869223585,
+        177.839141541
+      ]
+    },
+    {
+      "name": "Width 1, R3",
+      "xValues": [
+        2.0,
+        4.0,
+        8.0,
+        12.0,
+        16.0
+      ],
+      "values": [
+        459.523434792,
+        277.622799326,
+        216.270300769,
+        196.700040715,
+        181.324647275
+      ]
+    },
+    {
+      "name": "Width 2, R1",
+      "xValues": [
+        2.0,
+        4.0,
+        8.0,
+        12.0
+      ],
+      "values": [
+        307.188971959,
+        258.375049106,
+        226.540159583,
+        242.858775731
+      ]
+    },
+    {
+      "name": "Width 2, R2",
+      "xValues": [
+        2.0,
+        4.0,
+        8.0,
+        12.0
+      ],
+      "values": [
+        304.621125761,
+        255.983255821,
+        229.045020664,
+        240.316093333
+      ]
+    },
+    {
+      "name": "Width 2, R3",
+      "xValues": [
+        2.0,
+        4.0,
+        8.0,
+        12.0
+      ],
+      "values": [
+        368.603813044,
+        257.937992196,
+        233.307060973,
+        244.7278957
+      ]
+    }
+  ],
+  "paired_series": [
+    {
+      "name": "R1",
+      "values": [
+        1.2742717828921446,
+        1.0707618345473413,
+        0.9494186020434857,
+        0.7829301877837357
+      ]
+    },
+    {
+      "name": "R2",
+      "values": [
+        1.2763413776497092,
+        1.1084860064730915,
+        0.9404597243787913,
+        0.7942423702790361
+      ]
+    },
+    {
+      "name": "R3",
+      "values": [
+        1.246659471580526,
+        1.0763160438770962,
+        0.9269770913364185,
+        0.8037499777145348
+      ]
+    }
+  ],
+  "table": [
+    [
+      "Source tokens/chunk",
+      "Chunk/merge calls",
+      "Generated tokens",
+      "ROUGE-L w1/w2",
+      "w2 reserved GiB"
+    ],
+    [
+      "2,048",
+      "262/45",
+      "63,533",
+      "0.1852/0.1829",
+      "3.89"
+    ],
+    [
+      "4,096",
+      "142/37",
+      "38,930",
+      "0.1832/0.1815",
+      "4.12"
+    ],
+    [
+      "8,192",
+      "83/21",
+      "24,382",
+      "0.1876/0.1881",
+      "5.97"
+    ],
+    [
+      "12,288",
+      "65/13",
+      "18,120",
+      "0.1918/0.1933",
+      "7.45"
+    ],
+    [
+      "16,384",
+      "58/8",
+      "15,493",
+      "0.1930/--",
+      "--"
+    ]
+  ],
+  "source_runs": [
+    "r001-balanced-s4096-b1",
+    "r001-balanced-s2048-b1",
+    "r001-balanced-s12288-b1",
+    "r001-balanced-s8192-b1",
+    "r001-balanced-s12288-b2",
+    "r001-balanced-s8192-b2",
+    "r001-balanced-s2048-b2",
+    "r001-balanced-s4096-b2",
+    "r001-balanced-s16384-b1",
+    "r002-balanced-s2048-b1",
+    "r002-balanced-s12288-b2",
+    "r002-balanced-s12288-b1",
+    "r002-balanced-s4096-b2",
+    "r002-balanced-s8192-b1",
+    "r002-balanced-s4096-b1",
+    "r002-balanced-s16384-b1",
+    "r002-balanced-s8192-b2",
+    "r002-balanced-s2048-b2",
+    "r003-balanced-s4096-b1",
+    "r003-balanced-s12288-b2",
+    "r003-balanced-s16384-b1",
+    "r003-balanced-s12288-b1",
+    "r003-balanced-s4096-b2",
+    "r003-balanced-s2048-b2",
+    "r003-balanced-s8192-b2",
+    "r003-balanced-s2048-b1",
+    "r003-balanced-s8192-b1"
+  ],
+  "acceptance": {
+    "assessed_comparisons": 33,
+    "claim": "Relative output preservation for the named pairs only; not factual accuracy or campaign completion",
+    "comparisons": [
+      {
+        "baseline_run": "r001-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s2048-b2",
+        "candidate_state": "success",
+        "changed_documents": 16,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r001-balanced-s4096-b1",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s4096-b2",
+        "candidate_state": "success",
+        "changed_documents": 16,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r001-balanced-s8192-b1",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s8192-b2",
+        "candidate_state": "success",
+        "changed_documents": 12,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r001-balanced-s12288-b1",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s12288-b2",
+        "candidate_state": "success",
+        "changed_documents": 8,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r001-balanced-s16384-b1",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s16384-b2",
+        "candidate_state": "failed",
+        "reason": "Both required partners must have accepted evidence",
+        "relative_output_preservation": "not_assessed",
+        "status": "fail",
+        "structural_validation": "fail"
+      },
+      {
+        "baseline_run": "r001-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s4096-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r001-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s4096-b2",
+        "candidate_state": "success",
+        "changed_documents": 46,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r001-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s8192-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r001-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s8192-b2",
+        "candidate_state": "success",
+        "changed_documents": 46,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r001-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s12288-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r001-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s12288-b2",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r001-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s16384-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r001-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r001-balanced-s16384-b2",
+        "candidate_state": "failed",
+        "reason": "Both required partners must have accepted evidence",
+        "relative_output_preservation": "not_assessed",
+        "status": "fail",
+        "structural_validation": "fail"
+      },
+      {
+        "baseline_run": "r002-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s2048-b2",
+        "candidate_state": "success",
+        "changed_documents": 16,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r002-balanced-s4096-b1",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s4096-b2",
+        "candidate_state": "success",
+        "changed_documents": 16,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r002-balanced-s8192-b1",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s8192-b2",
+        "candidate_state": "success",
+        "changed_documents": 12,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r002-balanced-s12288-b1",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s12288-b2",
+        "candidate_state": "success",
+        "changed_documents": 8,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r002-balanced-s16384-b1",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s16384-b2",
+        "candidate_state": "pending",
+        "reason": "Both required partners must have accepted evidence",
+        "relative_output_preservation": "not_assessed",
+        "status": "fail",
+        "structural_validation": "fail"
+      },
+      {
+        "baseline_run": "r002-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s4096-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r002-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s4096-b2",
+        "candidate_state": "success",
+        "changed_documents": 46,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r002-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s8192-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r002-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s8192-b2",
+        "candidate_state": "success",
+        "changed_documents": 46,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r002-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s12288-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r002-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s12288-b2",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r002-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s16384-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r002-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r002-balanced-s16384-b2",
+        "candidate_state": "pending",
+        "reason": "Both required partners must have accepted evidence",
+        "relative_output_preservation": "not_assessed",
+        "status": "fail",
+        "structural_validation": "fail"
+      },
+      {
+        "baseline_run": "r003-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s2048-b2",
+        "candidate_state": "success",
+        "changed_documents": 16,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r003-balanced-s4096-b1",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s4096-b2",
+        "candidate_state": "success",
+        "changed_documents": 16,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r003-balanced-s8192-b1",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s8192-b2",
+        "candidate_state": "success",
+        "changed_documents": 12,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r003-balanced-s12288-b1",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s12288-b2",
+        "candidate_state": "success",
+        "changed_documents": 8,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r003-balanced-s16384-b1",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s16384-b2",
+        "candidate_state": "pending",
+        "reason": "Both required partners must have accepted evidence",
+        "relative_output_preservation": "not_assessed",
+        "status": "fail",
+        "structural_validation": "fail"
+      },
+      {
+        "baseline_run": "r003-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s4096-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r003-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s4096-b2",
+        "candidate_state": "success",
+        "changed_documents": 46,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r003-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s8192-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r003-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s8192-b2",
+        "candidate_state": "success",
+        "changed_documents": 46,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r003-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s12288-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r003-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s12288-b2",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r003-balanced-s2048-b1",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s16384-b1",
+        "candidate_state": "success",
+        "changed_documents": 45,
+        "controls_basis": "declared_comparison:high-chunk-size-batching",
+        "document_count": 48,
+        "reason": "No acceptance rule is defined for changed summary text",
+        "relative_output_preservation": "inconclusive",
+        "status": "inconclusive",
+        "structural_validation": "pass"
+      },
+      {
+        "baseline_run": "r003-balanced-s2048-b2",
+        "baseline_state": "success",
+        "candidate_run": "r003-balanced-s16384-b2",
+        "candidate_state": "pending",
+        "reason": "Both required partners must have accepted evidence",
+        "relative_output_preservation": "not_assessed",
+        "status": "fail",
+        "structural_validation": "fail"
+      }
+    ],
+    "name": "chunk-size-batching-output-comparisons",
+    "policy": "identical_summary_text",
+    "relative_output_preservation": "inconclusive",
+    "required_comparisons": 39,
+    "requirements_sha256": "725bdb53caf875ac5f56b2b13f7ec97bacfc90d1c2c62bce7d7b680c38152729",
+    "status": "fail",
+    "structural_validation": "fail"
+  },
+  "archive": {
+    "name": "chunk-size-evaluation-checkpoint-cc59055543aca06c.tar.gz",
+    "sha256": "f262f8cae8c5f83c0aa00db65dee5bef73fef1bc95bb98af1c115d587698df75",
+    "bytes": 35189140
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "format_version": 1,
+  "primary_endpoint": "complete_job_seconds",
+  "timing_unit": "complete_job",
+  "study": "Natural-workload fixed-width partition-count comparison",
+  "design": {
+    "workloads": ["AF01", "AF02", "AF03"],
+    "policies": {"A": "equal_count", "B": "token_balanced"},
+    "gpu_workers": 3,
+    "partition_counts": [3, 12, 48],
+    "chunk_width": 4,
+    "source_tokens_per_chunk": 2048,
+    "weight_format": "fp16",
+    "scheduling_mode": "document_owned",
+    "repetitions": 3,
+    "planned_jobs": 54,
+    "required_output_pairs": 63,
+    "pairing": "Randomized adjacent A/B jobs for each workload, partition count and repetition. Cross-K comparisons match workload, policy and repetition but need not be adjacent. Report start-time gaps."
+  },
+  "analysis": {
+    "purpose": "Descriptive comparison with a fixed three repetitions; no confidence, practical-equivalence or efficacy-pass claim.",
+    "paired_estimands": {
+      "seconds_difference": "T_A - T_B for each workload, partition count and repetition; positive means B completed sooner.",
+      "log_time_ratio": "ln(T_A / T_B) for each workload, partition count and repetition; positive means B completed sooner."
+    },
+    "summary": "Retain all individual repetitions. Report medians and observed ranges separately for each workload and partition count. Keep partition counts separate when summarizing A/B effects.",
+    "optional_pooling": "A geometric mean of paired time ratios may summarize fully observed workloads at a fixed partition count. Give each workload equal total weight; do not pool partition counts or silently omit missing workloads.",
+    "mechanisms": "Inspect realized batch widths, padding, generated work and task tails without treating an observed association as a measured causal effect."
+  },
+  "quality": {
+    "required_pairs": "27 same-K A/B pairs and 36 same-policy K=3 versus K=12 or K=48 pairs, including missing planned partners.",
+    "identical_text": "Identical per-document summary hashes pass relative text preservation for that pair; this does not establish factual accuracy.",
+    "changed_text": "Changed text is inconclusive for quality preservation without a predeclared quality-loss bound; retain and report the differences.",
+    "reference_metrics": "ROUGE-1, ROUGE-2 and ROUGE-L measure reference overlap only.",
+    "incomplete_evidence": "Missing or invalid required partners cannot pass the full comparison set."
+  },
+  "failures_and_retries": {
+    "failures": "Retain every attempted job, failure and exclusion record. Do not exclude statistical outliers.",
+    "exclusions": "Only the campaign's predeclared external-workload exclusion rule applies; retain the original evidence and reason.",
+    "retries": "Retries require an explicit recorded decision; preserve prior attempts and do not silently replace inconvenient measurements."
+  },
+  "execution_window": {
+    "hours": 16,
+    "stopping": "Stop admitting new whole A/B blocks according to the time budget independently of observed outcomes. Finish an admitted pair; a window may end before all planned jobs complete.",
+    "resumption": "Resume the remaining frozen order in a later window. Report incomplete planned cells explicitly; a partial window is not the complete study."
+  }
+}

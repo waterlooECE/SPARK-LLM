@@ -1,10 +1,41 @@
-"""Shared categorical colours and vector output for publication figures."""
+"""Shared University of Waterloo colours for publication figures and slides."""
 
 from pathlib import Path
 
-POLICY_COLORS = {"equal_count": "#0072B2", "token_balanced": "#D55E00"}
-REPETITION_COLORS = ("#0072B2", "#D55E00", "#009E73")
-BATCH_COLORS = ("#CC79A7", "#56B4E9", "#E69F00", "#009E73")
+PALETTE_SOURCE = "https://uwaterloo.ca/brand/how-express-our-brand/colour"
+BRAND_COLORS = {
+    "black": "#000000",
+    "white": "#FFFFFF",
+    "gray": "#787878",
+    "light_gray": "#DFDFDF",
+    "gold": "#EAAB00",
+    "light_gold": "#F2EDA8",
+    "blue": "#003599",
+    "light_blue": "#B9CDFB",
+    "orange": "#D93F00",
+    "green": "#607000",
+    "purple": "#5D0096",
+    "pink": "#A2006E",
+    "teal": "#115E6B",
+}
+POLICY_COLORS = {
+    "equal_count": BRAND_COLORS["blue"],
+    "token_balanced": BRAND_COLORS["orange"],
+}
+REPETITION_COLORS = tuple(BRAND_COLORS[name] for name in ("blue", "orange", "green"))
+# Batch width is ordered; lighter fills keep the large stacked areas subdued.
+BATCH_COLORS = ("#DDE9CF", "#BED3A6", "#9ABA7E", "#7EA36B")
+WORKLOAD_COLORS = tuple(
+    BRAND_COLORS[name] for name in ("blue", "orange", "green", "purple")
+)
+POLICY_REPETITION_COLORS = {
+    "equal_count": REPETITION_COLORS,
+    "token_balanced": tuple(BRAND_COLORS[name] for name in ("purple", "pink", "teal")),
+}
+POLICY_MEDIAN_COLORS = {
+    "equal_count": BRAND_COLORS["black"],
+    "token_balanced": BRAND_COLORS["gray"],
+}
 
 
 def save_plot(figure, output: Path, name: str) -> None:

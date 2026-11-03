@@ -30,6 +30,10 @@ def main():
 
         if command == "run":
             child.add_argument("--retry-incomplete", action="store_true")
+            child.add_argument("--run-id", help="One run in a reviewed continuation")
+            child.add_argument(
+                "--deferrals", type=Path, help="Checksum-bound deferral review"
+            )
             child.add_argument(
                 "--through-stage",
                 help="Run only through this stage of the frozen order",
@@ -93,6 +97,8 @@ def main():
                 retry_incomplete=args.retry_incomplete,
                 max_runs=args.max_runs,
                 through_stage=args.through_stage,
+                run_id=args.run_id,
+                deferrals=args.deferrals,
             )
         except (ValueError, RuntimeError) as exc:
             parser.exit(1, f"Campaign run stopped: {exc}\n")
@@ -112,11 +118,19 @@ def main():
         )
     )
 
-    if args.command == "run" and any(
-        report["run_states"].get(state, 0)
-        for state in ("failed", "interrupted", "unfinished", "invalid")
-    ):
-        raise SystemExit(1)
+    if args.command == "run":
+        unsuccessful = any(
+            report["run_states"].get(state, 0)
+            for state in ("failed", "interrupted", "unfinished", "invalid")
+        )
+        if args.run_id:
+            selected = next(
+                run for run in report["runs"] if run["run_id"] == args.run_id
+            )
+            unsuccessful = selected["state"] != "success"
+
+        if unsuccessful:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

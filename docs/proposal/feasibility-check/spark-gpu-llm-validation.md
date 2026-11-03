@@ -9,6 +9,14 @@ We validated two proposal feasibility requirements:
 
 This is a feasibility check only.
 
+**Evidence context, November 2, 2026.** The tables below preserve historical
+pilot notes. Original generation outputs, timers and allocator records for these
+exact September measurements were not recovered in the local sources checked.
+The screenshot shows registered workers and a finished named Spark application;
+it does not establish the reported token counts, generation time, memory peaks
+or output quality. Later [retained benchmark evidence](../../../evidence/README.md)
+supports the implemented system independently of these historical values.
+
 ## Hardware
 
 Three comparable GPU workers were used:

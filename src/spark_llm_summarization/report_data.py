@@ -9,6 +9,8 @@ import re
 import shutil
 import tempfile
 
+from .publication.inputs import INPUT_FILES, PublicationInputs
+
 
 ROOT = Path(__file__).resolve().parents[2]
 OBSERVATIONS = "docs/report/data/length-scaling.json"
@@ -339,6 +341,9 @@ def _publication_inputs(root: Path) -> dict[str, str]:
         OBSERVATIONS,
         "scripts/publish_report_data.py",
         "src/spark_llm_summarization/report_data.py",
+        "src/spark_llm_summarization/publication/inputs.py",
+        "src/spark_llm_summarization/artifacts.py",
+        *INPUT_FILES,
     ]
     for checkpoint, files in (
         (
@@ -353,9 +358,7 @@ def _publication_inputs(root: Path) -> dict[str, str]:
                 "analysis-source-hashes.json",
                 "control-audit.json",
                 "validation.json",
-                "principal.tar.gz",
                 "principal.tar.gz.sha256",
-                "natural.tar.gz",
                 "natural.tar.gz.sha256",
             ),
         ),
@@ -367,7 +370,6 @@ def _publication_inputs(root: Path) -> dict[str, str]:
                 "validation.json",
                 "runs.csv",
                 "worker-tail.pdf",
-                "study.tar.gz",
                 "study.tar.gz.sha256",
             ),
         ),
@@ -377,15 +379,16 @@ def _publication_inputs(root: Path) -> dict[str, str]:
     return {name: sha256(root / name) for name in names}
 
 
-def _check_archive(archive: Path, expected: str, inputs: dict, root: Path) -> None:
+def _check_archive(archive: Path, expected: str, identities: dict, root: Path) -> None:
+    """Match recorded archive identities without opening the raw archive."""
     checksum = Path(str(archive) + ".sha256").read_text().strip()
     name = archive.relative_to(root).as_posix()
 
-    if inputs[name] != expected or checksum != expected:
+    if identities[name] != expected or checksum != expected:
         raise ValueError(f"Archive identity differs from the retained audit: {name}")
 
 
-def _checked_scalar_source(root: Path, inputs: dict) -> None:
+def _checked_scalar_source(root: Path, inputs: dict, identities: dict) -> None:
     """Bind the historical audit record to its retained diagnostics, without refitting it."""
     scalar = checked_observations(root / OBSERVATIONS, root=root)
     directory = root / "evidence/length-scaling"
@@ -399,8 +402,9 @@ def _checked_scalar_source(root: Path, inputs: dict) -> None:
         "source_csv_sha256": "runs.csv",
         "analysis_provenance_sha256": "analysis-provenance.json",
     }
+    sources = inputs | identities
     for field, name in bindings.items():
-        if scalar["provenance"][field] != inputs[f"evidence/length-scaling/{name}"]:
+        if scalar["provenance"][field] != sources[f"evidence/length-scaling/{name}"]:
             raise ValueError(f"Scalar publication source differs: {name}")
 
     for name in ("analysis.json", "runs.csv"):
@@ -418,10 +422,12 @@ def _checked_scalar_source(root: Path, inputs: dict) -> None:
     ):
         raise ValueError("Scalar publication disagrees with its retained diagnostics")
 
-    _check_archive(directory / "study.tar.gz", audit["raw_bundle_sha256"], inputs, root)
+    _check_archive(
+        directory / "study.tar.gz", audit["raw_bundle_sha256"], identities, root
+    )
 
 
-def _completed_record(root: Path, inputs: dict) -> dict:
+def _completed_record(root: Path, inputs: dict, identities: dict) -> dict:
     directory = root / "evidence/full-study"
     provenance = _read_json(directory / "analysis-provenance.json")
     source = _read_json(directory / "study.json")
@@ -450,7 +456,9 @@ def _completed_record(root: Path, inputs: dict) -> dict:
             raise ValueError(f"Study diagnostic output differs: {name}")
 
     for name in ("principal.tar.gz", "natural.tar.gz"):
-        _check_archive(directory / name, audit["raw_bundle_sha256"][name], inputs, root)
+        _check_archive(
+            directory / name, audit["raw_bundle_sha256"][name], identities, root
+        )
 
     names = (
         "principal.tar.gz",
@@ -461,6 +469,7 @@ def _completed_record(root: Path, inputs: dict) -> dict:
         "batching-job-times.pdf",
         "control-audit.json",
     )
+    sources = inputs | identities
     return dict(
         format_version=1,
         purpose=source["purpose"],
@@ -473,7 +482,7 @@ def _completed_record(root: Path, inputs: dict) -> dict:
         quality=_report_quality(source["quality"]),
         required_reruns=source["required_reruns"],
         exclusions=source["exclusions"],
-        provenance={name: inputs[f"evidence/full-study/{name}"] for name in names},
+        provenance={name: sources[f"evidence/full-study/{name}"] for name in names},
         records_sha256=hashlib.sha256(
             json.dumps(source["observations"], sort_keys=True, allow_nan=False).encode()
         ).hexdigest(),
@@ -502,8 +511,13 @@ def publish_report_data(output: Path, *, root: Path = ROOT) -> dict:
         )
 
     inputs = _publication_inputs(root)
-    _checked_scalar_source(root, inputs)
-    completed = _completed_record(root, inputs)
+    compact = PublicationInputs(root)
+    identities = {
+        name: compact.archive_sha256(name)
+        for name in compact.manifest["source_archives"]
+    }
+    _checked_scalar_source(root, inputs, identities)
+    completed = _completed_record(root, inputs, identities)
     output.parent.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory(
@@ -520,6 +534,8 @@ def publish_report_data(output: Path, *, root: Path = ROOT) -> dict:
         manifest = dict(
             format_version=1,
             purpose="report_input_publication",
+            validation_scope="Checked compact inputs and retained analysis; raw archives not reread",
+            source_archives=compact.manifest["source_archives"],
             input_files=inputs,
             output_files={path.name: sha256(path) for path in sorted(staged.iterdir())},
         )

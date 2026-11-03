@@ -39,11 +39,48 @@ delays. Chunk-batch counts exclude scalar merges. Nested phases and dependency
 rows can overlap, so they cannot be summed into complete-job wall time. Stage
 generation seconds are distinct from complete-job throughput.
 
+`tables/work-aware.csv` puts each planned run's throughput beside its generated
+work and actual chunk batch width. It also reports full batches, padding and
+inactive EOS slots. Missing or invalid runs keep their state and have blank
+performance values. `plot-data.json` retains these observations and condition
+statistics; an unavailable denominator has no numeric observation.
+
+`metric-definitions.json` defines the denominators. Generated tokens/s uses the
+complete-job wall time and counts intermediate chunk and merge outputs. The
+per-allocated-GPU rate divides that work by GPU count and complete-job time.
+Chunk generation rates instead divide by summed generation intervals across
+workers. These intervals can overlap across hosts, so their sum is not job
+wall time. Generated-token throughput measures executed work, not summary quality.
+
+Memory columns keep PyTorch allocated and reserved peaks separate from sampled
+whole-device memory. Polling can miss a peak, and per-worker maxima need not occur
+together. Worker completion tails describe when tasks finish; they do not measure
+physical GPU idleness. Larger source chunks change the processing graph and
+output allowance, so their timing ratios describe pipeline configuration tradeoffs.
+
 Comparison tables use the matched A/B/C and strong/weak scaling reports, as well
 as batching, partition-count and workload-size studies. Chunk-size and NF4
 weight-format reports are also included. Each observation identifies its
 repetition and contributing run IDs. A missing baseline leaves its comparison
 without a denominator.
+
+`tables/policy-pairs.csv` lists every planned same-K A/B repetition, including
+unavailable partners and their states. Accepted pairs report `T_A - T_B` and
+`ln(T_A / T_B)` alongside the existing ratio. Both are positive when B finishes
+sooner. Each row identifies the workload manifest and K. Original driver start
+timestamps give the A/B start gap; this gap includes the earlier job's execution
+and is not idle time. An unavailable timestamp stays blank.
+
+The comparison tables and `campaign-summary.json` summarize each workload/K
+group separately, using medians and observed ranges. A completed A/B pair can
+be reported while its cross-K partners are missing; the four-cell K contrast
+still requires all its partners. A partial campaign remains incomplete. These
+descriptive summaries make no confidence or efficacy-pass claim. Output-hash
+differences remain separate from timing effects and do not establish quality
+preservation.
+
+When a campaign has a frozen analysis protocol, `analysis-plan.json` preserves
+its exact bytes in the export. Its source path and checksum remain in provenance.
 
 Declared [execution-policy comparisons](independent-chunks.md) add matched
 document-owned/independent-chunk observations in
@@ -65,6 +102,9 @@ whole-campaign export acceptance.
 
 - Complete-job time and useful throughput for each input manifest, with individual
   repetitions, medians, observed ranges and accepted/planned counts.
+- A work-aware companion view of source throughput beside generated tokens,
+  mean actual chunk width and padding. It preserves individual repetitions and
+  unavailable conditions rather than assuming equal work or full batches.
 - Length-variability curves only when matched selection metadata, fixed controls,
   source composition and token-volume tolerance identify an unambiguous family.
   Different source documents and generated work still limit causal interpretation.

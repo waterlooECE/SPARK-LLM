@@ -184,6 +184,7 @@ class CampaignExecutionTests(CampaignFixture, unittest.TestCase):
         request = read_json(attempts_for(directory, failed_id)[-1] / "request.json")
 
         self.assertTrue(request["retried_outside_original_order"])
+        self.assertNotIn("previous_attempt_revalidation_failure", request)
 
     def test_exclusion_is_predeclared_retained_and_does_not_supply_a_repetition(self):
         directory, plan = self.freeze(repetitions=1)

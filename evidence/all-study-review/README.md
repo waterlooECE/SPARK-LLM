@@ -76,9 +76,9 @@ records input and output hashes. The analyzer's own source hash is retained.
 Publication assets use the checked record:
 
 ```bash
-.venv/bin/python research_review/report/figure_sources/prepare_rerun_review.py
+make publication-assets
 ```
 
-Follow the [selected-document build instructions](../../research_review/README.md)
+Follow the [paper build instructions](../../docs/report/how-to.md)
 for PDF and PowerPoint generation. The [findings](../../docs/findings.md#combined-review-and-rerun-decision)
 retain the full interpretation and links to each original study.

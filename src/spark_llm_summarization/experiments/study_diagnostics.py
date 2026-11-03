@@ -14,15 +14,20 @@ from spark_llm_summarization.artifacts import (
     save_source_snapshot,
     write_new,
 )
-from spark_llm_summarization.experiments.sensitivity import chunk_batch_evidence
+from spark_llm_summarization.experiments.performance import work_aware_metrics
 from spark_llm_summarization.measurement.metrics import describe
 
 
 EXECUTION_PHASE = "spark_repartition_and_document_execution"
 
 
-def checked_inputs(root: Path, campaign: str) -> tuple[dict, dict, dict]:
+def checked_inputs(
+    root: Path, campaign: str, *, purpose: str = "benchmark"
+) -> tuple[dict, dict, dict]:
     """Require a complete export and unchanged raw inputs; accept explicit quality uncertainty."""
+    if purpose not in {"benchmark", "calibration"}:
+        raise ValueError("Diagnostics require benchmark or calibration evidence")
+
     export = root / f"{campaign}-export"
     quality_directory = root / f"{campaign}-quality"
     provenance = read_json(export / "provenance.json")
@@ -31,7 +36,7 @@ def checked_inputs(root: Path, campaign: str) -> tuple[dict, dict, dict]:
     quality = read_json(quality_directory / "quality-report.json")
 
     if (
-        provenance["purpose"] != "benchmark"
+        provenance["purpose"] != purpose
         or provenance["complete"] is not True
         or report["complete"] is not True
         or set(report["run_states"]) != {"success"}
@@ -43,7 +48,7 @@ def checked_inputs(root: Path, campaign: str) -> tuple[dict, dict, dict]:
         != quality["acceptance"]["required_comparisons"]
     ):
         raise ValueError(
-            "Diagnostics need complete structurally valid benchmark evidence"
+            f"Diagnostics need complete structurally valid {purpose} evidence"
         )
 
     quality_inputs = {
@@ -95,15 +100,10 @@ def run_observation(campaign: Path, run: dict, quality: dict) -> dict:
         raise ValueError("Each persistent replica must load its model once")
 
     width = config["batching"]["chunk_width"]
-    batches = chunk_batch_evidence(metrics, width)
-    physical_batches = sum(batches["chunk_batch_histogram"].values())
-    chunk = metrics["work_by_stage"]["chunk"]
-    merge = metrics["work_by_stage"]["merge"]
+    performance = work_aware_metrics(metrics, width)
+    merge = metrics["work_by_stage"].get("merge", {})
     workers = list(metrics["workers"].values())
-    drains = sorted(worker["end_of_job_drain_seconds"] for worker in workers)
     generation = sum(worker["document_gpu_generation_seconds"] for worker in workers)
-    active_and_inactive = chunk["generated_tokens"] + chunk["eos_inactive_slots"]
-    input_slots = chunk["input_tokens"] + chunk["padding_tokens"]
 
     return dict(
         campaign=campaign.name,
@@ -129,7 +129,7 @@ def run_observation(campaign: Path, run: dict, quality: dict) -> dict:
         document_count=metrics["document_count"],
         source_tokens=metrics["source_tokens"],
         chunk_calls=metrics["work"]["chunk_calls"],
-        merge_calls=metrics["work"]["merge_calls"],
+        merge_calls=metrics["work"].get("merge_calls", 0),
         generated_tokens=metrics["work"]["generated_tokens"],
         summary_set_sha256=hashlib.sha256(
             json.dumps(run["output_hashes"], sort_keys=True).encode()
@@ -148,14 +148,16 @@ def run_observation(campaign: Path, run: dict, quality: dict) -> dict:
         corpus_preparation_seconds=phases["corpus_preparation"]["seconds"],
         partition_assignment_ms=1000 * phases["partition_assignment"]["seconds"],
         summed_generation_seconds=generation,
-        summed_chunk_generation_seconds=chunk["gpu_execution_seconds"],
-        merge_generation_percent=100 * merge["gpu_execution_seconds"] / generation,
-        average_worker_drain_seconds=statistics.mean(drains),
-        final_worker_only_seconds=drains[1] if len(drains) > 1 else 0,
-        task_max_to_median=metrics["document_partition_tasks"]["max_to_median"],
-        peak_device_memory_bytes=max(
-            w["sampled_device_memory_peak_bytes"] for w in workers
+        summed_chunk_generation_seconds=performance["summed_chunk_generation_seconds"],
+        merge_generation_percent=(
+            100 * merge.get("gpu_execution_seconds", 0) / generation
+            if generation
+            else None
         ),
+        average_worker_drain_seconds=performance["average_worker_drain_seconds"],
+        final_worker_only_seconds=performance["final_worker_only_seconds"],
+        task_max_to_median=metrics["document_partition_tasks"]["max_to_median"],
+        peak_device_memory_bytes=performance["peak_sampled_device_memory_bytes"],
         sampled_gpu_utilization_percent=(
             sum(
                 w["sampled_device_utilization_mean_percent"] * w["gpu_sample_count"]
@@ -171,16 +173,18 @@ def run_observation(campaign: Path, run: dict, quality: dict) -> dict:
             str(task["partition_id"]): task["task"]["host"]
             for task in metrics["document_tasks"]
         },
-        physical_chunk_batches=physical_batches,
-        mean_chunk_batch_width=metrics["work"]["chunk_calls"] / physical_batches,
-        full_chunk_batch_percent=100 * batches["full_chunk_batches"] / physical_batches,
-        padding_input_slot_percent=100 * chunk["padding_tokens"] / input_slots,
-        inactive_generation_slot_percent=100
-        * chunk["eos_inactive_slots"]
-        / active_and_inactive,
-        chunk_requests_per_generation_second=metrics["work"]["chunk_calls"]
-        / chunk["gpu_execution_seconds"],
-        chunk_batch_histogram=batches["chunk_batch_histogram"],
+        **{
+            key: performance[key]
+            for key in (
+                "physical_chunk_batches",
+                "mean_chunk_batch_width",
+                "full_chunk_batch_percent",
+                "padding_input_slot_percent",
+                "inactive_generation_slot_percent",
+                "chunk_requests_per_generation_second",
+                "chunk_batch_histogram",
+            )
+        },
         spark_failed_tasks=metrics["spark_failed_tasks"],
         spark_retried_tasks=metrics["spark_retried_tasks"],
         gpu_sample_errors=sum(w["gpu_sample_error_count"] for w in workers),

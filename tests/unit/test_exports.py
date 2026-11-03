@@ -1,8 +1,10 @@
 import csv
 import importlib.util
+import math
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from spark_llm_summarization.experiments.export_data import (
     comparison_points,
@@ -13,6 +15,43 @@ from spark_llm_summarization.measurement.metrics import describe
 
 
 class ExportDataTests(unittest.TestCase):
+    @unittest.skipUnless(
+        importlib.util.find_spec("matplotlib"),
+        "Install the analysis extra for figure checks",
+    )
+    def test_log_ratio_plot_preserves_signed_values_and_visible_count_annotation(self):
+        from spark_llm_summarization.experiments.figures import _comparisons
+
+        values = [-0.1, 0, 0.2]
+        point = dict(
+            kind="policy",
+            comparison_id="signed",
+            series="B versus A",
+            level=3,
+            metric="log_time_ratio",
+            condition_ids=[],
+            statistics=describe(values),
+            observations=[dict(value=value) for value in values],
+            expected_repetitions=3,
+        )
+        captured = []
+        with patch(
+            "spark_llm_summarization.experiments.figures._save",
+            side_effect=lambda figure, directory, name: captured.append(figure) or [],
+        ):
+            _comparisons(dict(comparisons=[point], conditions=[]), Path("unused"), "")
+
+        figure = captured[0]
+        figure.canvas.draw()
+        axis = figure.axes[0]
+        self.assertEqual(list(axis.collections[0].get_offsets()[:, 1]), values)
+        self.assertLess(axis.get_ylim()[0], min(values))
+        self.assertGreater(axis.get_ylim()[1], max(values))
+        annotation = next(text for text in axis.texts if text.get_text() == "3/3")
+        self.assertLess(
+            annotation.get_window_extent().y1, axis.get_window_extent().y1
+        )
+
     @unittest.skipUnless(
         importlib.util.find_spec("matplotlib"),
         "Install the analysis extra for figure checks",
@@ -110,6 +149,10 @@ class ExportDataTests(unittest.TestCase):
             dict(
                 pair_key="pair1",
                 condition_ids=["a1", "b1"],
+                manifest_sha256="one-workload",
+                profile="natural",
+                gpu_workers=1,
+                partitions=3,
                 repetitions=[
                     dict(
                         repetition=1,
@@ -118,6 +161,7 @@ class ExportDataTests(unittest.TestCase):
                         seconds_saved=-3,
                         percent_time_saved=-30,
                         balanced_over_equal_count_speedup=0.7,
+                        log_time_ratio=math.log(0.7),
                     )
                 ],
             )
@@ -148,6 +192,12 @@ class ExportDataTests(unittest.TestCase):
 
         self.assertEqual(policy["statistics"]["median"], -3)
         self.assertEqual(policy["observations"][0]["run_ids"], ["r1-a1", "r1-b1"])
+        self.assertEqual(policy["manifest_sha256"], "one-workload")
+        self.assertEqual(policy["partitions"], 3)
+        log_ratio = next(
+            point for point in points if point["metric"] == "log_time_ratio"
+        )
+        self.assertAlmostEqual(log_ratio["statistics"]["median"], math.log(0.7))
         baseline = next(
             point
             for point in points

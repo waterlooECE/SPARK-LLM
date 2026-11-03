@@ -7,7 +7,8 @@ the document-owned and independent-chunk Spark paths share.
 
 ## Content and graph contracts
 
-- Source chunks contain consecutive 2,048-token spans, except the final remainder.
+- Source chunks contain consecutive spans at the configured source-token limit
+  (2,048 by default), except the final remainder.
   IDs are `(document_id, chunk_id)` with chunk IDs starting at zero. No source
   token is dropped, duplicated, overlapped or moved to a different document.
 - The pinned chat template supplies a fixed user/assistant wrapper around exact
@@ -31,19 +32,19 @@ the document-owned and independent-chunk Spark paths share.
 ## Local planning and tests
 
 Jinja2 is pinned explicitly because CPU-side chat-template rendering requires it.
-Install the data extra to plan graphs without Torch or a GPU:
+Use the pinned development environment to plan graphs and run checks without
+Torch or a GPU:
 
 ```bash
-uv sync --frozen --extra data
-.venv/bin/python -m unittest discover -s tests/unit -v
-HF_HUB_CACHE="$PWD/data/raw/huggingface" .venv/bin/python scripts/plan_workloads.py \
-  --manifest data/processed/govreport/workloads-development/high.json \
+make setup
+make test
+.venv/bin/python scripts/plan_workloads.py \
+  --manifest data/processed/workloads-development/high.json \
   --output data/processed/workflow-plans/high.json
 ```
 
-The example uses the development tokenizer cache in this checkout; omit the
-`HF_HUB_CACHE` override when using the standard Hub cache. The planning command
-requires cached pinned tokenizer assets. It records
+The planning command requires the pinned tokenizer assets cached during
+[data preparation](data-preparation.md). It records
 manifest/config identities, complete graph nodes/predecessors and expected chunk
 and merge call counts. It never loads model weights. Keep plans and source
 manifests fixed across matched comparisons.
@@ -73,8 +74,9 @@ and does not supply a performance measurement. Reports contain the plans and
 final summaries, with per-call tokens/EOS/cap flags, model identity/load count
 and GPU memory high-water marks. Output paths must be new.
 
-`get_worker_summarizer` reuses one process-owned FP16 Qwen replica and refuses
-inference-setting changes while it exists. `close_worker_summarizer` releases it.
+`get_worker_summarizer` reuses one process-owned Qwen replica (FP16 by default)
+and refuses inference-setting changes while it exists. `close_worker_summarizer`
+releases it.
 No completed summary or request KV state is reused across documents; model
 weights and the allocator remain warm between calls. Failures/OOMs propagate;
 batches and output caps are never silently reduced.

@@ -17,6 +17,11 @@ specification selects treatments without copying the inference code. Frozen
 campaigns retain exact inputs and source snapshots. Their plans fix the run order,
 and every attempt keeps its evidence. See the
 [operating sequence](guides/reproducing-experiments.md) for deployment and commands.
+The [experiment plan](proposal/experiment-plan.md) defines the selected follow-up
+on larger natural workloads, including exact workload seeds, the A/B-by-partition
+matrix and the checks required before execution. The comparisons below describe
+the original study and optional extensions; they are not an instruction to rerun
+every completed campaign.
 
 ## Controls with different meanings
 
@@ -41,7 +46,7 @@ width one in these comparisons.
 | Length variability and strong scaling | A equal-count versus B token-balanced placement on each matched workload. Vary `p` from 1 to 3. Use FP16 with `S=2048` at chunk width one. `K_main` stays fixed. | More variable document demand may create larger tails. Token balancing may reduce them, though native Spark dispatch may already handle them well. More GPUs may expose preparation or merge costs. |
 | Partition-count control | A/B on the high-variability workload at `p=3`. Compare `K=p` with `K_main` at chunk width one. | Smaller partitions may remove much of the imbalance at the cost of extra dispatch work. This measures the effect of partition granularity on the placement comparison. |
 | FP16 batching interaction | A/B on the low/high manifests at `p=3`. Hold `K_main` and `S=2048` fixed; compare width one with a validated higher width. | Tensor batches may improve local throughput. Padding and inactive EOS slots reduce useful work within a batch. Underfilled batches can limit the gain, while scalar merges and worker tails affect the complete job. |
-| Natural-workload check | Repeat selected policy/batching comparisons on one unchanged, uniformly sampled manifest. | Check whether the conclusion also appears outside length-targeted workloads. The sample can overlap the length strata and is not independent evidence for all of them. |
+| Natural-workload check | Repeat selected policy/batching comparisons on one unchanged, uniformly sampled manifest. | Check whether the conclusion also appears outside length-targeted workloads. The rule permits overlap, but the realized main manifests are source-disjoint. This is not independent replication of each profile. |
 
 The first stage varies **length variability** while matching workload size and
 source composition. It does not simply compare more total text with less text.
@@ -70,8 +75,8 @@ lengths and the longest scalar merge. Reaching 8 GiB of device use is not an
 evaluation target: memory occupancy alone does not establish inference or job
 performance. Use the
 [capacity checks and complete-job pilots](guides/calibration.md) on every required
-GPU. The capacity diagnostic tests widths 1/2, then optionally 4. Larger widths
-need their own capacity evidence.
+GPU. The capacity diagnostic uses an ordered width ladder through sixteen.
+Each retained wider prefix needs its own padded capacity evidence.
 
 **Optional chunk-size study:** compare 2,048, 4,096, 8,192, 12,288 and 16,384 source
 tokens at fixed batch width, then compare widths at each retained size. Admit
@@ -79,6 +84,20 @@ each size only after checking memory and quality. Larger chunks may reduce call
 and merge overhead, while longer inputs may cost more per call. The resulting
 pipeline can have different generated work and summaries. See
 [chunk size and batching](guides/chunk-size-batching.md).
+
+The separate [input-volume comparison](guides/input-volume.md) contrasts those
+scalar lengths with 2,048-token chunks at widths 1/2/4/6/8. Its nine unique
+conditions share one baseline and keep the same FIFO admission window. It
+reports actual batch filling and equal-token shape contrasts without requiring
+the longer inputs to fit at width two.
+
+The [completed three-shape benchmark](../evidence/input-shape-benchmark/README.md)
+uses 2,000-token chunks at widths one and sixteen and 32,000-token chunks at
+width one, with three repetitions per condition. All nine runs are retained.
+All nine output comparisons pass structural checks, but changed summaries leave
+preservation inconclusive. Its [findings](findings.md#sixteen-short-requests-versus-one-long-request)
+report paired times with actual batch filling and generated work; the separate
+thirteen calibration timings remain outside the benchmark count.
 
 For example, `(B=2, S=2048)` and `(B=1, S=4096)` each contain nominally 4,096 source
 tokens in a full batch. They do not perform equivalent inference: the first has
@@ -127,7 +146,7 @@ that justifies the added scope.
 Use [instrumentation](guides/instrumentation.md) throughout. Compare complete-job
 time and documents per allocated GPU-hour with actual generated work. Batch
 occupancy and memory measurements explain local inference limits. Task tails
-and dependency delays explain gaps between workers. Use ROUGE-L and automatic
+and dependency delays explain gaps between workers. Use ROUGE-1/2/L and automatic
 completeness checks when assessing a throughput/quality tradeoff; neither
 establishes factual accuracy. Where a treatment does not improve
 performance, report the measured conditions and limitations.

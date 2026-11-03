@@ -1,6 +1,7 @@
 """Sequential stages, verified checkpoints and interruption recovery on CPU."""
 
 import io
+import json
 import shutil
 import unittest
 from contextlib import redirect_stdout
@@ -13,15 +14,22 @@ from spark_llm_summarization.experiments.analysis import (
     report_campaign,
     summarize_campaign,
 )
-from spark_llm_summarization.experiments.bundles import create_bundle
+from spark_llm_summarization.experiments.bundles import create_bundle, extract_bundle
 from spark_llm_summarization.experiments.runner import load_campaign
 from spark_llm_summarization.experiments.study import (
     StudySSH,
+    build_continuation,
     frozen_report,
     run_study,
     stage_sequence,
 )
-from spark_llm_summarization.experiments.study_remote import run_attempt
+from spark_llm_summarization.experiments.study_remote import (
+    deferred_runs,
+    read_deferrals,
+    require_prior_runs,
+    run_attempt,
+    verified_controller,
+)
 from tests.fixtures.campaigns import CampaignFixture
 
 
@@ -47,17 +55,45 @@ class LocalTransport:
             with Path(destination).open("ab") as stream:
                 stream.write(b"corrupted copy")
 
+    def prepare_continuation(self, study, review_path, campaign):
+        description = build_continuation(study, review_path)
+        directory = (
+            self.root / "control" / ("continuation-" + description["controller_sha256"])
+        )
+        directory.mkdir(parents=True)
+        archive = directory / "controller.tar.gz"
+        shutil.copyfile(description["archive"], archive)
+        shutil.copyfile(description["archive"] + ".sha256", str(archive) + ".sha256")
+        extract_bundle(archive, directory / "payload")
+        return description
+
     def request(self, operation, campaign, **fields):
         directory = self.root / campaign
         plan = load_campaign(directory)
         if operation == "report":
             return dict(plan=plan, report=summarize_campaign(directory))
 
-        if operation == "bundle":
+        deferred = set()
+        if fields.get("controller_sha256"):
+            payload = verified_controller(self.root, fields["controller_sha256"])
+            deferred = deferred_runs(
+                plan,
+                summarize_campaign(directory),
+                read_deferrals(payload / "review.json"),
+            )
+
+        if operation in {"bundle", "checkpoint"}:
             stage = fields["stage"] or "evaluation"
-            archive = self.root / "bundles" / f"{campaign}-{stage}-complete.tar.gz"
+            ending = "complete"
+            if operation == "checkpoint":
+                ending = "checkpoint-" + fields["controller_sha256"][:16]
+
+            archive = self.root / "bundles" / f"{campaign}-{stage}-{ending}.tar.gz"
             create_bundle(directory, archive)
             return dict(path=str(archive), sha256=file_sha256(archive))
+
+        run = next(run for run in plan["order"] if run["run_id"] == fields["run_id"])
+        require_prior_runs(plan, summarize_campaign(directory), run, deferred)
 
         def execute(arguments, **kwargs):
             stage = fields.get("stage")
@@ -75,6 +111,10 @@ class LocalTransport:
                     through_stage=stage,
                     executor=executor,
                     retry_incomplete="--retry-incomplete" in arguments,
+                    run_id=fields["run_id"] if "--deferrals" in arguments else None,
+                    deferrals=arguments[arguments.index("--deferrals") + 1]
+                    if "--deferrals" in arguments
+                    else None,
                 )
             report_campaign(directory)
             return SimpleNamespace(returncode=1 if self.fail else 0)
@@ -86,6 +126,42 @@ class LocalTransport:
             return run_attempt(
                 self.root, directory, plan, dict(campaign=campaign, **fields)
             )
+
+
+class StudySSHRequestTests(unittest.TestCase):
+    def test_attempt_waits_for_completion_while_metadata_remains_bounded(self):
+        connection = StudySSH("user@host", "/study", "/driver/python")
+
+        for operation, expected_timeout in (("attempt", None), ("report", 3600)):
+            with (
+                self.subTest(operation=operation),
+                patch(
+                    "spark_llm_summarization.experiments.study.subprocess.run",
+                    return_value=SimpleNamespace(returncode=0, stdout='{"ok":true}'),
+                ) as execute,
+            ):
+                result = connection.request(operation, "principal")
+
+                self.assertTrue(result["ok"])
+                self.assertEqual(execute.call_args.kwargs["timeout"], expected_timeout)
+                command = execute.call_args.args[0]
+                self.assertIn("ServerAliveInterval=30", command)
+                self.assertIn("ServerAliveCountMax=3", command)
+
+    def test_failed_attempt_preserves_remote_error_and_diagnostic_limit(self):
+        connection = StudySSH("user@host", "/study", "/driver/python")
+        diagnostics = "unretained prefix" + "x" * 3000
+
+        with patch(
+            "spark_llm_summarization.experiments.study.subprocess.run",
+            return_value=SimpleNamespace(returncode=1, stderr=diagnostics),
+        ):
+            with self.assertRaises(RuntimeError) as failure:
+                connection.request("attempt", "principal")
+
+        self.assertEqual(
+            str(failure.exception), "Study operation attempt failed: " + "x" * 3000
+        )
 
 
 class StudyControllerTests(CampaignFixture, unittest.TestCase):
@@ -127,7 +203,9 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
 
         self.transport = LocalTransport(self.remote, self.successful_executor)
 
-    def execute_batch(self, *, campaigns=("principal", "natural"), retry_runs=()):
+    def execute_batch(
+        self, *, campaigns=("principal", "natural"), retry_runs=(), max_hours=None
+    ):
         def report(study, campaign):
             directory = Path(study) / campaign
             return dict(
@@ -144,7 +222,103 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
                     self.transport,
                     campaigns=campaigns,
                     retry_runs=retry_runs,
+                    max_hours=max_hours,
                 )
+
+    def prepare_budget_campaign(self):
+        conditions = [
+            dict(
+                id=policy,
+                manifest=str(self.evaluation),
+                gpu_workers=1,
+                partition_policy=policy,
+            )
+            for policy in ("equal_count", "token_balanced")
+        ]
+        self.freeze(purpose="benchmark", name="budget", conditions=conditions)
+        for destination in (self.local, self.remote):
+            shutil.copytree(self.root / "budget", destination / "budget")
+
+    def test_time_budget_finishes_a_policy_pair_and_resumes_without_duplicates(self):
+        self.prepare_budget_campaign()
+        clock = [0.0]
+        request = self.transport.request
+
+        def advance_after_attempt(operation, campaign, **fields):
+            receipt = request(operation, campaign, **fields)
+            if operation == "attempt":
+                clock[0] = 4000.0
+            return receipt
+
+        with patch(
+            "spark_llm_summarization.experiments.study.time.monotonic",
+            side_effect=lambda: clock[0],
+        ), patch.object(
+            self.transport, "request", side_effect=advance_after_attempt
+        ):
+            self.execute_batch(campaigns=["budget"], max_hours=1)
+
+        status = read_json(self.local / "status.json")
+        report = summarize_campaign(self.local / "budget")
+        self.assertEqual(status["state"], "time_budget_reached")
+        self.assertEqual(status["phase"], "between_policy_blocks")
+        self.assertTrue(status["stopped_at_block_boundary"])
+        self.assertFalse(status["campaign_complete"])
+        self.assertIsNone(status["current_run"])
+        self.assertEqual(status["time_budget_hours"], 1)
+        self.assertEqual(len(self.transport.submissions), 2)
+        self.assertFalse(report["complete"])
+        succeeded = [run for run in report["runs"] if run["state"] == "success"]
+        self.assertEqual(len(succeeded), 2)
+        self.assertTrue(all(run["repetition"] == 1 for run in succeeded))
+
+        markers = list((self.local / "control").glob("*-verified.json"))
+        saved = {path: path.read_bytes() for path in markers}
+        self.execute_batch(campaigns=["budget"], max_hours=1)
+
+        self.assertEqual(len(self.transport.submissions), 6)
+        self.assertTrue(summarize_campaign(self.local / "budget")["complete"])
+        self.assertEqual(saved, {path: path.read_bytes() for path in saved})
+        self.assertEqual(
+            read_json(self.local / "status.json")["state"], "study_complete"
+        )
+        self.assertTrue(
+            all(
+                len(list(path.glob("attempt-*"))) == 1
+                for path in (self.remote / "budget/attempts").iterdir()
+            )
+        )
+
+    def test_expired_pool_preflight_starts_no_job(self):
+        self.prepare_budget_campaign()
+        clock = [0.0]
+        require_idle = self.transport.require_idle
+
+        def long_preflight(config):
+            records = require_idle(config)
+            clock[0] = 4000.0
+            return records
+
+        with patch(
+            "spark_llm_summarization.experiments.study.time.monotonic",
+            side_effect=lambda: clock[0],
+        ), patch.object(self.transport, "require_idle", side_effect=long_preflight):
+            self.execute_batch(campaigns=["budget"], max_hours=1)
+
+        self.assertFalse((self.remote / "budget/attempts").exists())
+        self.assertFalse(list((self.local / "control").glob("*-verified.json")))
+        self.assertEqual(
+            read_json(self.local / "status.json")["state"], "time_budget_reached"
+        )
+
+    def test_invalid_time_budget_fails_before_controller_creation(self):
+        for value in (False, True, 0, -1, float("inf"), float("nan"), "16"):
+            with self.subTest(value=value), self.assertRaisesRegex(
+                ValueError, "positive finite"
+            ):
+                run_study(self.local, self.transport, max_hours=value)
+
+        self.assertFalse((self.local / "control").exists())
 
     def test_named_supporting_campaign_does_not_require_unrelated_campaigns(self):
         for root in (self.local, self.remote):
@@ -168,6 +342,49 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
         ):
             with self.subTest(campaigns=campaigns), self.assertRaises(ValueError):
                 stage_sequence(self.local, campaigns)
+
+    def test_calibration_saves_every_run_and_resumes_without_resubmitting(self):
+        validation = self.manifest("held-out", "validation")
+        validation_manifest = read_json(validation)
+        validation_manifest["profile"] = "calibration"
+        validation.write_text(json.dumps(validation_manifest))
+        conditions = [
+            dict(
+                id=role,
+                manifest=str(manifest),
+                gpu_workers=1,
+                partition_policy="equal_count",
+            )
+            for role, manifest in (("fit", self.calibration), ("validation", validation))
+        ]
+        campaign, plan = self.freeze(name="cost-calibration", conditions=conditions)
+        for root in (self.local, self.remote):
+            shutil.copytree(campaign, root / campaign.name)
+
+        self.execute_batch(campaigns=[campaign.name])
+
+        report = summarize_campaign(self.local / campaign.name)
+        self.assertTrue(report["complete"])
+        self.assertEqual(len(self.transport.submissions), 6)
+        for run in plan["order"]:
+            prefix = f"{campaign.name}-{run['order_index'] + 1:03d}-{run['run_id']}"
+            receipt = read_json(self.local / "control" / (prefix + "-verified.json"))
+            self.assertTrue(receipt["success"])
+            self.assertTrue(receipt["bundle_verified"])
+            self.assertTrue(receipt["summary_byte_identical"])
+
+        self.execute_batch(campaigns=[campaign.name])
+
+        self.assertEqual(len(self.transport.submissions), 6)
+
+    def test_development_campaign_requires_explicit_execution(self):
+        campaign, _ = self.freeze(
+            name="development-check", purpose="development_correctness"
+        )
+        shutil.copytree(campaign, self.local / campaign.name)
+
+        with self.assertRaisesRegex(ValueError, "benchmark or calibration"):
+            stage_sequence(self.local, [campaign.name])
 
     def test_stages_follow_frozen_order_save_every_run_and_skip_verified_work(self):
         expected = [

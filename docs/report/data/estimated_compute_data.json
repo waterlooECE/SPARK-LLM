@@ -1,0 +1,369 @@
+{
+  "source": "evidence/estimated-compute/analysis.json",
+  "source_sha256": "ba2029a8c34e9f86917c55c8ef5f726cf7f5758cd3f1f40e310530728d2acc7f",
+  "charts": {
+    "C23": {
+      "title": "Job time",
+      "categories": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "series": [
+        {
+          "name": "A",
+          "policy": "equal_count",
+          "values": [
+            389.539181093,
+            418.90315886,
+            431.179382626
+          ]
+        },
+        {
+          "name": "B",
+          "policy": "token_balanced",
+          "values": [
+            388.081219471,
+            398.23709686,
+            390.133119531
+          ]
+        },
+        {
+          "name": "C",
+          "policy": "estimated_compute",
+          "values": [
+            385.364963768,
+            394.521238106,
+            397.972658584
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r001-estimated-compute"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r001-equal-count"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r001-token-balanced"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r002-token-balanced"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r002-estimated-compute"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r002-equal-count"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r003-estimated-compute"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r003-token-balanced"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r003-equal-count"
+        }
+      ],
+      "original_source": "evidence/estimated-compute/analysis.json",
+      "units": "seconds",
+      "formula": "complete_job_seconds"
+    },
+    "C24": {
+      "title": "Completion tail",
+      "categories": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "series": [
+        {
+          "name": "A",
+          "policy": "equal_count",
+          "values": [
+            11.824,
+            58.295,
+            67.718
+          ]
+        },
+        {
+          "name": "B",
+          "policy": "token_balanced",
+          "values": [
+            8.975,
+            22.894,
+            10.881
+          ]
+        },
+        {
+          "name": "C",
+          "policy": "estimated_compute",
+          "values": [
+            6.772,
+            4.662,
+            26.755
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r001-estimated-compute"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r001-equal-count"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r001-token-balanced"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r002-token-balanced"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r002-estimated-compute"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r002-equal-count"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r003-estimated-compute"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r003-token-balanced"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r003-equal-count"
+        }
+      ],
+      "original_source": "evidence/estimated-compute/analysis.json",
+      "units": "seconds",
+      "formula": "final_worker_only_seconds"
+    },
+    "C25": {
+      "title": "Paired complete-job time saved by C",
+      "categories": [
+        "Relative to A",
+        "Relative to B"
+      ],
+      "series": [
+        {
+          "name": "R1",
+          "values": [
+            0.01071578297538045,
+            0.0069991938973562595
+          ]
+        },
+        {
+          "name": "R2",
+          "values": [
+            0.05820419406803423,
+            0.009330769994303934
+          ]
+        },
+        {
+          "name": "R3",
+          "values": [
+            0.0770137102561862,
+            -0.020094523280731247
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r001-estimated-compute"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r001-equal-count"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r001-token-balanced"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r002-token-balanced"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r002-estimated-compute"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r002-equal-count"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r003-estimated-compute"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r003-token-balanced"
+        },
+        {
+          "campaign_id": "227ec603ab2b17f4d49c",
+          "run_id": "r003-equal-count"
+        }
+      ],
+      "original_source": "evidence/estimated-compute/analysis.json",
+      "units": "fraction",
+      "formula": "1 - T_C / T_baseline within repetition"
+    }
+  },
+  "table": [
+    [
+      "Policy",
+      "R1 (s)",
+      "R2 (s)",
+      "R3 (s)",
+      "Task max/median"
+    ],
+    [
+      "A",
+      "389.54",
+      "418.90",
+      "431.18",
+      "1.511--1.534"
+    ],
+    [
+      "B",
+      "388.08",
+      "398.24",
+      "390.13",
+      "1.131--1.154"
+    ],
+    [
+      "C",
+      "385.36",
+      "394.52",
+      "397.97",
+      "1.058--1.071"
+    ]
+  ],
+  "comparisons": [
+    {
+      "baseline": "equal-count",
+      "candidate": "estimated-compute",
+      "pairs": [
+        {
+          "baseline_run": "r001-equal-count",
+          "candidate_run": "r001-estimated-compute",
+          "generated_token_difference": 0,
+          "output_identical": true,
+          "percent_time_saved": 1.071578297538045,
+          "repetition": 1,
+          "speedup": 1.0108318547804285,
+          "start_time_gap_hours": 0.11084963823944445
+        },
+        {
+          "baseline_run": "r002-equal-count",
+          "candidate_run": "r002-estimated-compute",
+          "generated_token_difference": 0,
+          "output_identical": true,
+          "percent_time_saved": 5.820419406803423,
+          "repetition": 2,
+          "speedup": 1.0618012882425587,
+          "start_time_gap_hours": 0.11654839752638889
+        },
+        {
+          "baseline_run": "r003-equal-count",
+          "candidate_run": "r003-estimated-compute",
+          "generated_token_difference": 0,
+          "output_identical": true,
+          "percent_time_saved": 7.70137102561862,
+          "repetition": 3,
+          "speedup": 1.0834397120650214,
+          "start_time_gap_hours": 0.23695940103666666
+        }
+      ],
+      "percent_time_saved": {
+        "maximum": 7.70137102561862,
+        "mean": 4.86445624332003,
+        "median": 5.820419406803423,
+        "minimum": 1.071578297538045,
+        "n": 3,
+        "sample_stdev": 3.416714369358434
+      },
+      "speedup": {
+        "maximum": 1.0834397120650214,
+        "mean": 1.0520242850293362,
+        "median": 1.0618012882425587,
+        "minimum": 1.0108318547804285,
+        "n": 3,
+        "sample_stdev": 0.03727824538170321
+      }
+    },
+    {
+      "baseline": "token-balanced",
+      "candidate": "estimated-compute",
+      "pairs": [
+        {
+          "baseline_run": "r001-token-balanced",
+          "candidate_run": "r001-estimated-compute",
+          "generated_token_difference": 0,
+          "output_identical": true,
+          "percent_time_saved": 0.699919389735626,
+          "repetition": 1,
+          "speedup": 1.0070485279108956,
+          "start_time_gap_hours": 0.22351802003638888
+        },
+        {
+          "baseline_run": "r002-token-balanced",
+          "candidate_run": "r002-estimated-compute",
+          "generated_token_difference": 0,
+          "output_identical": true,
+          "percent_time_saved": 0.9330769994303934,
+          "repetition": 2,
+          "speedup": 1.009418653281732,
+          "start_time_gap_hours": 0.11676304740277778
+        },
+        {
+          "baseline_run": "r003-token-balanced",
+          "candidate_run": "r003-estimated-compute",
+          "generated_token_difference": 0,
+          "output_identical": true,
+          "percent_time_saved": -2.0094523280731247,
+          "repetition": 3,
+          "speedup": 0.9803013124547466,
+          "start_time_gap_hours": 0.11917847204638889
+        }
+      ],
+      "percent_time_saved": {
+        "maximum": 0.9330769994303934,
+        "mean": -0.12548531296903512,
+        "median": 0.699919389735626,
+        "minimum": -2.0094523280731247,
+        "n": 3,
+        "sample_stdev": 1.635722899283312
+      },
+      "speedup": {
+        "maximum": 1.009418653281732,
+        "mean": 0.9989228312157914,
+        "median": 1.0070485279108956,
+        "minimum": 0.9803013124547466,
+        "n": 3,
+        "sample_stdev": 0.016170191535486763
+      }
+    }
+  ]
+}

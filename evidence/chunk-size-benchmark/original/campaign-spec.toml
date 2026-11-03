@@ -1,0 +1,92 @@
+# Optional supporting study. Validate capacity and quality before measured runs.
+# GPU/partition counts and admission limits come from the base configuration.
+format_version = 1
+base_config = "inputs/base.json"
+purpose = "benchmark"
+repetitions = 3
+run_order_seed = 42
+calibration_manifest = "inputs/calibration.json"
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity during the run"
+
+[[conditions]]
+id = "balanced-s2048-b1"
+manifest = "inputs/evaluation-high.json"
+partition_policy = "token_balanced"
+chunk_source_tokens = 2048
+chunk_width = 1
+
+[[conditions]]
+id = "balanced-s2048-b2"
+manifest = "inputs/evaluation-high.json"
+partition_policy = "token_balanced"
+chunk_source_tokens = 2048
+chunk_width = 2
+
+[[conditions]]
+id = "balanced-s4096-b1"
+manifest = "inputs/evaluation-high.json"
+partition_policy = "token_balanced"
+chunk_source_tokens = 4096
+chunk_width = 1
+
+[[conditions]]
+id = "balanced-s4096-b2"
+manifest = "inputs/evaluation-high.json"
+partition_policy = "token_balanced"
+chunk_source_tokens = 4096
+chunk_width = 2
+
+[[conditions]]
+id = "balanced-s8192-b1"
+manifest = "inputs/evaluation-high.json"
+partition_policy = "token_balanced"
+chunk_source_tokens = 8192
+chunk_width = 1
+
+[[conditions]]
+id = "balanced-s8192-b2"
+manifest = "inputs/evaluation-high.json"
+partition_policy = "token_balanced"
+chunk_source_tokens = 8192
+chunk_width = 2
+
+[[conditions]]
+id = "balanced-s12288-b1"
+manifest = "inputs/evaluation-high.json"
+partition_policy = "token_balanced"
+chunk_source_tokens = 12288
+chunk_width = 1
+
+[[conditions]]
+id = "balanced-s12288-b2"
+manifest = "inputs/evaluation-high.json"
+partition_policy = "token_balanced"
+chunk_source_tokens = 12288
+chunk_width = 2
+
+[[conditions]]
+id = "balanced-s16384-b1"
+manifest = "inputs/evaluation-high.json"
+partition_policy = "token_balanced"
+chunk_source_tokens = 16384
+chunk_width = 1
+
+[[conditions]]
+id = "balanced-s16384-b2"
+manifest = "inputs/evaluation-high.json"
+partition_policy = "token_balanced"
+chunk_source_tokens = 16384
+chunk_width = 2
+
+[[comparisons]]
+id = "high-chunk-size-batching"
+kind = "chunk_size_batching"
+conditions = [
+    "balanced-s2048-b1", "balanced-s2048-b2",
+    "balanced-s4096-b1", "balanced-s4096-b2",
+    "balanced-s8192-b1", "balanced-s8192-b2",
+    "balanced-s12288-b1", "balanced-s12288-b2",
+    "balanced-s16384-b1", "balanced-s16384-b2",
+]

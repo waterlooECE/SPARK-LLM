@@ -53,6 +53,7 @@ source and configurations; local analysis uses verified result snapshots.
 - [Cluster and booking](docs/cluster.md)
 - [Report build and figure selection](docs/report/how-to.md)
 - [Testing](docs/guides/testing.md)
+- [Project packaging](docs/guides/packaging.md)
 - [Proposal](docs/proposal/proposal.md)
 
 The report has a LaTeX build workflow. The reproduction guide is the operating

@@ -123,6 +123,7 @@ def freeze_campaign(spec_path, output):
         "compute_cost_model",
         "compute_cost_screen",
         "stage_order",
+        "analysis_plan",
     }
 
     if set(spec) - allowed or spec.get("format_version") != 1:
@@ -184,6 +185,30 @@ def freeze_campaign(spec_path, output):
         payloads[name] = data
 
         return name, sha
+
+    analysis_plan = None
+
+    if "analysis_plan" in spec:
+        reference = spec["analysis_plan"]
+
+        if not isinstance(reference, str) or not reference.strip():
+            raise ValueError("analysis_plan must name a JSON file")
+
+        data = (spec_path.parent / reference).read_bytes()
+        protocol = json.loads(data)
+
+        if (
+            not isinstance(protocol, dict)
+            or type(protocol.get("format_version")) is not int
+            or protocol["format_version"] != 1
+            or protocol.get("primary_endpoint") != "complete_job_seconds"
+            or protocol.get("timing_unit") != "complete_job"
+        ):
+            raise ValueError(
+                "Analysis plan requires format_version 1 and complete-job timing"
+            )
+
+        analysis_plan = dict(zip(("path", "sha256"), retain("analysis", data)))
 
     evidence = None
 
@@ -396,6 +421,9 @@ def freeze_campaign(spec_path, output):
 
     if stage_order is not None:
         plan["stage_order"] = stage_order
+
+    if analysis_plan is not None:
+        plan["analysis_plan"] = analysis_plan
 
     plan["campaign_id"] = fingerprint(
         {key: value for key, value in plan.items() if key != "created_utc"}
@@ -641,6 +669,8 @@ def run_campaign(
     executor=None,
     max_runs=None,
     through_stage=None,
+    run_id=None,
+    deferrals=None,
 ):
     """Execute the frozen order and retain every attempt, stopping after a failure.
 
@@ -650,6 +680,12 @@ def run_campaign(
     directory = Path(directory).resolve()
     plan = load_campaign(directory)
     allowed_stages = None
+
+    if (run_id is None) != (deferrals is None):
+        raise ValueError("Targeted continuation requires both a run ID and a deferral review")
+
+    if run_id is not None and run_id not in {run["run_id"] for run in plan["order"]}:
+        raise ValueError("Unknown continuation run ID")
 
     if through_stage is not None:
         if through_stage not in plan.get("stage_order", []):
@@ -665,6 +701,19 @@ def run_campaign(
     current_stage = None
 
     with campaign_lock(directory):
+        if deferrals is not None:
+            from spark_llm_summarization.experiments.analysis import summarize_campaign
+            from spark_llm_summarization.experiments.study_remote import (
+                deferred_runs,
+                read_deferrals,
+                require_prior_runs,
+            )
+
+            report = summarize_campaign(directory)
+            deferred = deferred_runs(plan, report, read_deferrals(deferrals))
+            target = next(run for run in plan["order"] if run["run_id"] == run_id)
+            require_prior_runs(plan, report, target, deferred)
+
         for run in plan["order"]:
             if allowed_stages is not None and run["stage"] not in allowed_stages:
                 break
@@ -672,12 +721,16 @@ def run_campaign(
             if max_runs is not None and launched >= max_runs:
                 break
 
+            if run_id is not None and run["run_id"] != run_id:
+                continue
+
             if plan.get("stage_order") and run["stage"] != current_stage:
                 _require_completed_stages(directory, plan, run["stage"], conditions)
                 current_stage = run["stage"]
 
             condition = conditions[run["condition_id"]]
             previous = attempts_for(directory, run["run_id"])
+            previous_revalidation_failure = None
 
             if previous:
                 if not retry_incomplete:
@@ -686,8 +739,14 @@ def run_campaign(
                 if attempt_state(previous[-1]) == "success":
                     try:
                         validate_attempt(directory, plan, condition, previous[-1])
-                    except (ValueError, KeyError, OSError, TypeError, ArithmeticError):
-                        pass
+                    except (
+                        ValueError, KeyError, OSError, TypeError, ArithmeticError
+                    ) as exc:
+                        previous_revalidation_failure = dict(
+                            attempt=previous[-1].name,
+                            error_type=type(exc).__name__,
+                            error=str(exc),
+                        )
                     else:
                         continue
 
@@ -701,17 +760,27 @@ def run_campaign(
             attempt.mkdir(parents=True, exist_ok=False)
             command = run_command(directory, plan, run, attempt)
             started = time.monotonic()
-            write_new(
-                attempt / "request.json",
-                dict(
-                    campaign_id=plan["campaign_id"],
-                    run=run,
-                    attempt_number=len(previous) + 1,
-                    retried_outside_original_order=bool(previous),
-                    command=command,
-                    started_utc=now(),
-                ),
+            request = dict(
+                campaign_id=plan["campaign_id"],
+                run=run,
+                attempt_number=len(previous) + 1,
+                retried_outside_original_order=bool(previous),
+                command=command,
+                started_utc=now(),
             )
+
+            if deferrals is not None:
+                request["continuation"] = dict(
+                    review_sha256=digest(Path(deferrals).read_bytes()),
+                    deferred_run_ids=sorted(deferred),
+                )
+
+            if previous_revalidation_failure is not None:
+                request["previous_attempt_revalidation_failure"] = (
+                    previous_revalidation_failure
+                )
+
+            write_new(attempt / "request.json", request)
             env = os.environ.copy()
             env["PYTHONPATH"] = str(directory / "source/src")
             status = dict(success=False, exit_code=None, error=None)

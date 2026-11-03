@@ -1,0 +1,44 @@
+{
+  "format_version": 1,
+  "name": "estimated-compute-output-preservation",
+  "campaign_id": "227ec603ab2b17f4d49c",
+  "policy": "identical_summary_text",
+  "comparisons": [
+    [
+      "r001-equal-count",
+      "r001-token-balanced"
+    ],
+    [
+      "r001-equal-count",
+      "r001-estimated-compute"
+    ],
+    [
+      "r001-token-balanced",
+      "r001-estimated-compute"
+    ],
+    [
+      "r002-equal-count",
+      "r002-token-balanced"
+    ],
+    [
+      "r002-equal-count",
+      "r002-estimated-compute"
+    ],
+    [
+      "r002-token-balanced",
+      "r002-estimated-compute"
+    ],
+    [
+      "r003-equal-count",
+      "r003-token-balanced"
+    ],
+    [
+      "r003-equal-count",
+      "r003-estimated-compute"
+    ],
+    [
+      "r003-token-balanced",
+      "r003-estimated-compute"
+    ]
+  ]
+}

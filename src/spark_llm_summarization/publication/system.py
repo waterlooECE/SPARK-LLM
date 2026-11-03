@@ -3,9 +3,8 @@
 import hashlib
 import json
 from pathlib import Path
-
-from .style import REPETITION_COLORS, save_plot
 from statistics import median
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -13,8 +12,10 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
+from .style import POLICY_COLORS, REPETITION_COLORS, save_plot
+
 POLICIES = ("equal_count", "token_balanced")
-COLORS = {"equal_count": "#0072B2", "token_balanced": "#D55E00"}
+COLORS = POLICY_COLORS
 LABELS = {"equal_count": "A: equal count", "token_balanced": "B: token balanced"}
 REPETITION_MARKERS = ("o", "s", "^")
 
@@ -111,7 +112,7 @@ class SystemAssets:
                     medians,
                     yerr=[lower, upper],
                     color=COLORS[policy],
-                    marker="o" if policy == POLICIES[0] else "s",
+                    marker="o" if policy == POLICIES[0] else "^",
                     markersize=4.8,
                     linewidth=1.6,
                     elinewidth=1.0,
@@ -140,7 +141,7 @@ class SystemAssets:
                 lw=1.6,
                 label=LABELS[policy],
             )
-            for policy, marker in zip(POLICIES, ("o", "s"), strict=True)
+            for policy, marker in zip(POLICIES, ("o", "^"), strict=True)
         ]
         handles.append(
             Line2D(

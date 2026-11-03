@@ -1,0 +1,43 @@
+{
+  "format_version": 1,
+  "campaign_id": "227ec603ab2b17f4d49c",
+  "accepted_runs": 9,
+  "planned_runs": 9,
+  "conditions": 3,
+  "repetitions": [
+    1,
+    2,
+    3
+  ],
+  "required_output_pairs": 9,
+  "relative_output_preservation": "pass",
+  "spark_failed_tasks": 0,
+  "spark_retried_tasks": 0,
+  "gpu_sample_errors": 0,
+  "required_reruns": [],
+  "exclusions": [],
+  "scientific_analysis_files_reproduced": 3,
+  "quality_report_reproduced": true,
+  "frozen_exporter_and_quality_source_used": true,
+  "frozen_offline_analyzer_used": true,
+  "raw_archives": {
+    "campaign.tar.gz": {
+      "sha256": "d1b3082b118df15da7c2df2f1010daa45f861fe6775aed1617cc5beb26953150",
+      "files": 1081
+    },
+    "control.tar.gz": {
+      "sha256": "708b4a78b20dbe66e5fcdecba4c6c0bee4778ee136b14075fe4a74a55e7eeb6b",
+      "files": 33
+    },
+    "quality.tar.gz": {
+      "sha256": "4a3026b2d78edc8b1dd63bc0e3cf46823a7aa2b70e6ad945133d33d2ef8a2ac8",
+      "files": 81
+    },
+    "analysis-source.tar.gz": {
+      "sha256": "cf456e691d83fd30b88dd6683d6311bfbf77f558719494fd8edc36781d8f9ed1",
+      "files": 77
+    }
+  },
+  "generation_work_identical": true,
+  "interpretation": "Exact text preservation is relative to matched treatments; factual accuracy is unassessed. No consistent runtime gain of C over B is established."
+}

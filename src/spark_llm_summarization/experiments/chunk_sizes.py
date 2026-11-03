@@ -10,10 +10,12 @@ from spark_llm_summarization.experiments.sensitivity import (
 
 
 KIND = "chunk_size_batching"
+INPUT_VOLUME_KIND = "input_volume"
+SCALAR_KIND = "scalar_chunk_size"
 
 
-def validate_chunk_sizes(selected, read):
-    """Require one placement policy and a complete size-by-width grid."""
+def _controlled_cells(selected, read):
+    """Extract size/width cells while preserving all other workload controls."""
     controls, cells = [], []
 
     for condition in selected:
@@ -60,8 +62,15 @@ def validate_chunk_sizes(selected, read):
             "Chunk-size comparisons must preserve source manifest and partition membership"
         )
 
-    sizes, widths = sorted({size for size, _ in cells}), sorted(
-        {width for _, width in cells}
+    return cells
+
+
+def validate_chunk_sizes(selected, read):
+    """Require one placement policy and a complete size-by-width grid."""
+    cells = _controlled_cells(selected, read)
+    sizes, widths = (
+        sorted({size for size, _ in cells}),
+        sorted({width for _, width in cells}),
     )
 
     if (
@@ -76,6 +85,184 @@ def validate_chunk_sizes(selected, read):
         )
 
     return sizes, widths
+
+
+def validate_input_volume(selected, read):
+    """Match longer scalar inputs with wider batches at one fixed short length."""
+    cells = _controlled_cells(selected, read)
+    short_size = min(size for size, _ in cells)
+    widths = sorted(width for size, width in cells if size == short_size)
+    expected = {(short_size, width) for width in widths}
+    expected.update((short_size * width, 1) for width in widths)
+    if len(widths) < 2 or widths[0] != 1 or Counter(cells) != Counter(expected):
+        raise ValueError(
+            "Input-volume comparison needs each short-input width and its equal-token scalar partner"
+        )
+
+    return short_size, widths
+
+
+def validate_scalar_sizes(selected, read):
+    """Hold tensor width one while comparing distinct source-length limits."""
+    cells = _controlled_cells(selected, read)
+    sizes = sorted(size for size, _ in cells)
+    if (
+        len(sizes) < 2
+        or len(set(sizes)) != len(sizes)
+        or any(width != 1 for _, width in cells)
+    ):
+        raise ValueError(
+            "Scalar size comparisons need distinct sizes, all at width one"
+        )
+
+    return sizes
+
+
+def scalar_size_reports(plan, rows, read):
+    """Compare each scalar length with the smallest declared length within repetitions."""
+    conditions = {condition["id"]: condition for condition in plan["conditions"]}
+    reports = []
+    for group in plan.get("comparisons", []):
+        if group["kind"] != SCALAR_KIND:
+            continue
+
+        selected = [conditions[identifier] for identifier in group["conditions"]]
+        sizes = validate_scalar_sizes(selected, read)
+        configs = {condition["id"]: read(condition["config"]) for condition in selected}
+        cells = {
+            config["chunking"]["max_source_tokens"]: identifier
+            for identifier, config in configs.items()
+        }
+        successful, states = index_inference_runs(rows, configs)
+        contrasts = []
+        for size in sizes[1:]:
+            contrast = paired_inference_report(
+                cells[sizes[0]],
+                cells[size],
+                successful=successful,
+                states=states,
+                repetitions=plan["repetitions"],
+                configs=configs,
+            )
+            contrasts.append(dict(source_tokens=size, **contrast))
+
+        reports.append(
+            dict(
+                id=group["id"],
+                condition_ids=group["conditions"],
+                reference_source_tokens=sizes[0],
+                contrasts=contrasts,
+                complete=all(contrast["complete"] for contrast in contrasts),
+                interpretation="Scalar input-length contrasts with fresh matched controls. Chunking changes inference calls and generated work; timing differences do not establish equivalent output quality. Missing partners supply no contrast.",
+            )
+        )
+
+    return reports
+
+
+def input_volume_pairs(selected, read):
+    """Declare both baseline sweeps and equal-token contrasts without duplicates."""
+    size, widths = validate_input_volume(selected, read)
+    cells = {}
+    for condition in selected:
+        config = read(condition["config"])
+        cells[
+            config["chunking"]["max_source_tokens"], config["batching"]["chunk_width"]
+        ] = condition["id"]
+
+    pairs = []
+    for width in widths[1:]:
+        long_input, short_batch = cells[size * width, 1], cells[size, width]
+        pairs.extend(
+            [
+                ("longer_input", size * width, cells[size, 1], long_input),
+                ("wider_batch", width, cells[size, 1], short_batch),
+                ("equal_source_tokens", size * width, long_input, short_batch),
+            ]
+        )
+
+    return pairs
+
+
+def input_volume_reports(plan, rows, read):
+    """Compare the two input shapes using matched accepted repetitions only."""
+    conditions = {condition["id"]: condition for condition in plan["conditions"]}
+    reports = []
+    for group in plan.get("comparisons", []):
+        if group["kind"] != INPUT_VOLUME_KIND:
+            continue
+
+        selected = [conditions[identifier] for identifier in group["conditions"]]
+        size, widths = validate_input_volume(selected, read)
+        configs = {condition["id"]: read(condition["config"]) for condition in selected}
+        successful, states = index_inference_runs(rows, configs)
+        for repetition in range(1, plan["repetitions"] + 1):
+            graphs = {
+                run["plan_sha256"]
+                for (identifier, rep), run in successful.items()
+                if rep == repetition
+                and configs[identifier]["chunking"]["max_source_tokens"] == size
+            }
+            if len(graphs) > 1:
+                raise ValueError(
+                    "Batch width changed the fixed-short-input processing graph"
+                )
+
+        contrasts = []
+        for kind, level, baseline, candidate in input_volume_pairs(selected, read):
+            contrast = paired_inference_report(
+                baseline,
+                candidate,
+                successful=successful,
+                states=states,
+                repetitions=plan["repetitions"],
+                configs=configs,
+            )
+            contrasts.append(dict(kind=kind, level=level, **contrast))
+
+        reports.append(
+            dict(
+                id=group["id"],
+                condition_ids=group["conditions"],
+                short_source_tokens=size,
+                chunk_widths=widths,
+                complete=len(successful) == len(selected) * plan["repetitions"],
+                contrasts=contrasts,
+                interpretation="Equal nominal source tokens per full call do not imply equal generated work, padding, memory or summary quality. Each speedup divides the named baseline time by candidate time within a repetition. Requested widths may be underfilled; actual histograms and work remain attached. Failed and missing cells supply no timing.",
+            )
+        )
+
+    return reports
+
+
+def input_volume_requirements(plan, read):
+    """Name all planned output pairs, including partners with no accepted result."""
+    conditions = {condition["id"]: condition for condition in plan["conditions"]}
+    pairs = []
+    for group in plan.get("comparisons", []):
+        if group["kind"] != INPUT_VOLUME_KIND:
+            continue
+
+        selected = [conditions[identifier] for identifier in group["conditions"]]
+        for _, _, baseline, candidate in input_volume_pairs(selected, read):
+            for repetition in range(1, plan["repetitions"] + 1):
+                pairs.append(
+                    [
+                        f"r{repetition:03d}-{baseline}",
+                        f"r{repetition:03d}-{candidate}",
+                    ]
+                )
+
+    if not pairs or len({frozenset(pair) for pair in pairs}) != len(pairs):
+        raise ValueError("Declare distinct input-volume comparisons before scoring")
+
+    return dict(
+        format_version=1,
+        name="input-volume-output-comparisons",
+        campaign_id=plan["campaign_id"],
+        policy="identical_summary_text",
+        comparisons=pairs,
+    )
 
 
 def chunk_size_reports(plan, rows, read):

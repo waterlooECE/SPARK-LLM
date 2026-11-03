@@ -1,13 +1,51 @@
 {
   "repetitions": [
-    "#0072B2",
-    "#D55E00",
-    "#009E73"
+    "#003599",
+    "#D93F00",
+    "#607000"
   ],
   "batch_widths": [
-    "#CC79A7",
-    "#56B4E9",
-    "#E69F00",
-    "#009E73"
-  ]
+    "#DDE9CF",
+    "#BED3A6",
+    "#9ABA7E",
+    "#7EA36B"
+  ],
+  "brand": {
+    "black": "#000000",
+    "white": "#FFFFFF",
+    "gray": "#787878",
+    "light_gray": "#DFDFDF",
+    "gold": "#EAAB00",
+    "light_gold": "#F2EDA8",
+    "blue": "#003599",
+    "light_blue": "#B9CDFB",
+    "orange": "#D93F00",
+    "green": "#607000",
+    "purple": "#5D0096",
+    "pink": "#A2006E",
+    "teal": "#115E6B"
+  },
+  "workloads": [
+    "#003599",
+    "#D93F00",
+    "#607000",
+    "#5D0096"
+  ],
+  "policy_repetitions": {
+    "equal_count": [
+      "#003599",
+      "#D93F00",
+      "#607000"
+    ],
+    "token_balanced": [
+      "#5D0096",
+      "#A2006E",
+      "#115E6B"
+    ]
+  },
+  "policy_medians": {
+    "equal_count": "#000000",
+    "token_balanced": "#787878"
+  },
+  "source": "https://uwaterloo.ca/brand/how-express-our-brand/colour"
 }

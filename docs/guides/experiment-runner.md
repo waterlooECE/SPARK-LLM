@@ -72,6 +72,31 @@ Inspect commands without running them:
 .venv/bin/python scripts/run_experiments.py commands /absolute/path/to/campaign
 ```
 
+## CPU preparation preflight
+
+Before submitting a larger workload, run its real source verification,
+tokenization and merge planning without Spark or inference:
+
+```bash
+PYTHONPATH=src .venv/bin/python scripts/preflight_preparation.py \
+  --config configs/local.toml \
+  --manifest configs/workloads/af/af01.json \
+  --output results/preflight/af01.json
+```
+
+Use the intended run configuration and locally cached dataset/tokenizer. The
+command disables GPU visibility and network downloads. Run each workload in a
+fresh process and use a new receipt path; existing receipts are never replaced.
+The default checks policies A/B at K=3, 12 and 48. `--partitions` changes those
+counts without changing any saved configuration or manifest.
+
+The receipt records preparation timings, process peak RSS, graph coverage and
+actual serialized tokenized payload sizes, including each partition's keyed
+documents. It verifies source/reference hashes and retains input/source hashes.
+Peak RSS includes tokenizer loading and serialization, but excludes GPU model
+memory. Serialized object sizes exclude Spark framing, closures and wire traffic.
+These checks do not establish GPU capacity or distributed runtime.
+
 ## Calibration and cost evidence
 
 Use [calibration checks](calibration.md) to inspect complete-job pilots, maximum
@@ -132,6 +157,73 @@ For the checkpoint controller, use the existing study command with
 controller checks the idle pool before a retry and preserves every earlier
 attempt when collecting the new outcome. Its receipts include the retry's
 attempt number. Ordinary resumes do not retry incomplete work.
+
+### Limit a sequential session
+
+Set `STUDY_MAX_HOURS="16"` in the study's environment file, then use
+`make preview-all ENV_FILE=path/to/study.env` and
+`make run-all ENV_FILE=path/to/study.env`. Leave the value empty to run without
+a time window. Both commands pass the setting to the controller; preview
+validates it without starting jobs.
+
+The checkpoint controller accepts `--max-hours 16`, including with
+`--background`. This is a time window for starting new matched policy blocks,
+not a hard termination deadline. A block uses the frozen repetition and
+`pair_key`, so adjacent A/B partners finish together once their block starts.
+Each finished run is copied and checksum-verified locally before the next job.
+The clock includes controller validation, preflight, execution and collection.
+The SSH attempt waits for job completion with connection-liveness checks; this
+does not change the admission window for starting new policy blocks.
+
+After the window expires, the controller finishes the active block and records
+`time_budget_reached`, the next run and the requested deadline. It leaves all
+remaining conditions pending and does not claim campaign completion. Resuming
+with another window follows the same frozen order and skips verified work.
+Collecting a run that already finished remotely does not start a new GPU job.
+
+The session can exceed the requested hours by the active block and its
+collection time. Leave sufficient headroom for the longest complete block
+inside a shared-resource reservation. This option does not kill a job to meet
+a booking deadline or replace a runtime estimate for the selected workloads.
+
+### Continue after a reviewed capacity failure
+
+The checkpoint controller accepts `--deferrals review.json` when a separate
+review establishes that a failed condition cannot run with its frozen settings.
+The review names the campaign and condition, explains the failure, and binds
+supporting files to SHA-256 checksums:
+
+```json
+{
+  "format_version": 1,
+  "campaign_id": "<frozen campaign ID>",
+  "conditions": [
+    {"condition_id": "<condition ID>", "reason": "<observed failure reason>"}
+  ],
+  "evidence": [
+    {"path": "evidence/capacity.tar.gz", "sha256": "<SHA-256>"}
+  ]
+}
+```
+
+Evidence paths are relative to the review and remain under its `evidence/`
+directory. Each named condition must have a retained failed attempt. An
+unfinished or invalid run requires investigation before deferral. Successful
+repetitions remain accepted and are never deferred.
+
+Set `STUDY_CAMPAIGNS` and `STUDY_DEFERRALS` in the study's local environment file,
+then use the same `make preview-all` and `make run-all` commands. The preview
+lists deferred runs and pending selected runs. The controller captures and
+verifies its orchestration source and review separately from campaign inputs.
+Each selected Spark application still uses the frozen source, configuration
+and expected assignments. Other failures stop the controller as usual.
+
+Deferred runs retain their failed or pending states and all declared comparison
+partners. They receive no fabricated attempt or substituted timing. After the
+selected runs finish, the controller saves a verified checkpoint and reports
+`study_incomplete`. It does not advance to a dependent stage or label the
+campaign complete. The lower-level `--run-id` option requires the same review
+and enforces the earlier-run checks; it is used by this controller.
 
 `--max-runs N` bounds one invocation while leaving the frozen order unchanged.
 For staged campaigns, `--through-stage LABEL` runs only the prefix ending at

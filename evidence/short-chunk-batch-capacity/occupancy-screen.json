@@ -1,0 +1,65 @@
+{
+  "input_files": {
+    "results/analysis/chunk-size-benchmark-20261102/evidence/chunk-size/attempts/r001-balanced-s2048-b1/attempt-0001/result/plans.json": "7de16ec91e02a62ba8436bd30aca94579b54de30f623730f93677bb03f1c5f3d",
+    "results/analysis/chunk-size-benchmark-20261102/evidence/chunk-size/attempts/r001-balanced-s2048-b1/attempt-0001/result/partition-results.json": "a9f840584180ae54f1ad331eb7a5f7b9bdb8ba7e44a9c0e303373315e61d78a7"
+  },
+  "scope": "CPU dispatch only, not GPU timing or speedup",
+  "records": [
+    {
+      "width": 1,
+      "histogram": {
+        "1": 262
+      },
+      "calls": 262,
+      "mean_width": 1.0
+    },
+    {
+      "width": 2,
+      "histogram": {
+        "2": 122,
+        "1": 18
+      },
+      "calls": 262,
+      "mean_width": 1.8714285714285714
+    },
+    {
+      "width": 4,
+      "histogram": {
+        "4": 56,
+        "2": 5,
+        "1": 13,
+        "3": 5
+      },
+      "calls": 262,
+      "mean_width": 3.3164556962025316
+    },
+    {
+      "width": 6,
+      "histogram": {
+        "6": 29,
+        "4": 5,
+        "2": 3,
+        "5": 9,
+        "3": 4,
+        "1": 5
+      },
+      "calls": 262,
+      "mean_width": 4.763636363636364
+    },
+    {
+      "width": 8,
+      "histogram": {
+        "8": 21,
+        "6": 2,
+        "4": 3,
+        "5": 6,
+        "1": 7,
+        "7": 3,
+        "2": 3,
+        "3": 2
+      },
+      "calls": 262,
+      "mean_width": 5.574468085106383
+    }
+  ]
+}

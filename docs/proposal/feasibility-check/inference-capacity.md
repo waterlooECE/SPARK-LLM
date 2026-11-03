@@ -1,5 +1,13 @@
 # Historical input-limit validation
 
+**Evidence context, November 2, 2026.** The values below are historical notes.
+The raw nineteen-call outputs, timers and allocator records were not recovered
+in the local sources checked. The retained diagnostic code describes a test,
+but cannot establish that all calls succeeded or verify the exact 6.85 GiB peak.
+Later [capacity evidence](../../../evidence/chunk-size-capacity/README.md)
+and [padding-aware checks](../../../evidence/chunk-size-padding-capacity/README.md)
+are separate measurements, not verification of this historical result.
+
 Tested on `ecetesla1` on September 27, 2026, using Qwen2.5-1.5B-Instruct
 on one RTX 3070, FP16, SDPA attention, batch size one, and KV caching.
 Runtime: PyTorch 2.6.0+cu124 and Transformers 4.49.0.

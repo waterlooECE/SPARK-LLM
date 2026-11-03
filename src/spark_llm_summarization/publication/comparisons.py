@@ -4,14 +4,20 @@ from collections import defaultdict
 import hashlib
 import json
 from pathlib import Path
-
-from .style import BATCH_COLORS, REPETITION_COLORS, save_plot
 from statistics import median
-import tarfile
+
+from .inputs import PublicationInputs
+from .style import (
+    BATCH_COLORS,
+    REPETITION_COLORS,
+    POLICY_COLORS,
+    WORKLOAD_COLORS,
+    save_plot,
+)
 
 POLICIES = ("equal_count", "token_balanced")
 PROFILES = ("low", "high", "natural")
-COLORS = ("#0072B2", "#D55E00")
+COLORS = tuple(POLICY_COLORS.values())
 MARKERS = ("o", "s", "^")
 
 
@@ -257,31 +263,28 @@ class ComparisonAssets:
         assert set(provenance["N04"] + provenance["N05"]) == set(by_run)
 
         lengths, manifest_sources = ({}, {})
+        inputs = PublicationInputs(self.root)
 
         for name in ("principal", "natural"):
-            archive_path = self.root / f"evidence/full-study/{name}.tar.gz"
+            archive_name = f"evidence/full-study/{name}.tar.gz"
+            plan = inputs.member(archive_name, "results/plan.json")
 
-            with tarfile.open(archive_path) as archive:
-                plan = json.load(archive.extractfile("results/plan.json"))
+            for condition in plan["conditions"]:
+                profile = condition["profile"]
 
-                for condition in plan["conditions"]:
-                    profile = condition["profile"]
+                if profile in lengths:
+                    continue
 
-                    if profile in lengths:
-                        continue
+                member = "results/" + condition["manifest"]
+                manifest = inputs.member(archive_name, member)
+                lengths[profile] = [
+                    document["source_token_count"]
+                    for document in manifest["documents"]
+                ]
 
-                    member = "results/" + condition["manifest"]
-                    manifest = json.load(archive.extractfile(member))
-                    lengths[profile] = [
-                        document["source_token_count"]
-                        for document in manifest["documents"]
-                    ]
+                assert len(lengths[profile]) == 48
 
-                    assert len(lengths[profile]) == 48
-
-                    manifest_sources[profile] = dict(
-                        archive=str(archive_path.relative_to(self.root)), member=member
-                    )
+                manifest_sources[profile] = dict(archive=archive_name, member=member)
 
         length_series = []
 
@@ -413,13 +416,23 @@ class ComparisonAssets:
             frameon=False,
         )
         self.save(fig, "batching-effects")
-        fig, axis = plt.subplots(figsize=(6.5, 3.1), layout="constrained")
+        fig, axis = plt.subplots(figsize=(6.5, 3.5), layout="constrained")
 
-        for series, color in zip(
-            length_series, (*COLORS, "#35664b", "#6c4b7c"), strict=True
+        for index, (series, color) in enumerate(
+            zip(length_series, WORKLOAD_COLORS, strict=True)
         ):
             axis.plot(
-                series["xValues"], series["values"], label=series["name"], color=color
+                series["xValues"],
+                series["values"],
+                label=series["name"],
+                color=color,
+                linestyle="-",
+                linewidth=1.8,
+                marker=("o", "s", "^", "D")[index],
+                markevery=(index * 4, 16),
+                markersize=3.8,
+                markerfacecolor="white",
+                markeredgewidth=0.9,
             )
 
         axis.set(
@@ -428,7 +441,9 @@ class ComparisonAssets:
             ylim=(0, 1.02),
             xlim=(0, 80),
         )
-        axis.legend(frameon=False, ncol=2)
+        axis.legend(
+            frameon=False, ncol=4, loc="upper center", bbox_to_anchor=(0.5, -0.22)
+        )
         self.save(fig, "source-lengths")
         fig, axes = plt.subplots(
             1, 3, figsize=(6.5, 2.85), sharex=True, sharey=True, layout="constrained"
@@ -437,12 +452,20 @@ class ComparisonAssets:
         for axis, profile, identifier in zip(
             axes, PROFILES, ("N07", "N08", "N09"), strict=True
         ):
-            for series, color in zip(charts[identifier]["series"], COLORS, strict=True):
+            for index, (series, color) in enumerate(
+                zip(charts[identifier]["series"], COLORS, strict=True)
+            ):
                 axis.plot(
                     series["xValues"],
                     series["values"],
                     color=color,
                     label=series["name"][0],
+                    linestyle="-",
+                    linewidth=1.8,
+                    marker=("o", "^")[index],
+                    markevery=(index * 4, 16),
+                    markersize=3.5,
+                    markerfacecolor="white",
                 )
 
             axis.axvline(0, color="#777777", ls=":", lw=1)
@@ -455,7 +478,9 @@ class ComparisonAssets:
 
         axes[0].set_ylabel("Cumulative fraction of reports")
         fig.supxlabel("Per-document change in ROUGE-L F1 (width four minus one)")
-        axes[2].legend(title="Policy", frameon=False)
+        axes[2].legend(
+            title="Policy", frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1)
+        )
         self.save(fig, "quality-distributions")
         fig, axes = plt.subplots(
             2, 1, figsize=(6.5, 7.5), height_ratios=[1.8, 1], layout="constrained"
@@ -479,7 +504,8 @@ class ComparisonAssets:
                 range(len(spec["categories"])), spec["categories"], fontsize=8.5
             )
             axis.invert_yaxis()
-            axis.set_xlim(-6, 12)
+            axis.set_xlim(-15, 15)
+            axis.set_xticks([-15, -10, -5, 0, 5, 10, 15])
             axis.grid(axis="x", alpha=0.2)
 
         axes[0].set_title("Scalar K=12 conditions")
@@ -493,7 +519,13 @@ class ComparisonAssets:
         for width, color in zip(range(1, 5), BATCH_COLORS, strict=True):
             fractions = [cell[width - 1] for cell in histogram]
             axis.bar(
-                labels, fractions, bottom=bottom, color=color, label=f"Width {width}"
+                labels,
+                fractions,
+                bottom=bottom,
+                color=color,
+                edgecolor="white",
+                linewidth=0.5,
+                label=f"Width {width}",
             )
             bottom = [old + value for old, value in zip(bottom, fractions, strict=True)]
 

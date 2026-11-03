@@ -1,0 +1,32 @@
+{
+  "campaign_id": "e5d3e6fdb0cab112e29d",
+  "conditions": [
+    {
+      "condition_id": "balanced-s16384-b2",
+      "reason": "Long padded FP16 batches exceed usable GPU memory with the frozen settings: the benchmark failed on ecetesla2 with 16384/6853-token payloads, and the independent 16384/8192-token capacity check reproduced an OOM on ecetesla1. Preserve all three repetitions as unavailable and continue only the other conditions."
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/screen.json",
+      "sha256": "3169f11ad90bb4d08f2ab56ac27b7292ea0a89531e447cb156cb1e2136498e9d"
+    },
+    {
+      "path": "evidence/s16384.tar.gz",
+      "sha256": "432000c6a4e41a0a2a2f65a1586c08c947d742d700926f28abf0c735eac78dcc"
+    },
+    {
+      "path": "evidence/s16384.tar.gz.sha256",
+      "sha256": "ddf6bb9703c0f7473f1370992d63f5a43714172a298840c9ca280384a4fa73ac"
+    },
+    {
+      "path": "evidence/benchmark-failed-attempt.tar.gz",
+      "sha256": "8abbadf145d6357a14768e2000b4f72149df865ed4e582fadfa053cbc16cf763"
+    },
+    {
+      "path": "evidence/benchmark-failed-attempt.tar.gz.sha256",
+      "sha256": "9dcdf0f92cd21e6c213b7570fd15d7131cdcb889c163df85dd8e0dc06eeb7643"
+    }
+  ],
+  "format_version": 1
+}

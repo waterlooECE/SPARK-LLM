@@ -7,7 +7,12 @@ from unittest.mock import patch
 
 from spark_llm_summarization.config import load_config
 from spark_llm_summarization.experiments.capacity import main as capacity_main
-from spark_llm_summarization.experiments.chunk_sizes import chunk_size_reports
+from spark_llm_summarization.experiments.chunk_sizes import (
+    chunk_size_reports,
+    input_volume_reports,
+    input_volume_requirements,
+    scalar_size_reports,
+)
 from spark_llm_summarization.experiments.comparisons import validate_comparisons
 
 
@@ -15,6 +20,67 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class ChunkSizeTests(unittest.TestCase):
+    def test_scalar_sizes_keep_declared_reference_and_missing_cells(self):
+        storage, plan, rows = self.group()
+        selected = [condition for condition in plan["conditions"]
+                    if storage[condition["config"]]["batching"]["chunk_width"] == 1]
+        identifiers = [condition["id"] for condition in selected]
+        plan["conditions"] = selected
+        plan["comparisons"] = [dict(id="scalar", kind="scalar_chunk_size", conditions=identifiers)]
+        rows = [run for run in rows if run["condition_id"] in identifiers]
+        validate_comparisons(plan["comparisons"], selected, storage.__getitem__)
+        report = scalar_size_reports(plan, rows, storage.__getitem__)[0]
+        self.assertEqual(report["reference_source_tokens"], 1024)
+        self.assertEqual([p["seconds_saved"]["median"] for p in report["contrasts"]], [30, 50])
+
+        rows[-1]["state"] = "failed"
+        report = scalar_size_reports(plan, rows, storage.__getitem__)[0]
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["contrasts"][-1]["speedup"]["n"], 0)
+        storage[identifiers[-1]]["batching"]["chunk_width"] = 2
+        with self.assertRaisesRegex(ValueError, "width one"):
+            validate_comparisons(plan["comparisons"], selected, storage.__getitem__)
+
+    def test_input_volume_keeps_missing_repetitions_and_rejects_changed_controls(self):
+        storage, plan, rows = self.group()
+        identifiers = ["s1024-b1", "s2048-b1", "s1024-b2"]
+        plan["conditions"] = [row for row in plan["conditions"] if row["id"] in identifiers]
+        plan["comparisons"] = [
+            dict(id="volume", kind="input_volume", conditions=identifiers)
+        ]
+        plan["campaign_id"] = "test"
+        plan["repetitions"] = 2
+        rows = [row for row in rows if row["condition_id"] in identifiers]
+        next(row for row in rows if row["condition_id"] == "s1024-b2")["repetition"] = 2
+
+        requirements = input_volume_requirements(plan, storage.__getitem__)
+        self.assertEqual(len(requirements["comparisons"]), 6)
+        report = input_volume_reports(plan, rows, storage.__getitem__)[0]
+        wider = next(pair for pair in report["contrasts"] if pair["kind"] == "wider_batch")
+        self.assertFalse(report["complete"])
+        self.assertEqual(wider["speedup"]["n"], 0)
+        self.assertEqual(len(wider["incomplete_repetitions"]), 2)
+
+        for fault in ("admission", "missing_partner", "tokens"):
+            configs, invalid = deepcopy((storage, plan))
+            if fault == "admission":
+                configs["s1024-b2"]["batching"]["max_inflight_documents"] += 1
+            elif fault == "missing_partner":
+                invalid["comparisons"][0]["conditions"].remove("s2048-b1")
+            else:
+                configs["s2048-b1"]["chunking"]["max_source_tokens"] += 1
+
+            with self.subTest(fault=fault), self.assertRaises(ValueError):
+                validate_comparisons(
+                    invalid["comparisons"], invalid["conditions"], configs.__getitem__
+                )
+
+        candidate = next(row for row in rows if row["condition_id"] == "s1024-b2")
+        candidate["repetition"] = 1
+        candidate["plan_sha256"] = "changed-short-input-graph"
+        with self.assertRaisesRegex(ValueError, "processing graph"):
+            input_volume_reports(plan, rows, storage.__getitem__)
+
     def group(self):
         storage, conditions, rows = {}, [], []
         base = load_config(ROOT / "configs/default.toml")
@@ -214,38 +280,45 @@ class ChunkSizeTests(unittest.TestCase):
                 )
 
     def test_capacity_override_is_saved_and_failure_does_not_reduce_it(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            output = Path(temporary) / "capacity"
-            argv = [
-                "check_batch_capacity",
-                "--config",
-                str(ROOT / "configs/default.toml"),
-                "--chunk-source-tokens",
-                "4096",
-                "--output",
-                str(output),
-            ]
+        for widths in ([1], [1, 2]):
             with (
-                patch("sys.argv", argv),
-                patch("pyspark.SparkConf"),
-                patch("pyspark.SparkContext.getOrCreate") as context,
-                patch(
-                    "spark_llm_summarization.experiments.capacity.initialize_worker_pool",
-                    side_effect=RuntimeError("fixture capacity failure"),
-                ),
+                self.subTest(widths=widths),
+                tempfile.TemporaryDirectory() as temporary,
             ):
-                with self.assertRaisesRegex(RuntimeError, "fixture capacity failure"):
-                    capacity_main()
+                output = Path(temporary) / "capacity"
+                argv = [
+                    "check_batch_capacity",
+                    "--config",
+                    str(ROOT / "configs/default.toml"),
+                    "--chunk-source-tokens",
+                    "4096",
+                    "--widths", *map(str, widths),
+                    "--output",
+                    str(output),
+                ]
+                with (
+                    patch("sys.argv", argv),
+                    patch("pyspark.SparkConf"),
+                    patch("pyspark.SparkContext.getOrCreate") as context,
+                    patch(
+                        "spark_llm_summarization.experiments.capacity.initialize_worker_pool",
+                        side_effect=RuntimeError("fixture capacity failure"),
+                    ),
+                ):
+                    with self.assertRaisesRegex(
+                        RuntimeError, "fixture capacity failure"
+                    ):
+                        capacity_main()
 
-                context.return_value.stop.assert_called_once()
+                    context.return_value.stop.assert_called_once()
 
-            saved = json.loads((output / "resolved-config.json").read_text())
+                saved = json.loads((output / "resolved-config.json").read_text())
+                failure = json.loads((output / "failure.json").read_text())
 
-            self.assertEqual(saved["chunking"]["max_source_tokens"], 4096)
-            self.assertIn(
-                "fixture capacity failure", (output / "failure.json").read_text()
-            )
-            self.assertFalse((output / "capacity.json").exists())
+                self.assertEqual(saved["chunking"]["max_source_tokens"], 4096)
+                self.assertIn("fixture capacity failure", failure["error"])
+                self.assertEqual(failure["widths"], widths)
+                self.assertFalse((output / "capacity.json").exists())
 
 
 if __name__ == "__main__":

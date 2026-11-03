@@ -6,18 +6,20 @@ from pathlib import Path
 import shlex
 import subprocess
 import sys
-import tempfile
 import unittest
+
+from spark_llm_summarization.experiments.bundles import result_file_signatures
+from spark_llm_summarization.experiments.runner import load_campaign
+from tests.fixtures.campaigns import CampaignFixture
 
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-class ProjectCommandTests(unittest.TestCase):
+class ProjectCommandTests(CampaignFixture, unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="spark-llm-commands-")
-        self.addCleanup(self.temporary.cleanup)
-        self.directory = Path(self.temporary.name)
+        super().setUp()
+        self.directory = self.root
         self.remote_study = self.directory / "remote study"
         self.local_study = self.directory / "local study"
         self.remote_study.mkdir()
@@ -77,7 +79,7 @@ class ProjectCommandTests(unittest.TestCase):
             "".join(f"{key}={shlex.quote(value)}\n" for key, value in values.items())
         )
 
-    def run_command(self, command, *, stage="length-scaling"):
+    def run_command(self, command, *, stage="length-scaling", spec=""):
         return subprocess.run(
             [
                 "bash",
@@ -86,6 +88,7 @@ class ProjectCommandTests(unittest.TestCase):
                 str(self.settings),
                 "principal",
                 stage,
+                spec,
             ],
             cwd=ROOT,
             env=self.env,
@@ -145,6 +148,47 @@ class ProjectCommandTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("frozen campaign", result.stderr)
 
+    def test_freeze_uses_deployed_package_with_reused_python_environment(self):
+        code = self.directory / "deployed tools"
+        script = code / "scripts/run_experiments.py"
+        script.parent.mkdir(parents=True)
+        output = self.directory / "freeze-invocation.json"
+        self.env["INVOCATION_FILE"] = str(output)
+        script.write_text(
+            "import json, os, sys\n"
+            "from pathlib import Path\n"
+            "Path(os.environ['INVOCATION_FILE']).write_text(json.dumps(dict("
+            "argv=sys.argv, pythonpath=os.environ['PYTHONPATH'])))\n"
+        )
+        self.configure(remote_code=code)
+        specification = str(self.directory / "campaign spec.toml")
+        result = self.run_command("freeze", spec=specification)
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        invocation = json.loads(output.read_text())
+        self.assertEqual(invocation["pythonpath"], str(code / "src"))
+        self.assertEqual(
+            invocation["argv"],
+            [
+                str(script),
+                "freeze",
+                "--spec",
+                specification,
+                "--output",
+                str(self.remote_study / "principal"),
+            ],
+        )
+
+    def test_preview_forwards_and_validates_session_hours_without_ssh(self):
+        with self.settings.open("a") as stream:
+            stream.write('STUDY_MAX_HOURS="0"\n')
+
+        result = self.run_command("preview-all")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--max-hours must be a positive finite number", result.stderr)
+        self.assertFalse(self.log.exists())
+
     def test_collection_retains_snapshots_and_publishes_only_verified_copies(self):
         source = self.remote_study / "evidence.txt"
         source.write_text("first observation\n")
@@ -172,3 +216,60 @@ class ProjectCommandTests(unittest.TestCase):
         verified = self.run_command("verify")
 
         self.assertEqual(verified.returncode, 0, verified.stderr)
+
+    def test_collection_seeds_all_frozen_campaigns_for_local_preview(self):
+        plans = {}
+        for name in ("principal", "natural", "supporting"):
+            campaign, plan = self.freeze(name=name, repetitions=1)
+            campaign.rename(self.remote_study / name)
+            plans[name] = plan
+
+        collected = self.run_command("collect")
+
+        self.assertEqual(collected.returncode, 0, collected.stderr)
+        for name, plan in plans.items():
+            self.assertEqual(load_campaign(self.local_study / name), plan)
+
+        preview = self.run_command("preview-all")
+
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertEqual(
+            [stage["campaign"] for stage in json.loads(preview.stdout)],
+            ["principal", "natural"],
+        )
+        self.assertFalse((self.local_study / "status.json").exists())
+
+    def test_collection_preserves_existing_working_campaign(self):
+        campaign, _ = self.freeze(name="principal", repetitions=1)
+        campaign.rename(self.remote_study / "principal")
+        collected = self.run_command("collect")
+        self.assertEqual(collected.returncode, 0, collected.stderr)
+        local = self.local_study / "principal"
+        (local / "local-checkpoint.txt").write_text("retained local progress\n")
+        before = result_file_signatures(local)
+        (self.remote_study / "principal/later-server-output.txt").write_text("new\n")
+
+        repeated = self.run_command("collect")
+
+        self.assertEqual(repeated.returncode, 0, repeated.stderr)
+        self.assertEqual(result_file_signatures(local), before)
+        self.assertFalse((local / "later-server-output.txt").exists())
+        self.assertTrue(
+            (self.local_study / "evidence/principal/later-server-output.txt").exists()
+        )
+
+    def test_collection_refuses_symbolic_link_working_campaign(self):
+        campaign, _ = self.freeze(name="principal", repetitions=1)
+        campaign.rename(self.remote_study / "principal")
+        self.local_study.mkdir()
+        target = self.directory / "unrelated-data"
+        target.mkdir()
+        (target / "keep.txt").write_text("preserve\n")
+        (self.local_study / "principal").symlink_to(target, target_is_directory=True)
+
+        result = self.run_command("collect")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("symbolic-link campaign", result.stderr)
+        self.assertEqual((target / "keep.txt").read_text(), "preserve\n")
+        self.assertFalse((self.local_study / "evidence").exists())

@@ -7,7 +7,11 @@ import re
 from spark_llm_summarization.experiments.sensitivity import KINDS, validate_sensitivity
 from spark_llm_summarization.experiments.chunk_sizes import (
     KIND as CHUNK_SIZE_KIND,
+    INPUT_VOLUME_KIND,
+    SCALAR_KIND,
     validate_chunk_sizes,
+    validate_input_volume,
+    validate_scalar_sizes,
 )
 from spark_llm_summarization.experiments.quantization import (
     KIND as QUANTIZATION_KIND,
@@ -29,8 +33,13 @@ def validate_comparisons(groups, conditions, read):
             set(group) != {"id", "kind", "conditions"}
             or group["kind"]
             not in {
-                "workload_size", "weak_scaling", CHUNK_SIZE_KIND,
-                QUANTIZATION_KIND, EXECUTION_POLICY_KIND,
+                "workload_size",
+                "weak_scaling",
+                CHUNK_SIZE_KIND,
+                QUANTIZATION_KIND,
+                EXECUTION_POLICY_KIND,
+                INPUT_VOLUME_KIND,
+                SCALAR_KIND,
             }
             | KINDS
         ):
@@ -55,6 +64,16 @@ def validate_comparisons(groups, conditions, read):
             raise ValueError("Comparison contains missing or duplicate condition IDs")
 
         selected = [by_id[identifier] for identifier in identifiers]
+
+        if group["kind"] == SCALAR_KIND:
+            validate_scalar_sizes(selected, read)
+            result.append(deepcopy(group))
+            continue
+
+        if group["kind"] == INPUT_VOLUME_KIND:
+            validate_input_volume(selected, read)
+            result.append(deepcopy(group))
+            continue
 
         if group["kind"] == EXECUTION_POLICY_KIND:
             validate_execution_policy(selected, read)

@@ -72,6 +72,7 @@ class CampaignValidationTests(CampaignFixture, unittest.TestCase):
 
                 self.assertNotIn("complete_job_seconds", invalid)
                 original = (result / "metrics.json").read_bytes()
+                original_status = (result.parent / "status.json").read_bytes()
 
                 self.assertEqual(
                     self.execute(
@@ -83,6 +84,17 @@ class CampaignValidationTests(CampaignFixture, unittest.TestCase):
                 )
                 self.assertTrue(report_campaign(directory)["complete"])
                 self.assertEqual((result / "metrics.json").read_bytes(), original)
+                self.assertEqual(
+                    (result.parent / "status.json").read_bytes(), original_status
+                )
+                retried = attempts_for(directory, plan["order"][0]["run_id"])[-1]
+                failure = read_json(retried / "request.json")[
+                    "previous_attempt_revalidation_failure"
+                ]
+
+                self.assertEqual(failure["attempt"], result.parent.name)
+                self.assertEqual(failure["error"], invalid["error"])
+                self.assertEqual(failure["error_type"], "ValueError")
 
     def test_missing_acceptance_or_changed_source_is_failure_even_with_zero_exit(self):
         for corruption in ("marker", "source", "assignment"):

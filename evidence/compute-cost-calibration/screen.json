@@ -1,0 +1,1370 @@
+{
+  "format_version": 1,
+  "held_out_mae_improves": true,
+  "interpretation": [
+    "Coefficients and the source-token baseline use fitting calibration only. Held-out data do not refit them.",
+    "Observed work is the sum of scalar generation timers, excluding queue waits, model loading and Spark overhead.",
+    "Candidate placements use source lengths and predetermined graph counts only; no evaluation timing or text is consumed.",
+    "Partition groups are compared independently of partition labels. Predicted loads are not Spark makespan or speedup evidence.",
+    "Review held-out residuals and assignment differences before deciding whether policy C merits implementation and measured runs.",
+    "Errors summarize recorded document-run observations; repeated documents are not independent held-out sources."
+  ],
+  "kind": "compute_cost_screen",
+  "model_sha256": "82b17bdf2a76fae377c6760751312da88c996096fb4b021c4b70341d59c4a91d",
+  "partition_count": 12,
+  "prediction_errors": {
+    "compute": {
+      "mean_absolute_relative_error": 0.12531165703428673,
+      "mean_absolute_seconds": 2.606747207969113
+    },
+    "token": {
+      "mean_absolute_relative_error": 0.20714110174032693,
+      "mean_absolute_seconds": 10.040704570920623
+    }
+  },
+  "production_policy_enabled": false,
+  "residuals": [
+    {
+      "chunk_calls": 5,
+      "chunk_seconds": 16.551156581146643,
+      "compute_predicted_seconds": 20.745242211831886,
+      "document_id": "CRS_R44388",
+      "merge_calls": 1,
+      "merge_seconds": 4.0848443259019405,
+      "observed_generation_seconds": 20.636000907048583,
+      "run_id": "03e471eda1564c4a89b0cb4491e44d61",
+      "source_tokens": 10023,
+      "text_sha256": "53b7bb257561d99bc3606da296ca244d6458ce855e400f6511c72012b7167cb4",
+      "token_predicted_seconds": 21.289776079212878
+    },
+    {
+      "chunk_calls": 32,
+      "chunk_seconds": 98.26638085860759,
+      "compute_predicted_seconds": 110.72177103893287,
+      "document_id": "CRS_RL34620",
+      "merge_calls": 1,
+      "merge_seconds": 5.329647607868537,
+      "observed_generation_seconds": 103.59602846647613,
+      "run_id": "03e471eda1564c4a89b0cb4491e44d61",
+      "source_tokens": 65135,
+      "text_sha256": "2e40d27600b85b20a377b7cd1dde2213f9f43f1e552963fe4f0698503310def6",
+      "token_predicted_seconds": 138.3527451780436
+    },
+    {
+      "chunk_calls": 2,
+      "chunk_seconds": 3.9383343898225576,
+      "compute_predicted_seconds": 10.747850119931778,
+      "document_id": "CRS_R45340",
+      "merge_calls": 1,
+      "merge_seconds": 3.700520098907873,
+      "observed_generation_seconds": 7.638854488730431,
+      "run_id": "03e471eda1564c4a89b0cb4491e44d61",
+      "source_tokens": 2774,
+      "text_sha256": "a3c8dee1c7a9a10dc9f57dd19726b27d27a4d635ae5823a97d042649bc746641",
+      "token_predicted_seconds": 5.892231751345558
+    },
+    {
+      "chunk_calls": 3,
+      "chunk_seconds": 9.702729554846883,
+      "compute_predicted_seconds": 14.080314150565147,
+      "document_id": "GAO_GAO-10-852T",
+      "merge_calls": 1,
+      "merge_seconds": 4.0279000049922615,
+      "observed_generation_seconds": 13.730629559839144,
+      "run_id": "03e471eda1564c4a89b0cb4491e44d61",
+      "source_tokens": 4936,
+      "text_sha256": "15527bddc45ea910e45369c810d650352a027d4cfbbebfeeaed66ab68ee9ce9f",
+      "token_predicted_seconds": 10.484519078818195
+    },
+    {
+      "chunk_calls": 5,
+      "chunk_seconds": 16.639571035979316,
+      "compute_predicted_seconds": 20.745242211831886,
+      "document_id": "CRS_R44388",
+      "merge_calls": 1,
+      "merge_seconds": 4.089642417849973,
+      "observed_generation_seconds": 20.72921345382929,
+      "run_id": "f88fd99b48e246558bca82263026b8fa",
+      "source_tokens": 10023,
+      "text_sha256": "53b7bb257561d99bc3606da296ca244d6458ce855e400f6511c72012b7167cb4",
+      "token_predicted_seconds": 21.289776079212878
+    },
+    {
+      "chunk_calls": 32,
+      "chunk_seconds": 98.53708444954827,
+      "compute_predicted_seconds": 110.72177103893287,
+      "document_id": "CRS_RL34620",
+      "merge_calls": 1,
+      "merge_seconds": 5.327980679925531,
+      "observed_generation_seconds": 103.8650651294738,
+      "run_id": "f88fd99b48e246558bca82263026b8fa",
+      "source_tokens": 65135,
+      "text_sha256": "2e40d27600b85b20a377b7cd1dde2213f9f43f1e552963fe4f0698503310def6",
+      "token_predicted_seconds": 138.3527451780436
+    },
+    {
+      "chunk_calls": 2,
+      "chunk_seconds": 3.9569630830083042,
+      "compute_predicted_seconds": 10.747850119931778,
+      "document_id": "CRS_R45340",
+      "merge_calls": 1,
+      "merge_seconds": 3.7142337281256914,
+      "observed_generation_seconds": 7.671196811133996,
+      "run_id": "f88fd99b48e246558bca82263026b8fa",
+      "source_tokens": 2774,
+      "text_sha256": "a3c8dee1c7a9a10dc9f57dd19726b27d27a4d635ae5823a97d042649bc746641",
+      "token_predicted_seconds": 5.892231751345558
+    },
+    {
+      "chunk_calls": 3,
+      "chunk_seconds": 9.753439282765612,
+      "compute_predicted_seconds": 14.080314150565147,
+      "document_id": "GAO_GAO-10-852T",
+      "merge_calls": 1,
+      "merge_seconds": 4.038025630870834,
+      "observed_generation_seconds": 13.791464913636446,
+      "run_id": "f88fd99b48e246558bca82263026b8fa",
+      "source_tokens": 4936,
+      "text_sha256": "15527bddc45ea910e45369c810d650352a027d4cfbbebfeeaed66ab68ee9ce9f",
+      "token_predicted_seconds": 10.484519078818195
+    },
+    {
+      "chunk_calls": 5,
+      "chunk_seconds": 16.566776329884306,
+      "compute_predicted_seconds": 20.745242211831886,
+      "document_id": "CRS_R44388",
+      "merge_calls": 1,
+      "merge_seconds": 4.081647488987073,
+      "observed_generation_seconds": 20.64842381887138,
+      "run_id": "20b08f5b8648495b8ab6324117af19de",
+      "source_tokens": 10023,
+      "text_sha256": "53b7bb257561d99bc3606da296ca244d6458ce855e400f6511c72012b7167cb4",
+      "token_predicted_seconds": 21.289776079212878
+    },
+    {
+      "chunk_calls": 32,
+      "chunk_seconds": 98.65295366640203,
+      "compute_predicted_seconds": 110.72177103893287,
+      "document_id": "CRS_RL34620",
+      "merge_calls": 1,
+      "merge_seconds": 5.329025807091966,
+      "observed_generation_seconds": 103.981979473494,
+      "run_id": "20b08f5b8648495b8ab6324117af19de",
+      "source_tokens": 65135,
+      "text_sha256": "2e40d27600b85b20a377b7cd1dde2213f9f43f1e552963fe4f0698503310def6",
+      "token_predicted_seconds": 138.3527451780436
+    },
+    {
+      "chunk_calls": 2,
+      "chunk_seconds": 3.920149518875405,
+      "compute_predicted_seconds": 10.747850119931778,
+      "document_id": "CRS_R45340",
+      "merge_calls": 1,
+      "merge_seconds": 3.6968386790249497,
+      "observed_generation_seconds": 7.616988197900355,
+      "run_id": "20b08f5b8648495b8ab6324117af19de",
+      "source_tokens": 2774,
+      "text_sha256": "a3c8dee1c7a9a10dc9f57dd19726b27d27a4d635ae5823a97d042649bc746641",
+      "token_predicted_seconds": 5.892231751345558
+    },
+    {
+      "chunk_calls": 3,
+      "chunk_seconds": 9.685305352788419,
+      "compute_predicted_seconds": 14.080314150565147,
+      "document_id": "GAO_GAO-10-852T",
+      "merge_calls": 1,
+      "merge_seconds": 4.013415494933724,
+      "observed_generation_seconds": 13.698720847722143,
+      "run_id": "20b08f5b8648495b8ab6324117af19de",
+      "source_tokens": 4936,
+      "text_sha256": "15527bddc45ea910e45369c810d650352a027d4cfbbebfeeaed66ab68ee9ce9f",
+      "token_predicted_seconds": 10.484519078818195
+    }
+  ],
+  "seed": 42,
+  "targets": [
+    {
+      "features": [
+        {
+          "chunk_calls": 9,
+          "document_id": "GAO_GAO-04-9",
+          "estimated_seconds": 34.07509833436537,
+          "merge_calls": 1,
+          "source_tokens": 17417
+        },
+        {
+          "chunk_calls": 1,
+          "document_id": "GAO_GAO-11-299",
+          "estimated_seconds": 3.33246403063337,
+          "merge_calls": 0,
+          "source_tokens": 1192
+        },
+        {
+          "chunk_calls": 8,
+          "document_id": "CRS_R40789",
+          "estimated_seconds": 30.742634303731997,
+          "merge_calls": 1,
+          "source_tokens": 15225
+        },
+        {
+          "chunk_calls": 2,
+          "document_id": "GAO_GAO-10-530T",
+          "estimated_seconds": 10.747850119931778,
+          "merge_calls": 1,
+          "source_tokens": 3467
+        },
+        {
+          "chunk_calls": 12,
+          "document_id": "GAO_GAO-14-376",
+          "estimated_seconds": 44.07249042626548,
+          "merge_calls": 1,
+          "source_tokens": 23237
+        },
+        {
+          "chunk_calls": 5,
+          "document_id": "GAO_GAO-06-598T",
+          "estimated_seconds": 20.745242211831886,
+          "merge_calls": 1,
+          "source_tokens": 9407
+        },
+        {
+          "chunk_calls": 4,
+          "document_id": "CRS_R43324",
+          "estimated_seconds": 17.41277818119852,
+          "merge_calls": 1,
+          "source_tokens": 6236
+        },
+        {
+          "chunk_calls": 4,
+          "document_id": "CRS_RL33733",
+          "estimated_seconds": 17.41277818119852,
+          "merge_calls": 1,
+          "source_tokens": 7011
+        },
+        {
+          "chunk_calls": 1,
+          "document_id": "CRS_RS22188",
+          "estimated_seconds": 3.33246403063337,
+          "merge_calls": 0,
+          "source_tokens": 1510
+        },
+        {
+          "chunk_calls": 4,
+          "document_id": "GAO_GAO-02-942",
+          "estimated_seconds": 17.41277818119852,
+          "merge_calls": 1,
+          "source_tokens": 6166
+        },
+        {
+          "chunk_calls": 3,
+          "document_id": "GAO_GAO-11-822T",
+          "estimated_seconds": 14.080314150565147,
+          "merge_calls": 1,
+          "source_tokens": 4190
+        },
+        {
+          "chunk_calls": 2,
+          "document_id": "CRS_R43544",
+          "estimated_seconds": 10.747850119931778,
+          "merge_calls": 1,
+          "source_tokens": 3626
+        },
+        {
+          "chunk_calls": 8,
+          "document_id": "GAO_RCED-99-4",
+          "estimated_seconds": 30.742634303731997,
+          "merge_calls": 1,
+          "source_tokens": 15581
+        },
+        {
+          "chunk_calls": 3,
+          "document_id": "CRS_R45068",
+          "estimated_seconds": 14.080314150565147,
+          "merge_calls": 1,
+          "source_tokens": 4867
+        },
+        {
+          "chunk_calls": 4,
+          "document_id": "GAO_GAO-03-544T",
+          "estimated_seconds": 17.41277818119852,
+          "merge_calls": 1,
+          "source_tokens": 6617
+        },
+        {
+          "chunk_calls": 3,
+          "document_id": "CRS_R42406",
+          "estimated_seconds": 14.080314150565147,
+          "merge_calls": 1,
+          "source_tokens": 4236
+        },
+        {
+          "chunk_calls": 5,
+          "document_id": "GAO_GAO-13-659",
+          "estimated_seconds": 20.745242211831886,
+          "merge_calls": 1,
+          "source_tokens": 8755
+        },
+        {
+          "chunk_calls": 10,
+          "document_id": "GAO_GAO-09-16",
+          "estimated_seconds": 37.40756236499874,
+          "merge_calls": 1,
+          "source_tokens": 19821
+        },
+        {
+          "chunk_calls": 2,
+          "document_id": "GAO_T-HEHS-98-146",
+          "estimated_seconds": 10.747850119931778,
+          "merge_calls": 1,
+          "source_tokens": 3826
+        },
+        {
+          "chunk_calls": 2,
+          "document_id": "GAO_GAO-12-307",
+          "estimated_seconds": 10.747850119931778,
+          "merge_calls": 1,
+          "source_tokens": 2725
+        },
+        {
+          "chunk_calls": 4,
+          "document_id": "GAO_GAO-02-954T",
+          "estimated_seconds": 17.41277818119852,
+          "merge_calls": 1,
+          "source_tokens": 7608
+        },
+        {
+          "chunk_calls": 7,
+          "document_id": "CRS_RL31357",
+          "estimated_seconds": 27.410170273098625,
+          "merge_calls": 1,
+          "source_tokens": 13028
+        },
+        {
+          "chunk_calls": 5,
+          "document_id": "CRS_RL34002",
+          "estimated_seconds": 20.745242211831886,
+          "merge_calls": 1,
+          "source_tokens": 8853
+        },
+        {
+          "chunk_calls": 6,
+          "document_id": "GAO_GAO-10-678",
+          "estimated_seconds": 24.077706242465258,
+          "merge_calls": 1,
+          "source_tokens": 11839
+        },
+        {
+          "chunk_calls": 12,
+          "document_id": "CRS_RL33461",
+          "estimated_seconds": 44.07249042626548,
+          "merge_calls": 1,
+          "source_tokens": 23500
+        },
+        {
+          "chunk_calls": 7,
+          "document_id": "GAO_GAO-08-665",
+          "estimated_seconds": 27.410170273098625,
+          "merge_calls": 1,
+          "source_tokens": 12882
+        },
+        {
+          "chunk_calls": 6,
+          "document_id": "GAO_NSIAD-97-194",
+          "estimated_seconds": 24.077706242465258,
+          "merge_calls": 1,
+          "source_tokens": 10930
+        },
+        {
+          "chunk_calls": 6,
+          "document_id": "CRS_R42873",
+          "estimated_seconds": 24.077706242465258,
+          "merge_calls": 1,
+          "source_tokens": 11347
+        },
+        {
+          "chunk_calls": 9,
+          "document_id": "CRS_RL34003",
+          "estimated_seconds": 34.07509833436537,
+          "merge_calls": 1,
+          "source_tokens": 18357
+        },
+        {
+          "chunk_calls": 2,
+          "document_id": "GAO_GAO-16-871T",
+          "estimated_seconds": 10.747850119931778,
+          "merge_calls": 1,
+          "source_tokens": 2324
+        },
+        {
+          "chunk_calls": 5,
+          "document_id": "CRS_R42568",
+          "estimated_seconds": 20.745242211831886,
+          "merge_calls": 1,
+          "source_tokens": 9986
+        },
+        {
+          "chunk_calls": 3,
+          "document_id": "GAO_GAO-03-285",
+          "estimated_seconds": 14.080314150565147,
+          "merge_calls": 1,
+          "source_tokens": 4560
+        },
+        {
+          "chunk_calls": 3,
+          "document_id": "CRS_RL32185",
+          "estimated_seconds": 14.080314150565147,
+          "merge_calls": 1,
+          "source_tokens": 5524
+        },
+        {
+          "chunk_calls": 3,
+          "document_id": "GAO_NSIAD-99-30",
+          "estimated_seconds": 14.080314150565147,
+          "merge_calls": 1,
+          "source_tokens": 5331
+        },
+        {
+          "chunk_calls": 2,
+          "document_id": "CRS_RS22022",
+          "estimated_seconds": 10.747850119931778,
+          "merge_calls": 1,
+          "source_tokens": 3010
+        },
+        {
+          "chunk_calls": 22,
+          "document_id": "GAO_GAO-10-850",
+          "estimated_seconds": 77.39713073259917,
+          "merge_calls": 1,
+          "source_tokens": 43249
+        },
+        {
+          "chunk_calls": 18,
+          "document_id": "CRS_R41952",
+          "estimated_seconds": 64.0672746100657,
+          "merge_calls": 1,
+          "source_tokens": 36559
+        },
+        {
+          "chunk_calls": 2,
+          "document_id": "CRS_RS20147",
+          "estimated_seconds": 10.747850119931778,
+          "merge_calls": 1,
+          "source_tokens": 2351
+        },
+        {
+          "chunk_calls": 3,
+          "document_id": "GAO_GAO-01-816",
+          "estimated_seconds": 14.080314150565147,
+          "merge_calls": 1,
+          "source_tokens": 4938
+        },
+        {
+          "chunk_calls": 4,
+          "document_id": "GAO_GAO-07-70",
+          "estimated_seconds": 17.41277818119852,
+          "merge_calls": 1,
+          "source_tokens": 7096
+        },
+        {
+          "chunk_calls": 4,
+          "document_id": "CRS_R44619",
+          "estimated_seconds": 17.41277818119852,
+          "merge_calls": 1,
+          "source_tokens": 7874
+        },
+        {
+          "chunk_calls": 3,
+          "document_id": "GAO_GAO-02-542",
+          "estimated_seconds": 14.080314150565147,
+          "merge_calls": 1,
+          "source_tokens": 5739
+        },
+        {
+          "chunk_calls": 15,
+          "document_id": "GAO_RCED-99-45",
+          "estimated_seconds": 54.06988251816559,
+          "merge_calls": 1,
+          "source_tokens": 28887
+        },
+        {
+          "chunk_calls": 4,
+          "document_id": "GAO_GAO-09-976",
+          "estimated_seconds": 17.41277818119852,
+          "merge_calls": 1,
+          "source_tokens": 8158
+        },
+        {
+          "chunk_calls": 1,
+          "document_id": "GAO_GAO-07-567T",
+          "estimated_seconds": 3.33246403063337,
+          "merge_calls": 0,
+          "source_tokens": 1882
+        },
+        {
+          "chunk_calls": 7,
+          "document_id": "GAO_GAO-08-546",
+          "estimated_seconds": 27.410170273098625,
+          "merge_calls": 1,
+          "source_tokens": 14107
+        },
+        {
+          "chunk_calls": 5,
+          "document_id": "GAO_GAO-05-179",
+          "estimated_seconds": 20.745242211831886,
+          "merge_calls": 1,
+          "source_tokens": 10126
+        },
+        {
+          "chunk_calls": 2,
+          "document_id": "GAO_GAO-17-749T",
+          "estimated_seconds": 10.747850119931778,
+          "merge_calls": 1,
+          "source_tokens": 3099
+        }
+      ],
+      "manifest_sha256": "9a3b33bea9599123d066da43828e73cbbe0965ed6daa7ffcde19d754bc1bffb4",
+      "placements": {
+        "equal_count": {
+          "assignments": [
+            {
+              "document_id": "GAO_GAO-08-546",
+              "partition_id": 0,
+              "source_token_count": 14107
+            },
+            {
+              "document_id": "GAO_GAO-03-544T",
+              "partition_id": 1,
+              "source_token_count": 6617
+            },
+            {
+              "document_id": "GAO_GAO-04-9",
+              "partition_id": 2,
+              "source_token_count": 17417
+            },
+            {
+              "document_id": "CRS_RL32185",
+              "partition_id": 3,
+              "source_token_count": 5524
+            },
+            {
+              "document_id": "GAO_GAO-02-954T",
+              "partition_id": 4,
+              "source_token_count": 7608
+            },
+            {
+              "document_id": "CRS_RL31357",
+              "partition_id": 5,
+              "source_token_count": 13028
+            },
+            {
+              "document_id": "GAO_GAO-08-665",
+              "partition_id": 6,
+              "source_token_count": 12882
+            },
+            {
+              "document_id": "GAO_GAO-13-659",
+              "partition_id": 7,
+              "source_token_count": 8755
+            },
+            {
+              "document_id": "CRS_RL33733",
+              "partition_id": 8,
+              "source_token_count": 7011
+            },
+            {
+              "document_id": "CRS_R42568",
+              "partition_id": 9,
+              "source_token_count": 9986
+            },
+            {
+              "document_id": "GAO_GAO-10-850",
+              "partition_id": 10,
+              "source_token_count": 43249
+            },
+            {
+              "document_id": "CRS_R42873",
+              "partition_id": 11,
+              "source_token_count": 11347
+            },
+            {
+              "document_id": "GAO_NSIAD-97-194",
+              "partition_id": 0,
+              "source_token_count": 10930
+            },
+            {
+              "document_id": "GAO_GAO-06-598T",
+              "partition_id": 1,
+              "source_token_count": 9407
+            },
+            {
+              "document_id": "CRS_RL33461",
+              "partition_id": 2,
+              "source_token_count": 23500
+            },
+            {
+              "document_id": "GAO_GAO-10-530T",
+              "partition_id": 3,
+              "source_token_count": 3467
+            },
+            {
+              "document_id": "GAO_GAO-07-70",
+              "partition_id": 4,
+              "source_token_count": 7096
+            },
+            {
+              "document_id": "GAO_GAO-16-871T",
+              "partition_id": 5,
+              "source_token_count": 2324
+            },
+            {
+              "document_id": "GAO_GAO-01-816",
+              "partition_id": 6,
+              "source_token_count": 4938
+            },
+            {
+              "document_id": "GAO_GAO-09-16",
+              "partition_id": 7,
+              "source_token_count": 19821
+            },
+            {
+              "document_id": "GAO_RCED-99-45",
+              "partition_id": 8,
+              "source_token_count": 28887
+            },
+            {
+              "document_id": "GAO_GAO-09-976",
+              "partition_id": 9,
+              "source_token_count": 8158
+            },
+            {
+              "document_id": "GAO_GAO-11-299",
+              "partition_id": 10,
+              "source_token_count": 1192
+            },
+            {
+              "document_id": "GAO_GAO-05-179",
+              "partition_id": 11,
+              "source_token_count": 10126
+            },
+            {
+              "document_id": "GAO_GAO-02-942",
+              "partition_id": 0,
+              "source_token_count": 6166
+            },
+            {
+              "document_id": "GAO_GAO-03-285",
+              "partition_id": 1,
+              "source_token_count": 4560
+            },
+            {
+              "document_id": "GAO_T-HEHS-98-146",
+              "partition_id": 2,
+              "source_token_count": 3826
+            },
+            {
+              "document_id": "GAO_NSIAD-99-30",
+              "partition_id": 3,
+              "source_token_count": 5331
+            },
+            {
+              "document_id": "CRS_R40789",
+              "partition_id": 4,
+              "source_token_count": 15225
+            },
+            {
+              "document_id": "GAO_GAO-02-542",
+              "partition_id": 5,
+              "source_token_count": 5739
+            },
+            {
+              "document_id": "CRS_RS22022",
+              "partition_id": 6,
+              "source_token_count": 3010
+            },
+            {
+              "document_id": "GAO_GAO-17-749T",
+              "partition_id": 7,
+              "source_token_count": 3099
+            },
+            {
+              "document_id": "CRS_RL34002",
+              "partition_id": 8,
+              "source_token_count": 8853
+            },
+            {
+              "document_id": "GAO_GAO-12-307",
+              "partition_id": 9,
+              "source_token_count": 2725
+            },
+            {
+              "document_id": "GAO_RCED-99-4",
+              "partition_id": 10,
+              "source_token_count": 15581
+            },
+            {
+              "document_id": "CRS_R42406",
+              "partition_id": 11,
+              "source_token_count": 4236
+            },
+            {
+              "document_id": "GAO_GAO-07-567T",
+              "partition_id": 0,
+              "source_token_count": 1882
+            },
+            {
+              "document_id": "GAO_GAO-11-822T",
+              "partition_id": 1,
+              "source_token_count": 4190
+            },
+            {
+              "document_id": "CRS_R43324",
+              "partition_id": 2,
+              "source_token_count": 6236
+            },
+            {
+              "document_id": "GAO_GAO-10-678",
+              "partition_id": 3,
+              "source_token_count": 11839
+            },
+            {
+              "document_id": "CRS_R43544",
+              "partition_id": 4,
+              "source_token_count": 3626
+            },
+            {
+              "document_id": "CRS_R45068",
+              "partition_id": 5,
+              "source_token_count": 4867
+            },
+            {
+              "document_id": "CRS_RL34003",
+              "partition_id": 6,
+              "source_token_count": 18357
+            },
+            {
+              "document_id": "CRS_RS20147",
+              "partition_id": 7,
+              "source_token_count": 2351
+            },
+            {
+              "document_id": "CRS_RS22188",
+              "partition_id": 8,
+              "source_token_count": 1510
+            },
+            {
+              "document_id": "CRS_R41952",
+              "partition_id": 9,
+              "source_token_count": 36559
+            },
+            {
+              "document_id": "CRS_R44619",
+              "partition_id": 10,
+              "source_token_count": 7874
+            },
+            {
+              "document_id": "GAO_GAO-14-376",
+              "partition_id": 11,
+              "source_token_count": 23237
+            }
+          ],
+          "predicted_max_to_mean": 1.4634423155977863,
+          "predicted_partition_seconds": [
+            72.23311872739578,
+            66.3186486941607,
+            106.30821706176116,
+            62.986184663527325,
+            76.31604078606081,
+            66.3186486941607,
+            86.31343287796092,
+            79.64850481669419,
+            95.56036694182937,
+            112.97314512302788,
+            128.88500724816305,
+            102.97575303112777
+          ],
+          "source_tokens_per_partition": [
+            33085,
+            24774,
+            50979,
+            26161,
+            33555,
+            25958,
+            39187,
+            34026,
+            46261,
+            57428,
+            67896,
+            48946
+          ]
+        },
+        "estimated_compute": {
+          "assignments": [
+            {
+              "document_id": "GAO_GAO-10-850",
+              "partition_id": 0,
+              "source_token_count": 43249
+            },
+            {
+              "document_id": "CRS_R41952",
+              "partition_id": 1,
+              "source_token_count": 36559
+            },
+            {
+              "document_id": "GAO_RCED-99-45",
+              "partition_id": 2,
+              "source_token_count": 28887
+            },
+            {
+              "document_id": "CRS_RL33461",
+              "partition_id": 3,
+              "source_token_count": 23500
+            },
+            {
+              "document_id": "GAO_GAO-14-376",
+              "partition_id": 4,
+              "source_token_count": 23237
+            },
+            {
+              "document_id": "GAO_GAO-09-16",
+              "partition_id": 5,
+              "source_token_count": 19821
+            },
+            {
+              "document_id": "CRS_RL34003",
+              "partition_id": 6,
+              "source_token_count": 18357
+            },
+            {
+              "document_id": "GAO_GAO-04-9",
+              "partition_id": 7,
+              "source_token_count": 17417
+            },
+            {
+              "document_id": "CRS_R40789",
+              "partition_id": 8,
+              "source_token_count": 15225
+            },
+            {
+              "document_id": "GAO_RCED-99-4",
+              "partition_id": 9,
+              "source_token_count": 15581
+            },
+            {
+              "document_id": "CRS_RL31357",
+              "partition_id": 10,
+              "source_token_count": 13028
+            },
+            {
+              "document_id": "GAO_GAO-08-546",
+              "partition_id": 11,
+              "source_token_count": 14107
+            },
+            {
+              "document_id": "GAO_GAO-08-665",
+              "partition_id": 10,
+              "source_token_count": 12882
+            },
+            {
+              "document_id": "CRS_R42873",
+              "partition_id": 11,
+              "source_token_count": 11347
+            },
+            {
+              "document_id": "GAO_GAO-10-678",
+              "partition_id": 8,
+              "source_token_count": 11839
+            },
+            {
+              "document_id": "GAO_NSIAD-97-194",
+              "partition_id": 9,
+              "source_token_count": 10930
+            },
+            {
+              "document_id": "CRS_R42568",
+              "partition_id": 6,
+              "source_token_count": 9986
+            },
+            {
+              "document_id": "CRS_RL34002",
+              "partition_id": 7,
+              "source_token_count": 8853
+            },
+            {
+              "document_id": "GAO_GAO-05-179",
+              "partition_id": 5,
+              "source_token_count": 10126
+            },
+            {
+              "document_id": "GAO_GAO-06-598T",
+              "partition_id": 3,
+              "source_token_count": 9407
+            },
+            {
+              "document_id": "GAO_GAO-13-659",
+              "partition_id": 4,
+              "source_token_count": 8755
+            },
+            {
+              "document_id": "CRS_R43324",
+              "partition_id": 11,
+              "source_token_count": 6236
+            },
+            {
+              "document_id": "CRS_R44619",
+              "partition_id": 2,
+              "source_token_count": 7874
+            },
+            {
+              "document_id": "CRS_RL33733",
+              "partition_id": 10,
+              "source_token_count": 7011
+            },
+            {
+              "document_id": "GAO_GAO-02-942",
+              "partition_id": 6,
+              "source_token_count": 6166
+            },
+            {
+              "document_id": "GAO_GAO-02-954T",
+              "partition_id": 7,
+              "source_token_count": 7608
+            },
+            {
+              "document_id": "GAO_GAO-03-544T",
+              "partition_id": 8,
+              "source_token_count": 6617
+            },
+            {
+              "document_id": "GAO_GAO-07-70",
+              "partition_id": 9,
+              "source_token_count": 7096
+            },
+            {
+              "document_id": "GAO_GAO-09-976",
+              "partition_id": 5,
+              "source_token_count": 8158
+            },
+            {
+              "document_id": "CRS_R42406",
+              "partition_id": 1,
+              "source_token_count": 4236
+            },
+            {
+              "document_id": "CRS_R45068",
+              "partition_id": 3,
+              "source_token_count": 4867
+            },
+            {
+              "document_id": "CRS_RL32185",
+              "partition_id": 4,
+              "source_token_count": 5524
+            },
+            {
+              "document_id": "GAO_GAO-01-816",
+              "partition_id": 11,
+              "source_token_count": 4938
+            },
+            {
+              "document_id": "GAO_GAO-02-542",
+              "partition_id": 2,
+              "source_token_count": 5739
+            },
+            {
+              "document_id": "GAO_GAO-03-285",
+              "partition_id": 6,
+              "source_token_count": 4560
+            },
+            {
+              "document_id": "GAO_GAO-11-822T",
+              "partition_id": 7,
+              "source_token_count": 4190
+            },
+            {
+              "document_id": "GAO_NSIAD-99-30",
+              "partition_id": 8,
+              "source_token_count": 5331
+            },
+            {
+              "document_id": "CRS_R43544",
+              "partition_id": 9,
+              "source_token_count": 3626
+            },
+            {
+              "document_id": "CRS_RS20147",
+              "partition_id": 10,
+              "source_token_count": 2351
+            },
+            {
+              "document_id": "CRS_RS22022",
+              "partition_id": 5,
+              "source_token_count": 3010
+            },
+            {
+              "document_id": "GAO_GAO-10-530T",
+              "partition_id": 0,
+              "source_token_count": 3467
+            },
+            {
+              "document_id": "GAO_GAO-12-307",
+              "partition_id": 1,
+              "source_token_count": 2725
+            },
+            {
+              "document_id": "GAO_GAO-16-871T",
+              "partition_id": 3,
+              "source_token_count": 2324
+            },
+            {
+              "document_id": "GAO_GAO-17-749T",
+              "partition_id": 4,
+              "source_token_count": 3099
+            },
+            {
+              "document_id": "GAO_T-HEHS-98-146",
+              "partition_id": 11,
+              "source_token_count": 3826
+            },
+            {
+              "document_id": "CRS_RS22188",
+              "partition_id": 9,
+              "source_token_count": 1510
+            },
+            {
+              "document_id": "GAO_GAO-07-567T",
+              "partition_id": 10,
+              "source_token_count": 1882
+            },
+            {
+              "document_id": "GAO_GAO-11-299",
+              "partition_id": 2,
+              "source_token_count": 1192
+            }
+          ],
+          "predicted_max_to_mean": 1.0642566020389206,
+          "predicted_partition_seconds": [
+            88.14498085253095,
+            88.89543888056262,
+            88.89543888056264,
+            89.6458969085943,
+            89.6458969085943,
+            86.31343287796092,
+            86.31343287796092,
+            86.31343287796092,
+            86.31343287796092,
+            86.31343287796093,
+            86.31343287796093,
+            93.72881896725933
+          ],
+          "source_tokens_per_partition": [
+            46716,
+            43520,
+            43692,
+            40098,
+            40615,
+            41115,
+            39069,
+            38068,
+            39012,
+            38743,
+            37154,
+            40454
+          ]
+        },
+        "token_balanced": {
+          "assignments": [
+            {
+              "document_id": "GAO_GAO-10-850",
+              "partition_id": 0,
+              "source_token_count": 43249
+            },
+            {
+              "document_id": "CRS_R41952",
+              "partition_id": 1,
+              "source_token_count": 36559
+            },
+            {
+              "document_id": "GAO_RCED-99-45",
+              "partition_id": 2,
+              "source_token_count": 28887
+            },
+            {
+              "document_id": "CRS_RL33461",
+              "partition_id": 3,
+              "source_token_count": 23500
+            },
+            {
+              "document_id": "GAO_GAO-14-376",
+              "partition_id": 4,
+              "source_token_count": 23237
+            },
+            {
+              "document_id": "GAO_GAO-09-16",
+              "partition_id": 5,
+              "source_token_count": 19821
+            },
+            {
+              "document_id": "CRS_RL34003",
+              "partition_id": 6,
+              "source_token_count": 18357
+            },
+            {
+              "document_id": "GAO_GAO-04-9",
+              "partition_id": 7,
+              "source_token_count": 17417
+            },
+            {
+              "document_id": "GAO_RCED-99-4",
+              "partition_id": 8,
+              "source_token_count": 15581
+            },
+            {
+              "document_id": "CRS_R40789",
+              "partition_id": 9,
+              "source_token_count": 15225
+            },
+            {
+              "document_id": "GAO_GAO-08-546",
+              "partition_id": 10,
+              "source_token_count": 14107
+            },
+            {
+              "document_id": "CRS_RL31357",
+              "partition_id": 11,
+              "source_token_count": 13028
+            },
+            {
+              "document_id": "GAO_GAO-08-665",
+              "partition_id": 11,
+              "source_token_count": 12882
+            },
+            {
+              "document_id": "GAO_GAO-10-678",
+              "partition_id": 10,
+              "source_token_count": 11839
+            },
+            {
+              "document_id": "CRS_R42873",
+              "partition_id": 9,
+              "source_token_count": 11347
+            },
+            {
+              "document_id": "GAO_NSIAD-97-194",
+              "partition_id": 8,
+              "source_token_count": 10930
+            },
+            {
+              "document_id": "GAO_GAO-05-179",
+              "partition_id": 7,
+              "source_token_count": 10126
+            },
+            {
+              "document_id": "CRS_R42568",
+              "partition_id": 6,
+              "source_token_count": 9986
+            },
+            {
+              "document_id": "GAO_GAO-06-598T",
+              "partition_id": 5,
+              "source_token_count": 9407
+            },
+            {
+              "document_id": "CRS_RL34002",
+              "partition_id": 4,
+              "source_token_count": 8853
+            },
+            {
+              "document_id": "GAO_GAO-13-659",
+              "partition_id": 3,
+              "source_token_count": 8755
+            },
+            {
+              "document_id": "GAO_GAO-09-976",
+              "partition_id": 11,
+              "source_token_count": 8158
+            },
+            {
+              "document_id": "CRS_R44619",
+              "partition_id": 10,
+              "source_token_count": 7874
+            },
+            {
+              "document_id": "GAO_GAO-02-954T",
+              "partition_id": 8,
+              "source_token_count": 7608
+            },
+            {
+              "document_id": "GAO_GAO-07-70",
+              "partition_id": 9,
+              "source_token_count": 7096
+            },
+            {
+              "document_id": "CRS_RL33733",
+              "partition_id": 7,
+              "source_token_count": 7011
+            },
+            {
+              "document_id": "GAO_GAO-03-544T",
+              "partition_id": 6,
+              "source_token_count": 6617
+            },
+            {
+              "document_id": "CRS_R43324",
+              "partition_id": 2,
+              "source_token_count": 6236
+            },
+            {
+              "document_id": "GAO_GAO-02-942",
+              "partition_id": 5,
+              "source_token_count": 6166
+            },
+            {
+              "document_id": "GAO_GAO-02-542",
+              "partition_id": 4,
+              "source_token_count": 5739
+            },
+            {
+              "document_id": "CRS_RL32185",
+              "partition_id": 3,
+              "source_token_count": 5524
+            },
+            {
+              "document_id": "GAO_NSIAD-99-30",
+              "partition_id": 9,
+              "source_token_count": 5331
+            },
+            {
+              "document_id": "GAO_GAO-01-816",
+              "partition_id": 10,
+              "source_token_count": 4938
+            },
+            {
+              "document_id": "CRS_R45068",
+              "partition_id": 11,
+              "source_token_count": 4867
+            },
+            {
+              "document_id": "GAO_GAO-03-285",
+              "partition_id": 8,
+              "source_token_count": 4560
+            },
+            {
+              "document_id": "CRS_R42406",
+              "partition_id": 7,
+              "source_token_count": 4236
+            },
+            {
+              "document_id": "GAO_GAO-11-822T",
+              "partition_id": 6,
+              "source_token_count": 4190
+            },
+            {
+              "document_id": "GAO_T-HEHS-98-146",
+              "partition_id": 2,
+              "source_token_count": 3826
+            },
+            {
+              "document_id": "CRS_R43544",
+              "partition_id": 5,
+              "source_token_count": 3626
+            },
+            {
+              "document_id": "GAO_GAO-10-530T",
+              "partition_id": 1,
+              "source_token_count": 3467
+            },
+            {
+              "document_id": "GAO_GAO-17-749T",
+              "partition_id": 3,
+              "source_token_count": 3099
+            },
+            {
+              "document_id": "CRS_RS22022",
+              "partition_id": 4,
+              "source_token_count": 3010
+            },
+            {
+              "document_id": "GAO_GAO-12-307",
+              "partition_id": 8,
+              "source_token_count": 2725
+            },
+            {
+              "document_id": "CRS_RS20147",
+              "partition_id": 10,
+              "source_token_count": 2351
+            },
+            {
+              "document_id": "GAO_GAO-16-871T",
+              "partition_id": 7,
+              "source_token_count": 2324
+            },
+            {
+              "document_id": "GAO_GAO-07-567T",
+              "partition_id": 11,
+              "source_token_count": 1882
+            },
+            {
+              "document_id": "CRS_RS22188",
+              "partition_id": 2,
+              "source_token_count": 1510
+            },
+            {
+              "document_id": "GAO_GAO-11-299",
+              "partition_id": 9,
+              "source_token_count": 1192
+            }
+          ],
+          "predicted_max_to_mean": 1.1020955173771974,
+          "predicted_partition_seconds": [
+            77.39713073259917,
+            74.81512472999748,
+            85.56297484992928,
+            89.6458969085943,
+            89.6458969085943,
+            86.31343287796092,
+            86.31343287796092,
+            97.0612829978927,
+            97.0612829978927,
+            89.6458969085943,
+            93.72881896725933,
+            89.6458969085943
+          ],
+          "source_tokens_per_partition": [
+            43249,
+            40026,
+            40459,
+            40878,
+            40839,
+            39020,
+            39150,
+            41114,
+            41404,
+            40191,
+            41109,
+            40817
+          ]
+        }
+      },
+      "profile": "high",
+      "same_groups_as_token_balanced": false
+    }
+  ],
+  "validation_observations": 12,
+  "validation_runs": [
+    {
+      "examples_sha256": "f70415c0131514eb6ed1c6bd36d30c7bfcfa4e8f172de63b28736a81a9440a05",
+      "manifest_sha256": "6ae052fc046f225fd8b0d5e94ab9003aa7457108b5cde7e1f4ac410d703fa7ce",
+      "run_id": "03e471eda1564c4a89b0cb4491e44d61"
+    },
+    {
+      "examples_sha256": "9a93b9337d731b0e7f4e73d391d212089011e41ccf289f16b2af557035d526ad",
+      "manifest_sha256": "6ae052fc046f225fd8b0d5e94ab9003aa7457108b5cde7e1f4ac410d703fa7ce",
+      "run_id": "f88fd99b48e246558bca82263026b8fa"
+    },
+    {
+      "examples_sha256": "1208989eea183203b337cd3350c07c3d31c3b6fb546689d313d9a04000283a6c",
+      "manifest_sha256": "6ae052fc046f225fd8b0d5e94ab9003aa7457108b5cde7e1f4ac410d703fa7ce",
+      "run_id": "20b08f5b8648495b8ab6324117af19de"
+    }
+  ],
+  "validation_unique_documents": 4
+}

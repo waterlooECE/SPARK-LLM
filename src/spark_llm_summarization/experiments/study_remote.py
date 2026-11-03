@@ -1,12 +1,146 @@
 """Checkpoint operations executed with a campaign's frozen package on the server."""
 
+import hashlib
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
 from pathlib import Path
 from urllib.request import urlopen
+
+
+def read_deferrals(path):
+    """Read a campaign-bound review and verify its accompanying evidence bytes."""
+    path = Path(path).resolve()
+    review = json.loads(path.read_text())
+    required = {"format_version", "campaign_id", "conditions", "evidence"}
+    if (
+        not isinstance(review, dict)
+        or set(review) != required
+        or review["format_version"] != 1
+    ):
+        raise ValueError("Unsupported deferral review format")
+
+    conditions = review["conditions"]
+    if not isinstance(conditions, list) or not conditions:
+        raise ValueError("Deferral review must name conditions and reasons")
+
+    identifiers = []
+    for condition in conditions:
+        if (
+            not isinstance(condition, dict)
+            or set(condition) != {"condition_id", "reason"}
+            or not isinstance(condition["condition_id"], str)
+            or not condition["condition_id"]
+            or not isinstance(condition["reason"], str)
+            or not condition["reason"].strip()
+        ):
+            raise ValueError("Deferral requires a condition ID and a concrete reason")
+
+        identifiers.append(condition["condition_id"])
+
+    if len(set(identifiers)) != len(identifiers):
+        raise ValueError("Duplicate deferred condition")
+
+    if not isinstance(review["evidence"], list) or not review["evidence"]:
+        raise ValueError("Deferral review requires checksum-bound evidence")
+
+    evidence_paths = set()
+    for evidence in review["evidence"]:
+        if not isinstance(evidence, dict) or set(evidence) != {"path", "sha256"}:
+            raise ValueError("Invalid deferral evidence record")
+
+        name, checksum = evidence["path"], evidence["sha256"]
+        if (
+            not isinstance(name, str)
+            or not name
+            or Path(name).is_absolute()
+            or ".." in Path(name).parts
+            or "\\" in name
+            or not Path(name).parts
+            or Path(name).parts[0] != "evidence"
+            or not isinstance(checksum, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", checksum)
+        ):
+            raise ValueError("Deferral evidence needs a relative path and SHA-256")
+
+        source = (path.parent / name).resolve()
+        if not source.is_relative_to(path.parent) or source in evidence_paths:
+            raise ValueError(
+                "Deferral evidence path escapes its review or is duplicated"
+            )
+
+        with source.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != checksum:
+                raise ValueError("Deferral evidence checksum differs")
+
+        evidence_paths.add(source)
+
+    return review
+
+
+def deferred_runs(plan, report, review):
+    """Defer only uncompleted repetitions of reviewed, previously failed conditions."""
+    if review["campaign_id"] != plan["campaign_id"]:
+        raise ValueError("Deferral review belongs to a different frozen campaign")
+
+    known = {condition["id"] for condition in plan["conditions"]}
+    states = {run["run_id"]: run["state"] for run in report["runs"]}
+    deferred = set()
+    for condition in review["conditions"]:
+        identifier = condition["condition_id"]
+        if identifier not in known:
+            raise ValueError("Deferral review names an unknown condition")
+
+        runs = [run for run in plan["order"] if run["condition_id"] == identifier]
+        observed = {states[run["run_id"]] for run in runs}
+        if "failed" not in observed or observed - {"success", "failed", "pending"}:
+            raise ValueError(
+                "Deferral requires a retained failure and no unfinished or invalid work"
+            )
+
+        deferred.update(
+            run["run_id"] for run in runs if states[run["run_id"]] != "success"
+        )
+
+    return deferred
+
+
+def require_prior_runs(plan, report, run, deferred=()):
+    """Keep the frozen order except for explicitly reviewed unavailable runs."""
+    states = {row["run_id"]: row["state"] for row in report["runs"]}
+    if run["run_id"] in deferred:
+        raise ValueError("Cannot submit a deferred run")
+
+    if any(
+        states[row["run_id"]] != "success" and row["run_id"] not in deferred
+        for row in plan["order"][: run["order_index"]]
+    ):
+        raise ValueError("An earlier frozen condition is incomplete or invalid")
+
+
+def controller_directory(root, checksum):
+    if not isinstance(checksum, str) or not re.fullmatch(r"[0-9a-f]{64}", checksum):
+        raise ValueError("Invalid continuation controller checksum")
+
+    return root / "control" / ("continuation-" + checksum)
+
+
+def verified_controller(root, checksum):
+    """Check the separate orchestration snapshot without replacing campaign source."""
+    from spark_llm_summarization.artifacts import file_sha256
+    from spark_llm_summarization.experiments.bundles import verify_bundle
+
+    directory = controller_directory(root, checksum)
+    archive = directory / "controller.tar.gz"
+    if file_sha256(archive) != checksum:
+        raise ValueError("Continuation controller archive changed")
+
+    payload = directory / "payload"
+    verify_bundle(archive, directory=payload)
+    return payload
 
 
 def probe(options):
@@ -65,14 +199,25 @@ def run_attempt(root, campaign, plan, options):
         )
 
     if not prior or (incomplete and retry):
+        source = campaign / "source"
+        continuation = options.get("controller_sha256")
+        if continuation:
+            payload = verified_controller(root, continuation)
+            source = payload / "source"
+
         arguments = [
             sys.executable,
-            str(campaign / "source/scripts/run_experiments.py"),
+            str(source / "scripts/run_experiments.py"),
             "run",
             str(campaign),
             "--max-runs",
             "1",
         ]
+        if continuation:
+            arguments.extend(
+                ["--run-id", run["run_id"], "--deferrals", str(payload / "review.json")]
+            )
+
         if run.get("stage") is not None:
             arguments.extend(["--through-stage", run["stage"]])
 
@@ -81,7 +226,7 @@ def run_attempt(root, campaign, plan, options):
 
         environment = dict(
             os.environ,
-            PYTHONPATH=str(campaign / "source/src"),
+            PYTHONPATH=str(source / "src"),
             PYTHONDONTWRITEBYTECODE="1",
         )
         number = len(prior) + 1
@@ -136,6 +281,9 @@ def run_attempt(root, campaign, plan, options):
         if number > 1:
             receipt["attempt_number"] = number
 
+        if options.get("controller_sha256"):
+            receipt["controller_sha256"] = options["controller_sha256"]
+
         return receipt
 
 
@@ -157,28 +305,60 @@ def main():
     if options.get("campaign_id", plan["campaign_id"]) != plan["campaign_id"]:
         raise ValueError("Server campaign differs from the expected frozen identity")
 
+    checksum = options.get("controller_sha256")
+    if options["operation"] == "prepare_controller":
+        directory = controller_directory(root, checksum)
+        directory.mkdir(parents=True, exist_ok=True)
+        installed = (directory / "payload").exists()
+        if installed:
+            verified_controller(root, checksum)
+
+        print(json.dumps(dict(directory=str(directory), installed=installed)))
+        return
+
+    if options["operation"] == "install_controller":
+        from spark_llm_summarization.experiments.bundles import extract_bundle
+
+        directory = controller_directory(root, checksum)
+        archive = directory / "controller.tar.gz"
+        if file_sha256(archive) != checksum:
+            raise ValueError("Continuation upload checksum differs")
+
+        extract_bundle(archive, directory / "payload")
+        verified_controller(root, checksum)
+        print(json.dumps(dict(controller_sha256=checksum)))
+        return
+
     report = summarize_campaign(campaign)
+    deferred = set()
+    if checksum:
+        payload = verified_controller(root, checksum)
+        deferred = deferred_runs(plan, report, read_deferrals(payload / "review.json"))
+
     if options["operation"] == "report":
         result = dict(plan=plan, report=report)
     elif options["operation"] == "attempt":
         run = next(run for run in plan["order"] if run["run_id"] == options["run_id"])
-        states = {row["run_id"]: row["state"] for row in report["runs"]}
-        if any(
-            states[row["run_id"]] != "success"
-            for row in plan["order"][: run["order_index"]]
-        ):
-            raise ValueError("An earlier frozen condition is incomplete or invalid")
-
+        require_prior_runs(plan, report, run, deferred)
         result = run_attempt(root, campaign, plan, options)
-    elif options["operation"] == "bundle":
+    elif options["operation"] in {"bundle", "checkpoint"}:
         selected = [
             row for row in report["runs"] if row.get("stage") == options.get("stage")
         ]
-        if not selected or any(row["state"] != "success" for row in selected):
+        checkpoint = options["operation"] == "checkpoint"
+        if checkpoint and not deferred:
+            raise ValueError("An incomplete checkpoint requires reviewed deferrals")
+
+        allowed = deferred if checkpoint else set()
+        if not selected or any(
+            row["state"] != "success" and row["run_id"] not in allowed
+            for row in selected
+        ):
             raise ValueError("Cannot bundle an incomplete or invalid stage")
 
         stage = options.get("stage") or "evaluation"
-        archive = root / "bundles" / f"{options['campaign']}-{stage}-complete.tar.gz"
+        label = "checkpoint-" + checksum[:16] if checkpoint else "complete"
+        archive = root / "bundles" / f"{options['campaign']}-{stage}-{label}.tar.gz"
         archive.parent.mkdir(exist_ok=True)
         if archive.exists():
             verify_bundle(archive, directory=campaign)

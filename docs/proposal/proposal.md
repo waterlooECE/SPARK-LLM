@@ -10,6 +10,11 @@
 
 **Final report:** December 11, 2026
 
+The [experiment plan](experiment-plan.md) gives the next workload and
+configuration matrix, with the selection criteria for conditional studies.
+It supplements the original experimental program below and preserves its
+completed measurements.
+
 ## 1. Problem and motivation
 
 We study long-document summarization with Apache Spark and a small pool of large language model (LLM) replicas, each running on a GPU. Longer documents generally require more source chunks and inference calls, including calls that merge intermediate summaries. Partitions with equal document counts can therefore take different amounts of time, leaving some workers idle while the remaining tasks finish.
@@ -91,6 +96,16 @@ Every chunk summary is consumed in source order. One-chunk reports use their chu
 
 ## 4. Established feasibility and evidence boundaries
 
+**Evidence context, November 2, 2026.** The first-repetition paragraph below
+records an earlier 18-run checkpoint. The [maintained paper and evidence map](../report/evidence-map.md)
+cover 165 accepted runs across seven benchmark campaigns, including the completed
+84-run main study. The measured implementation uses exact token slicing. The
+historical feasibility notes retain earlier design alternatives and numerical
+observations; primary logs for the September GPU timings and the exact
+300-report selections were not recovered in the local sources checked. Later
+retained measurements support the implemented system, without verifying those
+exact historical values.
+
 Local feasibility records document the September 26 three-worker concurrent Qwen pilot, representative 2,048-token inference within an 8 GiB RTX 3070, and a token-length audit of all 17,519 GovReport training reports (CV approximately 0.802). The earlier one-shot merge estimate covered 17,518 reports; the remaining report fit a recursive design by calculation. Those estimates depended on the pilot's token and summary assumptions and are not proof of every assembled production request. The pilot's matched 300-report selections were feasibility workloads, not the frozen evaluation sets.
 
 The later proposal recorded infrastructure problems in October. Saved October 30–31 artifacts document subsequent three-host FP16 capacity checks at widths 1, 2, and 4, together with maximum-length scalar merging and complete-document calibration.
@@ -117,7 +132,7 @@ Each manifest records document count and source composition, together with total
 
 Different profiles contain different reports. Matching source volume and composition therefore cannot isolate CV from content differences or from the effects of chunk rounding, generation length and merge demand.
 
-Calibration and evaluation are disjoint by source content, not only ID. Calibration chooses feasible evaluation size, `K_main`, batch limits, and admission controls before primary measurements. An unchanged uniformly sampled natural subset supplies a selected external-validity check; it can overlap the length-targeted sets and is not independent replication of every profile. The retained 48-report selections supersede the feasibility-only 300-report examples; a new study must declare and freeze its own calibrated settings before observing policy outcomes.
+Calibration and evaluation are disjoint by source content, not only ID. Calibration chooses feasible evaluation size, `K_main`, batch limits, and admission controls before primary measurements. An unchanged uniformly sampled natural subset supplies a selected external-validity check. Its sampling rule permits overlap with the length-targeted sets, but the four retained main-study manifests are source-disjoint. It is not independent replication of every profile. The retained 48-report selections supersede the feasibility-only 300-report examples; a new study must declare and freeze its own calibrated settings before observing policy outcomes.
 
 ### Equivalent useful work
 

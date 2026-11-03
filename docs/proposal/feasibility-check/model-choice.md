@@ -36,6 +36,13 @@ Qwen2.5-3B-Instruct and Llama-3.2-3B-Instruct were not selected because their FP
 
 ## Validated pilot configuration
 
+The following configuration and values are historical pilot notes. Original
+timing, output and memory records for those exact measurements were not
+recovered locally, so the output-quality description cannot be reassessed.
+The [pilot evidence qualification](spark-gpu-llm-validation.md#purpose) and
+[retained later evidence](../../../evidence/README.md) distinguish these notes
+from auditable measurements of the implemented system.
+
 The feasibility pilot used:
 
 - model: `Qwen/Qwen2.5-1.5B-Instruct`;

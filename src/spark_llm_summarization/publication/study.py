@@ -5,25 +5,23 @@ import csv
 import hashlib
 import json
 from pathlib import Path
-
-from .style import REPETITION_COLORS, save_plot
 from statistics import median, stdev
-import tarfile
+
+from .style import POLICY_COLORS, REPETITION_COLORS, save_plot
+from .inputs import PublicationInputs
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-COLORS = {"equal_count": "#0072B2", "token_balanced": "#D55E00"}
+COLORS = POLICY_COLORS
 LABELS = {"equal_count": "A: equal count", "token_balanced": "B: token balanced"}
 PROFILES = ("low", "moderate", "high")
 POLICIES = tuple(COLORS)
 INPUTS = (
     "docs/report/data/completed-study.json",
     "evidence/full-study/study.json",
-    "evidence/full-study/principal.tar.gz",
-    "evidence/full-study/natural.tar.gz",
     "evidence/execution-policy/stage-diagnostics.json",
     "evidence/execution-policy/export/tables/execution-policy-pairs.csv",
 )
@@ -66,29 +64,28 @@ class StudyAssets:
 
     def load_workloads(self):
         workloads, layouts, sources = ({}, {}, {})
+        inputs = PublicationInputs(self.root)
 
         for label in ("principal", "natural"):
             bundle = f"evidence/full-study/{label}.tar.gz"
+            plan = inputs.member(bundle, "results/plan.json")
 
-            with tarfile.open(self.root / bundle) as archive:
-                plan = json.load(archive.extractfile("results/plan.json"))
+            for condition in plan["conditions"]:
+                profile = condition["profile"]
 
-                for condition in plan["conditions"]:
-                    profile = condition["profile"]
+                if profile not in workloads:
+                    member = "results/" + condition["manifest"]
+                    workloads[profile] = inputs.member(bundle, member)
+                    sources[profile] = {"archive": bundle, "member": member}
 
-                    if profile not in workloads:
-                        member = "results/" + condition["manifest"]
-                        workloads[profile] = json.load(archive.extractfile(member))
-                        sources[profile] = {"archive": bundle, "member": member}
+                key = (profile, condition["policy"], condition["partitions"])
 
-                    key = (profile, condition["policy"], condition["partitions"])
-
-                    if key not in layouts:
-                        member = "results/" + condition["assignments"]
-                        layout = json.load(archive.extractfile(member))
-                        layout["evidence_archive"] = bundle
-                        layout["archive_member"] = member
-                        layouts[key] = layout
+                if key not in layouts:
+                    member = "results/" + condition["assignments"]
+                    layout = inputs.member(bundle, member)
+                    layout["evidence_archive"] = bundle
+                    layout["archive_member"] = member
+                    layouts[key] = layout
 
         return (workloads, layouts, sources)
 
@@ -107,7 +104,7 @@ class StudyAssets:
                 axis.plot(
                     range(1, 13),
                     np.array(values) / 1000,
-                    "o-",
+                    marker="o" if policy == POLICIES[0] else "^",
                     color=COLORS[policy],
                     markersize=3.5,
                     linewidth=1,
@@ -177,7 +174,7 @@ class StudyAssets:
             axes[0].plot(
                 (1, 2, 3),
                 [r["final_worker_only_seconds"] for r in rows],
-                "o-",
+                marker="o" if policy == POLICIES[0] else "^",
                 color=COLORS[policy],
                 label=LABELS[policy],
             )

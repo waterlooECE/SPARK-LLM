@@ -1,0 +1,16 @@
+{
+  "campaign_id": "a31640d86c125785f556",
+  "inputs": {
+    "results/analysis/chunk-size-calibration-20261102/export/provenance.json": "dc1de6f9c8a77e6157b94d84089a07f92ce91a2183f2be38ff2e93aa4da126fa",
+    "results/analysis/chunk-size-calibration-20261102/quality/provenance.json": "63dbfd68a8b06ff63c0cb1ea833f1e92fa40227b0afa7aca960f57195fbfc6ef",
+    "results/experiments/chunk-size-calibration-20261102/required-pairs.json": "6578e188cebf994f0c29d4862626f7810a6537e5b9fdf078c65a676e4d7086dc",
+    "results/experiments/chunk-size-calibration-20261102/checks/prelaunch-validation.json": "9fdda9484d6cfd01715e83a38dbe073ea5f5d2f37725949c9176ae5d13d8b6d3",
+    "results/experiments/chunk-size-calibration-20261102/checks/required-control-matching.json": "f024fa0deac040441814eb8697cd8e441bd3ffec0ae0aa715f9cf950ceb9079f",
+    "results/experiments/chunk-size-calibration-20261102/calibration/source/src/spark_llm_summarization/experiments/study_diagnostics.py": "adcc4cf3b6ef8f1e95038658776f813de7770211ae82cb783b6328169d8e585d"
+  },
+  "outputs": {
+    "review.json": "a688b58fd8788576ab877a78eef1d0169402e8798ec999f3ec0dc67b48234b65",
+    "runs.csv": "e8e6c5d75da6e5cd716f4cbcb668245994b356a87c77ff49b4050b21d1d6a5ee"
+  },
+  "observation_builder": "Frozen experiments.study_diagnostics.run_observation; memory peaks copied from validated per-run metrics"
+}

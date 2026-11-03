@@ -10,6 +10,40 @@ from statistics import median
 from .style import REPETITION_COLORS, save_plot
 
 
+def execution_weak_pairs(analysis: dict) -> list[dict]:
+    """Reuse declared weak-scaling pairs while retaining the execution-only boundary."""
+    runs = {run["run_id"]: run for run in analysis["observations"]}
+    pairs = []
+    for pair in analysis["weak_scaling"]:
+        baseline = runs[pair["baseline_run"]]
+        candidate = runs[pair["run_id"]]
+        if (
+            baseline["policy"] != candidate["policy"]
+            or baseline["repetition"] != candidate["repetition"]
+            or baseline["gpu_workers"] != 1
+            or baseline["execution_seconds"] <= 0
+            or candidate["execution_seconds"] <= 0
+        ):
+            raise ValueError(
+                "Execution weak scaling requires compatible positive spans"
+            )
+
+        workers = candidate["gpu_workers"]
+        pairs.append(
+            dict(
+                **pair,
+                execution_time_efficiency=baseline["execution_seconds"]
+                / candidate["execution_seconds"],
+                source_tokens_per_gpu=candidate["source_tokens"] / workers,
+                chunk_calls_per_gpu=candidate["chunk_calls"] / workers,
+                merge_calls_per_gpu=candidate["merge_calls"] / workers,
+                generated_tokens_per_gpu=candidate["generated_tokens"] / workers,
+            )
+        )
+
+    return pairs
+
+
 class WorkloadAssets:
     """Generate workload publication assets from retained local evidence."""
 
@@ -327,7 +361,26 @@ class WorkloadAssets:
 
         self.write_table("size-workloads", "rrrrr", family)
         self.write_table("size-effects", "rrrrr", effects)
-        self.update_register(analysis)
-        print(
-            "Wrote workload-scaling figure, two tables, shared native-chart data and a 120-run register"
+        execution_pairs = execution_weak_pairs(analysis)
+        rows = [["Policy", "$p$", "Complete job (\\%)", "Execution phase (\\%)"]]
+        for policy, letter in (("equal_count", "A"), ("token_balanced", "B")):
+            for workers in (2, 3):
+                selected = [
+                    pair
+                    for pair in execution_pairs
+                    if pair["policy"] == policy and pair["gpu_workers"] == workers
+                ]
+                values = []
+                for field in ("weak_time_efficiency", "execution_time_efficiency"):
+                    efficiencies = [100 * pair[field] for pair in selected]
+                    values.append(
+                        f"{median(efficiencies):.1f} [{min(efficiencies):.1f}, {max(efficiencies):.1f}]"
+                    )
+                rows.append([letter, str(workers), *values])
+
+        self.write_table("weak-execution", "lrll", rows)
+        (self.data / "weak_execution_data.json").write_text(
+            json.dumps(execution_pairs, indent=2) + "\n"
         )
+        self.update_register(analysis)
+        print("Wrote workload-scaling assets and a 120-run register")

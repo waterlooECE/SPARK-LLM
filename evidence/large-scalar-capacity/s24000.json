@@ -1,0 +1,734 @@
+{
+  "success": true,
+  "format_version": 2,
+  "kind": "synthetic_maximum_capacity",
+  "widths": [
+    1
+  ],
+  "worker_pool": {
+    "allocation": [
+      {
+        "task": {
+          "host": "ecetesla4",
+          "pid": 3405323,
+          "stage_id": 0,
+          "partition_id": 0,
+          "task_attempt_id": 0,
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+          ]
+        },
+        "environment": {
+          "host": "ecetesla4",
+          "pid": 3405323,
+          "timestamp_utc": "2026-11-02T21:15:15.253184+00:00",
+          "python": "3.12.14",
+          "python_executable": "/tmp/itiapkin/spark-llm/venv/bin/python",
+          "architecture": "x86_64",
+          "cpu_count": 24,
+          "packages": {
+            "huggingface-hub": "0.30.2",
+            "jinja2": "3.1.6",
+            "numpy": "2.1.3",
+            "pyspark": "4.0.1",
+            "safetensors": "0.5.3",
+            "tokenizers": "0.21.1",
+            "torch": "2.6.0+cu124",
+            "transformers": "4.51.3"
+          },
+          "errors": [],
+          "java_executable": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+          "java_version": "openjdk version \"21.0.12.1\" 2026-08-18\nOpenJDK Runtime Environment (build 21.0.12.1+1-1-26.04.4-Ubuntu)\nOpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-26.04.4-Ubuntu, mixed mode, sharing)",
+          "nvidia_uvm_device_exists": true,
+          "nvidia_uvm_module_loaded": true,
+          "nvidia_smi": "NVIDIA GeForce RTX 3070, GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17, 580.178.04, 8192",
+          "gpu_uuid": "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+        },
+        "trace_probe": null
+      },
+      {
+        "task": {
+          "host": "ecetesla2",
+          "pid": 329242,
+          "stage_id": 0,
+          "partition_id": 1,
+          "task_attempt_id": 1,
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+          ]
+        },
+        "environment": {
+          "host": "ecetesla2",
+          "pid": 329242,
+          "timestamp_utc": "2026-11-02T21:15:15.235129+00:00",
+          "python": "3.12.14",
+          "python_executable": "/tmp/itiapkin/spark-llm/venv/bin/python",
+          "architecture": "x86_64",
+          "cpu_count": 24,
+          "packages": {
+            "huggingface-hub": "0.30.2",
+            "jinja2": "3.1.6",
+            "numpy": "2.1.3",
+            "pyspark": "4.0.1",
+            "safetensors": "0.5.3",
+            "tokenizers": "0.21.1",
+            "torch": "2.6.0+cu124",
+            "transformers": "4.51.3"
+          },
+          "errors": [],
+          "java_executable": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+          "java_version": "openjdk version \"21.0.12.1\" 2026-08-18\nOpenJDK Runtime Environment (build 21.0.12.1+1-1-24.04.4-Ubuntu)\nOpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-24.04.4-Ubuntu, mixed mode, sharing)",
+          "nvidia_uvm_device_exists": true,
+          "nvidia_uvm_module_loaded": true,
+          "nvidia_smi": "NVIDIA GeForce RTX 3070, GPU-d00dd644-76e0-7092-a76f-db22479362de, 580.178.04, 8192",
+          "gpu_uuid": "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+        },
+        "trace_probe": null
+      },
+      {
+        "task": {
+          "host": "ecetesla1",
+          "pid": 2012083,
+          "stage_id": 0,
+          "partition_id": 2,
+          "task_attempt_id": 2,
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+          ]
+        },
+        "environment": {
+          "host": "ecetesla1",
+          "pid": 2012083,
+          "timestamp_utc": "2026-11-02T21:15:15.231652+00:00",
+          "python": "3.12.14",
+          "python_executable": "/tmp/itiapkin/spark-llm/venv/bin/python",
+          "architecture": "x86_64",
+          "cpu_count": 24,
+          "packages": {
+            "huggingface-hub": "0.30.2",
+            "jinja2": "3.1.6",
+            "numpy": "2.1.3",
+            "pyspark": "4.0.1",
+            "safetensors": "0.5.3",
+            "tokenizers": "0.21.1",
+            "torch": "2.6.0+cu124",
+            "transformers": "4.51.3"
+          },
+          "errors": [],
+          "java_executable": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+          "java_version": "openjdk version \"21.0.12.1\" 2026-08-18\nOpenJDK Runtime Environment (build 21.0.12.1+1-1-24.04.4-Ubuntu)\nOpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-24.04.4-Ubuntu, mixed mode, sharing)",
+          "nvidia_uvm_device_exists": true,
+          "nvidia_uvm_module_loaded": true,
+          "nvidia_smi": "NVIDIA GeForce RTX 3070, GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f, 580.178.04, 8192",
+          "gpu_uuid": "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+        },
+        "trace_probe": null
+      }
+    ],
+    "replicas": [
+      {
+        "task": {
+          "host": "ecetesla4",
+          "pid": 3405323,
+          "stage_id": 1,
+          "partition_id": 0,
+          "task_attempt_id": 3,
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+          ]
+        },
+        "model_identity": {
+          "host": "ecetesla4",
+          "pid": 3405323,
+          "gpu_uuid": "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17",
+          "model_instance_id": "7092ceeda6d04b979c01480c609ff7ca",
+          "model_load_count": 1,
+          "model_load_seconds": 3.201401786878705,
+          "inference": {
+            "weight_format": "fp16",
+            "compute_dtype": "float16",
+            "device": "cuda:0",
+            "parameter_storage_dtypes": [
+              "float16"
+            ],
+            "quantized_linear_layers": 0,
+            "backend_packages": {},
+            "model_memory_footprint_bytes": 3087428864,
+            "kv_cache": {
+              "quantized": false,
+              "dtype_policy": "model_compute_dtype"
+            }
+          }
+        },
+        "warmup_measurements": [
+          {
+            "stage": "chunk",
+            "input_tokens": 58,
+            "generated_tokens": 8,
+            "generation_seconds": 0.25153746409341693,
+            "eos_reached": true,
+            "hit_token_cap": false,
+            "payload_tokens": 7
+          }
+        ]
+      },
+      {
+        "task": {
+          "host": "ecetesla2",
+          "pid": 329242,
+          "stage_id": 1,
+          "partition_id": 1,
+          "task_attempt_id": 4,
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+          ]
+        },
+        "model_identity": {
+          "host": "ecetesla2",
+          "pid": 329242,
+          "gpu_uuid": "GPU-d00dd644-76e0-7092-a76f-db22479362de",
+          "model_instance_id": "e1fa61f6d6964c78aae5b0030f4017d1",
+          "model_load_count": 1,
+          "model_load_seconds": 3.1842021730262786,
+          "inference": {
+            "weight_format": "fp16",
+            "compute_dtype": "float16",
+            "device": "cuda:0",
+            "parameter_storage_dtypes": [
+              "float16"
+            ],
+            "quantized_linear_layers": 0,
+            "backend_packages": {},
+            "model_memory_footprint_bytes": 3087428864,
+            "kv_cache": {
+              "quantized": false,
+              "dtype_policy": "model_compute_dtype"
+            }
+          }
+        },
+        "warmup_measurements": [
+          {
+            "stage": "chunk",
+            "input_tokens": 58,
+            "generated_tokens": 8,
+            "generation_seconds": 0.24824643309693784,
+            "eos_reached": true,
+            "hit_token_cap": false,
+            "payload_tokens": 7
+          }
+        ]
+      },
+      {
+        "task": {
+          "host": "ecetesla1",
+          "pid": 2012083,
+          "stage_id": 1,
+          "partition_id": 2,
+          "task_attempt_id": 5,
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+          ]
+        },
+        "model_identity": {
+          "host": "ecetesla1",
+          "pid": 2012083,
+          "gpu_uuid": "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f",
+          "model_instance_id": "076008a41106464a8a62d77b7d8ab580",
+          "model_load_count": 1,
+          "model_load_seconds": 3.0283758729929104,
+          "inference": {
+            "weight_format": "fp16",
+            "compute_dtype": "float16",
+            "device": "cuda:0",
+            "parameter_storage_dtypes": [
+              "float16"
+            ],
+            "quantized_linear_layers": 0,
+            "backend_packages": {},
+            "model_memory_footprint_bytes": 3087428864,
+            "kv_cache": {
+              "quantized": false,
+              "dtype_policy": "model_compute_dtype"
+            }
+          }
+        },
+        "warmup_measurements": [
+          {
+            "stage": "chunk",
+            "input_tokens": 58,
+            "generated_tokens": 8,
+            "generation_seconds": 0.24931785801891237,
+            "eos_reached": true,
+            "hit_token_cap": false,
+            "payload_tokens": 7
+          }
+        ]
+      }
+    ]
+  },
+  "workers": [
+    {
+      "task": {
+        "host": "ecetesla1",
+        "pid": 2012083,
+        "stage_id": 2,
+        "partition_id": 0,
+        "task_attempt_id": 6,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+        ]
+      },
+      "model_identity": {
+        "host": "ecetesla1",
+        "pid": 2012083,
+        "gpu_uuid": "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f",
+        "model_instance_id": "076008a41106464a8a62d77b7d8ab580",
+        "model_load_count": 1,
+        "model_load_seconds": 3.0283758729929104,
+        "inference": {
+          "weight_format": "fp16",
+          "compute_dtype": "float16",
+          "device": "cuda:0",
+          "parameter_storage_dtypes": [
+            "float16"
+          ],
+          "quantized_linear_layers": 0,
+          "backend_packages": {},
+          "model_memory_footprint_bytes": 3087428864,
+          "kv_cache": {
+            "quantized": false,
+            "dtype_policy": "model_compute_dtype"
+          }
+        }
+      },
+      "formatter": {
+        "payload_encoding": "direct_token_ids",
+        "context_window": 32768,
+        "max_new_tokens": 256,
+        "source_limits": {
+          "chunk": 24000,
+          "merge": 32000
+        },
+        "wrapper_tokens": {
+          "chunk": 50,
+          "merge": 57
+        },
+        "separator_tokens": 1,
+        "merge_fan_in": 124,
+        "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+      },
+      "records": [
+        {
+          "kind": "chunk_batch",
+          "width": 1,
+          "payload_source_tokens": [
+            24000
+          ],
+          "measurements": [
+            {
+              "stage": "chunk",
+              "input_tokens": 24050,
+              "generated_tokens": 256,
+              "generation_seconds": 15.06739642895991,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "payload_tokens": 256
+            }
+          ],
+          "events": [
+            {
+              "event": "request_prepared",
+              "stage": "chunk",
+              "input_tokens": 24050,
+              "payload_input_tokens": 24000,
+              "prompt_tokens": 50,
+              "separator_tokens": 1,
+              "batch_width": 1,
+              "padding_tokens": 0,
+              "row_index": 0
+            },
+            {
+              "event": "gpu_execution_started",
+              "row_index": 0
+            },
+            {
+              "event": "gpu_execution_finished",
+              "generation_seconds": 15.06739642895991,
+              "peak_allocated_bytes": 5392218624,
+              "peak_reserved_bytes": 6064963584,
+              "row_index": 0
+            },
+            {
+              "event": "output_available",
+              "generated_tokens": 256,
+              "payload_tokens": 256,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "eos_inactive_slots": 0,
+              "row_index": 0
+            }
+          ]
+        },
+        {
+          "kind": "longest_merge",
+          "width": 1,
+          "payload_source_tokens": [
+            32000
+          ],
+          "measurements": [
+            {
+              "stage": "merge",
+              "input_tokens": 32057,
+              "generated_tokens": 256,
+              "generation_seconds": 19.64891395403538,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "payload_tokens": 256
+            }
+          ],
+          "events": [
+            {
+              "event": "request_prepared",
+              "stage": "merge",
+              "input_tokens": 32057,
+              "payload_input_tokens": 32000,
+              "prompt_tokens": 57,
+              "separator_tokens": 1,
+              "batch_width": 1,
+              "padding_tokens": 0
+            },
+            {
+              "event": "gpu_execution_started"
+            },
+            {
+              "event": "gpu_execution_finished",
+              "generation_seconds": 19.64891395403538,
+              "peak_allocated_bytes": 6151478272,
+              "peak_reserved_bytes": 7788822528
+            },
+            {
+              "event": "output_available",
+              "generated_tokens": 256,
+              "payload_tokens": 256,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "eos_inactive_slots": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": {
+        "host": "ecetesla4",
+        "pid": 3405323,
+        "stage_id": 2,
+        "partition_id": 1,
+        "task_attempt_id": 7,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+        ]
+      },
+      "model_identity": {
+        "host": "ecetesla4",
+        "pid": 3405323,
+        "gpu_uuid": "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17",
+        "model_instance_id": "7092ceeda6d04b979c01480c609ff7ca",
+        "model_load_count": 1,
+        "model_load_seconds": 3.201401786878705,
+        "inference": {
+          "weight_format": "fp16",
+          "compute_dtype": "float16",
+          "device": "cuda:0",
+          "parameter_storage_dtypes": [
+            "float16"
+          ],
+          "quantized_linear_layers": 0,
+          "backend_packages": {},
+          "model_memory_footprint_bytes": 3087428864,
+          "kv_cache": {
+            "quantized": false,
+            "dtype_policy": "model_compute_dtype"
+          }
+        }
+      },
+      "formatter": {
+        "payload_encoding": "direct_token_ids",
+        "context_window": 32768,
+        "max_new_tokens": 256,
+        "source_limits": {
+          "chunk": 24000,
+          "merge": 32000
+        },
+        "wrapper_tokens": {
+          "chunk": 50,
+          "merge": 57
+        },
+        "separator_tokens": 1,
+        "merge_fan_in": 124,
+        "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+      },
+      "records": [
+        {
+          "kind": "chunk_batch",
+          "width": 1,
+          "payload_source_tokens": [
+            24000
+          ],
+          "measurements": [
+            {
+              "stage": "chunk",
+              "input_tokens": 24050,
+              "generated_tokens": 256,
+              "generation_seconds": 15.07329838629812,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "payload_tokens": 256
+            }
+          ],
+          "events": [
+            {
+              "event": "request_prepared",
+              "stage": "chunk",
+              "input_tokens": 24050,
+              "payload_input_tokens": 24000,
+              "prompt_tokens": 50,
+              "separator_tokens": 1,
+              "batch_width": 1,
+              "padding_tokens": 0,
+              "row_index": 0
+            },
+            {
+              "event": "gpu_execution_started",
+              "row_index": 0
+            },
+            {
+              "event": "gpu_execution_finished",
+              "generation_seconds": 15.07329838629812,
+              "peak_allocated_bytes": 5392218624,
+              "peak_reserved_bytes": 6064963584,
+              "row_index": 0
+            },
+            {
+              "event": "output_available",
+              "generated_tokens": 256,
+              "payload_tokens": 256,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "eos_inactive_slots": 0,
+              "row_index": 0
+            }
+          ]
+        },
+        {
+          "kind": "longest_merge",
+          "width": 1,
+          "payload_source_tokens": [
+            32000
+          ],
+          "measurements": [
+            {
+              "stage": "merge",
+              "input_tokens": 32057,
+              "generated_tokens": 256,
+              "generation_seconds": 19.66201523784548,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "payload_tokens": 256
+            }
+          ],
+          "events": [
+            {
+              "event": "request_prepared",
+              "stage": "merge",
+              "input_tokens": 32057,
+              "payload_input_tokens": 32000,
+              "prompt_tokens": 57,
+              "separator_tokens": 1,
+              "batch_width": 1,
+              "padding_tokens": 0
+            },
+            {
+              "event": "gpu_execution_started"
+            },
+            {
+              "event": "gpu_execution_finished",
+              "generation_seconds": 19.66201523784548,
+              "peak_allocated_bytes": 6151478272,
+              "peak_reserved_bytes": 7788822528
+            },
+            {
+              "event": "output_available",
+              "generated_tokens": 256,
+              "payload_tokens": 256,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "eos_inactive_slots": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "task": {
+        "host": "ecetesla2",
+        "pid": 329242,
+        "stage_id": 2,
+        "partition_id": 2,
+        "task_attempt_id": 8,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+        ]
+      },
+      "model_identity": {
+        "host": "ecetesla2",
+        "pid": 329242,
+        "gpu_uuid": "GPU-d00dd644-76e0-7092-a76f-db22479362de",
+        "model_instance_id": "e1fa61f6d6964c78aae5b0030f4017d1",
+        "model_load_count": 1,
+        "model_load_seconds": 3.1842021730262786,
+        "inference": {
+          "weight_format": "fp16",
+          "compute_dtype": "float16",
+          "device": "cuda:0",
+          "parameter_storage_dtypes": [
+            "float16"
+          ],
+          "quantized_linear_layers": 0,
+          "backend_packages": {},
+          "model_memory_footprint_bytes": 3087428864,
+          "kv_cache": {
+            "quantized": false,
+            "dtype_policy": "model_compute_dtype"
+          }
+        }
+      },
+      "formatter": {
+        "payload_encoding": "direct_token_ids",
+        "context_window": 32768,
+        "max_new_tokens": 256,
+        "source_limits": {
+          "chunk": 24000,
+          "merge": 32000
+        },
+        "wrapper_tokens": {
+          "chunk": 50,
+          "merge": 57
+        },
+        "separator_tokens": 1,
+        "merge_fan_in": 124,
+        "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+      },
+      "records": [
+        {
+          "kind": "chunk_batch",
+          "width": 1,
+          "payload_source_tokens": [
+            24000
+          ],
+          "measurements": [
+            {
+              "stage": "chunk",
+              "input_tokens": 24050,
+              "generated_tokens": 256,
+              "generation_seconds": 15.157507395022549,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "payload_tokens": 256
+            }
+          ],
+          "events": [
+            {
+              "event": "request_prepared",
+              "stage": "chunk",
+              "input_tokens": 24050,
+              "payload_input_tokens": 24000,
+              "prompt_tokens": 50,
+              "separator_tokens": 1,
+              "batch_width": 1,
+              "padding_tokens": 0,
+              "row_index": 0
+            },
+            {
+              "event": "gpu_execution_started",
+              "row_index": 0
+            },
+            {
+              "event": "gpu_execution_finished",
+              "generation_seconds": 15.157507395022549,
+              "peak_allocated_bytes": 5392218624,
+              "peak_reserved_bytes": 6064963584,
+              "row_index": 0
+            },
+            {
+              "event": "output_available",
+              "generated_tokens": 256,
+              "payload_tokens": 256,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "eos_inactive_slots": 0,
+              "row_index": 0
+            }
+          ]
+        },
+        {
+          "kind": "longest_merge",
+          "width": 1,
+          "payload_source_tokens": [
+            32000
+          ],
+          "measurements": [
+            {
+              "stage": "merge",
+              "input_tokens": 32057,
+              "generated_tokens": 256,
+              "generation_seconds": 19.790645339991897,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "payload_tokens": 256
+            }
+          ],
+          "events": [
+            {
+              "event": "request_prepared",
+              "stage": "merge",
+              "input_tokens": 32057,
+              "payload_input_tokens": 32000,
+              "prompt_tokens": 57,
+              "separator_tokens": 1,
+              "batch_width": 1,
+              "padding_tokens": 0
+            },
+            {
+              "event": "gpu_execution_started"
+            },
+            {
+              "event": "gpu_execution_finished",
+              "generation_seconds": 19.790645339991897,
+              "peak_allocated_bytes": 6151478272,
+              "peak_reserved_bytes": 7788822528
+            },
+            {
+              "event": "output_available",
+              "generated_tokens": 256,
+              "payload_tokens": 256,
+              "eos_reached": false,
+              "hit_token_cap": true,
+              "eos_inactive_slots": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "interpretation": "Forced output cap, full configured chunks, left-padded batches and longest merge. Not natural summarization or job-time evidence."
+}

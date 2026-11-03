@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -21,6 +22,10 @@ from spark_llm_summarization.experiments.study import (
     run_study,
     stage_sequence,
 )
+from spark_llm_summarization.experiments.study_remote import (
+    deferred_runs,
+    read_deferrals,
+)
 
 
 def main():
@@ -30,6 +35,14 @@ def main():
     parser.add_argument("--server", required=True)
     parser.add_argument("--remote-python", required=True)
     parser.add_argument("--ssh-key")
+    parser.add_argument(
+        "--max-hours",
+        type=float,
+        help="Stop starting new matched policy blocks after this many hours; finish and collect the active block",
+    )
+    parser.add_argument(
+        "--deferrals", type=Path, help="Reviewed unavailable conditions and evidence"
+    )
     parser.add_argument(
         "--retry-run",
         action="append",
@@ -47,22 +60,41 @@ def main():
     modes.add_argument("--preview", action="store_true")
     modes.add_argument("--background", action="store_true")
     args = parser.parse_args()
+    if args.max_hours is not None and (
+        not math.isfinite(args.max_hours) or args.max_hours <= 0
+    ):
+        parser.error("--max-hours must be a positive finite number")
+
     study = args.local_study.resolve()
 
     if args.preview:
         stages = []
         reports = {}
+        review = read_deferrals(args.deferrals) if args.deferrals else None
+        matched_review = False
         for selected in stage_sequence(study, args.campaigns):
             campaign = selected["campaign"]
             if campaign not in reports:
                 reports[campaign] = frozen_report(study, campaign)["report"]
 
             states = {run["run_id"]: run["state"] for run in reports[campaign]["runs"]}
+            deferred = set()
+            if review and review["campaign_id"] == selected["campaign_id"]:
+                plan = json.loads((study / campaign / "plan.json").read_text())
+                deferred = deferred_runs(plan, reports[campaign], review)
+                matched_review = True
+
+            selected_ids = {run["run_id"] for run in selected["runs"]}
             stages.append(
                 dict(
                     campaign=campaign,
                     stage=selected["stage"] or campaign,
                     target=len(selected["runs"]),
+                    deferred_run_ids=sorted(deferred & selected_ids),
+                    pending_selected=sum(
+                        states[identifier] == "pending" and identifier not in deferred
+                        for identifier in selected_ids
+                    ),
                     states={
                         state: sum(
                             states[run["run_id"]] == state for run in selected["runs"]
@@ -71,6 +103,9 @@ def main():
                     },
                 )
             )
+        if review and not matched_review:
+            parser.error("Deferral review does not match a selected campaign")
+
         print(json.dumps(stages, indent=2))
         return
 
@@ -87,12 +122,15 @@ def main():
         )
         batch.mkdir(parents=True)
         save_source_snapshot(batch)
-        script = batch / "source/scripts/run_study.py"
-        script.parent.mkdir(exist_ok=True)
-        shutil.copyfile(__file__, script)
         hashes = read_json(batch / "source-hashes.json")
-        hashes["scripts/run_study.py"] = file_sha256(script)
+        for name in ("run_study.py", "run_experiments.py"):
+            script = batch / "source/scripts" / name
+            script.parent.mkdir(exist_ok=True)
+            shutil.copyfile(Path(__file__).with_name(name), script)
+            hashes["scripts/" + name] = file_sha256(script)
+
         (batch / "source-hashes.json").write_bytes(json_bytes(hashes))
+        script = batch / "source/scripts/run_study.py"
 
         command = [
             sys.executable,
@@ -126,7 +164,14 @@ def main():
     transport = StudySSH(
         args.server, args.remote_study, args.remote_python, args.ssh_key
     )
-    run_study(study, transport, campaigns=args.campaigns, retry_runs=args.retry_run)
+    run_study(
+        study,
+        transport,
+        campaigns=args.campaigns,
+        retry_runs=args.retry_run,
+        deferrals=args.deferrals,
+        max_hours=args.max_hours,
+    )
 
 
 if __name__ == "__main__":

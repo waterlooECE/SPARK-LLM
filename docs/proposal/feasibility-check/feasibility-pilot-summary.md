@@ -1,5 +1,13 @@
 # Feasibility Pilot Summary
 
+**Evidence context, November 2, 2026.** This summary preserves the earlier
+feasibility notes. Primary measurements for the September GPU values and exact
+300-report selections were not recovered locally; see the
+[GPU evidence qualification](spark-gpu-llm-validation.md#purpose) and
+[dataset context note](dataset-context-validation.md). The measured pipeline
+adopted exact token slicing. The [publication evidence map](../../report/evidence-map.md)
+links the later retained benchmark records, independently of these pilot claims.
+
 ## Goal
 
 We checked that the proposed Spark + graphics processing unit (GPU) + large language model (LLM) long-document summarization study is technically feasible before building the full experimental pipeline.

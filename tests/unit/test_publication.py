@@ -39,7 +39,9 @@ class PublicationTests(unittest.TestCase):
             baseline["source_archive"], "evidence/workload-scaling/campaign.tar.gz"
         )
 
-    def test_native_value_change_is_rejected_even_with_updated_package_checksum(self):
+    def test_changed_values_or_clipped_axis_are_rejected_with_updated_checksum(
+        self,
+    ):
         register = build_evidence_register(ROOT)
         directory = ROOT / "docs/presentation"
         provenance = json.loads((directory / "data/provenance.json").read_text())
@@ -50,36 +52,69 @@ class PublicationTests(unittest.TestCase):
             | set(data["source_sha256"])
         )
 
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            for name in required:
-                destination = root / name
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(ROOT / name, destination)
+        for fault in ("coordinate", "axis", "table", "chunk-table", "rate-table"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                for name in required:
+                    destination = root / name
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(ROOT / name, destination)
 
-            release = root / "docs/presentation/presentation.pptx"
-            with ZipFile(release) as archive:
-                payload = {name: archive.read(name) for name in archive.namelist()}
+                release = root / "docs/presentation/presentation.pptx"
+                with ZipFile(release) as archive:
+                    payload = {name: archive.read(name) for name in archive.namelist()}
 
-            member = next(
-                name
-                for name in payload
-                if re.fullmatch(r"ppt/(?:slides/)?charts/chart\d+\.xml", name)
-            )
-            chart = ET.fromstring(payload[member])
-            value = chart.find(".//c:val//c:v", NS)
-            value.text = str(float(value.text) + 1)
-            payload[member] = ET.tostring(chart)
-            with ZipFile(release, "w") as archive:
-                for name, content in payload.items():
-                    archive.writestr(name, content)
+                chart_members = [
+                    name
+                    for name in payload
+                    if re.fullmatch(r"ppt/(?:slides/)?charts/chart\d+\.xml", name)
+                ]
+                if fault == "coordinate":
+                    member = chart_members[0]
+                    chart = ET.fromstring(payload[member])
+                    value = chart.find(".//c:val//c:v", NS)
+                    value.text = str(float(value.text) + 1)
+                    expected_error = "Native chart coordinates differ"
+                elif fault == "axis":
+                    member = next(
+                        name
+                        for name in chart_members
+                        if any(
+                            value.text == "A W1"
+                            for value in ET.fromstring(payload[name]).findall(
+                                ".//c:cat//c:v", NS
+                            )
+                        )
+                    )
+                    chart = ET.fromstring(payload[member])
+                    chart.find(".//c:valAx/c:scaling/c:min", NS).set("val", "-6")
+                    expected_error = "Chart axis excludes an observation"
+                else:
+                    table_slide = next(
+                        slide
+                        for slide in register["slides"]
+                        if slide.get("native_table")
+                        == {"table": "L01", "chunk-table": "H03", "rate-table": "I04"}[
+                            fault
+                        ]
+                    )
+                    member = f"ppt/slides/slide{table_slide['number']}.xml"
+                    chart = ET.fromstring(payload[member])
+                    value = chart.find(".//a:tbl/a:tr[2]/a:tc[3]//a:t", NS)
+                    value.text = "999.99"
+                    expected_error = "Native table values differ"
 
-            provenance["output_files"]["docs/presentation/presentation.pptx"] = (
-                hashlib.sha256(release.read_bytes()).hexdigest()
-            )
-            (root / "docs/presentation/data/provenance.json").write_text(
-                json.dumps(provenance)
-            )
+                payload[member] = ET.tostring(chart)
+                with ZipFile(release, "w") as archive:
+                    for name, content in payload.items():
+                        archive.writestr(name, content)
 
-            with self.assertRaisesRegex(ValueError, "Native chart coordinates differ"):
-                verify_presentation(root, register)
+                provenance["output_files"]["docs/presentation/presentation.pptx"] = (
+                    hashlib.sha256(release.read_bytes()).hexdigest()
+                )
+                (root / "docs/presentation/data/provenance.json").write_text(
+                    json.dumps(provenance)
+                )
+
+                with self.assertRaisesRegex(ValueError, expected_error):
+                    verify_presentation(root, register)

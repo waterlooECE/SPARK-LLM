@@ -6,7 +6,7 @@ from copy import deepcopy
 from spark_llm_summarization.artifacts import fingerprint, read_json
 from spark_llm_summarization.experiments.analysis import summarize_campaign
 from spark_llm_summarization.experiments.runner import load_campaign
-from spark_llm_summarization.experiments.sensitivity import chunk_batch_evidence
+from spark_llm_summarization.experiments.performance import work_aware_metrics
 from spark_llm_summarization.measurement.metrics import describe
 from spark_llm_summarization.config import weight_format
 
@@ -19,6 +19,32 @@ PERFORMANCE = (
     "llm_stage_seconds",
     "rouge_l_f1",
 )
+
+WORK_AWARE_METRICS = (
+    "work_chunk_calls",
+    "work_merge_calls",
+    "work_generated_tokens",
+    "chunk_generated_tokens",
+    "merge_generated_tokens",
+    "generated_tokens_per_second",
+    "generated_tokens_per_allocated_gpu_second",
+    "physical_chunk_batches",
+    "achieved_max_chunk_width",
+    "mean_chunk_batch_width",
+    "full_chunk_batch_percent",
+    "partial_chunk_batches",
+    "padding_input_slot_percent",
+    "inactive_generation_slot_percent",
+    "summed_chunk_generation_seconds",
+    "chunk_requests_per_generation_second",
+    "chunk_generated_tokens_per_generation_second",
+    "peak_sampled_device_memory_bytes",
+    "pytorch_peak_allocated_bytes",
+    "pytorch_peak_reserved_bytes",
+    "average_worker_drain_seconds",
+    "final_worker_only_seconds",
+)
+
 DELAYS = (
     "admission_delay_seconds",
     "queue_wait_seconds",
@@ -58,20 +84,21 @@ def comparison_points(report, plan):
             dict(repetition=row["repetition"], value=row[metric], run_ids=_run_ids(row))
             for row in rows
         ]
-        points.append(
-            dict(
-                kind=kind,
-                comparison_id=identifier,
-                series=series,
-                level=level,
-                metric=metric,
-                condition_ids=sorted(condition_ids),
-                expected_repetitions=plan["repetitions"],
-                complete=len(observations) == plan["repetitions"],
-                statistics=describe([row["value"] for row in observations]),
-                observations=observations,
-            )
+        point = dict(
+            kind=kind,
+            comparison_id=identifier,
+            series=series,
+            level=level,
+            metric=metric,
+            condition_ids=sorted(condition_ids),
+            expected_repetitions=plan["repetitions"],
+            complete=len(observations) == plan["repetitions"],
+            statistics=describe([row["value"] for row in observations]),
+            observations=observations,
         )
+        points.append(point)
+
+        return point
 
     for group in report["policy_comparisons"]:
         level = conditions[group["condition_ids"][0]]["gpu_workers"]
@@ -79,8 +106,9 @@ def comparison_points(report, plan):
             "seconds_saved",
             "percent_time_saved",
             "balanced_over_equal_count_speedup",
+            "log_time_ratio",
         ):
-            add(
+            point = add(
                 "policy",
                 group["pair_key"],
                 "B versus A",
@@ -88,6 +116,14 @@ def comparison_points(report, plan):
                 metric,
                 group["repetitions"],
                 group["condition_ids"],
+            )
+            point.update(
+                {
+                    key: group[key]
+                    for key in (
+                        "manifest_sha256", "profile", "gpu_workers", "partitions"
+                    )
+                }
             )
 
     for group in report.get("compute_policy_comparisons", []):
@@ -207,6 +243,30 @@ def comparison_points(report, plan):
                 group["condition_ids"],
             )
 
+    for group in report.get("scalar_chunk_size", []):
+        for contrast in group["contrasts"]:
+            for metric in ("seconds_saved", "speedup"):
+                add("scalar_chunk_size", group["id"], "Larger scalar input versus declared reference",
+                    contrast["source_tokens"], metric, contrast["repetitions"], group["condition_ids"])
+
+    for group in report.get("input_volume", []):
+        series_labels = {
+            "longer_input": "Longer scalar input versus short scalar baseline",
+            "wider_batch": "Short-chunk batching versus width one",
+            "equal_source_tokens": "Short-chunk batch versus equal-token scalar input",
+        }
+        for contrast in group["contrasts"]:
+            for metric in ("seconds_saved", "speedup"):
+                add(
+                    "input_volume_" + contrast["kind"],
+                    group["id"],
+                    series_labels[contrast["kind"]],
+                    contrast["level"],
+                    metric,
+                    contrast["repetitions"],
+                    group["condition_ids"],
+                )
+
     for group in report.get("chunk_size_batching", []):
         for point in group["batching_by_chunk_size"]:
             for metric in ("seconds_saved", "speedup"):
@@ -235,7 +295,6 @@ def comparison_points(report, plan):
 
     for group in report.get("quantization_batching", []):
         for point in group["weight_format_effects"]:
-
             for metric in ("seconds_saved", "speedup"):
                 add(
                     "quantization",
@@ -369,6 +428,9 @@ def collect_export_data(campaign):
             continue
 
         metrics = read_json(campaign / row["result"] / "metrics.json")
+        work_context = work_aware_metrics(
+            metrics, controls[row["condition_id"]]["chunk_width"]
+        )
         run = dict(
             **base,
             **{key: row[key] for key in PERFORMANCE},
@@ -376,6 +438,7 @@ def collect_export_data(campaign):
             task_max_to_median=row["task_max_to_median"],
             result=row["result"],
             **{"work_" + key: value for key, value in metrics["work"].items()},
+            **work_context,
         )
         for key in (
             "chunk_calls",
@@ -401,14 +464,7 @@ def collect_export_data(campaign):
             )
 
         phases.extend(_phase_rows(metrics["driver_phases"], run_id=row["run_id"]))
-        evidence = chunk_batch_evidence(
-            dict(
-                work=metrics["work"],
-                realized_batch_widths=metrics["realized_batch_widths"],
-            ),
-            controls[row["condition_id"]]["chunk_width"],
-        )
-        for width, count in evidence["chunk_batch_histogram"].items():
+        for width, count in work_context["chunk_batch_histogram"].items():
             batches.append(
                 dict(
                     run_id=row["run_id"],
@@ -465,6 +521,20 @@ def collect_export_data(campaign):
             )
         )
 
+    for condition in conditions:
+        successful = [
+            run
+            for run in runs
+            if run["condition_id"] == condition["condition_id"]
+            and run["state"] == "success"
+        ]
+        condition["work_aware_statistics"] = {
+            metric: describe(
+                [run[metric] for run in successful if run[metric] is not None]
+            )
+            for metric in WORK_AWARE_METRICS
+        }
+
     diagnostics = []
 
     for identifier, candidates in sorted(diagnostics_by_condition.items()):
@@ -480,7 +550,7 @@ def collect_export_data(campaign):
             )
         )
 
-    return report, dict(
+    data = dict(
         campaign_id=report["campaign_id"],
         purpose=report["purpose"],
         complete=report["complete"],
@@ -494,3 +564,8 @@ def collect_export_data(campaign):
         stages=stages,
         diagnostics=diagnostics,
     )
+
+    if "analysis_plan" in plan:
+        data["analysis_plan"] = plan["analysis_plan"]
+
+    return report, data
