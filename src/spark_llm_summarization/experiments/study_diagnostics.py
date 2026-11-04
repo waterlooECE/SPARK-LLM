@@ -22,14 +22,26 @@ EXECUTION_PHASE = "spark_repartition_and_document_execution"
 
 
 def checked_inputs(
-    root: Path, campaign: str, *, purpose: str = "benchmark"
+    root: Path,
+    campaign: str,
+    *,
+    purpose: str = "benchmark",
+    campaign_directory: Path | None = None,
+    export_directory: Path | None = None,
+    quality_directory: Path | None = None,
 ) -> tuple[dict, dict, dict]:
-    """Require a complete export and unchanged raw inputs; accept explicit quality uncertainty."""
+    """Check a complete export and its quality assessment against the raw inputs.
+
+    Explicit directory paths support exports outside the named analysis layout.
+    Inconclusive output preservation remains valid diagnostic input when every
+    required comparison passed structural validation.
+    """
     if purpose not in {"benchmark", "calibration"}:
         raise ValueError("Diagnostics require benchmark or calibration evidence")
 
-    export = root / f"{campaign}-export"
-    quality_directory = root / f"{campaign}-quality"
+    raw_directory = campaign_directory or root / "evidence" / campaign
+    export = export_directory or root / f"{campaign}-export"
+    quality_directory = quality_directory or root / f"{campaign}-quality"
     provenance = read_json(export / "provenance.json")
     quality_provenance = read_json(quality_directory / "provenance.json")
     report = read_json(export / "campaign-summary.json")
@@ -68,7 +80,7 @@ def checked_inputs(
                 raise ValueError(f"Altered analysis output: {campaign}/{name}")
 
     for name, expected in provenance["input_files"].items():
-        if file_sha256(root / "evidence" / campaign / name) != expected:
+        if file_sha256(raw_directory / name) != expected:
             raise ValueError(f"Altered raw input: {campaign}/{name}")
 
     return report, quality, provenance

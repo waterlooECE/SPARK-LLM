@@ -45,25 +45,28 @@ validates these bounds for the shared family, with a maximum CDF distance 0.025.
 `p` is GPU count, `K` is partition count, `S` is source tokens per chunk and
 `W` is chunk batch width. Ordered merge width stays one.
 
-| No. | Input | Changed settings | Other settings | Specification |
-|---:|---|---|---|---|
-| 1 | Low/moderate/high, 1,000 each | A/B; p=1/2/3 | K=12, S=2048, W=1 | [Principal](../../configs/experiments/large/principal.toml) |
-| 2 | Low/high, 1,000 each | A/B; W=1/4 | p=3, K=12, S=2048 | Principal |
-| 3 | High, 1,000 | A/B; K=3/12 | p=3, S=2048, W=1 | Principal |
-| 4, natural placement | AF01–AF03, 1,000 each | A/B; K=3/12/48 | p=3, S=2048, W=4 | [AF](../../configs/experiments/natural-partition.example.toml) |
-| 4, batching check | AF01, 1,000 | A/B; W=1/4 | p=3, K=12, S=2048 | Principal |
-| 5 | High, 1,000 | Document-owned / independent chunks | B, p=3, K=12, S=2048, W=1 | [Execution policy](../../configs/experiments/large/execution-policy.toml) |
-| 6 | Matched family, 1,000/2,000/3,000 | N; A/B | p=3, K=12, S=2048, W=1 | [Combined workload scaling](../../configs/experiments/large/workload-scaling.toml) |
-| 7 | Same matched family | (N,p,K)=(1000,1,4)/(2000,2,8)/(3000,3,12); A/B | S=2048, W=1 | Combined workload scaling |
-| 8 | High, 1,000 | A/B/C | p=3, K=12, S=2048, W=1 | [Estimated compute](../../configs/experiments/large/estimated-compute.toml) |
-| 9 | AF01, 1,000 | Matched input-shape ladder below | B, p=3, K=12 | [Input shapes](../../configs/experiments/large/input-shape.toml) |
+| No. | Input | Changed settings | Other settings | Preset | Specification |
+|---:|---|---|---|---|---|
+| 1 | Low/moderate/high, 1,000 each | A/B; p=1/2/3 | K=12, S=2048, W=1 | `large-principal` | [Principal](../../configs/experiments/large/principal.toml) |
+| 2 | Low/high, 1,000 each | A/B; W=1/4 | p=3, K=12, S=2048 | `large-principal` | Principal |
+| 3 | High, 1,000 | A/B; K=3/12 | p=3, S=2048, W=1 | `large-principal` | Principal |
+| 4, natural placement | AF01–AF03, 1,000 each | A/B; K=3/12/48 | p=3, S=2048, W=4 | `af` | [AF specification](../../configs/experiments/large/natural-partition.toml) |
+| 4, batching check | AF01, 1,000 | A/B; W=1/4 | p=3, K=12, S=2048 | `large-principal` | Principal |
+| 5 | High, 1,000 | Document-owned / independent chunks | B, p=3, K=12, S=2048, W=1 | `large-execution-policy` | [Execution policy](../../configs/experiments/large/execution-policy.toml) |
+| 6 | Matched family, 1,000/2,000/3,000 | N; A/B | p=3, K=12, S=2048, W=1 | `large-workload-scaling` | [Combined workload scaling](../../configs/experiments/large/workload-scaling.toml) |
+| 7 | Same matched family | (N,p,K)=(1000,1,4)/(2000,2,8)/(3000,3,12); A/B | S=2048, W=1 | `large-workload-scaling` | Combined workload scaling |
+| 8 | High, 1,000 | A/B/C | p=3, K=12, S=2048, W=1 | `large-estimated-compute` | [Estimated compute](../../configs/experiments/large/estimated-compute.toml) |
+| 9 | AF01, 1,000 | Matched input-shape ladder below | B, p=3, K=12 | `large-input-shape` | [Input shapes](../../configs/experiments/large/input-shape.toml) |
 
-The principal specification covers Studies 1–3 and Study 4's AF01 batching check,
-sharing their common conditions in 28 conditions, 84 jobs and 102 required output
-pairs. The AF arm of Study 4 retains its 54-job campaign.
+The principal specification covers Studies 1–3 and Study 4's AF01 batching check.
+It includes contemporary width-one/four controls for AF01 rather than importing
+timings from the separate AF campaign.
+
+Preparing `af` freezes this natural-placement design as a separate instance from
+tracked inputs. It does not replace or restart the existing frozen AF campaign.
 
 Studies 6–7 share their 3,000-report, three-GPU A/B conditions within one combined
-specification: ten unique conditions, thirty jobs and fifteen output pairs.
+specification: ten unique conditions, thirty runs and fifteen output pairs.
 Those pairs compare A/B on the same manifest; comparisons across workload sizes
 concern timing rather than per-document text equality. Other cross-study reuse
 requires the same frozen controls, manifests and declared comparison design;
@@ -72,10 +75,49 @@ matching document count alone is insufficient.
 Policy C requires a compatible positive screen for the actual target manifest
 and K. The [new high-1,000 screen](../../evidence/workload-design/compute-cost-high-1000/README.md)
 uses the unchanged calibrated model without evaluation timings or refitting.
-The execution-policy specification has two conditions, six jobs and three
-output pairs. Policy C has three conditions, nine jobs and nine output pairs.
-The [preset index](../../configs/experiments/large/README.md) maps these
-specifications to their CLI names.
+The [configuration inventory](../../configs/README.md) distinguishes these presets
+from historical recipes and personal development configurations.
+
+## Campaign counts
+
+A condition fixes a workload and its scientific controls. A timing repetition
+measures that condition again on the same documents. Each condition/repetition
+combination is one planned run. An attempt is one execution of that run, so a
+failed attempt followed by a retry adds an attempt, not another planned
+repetition. A run contributes an accepted timing only after its saved execution
+evidence passes validation.
+
+Required output pairs identify two planned runs whose summaries must be checked.
+Their count is separate from runs and attempts. Missing partners remain required;
+changed text stays inconclusive under the declared preservation rule.
+
+| Preset / campaign scope | Conditions within campaign | Timing repetitions | Planned runs | Required output pairs |
+|---|---:|---:|---:|---:|
+| `large-principal`, Studies 1–3 and AF01 batching | 28 | 3 | 84 | 102 |
+| Existing `af`, natural placement | 18 | 3 | 54 | 63 |
+| `large-execution-policy` | 2 | 3 | 6 | 3 |
+| `large-workload-scaling`, Studies 6–7 | 10 | 3 | 30 | 15 |
+| `large-estimated-compute` | 3 | 3 | 9 | 9 |
+| `large-input-shape` | 11 | 3 | 33 | 45 |
+
+For AF, **54 = 3 workloads × 3 partition counts × 2 policies × 3 repetitions**.
+Its 27 same-K A/B output pairs and 36 same-policy partition-count pairs give 63.
+The [AF matrix](#primary-configuration-matrix) shows the individual cells.
+
+Principal has 18 scalar scaling conditions, four additional width-four
+conditions, two additional K=3 conditions and four AF01 batching conditions:
+**18 + 4 + 2 + 4 = 28**. The width-one and K=12 controls already present in the
+scaling group are counted once. Studies 6–7 have **6 + 6 − 2 = 10** conditions,
+sharing the two 3,000-report, three-GPU A/B conditions. The input-shape arms have
+**6 + 6 − 1 = 11**, sharing their 2,048-token width-one baseline.
+
+The five `large-*` presets total 162 planned runs. Adding the existing AF plan
+gives 216 campaign-scoped run slots and 237 required output pairs. This is not
+the number of runs remaining, or a count of globally distinct settings. Controls
+repeated in separate campaigns remain separate measurements unless the frozen
+design explicitly declares reuse. Historical accepted-run totals in the
+[evidence index](../../evidence/README.md) describe different cohorts and do not
+add new runs to this plan.
 
 ## Primary configuration matrix
 
@@ -83,7 +125,7 @@ Study 4's AF arm keeps its existing run-order seed **852401**, placement seed 42
 three GPUs, S=2048 and W=4. Randomize A/B order inside each adjacent workload/K
 block and randomize the nine blocks within each repetition.
 
-| Workload | Spark partitions K | Placement | Distinct conditions | Paired timing blocks | Complete jobs |
+| Workload | Spark partitions K | Placement | Distinct conditions | Paired timing blocks | Planned runs |
 |---|---:|---|---:|---:|---:|
 | AF01 | 3 | A / B | 2 | 3 | 6 |
 | AF01 | 12 | A / B | 2 | 3 | 6 |
@@ -99,7 +141,7 @@ block and randomize the nine blocks within each repetition.
 Declare **63 required output pairs**: 27 same-K A/B pairs and 36 same-policy
 K=3 versus K=12/48 pairs. Apply its exact
 [frozen analysis protocol](../../configs/experiments/natural-partition-analysis.json).
-Do not restart accepted, conforming AF jobs to implement the other studies.
+Do not restart accepted, conforming AF runs to implement the other studies.
 
 ## Input-shape configuration matrix
 
@@ -113,7 +155,7 @@ Do not restart accepted, conforming AF jobs to implement the other studies.
 | 30,720 | 15 | 30,720 |
 
 Study 9 has eleven unique conditions, sharing the 2,048-token width-one baseline:
-**33 jobs** and **45 required output comparisons** at three timings. The endpoint
+**33 runs** and **45 required output comparisons** at three timings. The endpoint
 is the last row of the same study, on the same AF01 reports. Randomize all eleven
 conditions within each timing block and freeze the order.
 
@@ -131,12 +173,12 @@ Unless a matrix changes them, use these fixed controls:
 |---|---|
 | Dataset | GovReport `plain_text`, training revision `32feeaede49fed993aef070bc4da09263fd0429a` |
 | Model and tokenizer | Qwen2.5-1.5B-Instruct, revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`; FP16, SDPA |
-| GPU execution | Three RTX 3070 GPUs; one task slot and one persistent complete replica per GPU within each job |
+| GPU execution | Three RTX 3070 GPUs; one task slot and one persistent complete replica per GPU within each application |
 | Document execution | Document-owned; source chunks and ordered merges stay in the document's partition task |
 | Batch formation | Left padding, FIFO, at most two admitted reports, zero intentional wait; maximum width from the experiment matrix |
 | Generation | Fixed prompts/template, greedy natural EOS, maximum 256 generated tokens per request |
 | Merging | Width one, fixed source-derived recursion, fan-in 124, 32,000-token payload limit |
-| Cache and startup | Pinned local assets, fresh model initialization per job with one declared scalar warmup; no completed-summary reuse |
+| Cache and startup | Pinned local assets, fresh model initialization per application with one declared scalar warmup; no completed-summary reuse |
 | CPU and runtime | One task core and one PyTorch thread per replica; pinned versions and lockfile from the proposal |
 | Timing | Configuration/raw preparation through written accepted summaries and trace checks; shutdown and offline scoring follow |
 
@@ -161,6 +203,7 @@ exclusion reason and output. Changed summary text remains inconclusive under
 the declared preservation rule. Generation counts, actual widths and padding
 accompany complete-job throughput.
 
-Commands belong in the [reproduction guide](../guides/reproducing-experiments.md).
+Follow [experiment preparation](../guides/prepare-experiment.md) to use a preset
+or prepare a separate design, then [run and monitor](../guides/run-experiments.md).
 Measurements and interpretation belong in [findings](../findings.md) and the
 [evidence records](../../evidence/README.md).

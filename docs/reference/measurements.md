@@ -132,6 +132,17 @@ and `human_review_status="pending"`; these fields do not gate acceptance.
 The optional review exporter remains available in code but is not required for
 evaluation. Retain saved artifacts unchanged.
 
+## Output preservation
+
+Identical text passes relative output preservation; changed text stays
+inconclusive. Missing or incompatible required partners fail the check.
+These decisions do not establish factual accuracy. Analysis completion alone does
+not mean that a preservation requirement passed.
+
+Use the [offline summary comparison](../guides/instrumentation.md#offline-summary-comparison)
+to apply the declared requirements. The [exit-status reference](study-cli.md#quality-and-exit-decisions)
+distinguishes workflow outcomes from individual validator and Make statuses.
+
 ## Export fields and figures
 
 `tables/` contains CSV observations and summaries plus LaTeX fragments:

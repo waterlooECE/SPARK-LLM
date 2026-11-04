@@ -1,215 +1,189 @@
 # Run experiments and reproduce results
 
-Use these steps from the repository root on your local machine. Experiment
-commands use `./scripts/study`; Make handles local setup, checks and builds.
-For options beyond this sequence, see the [CLI reference](study-cli.md).
+Commands run from your local repository root unless stated otherwise.
+Use the [procedure index](#questions-and-guides) for a particular task and the
+[CLI reference](../reference/study-cli.md) for command options.
 
-## 1. Set up once
+## Choose an experiment
 
-Install uv, then create the pinned environment:
+For new measurements, choose a preset from this table. Each preset supplies the
+agreed experimental settings; the [configuration plan](../proposal/experiment-plan.md#experiment-configurations)
+contains the full matrix.
+
+| Preset name | Experiment |
+|---|---|
+| `af` | Natural-workload placement and partition counts |
+| `large-principal` | Strong scaling and principal controls, including batching |
+| `large-execution-policy` | Document-owned versus independent chunks |
+| `large-workload-scaling` | Workload size and reduced weak scaling |
+| `large-estimated-compute` | Estimated-compute placement versus A/B |
+| `large-input-shape` | Short tensor batches versus longer scalar chunks |
+
+### Historical study names
+
+These names retain earlier workloads and settings. Use them to inspect or
+continue the corresponding retained study. Where preparation is supported,
+it keeps those historical controls.
+
+| Study name | Description |
+|---|---|
+| `principal` | Original FP16 principal and natural-workload study |
+| `2000x16` | Original 2,000-token width-sixteen versus 32,000-token scalar benchmark |
+| `chunk-size` | Complete-document chunk-size calibration |
+| `chunk-size-benchmark` | Chunk-size and width-two batching benchmark |
+| `estimated-compute` | Original A/B/C placement comparison |
+| `input-volume` | Input-shape calibration |
+| `large-scalar` | Long scalar-input calibration |
+| `execution-policy` | Original document-owned versus independent-chunk comparison |
+| `workload-scaling` | Original workload-size and reduced weak-scaling study |
+
+### Select a prepared or existing study
+
+For `plan`, `resume`, `status`, `collect` and `analyze`, use an existing study
+name from the tables or your own prepared instance. Preparation prints its full
+name after `Prepared fresh study:`. For a new experiment, prepare its preset
+first and select that printed instance. For example, `prepare af` creates an
+`af-<timestamp>` instance; the short name `af` still selects the existing AF study.
+
+List names registered in this checkout when you need to find a prepared instance:
 
 ```bash
-make setup
-make test
 ./scripts/study studies
 ```
 
-To use the servers, create one personal settings file:
+Set the selection once in your terminal:
 
 ```bash
+printf 'Study name: '
+read -r study
+```
+
+At the prompt, enter a real name such as `af`, or paste the full identifier from
+your preparation output. `"$study"` inserts this name into the following commands.
+Repeat the selection in a new terminal. `INSTANCE_ID` in reference notation
+means this selected name; it is not a registered study.
+
+Names are local to this checkout. To continue an instance prepared elsewhere,
+complete the [instance handoff](prepare-experiment.md#share-a-prepared-instance).
+
+## Experiment workflow
+
+### 1. Install locally
+
+[Clone the agreed branch and install the project](install.md). Run its local
+checks before continuing.
+
+```bash
+make setup
+```
+
+### 2. Set up server tools (once)
+
+Choose a preset from the first table. The commands below use `large-input-shape`.
+
+```bash
+preset=large-input-shape
 make init
 ```
 
-Edit the ignored `.env`:
+Configure your personal `.env` and server prerequisites using
+[server-tool setup](prepare-experiment.md#set-up-server-tools-once), then deploy
+from your local checkout:
 
-| Setting | Enter |
+```bash
+./scripts/study deploy "$preset"
+./scripts/study remote-setup "$preset"
+```
+
+### 3. Prepare the experiment
+
+Freeze the selected settings and install a separate study instance:
+
+```bash
+./scripts/study doctor "$preset" --workflow prepare
+./scripts/study prepare "$preset"
+```
+
+Use [study selection](#select-a-prepared-or-existing-study) to set `study` to the
+new name printed by preparation, then inspect its plan:
+
+```bash
+./scripts/study plan "$study"
+```
+
+### 4. Prepare the runtime and caches
+
+Use the instance's frozen configuration for [worker environments and model assets](runtime.md#select-frozen-inputs).
+Prepare the driver's [dataset/tokenizer cache](data-preparation.md#cache-inputs-for-a-prepared-study).
+
+### 5. Book the pool and validate readiness
+
+Follow the [booking rules](../cluster.md#booking-and-shared-cluster-rules).
+Use the existing Spark services.
+
+```bash
+./scripts/study smoke "$study"
+```
+
+Complete the other [session checks](run-experiments.md#validate-before-a-session),
+including exact-shape capacity and actual-manifest CPU preparation preflight.
+
+### 6. Run and monitor
+
+```bash
+./scripts/study resume "$study" --analyze
+./scripts/study status "$study" --watch
+```
+
+Keep the controlling computer awake and connected. The controller copies and
+verifies each run automatically.
+
+### 7. Finish and inspect results
+
+Check the final status and [analysis outputs](result-exports.md).
+Release the booking after the execution controller stops and no GPU work remains.
+
+After the full workflow stops, collect a whole-study snapshot only if needed:
+
+```bash
+./scripts/study collect "$study"
+```
+
+See [collection](collect-results.md) for storage paths and verification.
+
+## Questions and guides
+
+| Task | Guide |
 |---|---|
-| `SERVER` | Your account on `ecetesla1.uwaterloo.ca` |
-| `SSH_KEY` | Your private-key path, or leave empty for your usual SSH setup |
-| `REMOTE_CODE` | A separate server directory for command-line tools |
-| `REMOTE_PYTHON` | Driver Python, normally under `REMOTE_CODE` |
-| `STUDY_PYTHON` | Optional existing driver for frozen runs; otherwise uses `REMOTE_PYTHON` |
-| `REMOTE_STUDIES_ROOT` | Your server directory for studies |
-| `LOCAL_STUDIES_ROOT` | Your local directory for collected studies |
-| `WORKER_PYTHON` | Absolute host-local worker Python path for fresh measurements |
-| `MODEL_CACHE` | Optional model Hub cache for fresh measurements |
+| Get or update the repository | [Local installation](install.md) |
+| Connect and deploy tools | [Server-tool setup](prepare-experiment.md#set-up-server-tools-once) |
+| Find Spark hosts and book the pool | [Shared cluster](../cluster.md) |
+| Set up worker environments and models | [Runtime setup](runtime.md) |
+| Prepare the dataset/tokenizer cache | [Data preparation](data-preparation.md#cache-inputs-for-a-prepared-study) |
+| Start, monitor or resume experiments | [Run experiments](run-experiments.md) |
+| Collect results | [Collection](collect-results.md) |
+| Generate figures from your results | [Analysis exports](result-exports.md) |
+| Change experiment settings | [Configuration variants](prepare-experiment.md#change-a-configuration-before-preparing) |
+| Continue the same instance from another checkout | [Instance handoff](prepare-experiment.md#share-a-prepared-instance) |
 
-Keep experiment choices in the shared [study registry](../../configs/studies.toml),
-not in separate `.env` files. Each command names its study. Saved-result
-reproduction and publication builds need no `.env` or server connection.
+## Continue an existing study
 
-## New measurement presets
+Agree who controls the instance. From another checkout, follow the
+[handoff procedure](prepare-experiment.md#share-a-prepared-instance) first.
+Use its existing instance ID and follow [run recovery](run-experiments.md#investigate-interrupted-or-failed-work).
+If another computer advanced a stopped study, [collect its results](collect-results.md)
+before reviewing the local plan. Changed code or scientific settings require a
+new prepared instance.
 
-Choose the comparison in the [experiment list](../experiments.md) and check its
-[configuration matrix](../proposal/experiment-plan.md), then use its preset:
+## Work with saved results or publications
 
-| Preset | Comparison |
+| Task | Guide |
 |---|---|
-| `large-principal` | [Placement, strong scaling and batching](../../configs/experiments/large/principal.toml) |
-| `large-execution-policy` | [Document-owned versus independent chunks](../../configs/experiments/large/execution-policy.toml) |
-| `large-workload-scaling` | [Workload size and reduced weak scaling](../../configs/experiments/large/workload-scaling.toml) |
-| `large-estimated-compute` | [Estimated-compute placement](../../configs/experiments/large/estimated-compute.toml) |
-| `large-input-shape` | [Short batches versus longer scalar inputs](../../configs/experiments/large/input-shape.toml) |
+| Regenerate figures from compact measurements | [Rebuild figures](reproduce-results.md) |
+| Build the paper PDF | [Build the report](../report/how-to.md) |
+| Edit the PowerPoint | [Update the presentation](../presentation/README.md) |
+| Change code and choose checks | [Development](development.md) |
 
-Use `af` to continue its existing frozen campaign. Historical names, such as
-`principal`, select their original inputs and saved reproduction recipes.
-`./scripts/study studies` lists available actions for every name.
-
-## Choose the task
-
-| Task | Command |
-|---|---|
-| List presets and saved recipes | `./scripts/study studies` |
-| Prepare a fresh input-shape study | `./scripts/study prepare large-input-shape` |
-| Preview an existing study | `./scripts/study plan af` |
-| Continue and analyze | `./scripts/study resume af --analyze` |
-| Check progress | `./scripts/study status af` |
-| Collect a stopped study | `./scripts/study collect af` |
-| Analyze collected results | `./scripts/study analyze af` |
-| Reproduce saved measurements | `./scripts/study reproduce principal` |
-
-Commands print their output locations. Omit `--output` during normal use.
-The optional menu opened by `./scripts/study` displays the equivalent command.
-
-## 2. Prepare the server tools once
-
-Connect through the Waterloo campus network or VPN. Configure your account and
-paths above, then run:
-
-```bash
-./scripts/study connect af
-```
-
-Type `exit` to return locally. With the study and environment idle, install the
-command-line tools:
-
-```bash
-./scripts/study deploy af
-./scripts/study remote-setup af
-```
-
-Use the [runtime guide](runtime.md) to prepare worker environments and pinned
-model assets on the required hosts. Use the existing Spark pool; the
-[cluster guide](../cluster.md) explains booking and service ownership.
-
-## 3. Run the frozen experiments
-
-### Fresh measurements
-
-Select a preset, for example:
-
-```bash
-./scripts/study prepare large-input-shape
-```
-
-This freezes the current implementation with the preset's inputs and declared
-comparisons, installs the frozen inputs on the server and prints a new study
-identifier. It does not submit inference.
-
-Before launching the new study:
-
-1. Reserve the pool using the [booking procedure](../cluster.md#booking-and-shared-cluster-rules).
-2. Run the [runtime and real-model smoke checks](runtime.md#validate-hosts-and-the-existing-cluster).
-3. Validate exact-shape GPU capacity and the actual-manifest CPU preparation
-   preflight using the [calibration procedure](calibration.md).
-4. Review the printed plan command, then use the printed resume command.
-
-A successful freeze does not complete these preflight checks. Use the new
-identifier for subsequent status, collection and analysis commands.
-
-### Continue an existing study
-
-For a stopped study already on the server, collect its plans before resuming:
-
-```bash
-./scripts/study collect af
-./scripts/study plan af
-./scripts/study resume af --analyze
-```
-
-Reserve the pool and verify the required preflights before resuming GPU work.
-`resume` skips accepted runs; it does not reset a completed campaign.
-
-The controller saves and checksum-verifies each result locally before submitting
-the next run. It runs detached and performs the requested analysis after
-checkpoint verification. Keep the local computer awake, powered and connected,
-with the laptop lid open. Closing the terminal leaves the controller running;
-laptop sleep interrupts its local control and transfers.
-
-While it runs, use status rather than starting another controller or collecting:
-
-```bash
-./scripts/study status af
-```
-
-Errors stop the queue for review. Use the [execution controls](study-cli.md#execution-controls)
-for a time limit or an explicitly reviewed retry.
-
-## 4. Collect and verify results
-
-Resume collects each run automatically. To collect a stopped study run elsewhere:
-
-```bash
-./scripts/study collect af
-```
-
-Find the local copy under `LOCAL_STUDIES_ROOT/<study-directory>/`:
-
-| Location | Contents |
-|---|---|
-| Campaign directories | Frozen inputs and collected per-run results |
-| `bundles/` | Compressed checksum bundles |
-| `snapshots/` | Verified whole-study snapshots from collection |
-| `evidence/` | Link to the latest verified snapshot |
-| `status.json`, `control/` | Progress, logs and transfer receipts |
-
-Collection verifies archive and member checksums before publishing a snapshot.
-Check server quota and local space before a longer run. Never remove active
-results; verify a retained archive using the
-[bundle procedure](result-bundles.md#transfer-and-verify) before removing a
-completed expanded copy.
-
-## 5. Generate charts and reproduce them
-
-For collected results from a stopped study:
-
-```bash
-./scripts/study analyze af
-```
-
-Read the printed output directory and its `workflow.json` for exports and declared
-output-check decisions. See [result exports](result-exports.md) for generated
-files and metric definitions.
-
-For saved measurements, restore the required archives and checksum companions
-at the locations in the [evidence index](../../evidence/README.md), then run:
-
-```bash
-./scripts/study reproduce principal
-```
-
-This verifies and extracts the saved evidence, runs its recorded analysis and
-checks the reproduced outputs. It does not download missing archives or run
-inference. Check the recorded [exit decision](study-cli.md#quality-and-exit-decisions);
-inconclusive output preservation is not a successful quality decision.
-
-## 6. Build the report and use the presentation
-
-Regenerate publication assets from the tracked compact inputs:
-
-```bash
-make publication-assets
-make check-publication
-make report
-```
-
-These commands need no raw archives or server access. Install the TeX tools
-listed in the [paper build guide](../report/how-to.md) before `make report`.
-The PDF is `docs/report/report.pdf`. Choosing a study for analysis does not
-change which results the publication uses; consult the
-[evidence map](../report/evidence-map.md) when updating it.
-
-Open the tracked [presentation](../presentation/presentation.pptx) in PowerPoint.
-Its [editing guide](../presentation/README.md) describes the optional supporting-slide
-updater and its separate authoring runtime. `make publication-assets` does not
-rebuild the deck.
+Publication regeneration uses tracked compact inputs without historical raw
+archives or server access. Adopting new measurements and updating the
+presentation remain separate, reviewed changes.

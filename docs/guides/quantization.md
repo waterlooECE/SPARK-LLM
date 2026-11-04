@@ -19,7 +19,8 @@ The added packages are restricted to Linux x86_64. CPU preparation on the Mac
 does not install or run bitsandbytes. Use the same source, lockfile and worker
 environment for both treatments; install before any measured application starts.
 The original pinned model assets are reused and quantized locally during loading.
-That loading cost remains inside complete-job time and its initialization span.
+Charge loading according to the
+[complete-job timing boundary](../reference/measurements.md#timing-and-acceptance).
 
 Copy your deployment configuration to ignored `configs/local-quantization.toml`.
 Add these entries to its existing `[runtime.packages]` table, retaining the other
@@ -38,8 +39,10 @@ change the base between format comparisons.
 ## Validate before freezing measurements
 
 Run the existing per-host CUDA/model smoke and complete-document integration
-checks with each configuration, following the runtime and
-[testing](testing.md) guides. Inspect each replica's `inference` identity and
+checks with each configuration through the
+[session preflights](run-experiments.md#validate-before-a-session) and
+[integration checks](testing.md#host-integration-checks).
+Inspect each replica's `inference` identity and
 check output acceptance, token/call coverage, merging, memory and quality.
 Two-worker checks support development but do not validate the principal pool.
 
@@ -82,8 +85,8 @@ an earlier campaign automatically.
 .venv/bin/python scripts/run_experiments.py report /absolute/shared/path/to/study/quantization
 ```
 
-Freeze and command inspection use no GPU. The runner randomizes conditions within
-each repetition; comparisons match by repetition. The `quantization_batching`
+Follow the [campaign rules](../reference/execution.md#campaign-specifications)
+for freezing and repetition matching. The `quantization_batching`
 group requires one unchanged source manifest and partition assignment, fixed
 inference controls and a common pinned environment. Reports separate:
 
@@ -102,8 +105,9 @@ cells supply no numeric contrast; common-width pairs remain usable when an
 extra wider cell fails. A changed processing graph invalidates the comparison.
 Lower memory or fewer generated tokens alone is not a throughput/quality gain.
 
-Use the shared [bundle](result-bundles.md), [export](result-exports.md) and
-[report](../report/how-to.md) tools. CSV controls identify weight format;
+Use the [bundle procedure](result-bundles.md) for a standalone campaign, or
+[collection](collect-results.md) for a registered study. Then follow the
+[export procedure](result-exports.md). CSV controls identify weight format;
 comparison tables/figures retain common-width and within-format effects.
 
 ## Local verification

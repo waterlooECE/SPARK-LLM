@@ -20,19 +20,20 @@ include configs/studies.mk
 
 help:
 	@printf '%s\n' \
-	  'Setup:           make init, edit .env once, make setup' \
+	  'Local setup:     make setup (docs/guides/install.md)' \
+	  'Server settings: make init, then edit your .env once' \
 	  'Study names:     ./scripts/study studies' \
 	  'Preview:         ./scripts/study plan af' \
 	  'Continue:        ./scripts/study resume af --analyze' \
 	  'Progress:        ./scripts/study status af' \
 	  'Saved results:   ./scripts/study reproduce principal' \
-	  'Fresh runs:      ./scripts/study prepare af' \
+	  'Fresh runs:      ./scripts/study prepare large-input-shape' \
 	  'Study options:   ./scripts/study --help' \
 	  'Figures/tables:  make publication-assets' \
 	  'Publications:    make report | presentation | check-publication' \
 	  'Development:     make lint | test' \
 	  'Project archive: make package' \
-	  'Full sequence:   docs/guides/reproducing-experiments.md'
+	  'Choose a task:   README.md#start-here'
 
 init:
 	@test -e "$(ENV_FILE)" || cp .env.example "$(ENV_FILE)"

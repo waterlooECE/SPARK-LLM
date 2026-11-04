@@ -8,19 +8,26 @@ runtime estimate.
 
 ## Maximum input/output capacity
 
-On the configured driver, using the existing authorized cluster:
+On the server driver, select `run_config`, `frozen_source` and `driver_python`
+using the [frozen-input procedure](runtime.md#select-frozen-inputs).
+Follow the [booked-session procedure](run-experiments.md#validate-before-a-session)
+for access and runtime checks before this GPU diagnostic:
 
 ```bash
-.venv/bin/python scripts/submit_cluster.py \
-  --config configs/local-two-gpu.toml scripts/check_batch_capacity.py \
-  --config configs/local-two-gpu.toml --widths 1 2 \
+PYTHONPATH="$frozen_source/src" "$driver_python" \
+  "$frozen_source/scripts/submit_cluster.py" \
+  --config "$run_config" scripts/check_batch_capacity.py \
+  --config "$run_config" --widths 1 \
   --output /absolute/shared/path/to/new-capacity-check
 ```
 
-The launcher and diagnostic each receive their configuration. Ordinary GPU
-Python tasks reuse initialized replicas. Every allocated GPU processes full
-configured chunks at widths one and two, then the longest configured merge at
-width one. Every width above one also processes a left-padded batch containing
+The launcher and diagnostic each receive the same frozen configuration. Its
+GPU count selects the intended allocation; do not reduce it to fit a different
+pool. For a batched condition, extend the increasing width prefix through its
+configured maximum, for example `--widths 1 2 4` at width four. Ordinary GPU
+Python tasks reuse initialized replicas. Each allocated GPU processes full
+configured chunks at every requested width, followed by the longest configured
+merge at width one. Every width above one also processes a left-padded batch containing
 one full chunk and half-length chunks. Padding can select a different attention
 mask path, so equal-length rows alone do not establish padded-batch capacity.
 The diagnostic forces the full output cap in every case.
@@ -117,9 +124,8 @@ separate from maximum-capacity checks.
 ## Budget matching and scope
 
 Inspect missing-condition and capacity coverage in the generated report before
-using its cost estimate. A condition needs complete-job pilots matching its exact
-inputs, controls and source. An uncovered condition has unknown cost.
+using its cost estimate. The [matching rules](../reference/measurements.md#calibration-cost-estimates)
+define which pilots can support each condition; leave uncovered costs unknown.
 
-The [cost-estimate reference](../reference/measurements.md#calibration-cost-estimates)
-defines GPU-hours, reserves and launcher overhead. Those fields are planning
-estimates, not measured GPU busy time or campaign-readiness decisions.
+Use that reference for GPU-hours, reserves and launcher overhead. These are
+planning estimates, not campaign-readiness decisions.

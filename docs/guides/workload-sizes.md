@@ -7,14 +7,10 @@ The exact counts and controls belong in the
 
 ## Shared campaign specification
 
-```bash
-./scripts/study doctor large-workload-scaling --workflow prepare
-./scripts/study prepare large-workload-scaling
-```
-
-Use the printed instance name to inspect the plan and continue through the
-[reproduction procedure](reproducing-experiments.md). Preparation creates frozen
-inputs only; validate capacity and actual-manifest preparation before GPU work.
+Select `large-workload-scaling` in [experiment preparation](prepare-experiment.md).
+Use the printed instance name to inspect the plan and follow
+[run and monitor](run-experiments.md). Preparation creates frozen
+inputs only; complete that procedure's preflights before GPU work.
 The size and weak-scaling groups share identical conditions within this campaign.
 Do not import timings from a separate campaign merely because its counts match.
 
@@ -36,8 +32,8 @@ ordered inputs or certify the additional weak-scaling bounds automatically.
 
 ## Collect and analyze
 
-The study controller saves and verifies each result locally. Use its collected,
-stopped copy for [exports](result-exports.md) and
+Follow [collection](collect-results.md), then use the selected stopped copy for
+[exports](result-exports.md) and
 [output-preservation checks](instrumentation.md#offline-summary-comparison).
 The report keeps workload-size effects separate from weak-scaling efficiency;
 see the [measurement definitions](../reference/measurements.md).

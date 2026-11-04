@@ -1,22 +1,26 @@
 # Build the paper and figures
 
-Start with the [reproduction guide](../guides/reproducing-experiments.md) for
-experiment execution and collection. This page covers local publication builds.
-Use the [evidence map](evidence-map.md) to locate a finding's original measurements;
-research interpretation belongs in [findings](../findings.md) and the paper.
+Start with [local installation](../guides/install.md) and the maintained
+publication assets in the checkout. Building the report needs no server
+connection or raw result archives. Use the [evidence map](evidence-map.md) to
+locate a finding's original measurements; research interpretation belongs in
+[findings](../findings.md) and the paper.
 
 ## Build the paper
 
-After `make setup`, install TeX Live with `latexmk`, `pdflatex` and `bibtex` on
-`PATH`. Run from the repository root:
+Install TeX Live with `latexmk`, `pdflatex` and `bibtex` on `PATH`. From your local
+repository root, check the tools and build:
 
 ```bash
+./scripts/study doctor --workflow publication
 make report
 ```
 
 Open `docs/report/report.pdf`. Build inputs, logs and checksums are saved under
 ignored `results/report-builds/`. The builder checks asset hashes and rejects
 unresolved citations, references and overflowing boxes.
+Inspect the PDF before using it. A successful build checks the selected inputs
+and compilation; it does not repeat scientific analysis or select new results.
 
 To build in a new directory without replacing the maintained PDF:
 
@@ -25,7 +29,7 @@ To build in a new directory without replacing the maintained PDF:
 ```
 
 The command prints the directory containing `report/build/report.pdf` and its
-workflow receipt. Neither build requires servers, raw archives or GPU packages.
+workflow receipt.
 
 After a push to `main`, including a merge, download `final-report` from the
 successful **Build LaTeX report** GitHub Actions workflow. CI uses TeX Live 2026.
@@ -34,34 +38,23 @@ Generated PDFs stay outside Git; commit the source and checked assets.
 
 ## Regenerate figures and tables
 
-```bash
-make publication-assets
-make check-publication
-make report
-```
+When figures or their selected inputs change, follow
+[Generate figures and tables](../guides/result-exports.md#regenerate-the-selected-publication-assets)
+before rebuilding the PDF. That procedure distinguishes a new comparison build
+from replacing maintained assets. It also explains the explicit selection needed
+to adopt newly analyzed results.
 
-`publication-assets` reads the tracked compact inputs and publishes checked
-`figures/`, `tables/` and shared `data/` under `docs/report/`. It also saves a
-new copy under `results/publication-assets/`. Inspect changed plots and commit
-assets together with any changed plotting source.
-
-To generate a comparison copy without replacing tracked assets:
-
-```bash
-./scripts/study publication assets
-```
-
-Use its printed `assets/` directory. Both forms work without raw archives and
-preserve the publication's selected evidence. They do not adopt newly analyzed
-results or rebuild the PowerPoint. Update the deck separately using the
-[presentation guide](../presentation/README.md).
+Update the deck separately using the [presentation guide](../presentation/README.md).
+To create a submission archive after reviewing the PDF, follow
+[packaging](../guides/packaging.md).
 
 ## Evidence and reproduction
 
 Routine publication builds verify the compact inputs; they do not repeat raw
-trace validation or rescore summaries. Use the
-[saved-result procedure](../guides/reproducing-experiments.md#5-generate-charts-and-reproduce-them)
-for full offline reanalysis.
+trace validation or rescore summaries. The
+[saved-result procedure](../guides/reproduce-results.md) rebuilds figures from
+those compact measurements. Historical raw reanalysis is an
+[optional separate procedure](../guides/reproduce-results.md#optional-historical-raw-reanalysis).
 
 To rebuild the compact publication inputs independently, restore the archives
 and `.sha256` companions listed in
@@ -83,7 +76,7 @@ To regenerate the intermediate report inputs separately:
 make report-data OUTPUT=results/report-inputs
 ```
 
-Keep original evidence unchanged. When selecting new publication results, update
-the [evidence map](evidence-map.md) and the checked inputs together before
-regenerating assets. Definitions and experimental settings are in the
+To select new publication results, use the
+[retention procedure](../guides/result-exports.md#keep-the-results-used-by-a-publication).
+Definitions and experimental settings are in the
 [proposal](../proposal/proposal.md) and [configuration plan](../proposal/experiment-plan.md).

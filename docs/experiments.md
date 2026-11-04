@@ -7,107 +7,68 @@ them to executable specifications and the proposal. Commands are in the
 
 ## Experiments to run
 
-A is equal-count placement, B is source-token balancing, and C uses estimated
-compute cost. `p` is GPU count, `K` is partition count, `S` is source tokens per
-chunk, and `W` is maximum chunk batch width. Use FP16, three timing repetitions
-per condition, fixed generation controls and scalar ordered merges. Each
-repetition processes the same complete documents. Validate capacity and actual
-workload preparation before executing a new campaign.
+The [configuration matrix](proposal/experiment-plan.md#experiment-configurations)
+defines document counts, varied settings and fixed controls. Its
+[campaign counts](proposal/experiment-plan.md#campaign-counts) account for shared
+conditions and repetitions. The questions below identify each comparison.
 
 ### 1. Document-length variability and strong scaling
 
-- **Compare:** A/B runtime and scaling across the low/moderate/high profiles.
-- **Documents per run:** 1,000 from the selected profile.
-- **Change:** profile, A/B and `p=1/2/3`.
-- **Keep:** `K=12`, `S=2048`, `W=1` and fixed assignments within each scaling
-  series. Use each policy's own one-GPU baseline.
+Compare equal-count and token-balanced runtime and scaling across the constructed
+length profiles. See [principal studies](guides/principal-campaign.md).
 
 ### 2. FP16 batching interaction
 
-- **Compare:** whether batching changes the A/B runtime difference.
-- **Documents per run:** 1,000 from the low or high profile.
-- **Change:** A/B and `W=1/4`.
-- **Keep:** `p=3`, `K=12`, `S=2048` and the same reports per profile.
+Compare whether wider tensor batches change the placement runtime difference.
+See [batching validation](guides/tensor-batching.md).
 
 ### 3. Spark partition-count control
 
-- **Compare:** A/B placement at different partition counts.
-- **Documents per run:** 1,000 from the high profile.
-- **Change:** A/B and `K=3/12`.
-- **Keep:** `p=3`, `S=2048`, `W=1` and the same ordered reports.
+Compare placement policies at different Spark partition counts. See
+[sensitivity comparisons](guides/sensitivity-analysis.md).
 
 ### 4. Natural-workload placement
 
-- **Compare:** A/B placement and partition count on natural selections; check
-  batching separately on AF01.
-- **Documents per run:** 1,000 from AF01, AF02 or AF03.
-- **Change:** A/B and `K=3/12/48` at `W=4` on all three selections. The AF01
-  batching comparison changes A/B and `W=1/4` at `K=12`.
-- **Keep:** `p=3`, `S=2048` and the same ordered reports within each comparison.
-
-The frozen AF campaign retains its 54 jobs and 63 required output pairs.
-The AF01 batching comparison needs contemporary width-one/four controls;
-matching settings alone does not authorize reuse across campaigns.
+Compare placement and partition count on natural selections, with a separate
+AF01 batching check. The [AF matrix](proposal/experiment-plan.md#primary-configuration-matrix)
+and principal specification define their separate controls.
 
 ### 5. Document-owned versus independent chunks
 
-- **Compare:** keeping each report in one partition task versus distributing its
-  chunks and regrouping their summaries for merging.
-- **Documents per run:** 1,000 from the high profile.
-- **Change:** execution policy.
-- **Keep:** B, `p=3`, `K=12`, `S=2048`, `W=1` and the merge graph. Include shuffle
-  and regrouping in complete-job time.
+Compare keeping each report in one partition task with distributing its chunks
+and regrouping summaries for merging. See [independent chunks](guides/independent-chunks.md)
+for the matched comparison and shuffle accounting.
 
 ### 6. Workload size and balancing overhead
 
-- **Compare:** A/B runtime as workload size changes, including preparation and
-  placement costs.
-- **Documents per run:** 1,000, 2,000 or 3,000 from the matched nested family.
-- **Change:** document count and A/B.
-- **Keep:** `p=3`, `K=12`, `S=2048`, `W=1` and the construction rules.
+Compare placement runtime as workload size changes, including preparation and
+assignment costs. See [workload-size comparisons](guides/workload-sizes.md).
 
 ### 7. Reduced weak scaling
 
-- **Compare:** completion time as workload and GPU resources grow together.
-- **Documents per run:** 1,000 on one GPU, 2,000 on two, or 3,000 on three.
-- **Change:** those workload/resource levels and A/B.
-- **Keep:** `K=4p`, `S=2048`, `W=1` and the same nested manifests as Study 6.
+Compare completion time as workload and GPU resources grow together. The
+[combined workload-scaling procedure](guides/workload-sizes.md) uses the same
+nested family as Study 6.
 
 ### 8. Estimated-compute placement
 
-- **Compare:** C with A/B after a compatible disjoint-calibration screen.
-- **Documents per run:** 1,000 from the high profile.
-- **Change:** A/B/C.
-- **Keep:** `p=3`, `K=12`, `S=2048`, `W=1` and include planning cost.
+Compare estimated-compute placement with equal-count and token-balanced placement
+after a compatible disjoint-calibration screen. See [compute-cost evaluation](guides/compute-cost.md).
 
 ### 9. Input shape and batching
 
-- **Compare:** wider batches of short chunks with longer scalar chunks at
-  matching nominal source-token totals, including their effects on generated work.
-- **Documents per run:** the same 1,000 AF01 reports in every condition.
-- **Change:** the matched settings below.
-- **Keep:** B, `p=3`, `K=12`, FP16 and the two-report FIFO window.
-
-| 2,048-token chunk width | Scalar source-token limit at width one |
-|---:|---:|
-| 1 | 2,048 |
-| 2 | 4,096 |
-| 4 | 8,192 |
-| 8 | 16,384 |
-| 12 | 24,576 |
-| 15 | 30,720 |
-
-The arms share `2048×1`: **11 configurations, 33 jobs and 45 required output
-pairs**. The 30,720-token endpoint is part of this study. Equal nominal source
-tokens do not establish equal computation or summary quality.
+Compare wider short-chunk batches with longer scalar chunks at matching nominal
+source-token totals. Use the [matched ladder](proposal/experiment-plan.md#input-shape-configuration-matrix)
+and [input-shape procedure](guides/input-volume.md). Retain generated work and
+quality alongside runtime; nominal source volume alone does not establish equal
+computation or summary quality.
 
 ## Conditional comparisons
 
-Widths above fifteen can extend the batching arm after capacity validation;
-they need no scalar partner. Longer chunks at width two answer a separate
-size-by-width interaction question. Neither extension is in the matched run
-matrix above. The proposal's numbered items 8 and 9 describe conditional batch
-waiting and worker-pull, not Studies 8 and 9 in this run list.
+The [input-shape plan](proposal/experiment-plan.md#input-shape-configuration-matrix)
+defines the optional wider-batch and long-chunk width-two comparisons. The
+proposal's numbered items 8 and 9 describe conditional batch waiting and
+worker-pull, not Studies 8 and 9 in this run list.
 
 ## Other documentation
 

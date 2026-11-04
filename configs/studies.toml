@@ -73,6 +73,9 @@ campaigns = ["natural-partition"]
 [studies.af.requirements]
 natural-partition = "checks/required-pairs.json"
 
+[studies.af.preparation_specs]
+natural-partition = "configs/experiments/large/natural-partition.toml"
+
 [studies.2000x16]
 prepare_enabled = true
 description = "Short-wide versus long-scalar input-shape benchmark"

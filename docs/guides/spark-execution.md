@@ -1,17 +1,17 @@
 # Run the document-owned Spark pipeline
 
-Use the [reproduction guide](reproducing-experiments.md) for prepared studies.
+Use the [run procedure](run-experiments.md) for prepared studies.
 The commands below run one pipeline job or integration check directly on the
 configured driver. Detailed placement and process-lifetime rules are in the
 [execution reference](../reference/execution.md#spark-placement-and-model-reuse).
 
 ## Run
 
-On the configured driver, with the pinned data/model caches and existing shared
-cluster available:
+Complete [runtime setup](runtime.md) and the
+[session preflights](run-experiments.md#validate-before-a-session), then run on
+the configured driver:
 
 ```bash
-uv sync --frozen --extra data --extra evaluation
 ./scripts/submit_cluster.sh --config configs/local-two-gpu.toml \
   scripts/run_pipeline.py \
   --manifest /absolute/path/to/workload.json \
@@ -26,10 +26,11 @@ saved lengths as a substitute for processing the current inputs.
 
 The output directory must be new. It contains the resolved configuration, input
 manifest, assignments, plans, worker allocation/initialization evidence,
-per-partition results/calls, and final summaries in manifest order. `accepted.json`
-is written after complete-work validation and final-summary output. Exceptions
-produce `failure.json` and a nonzero exit; the Spark context is stopped in either
-case, releasing the application's model processes.
+per-partition results/calls, and final summaries in manifest order. Acceptance
+and failure records follow the
+[acceptance contract](../reference/measurements.md#timing-and-acceptance).
+The Spark context is stopped on success or failure, releasing the application's
+model processes.
 
 To change worker count while preserving strong-scaling inputs, keep the same
 manifest, `K`, seed, policy and inference controls, change only
@@ -65,7 +66,7 @@ successive tasks and both policy stages:
   --output /absolute/path/to/new-check-directory
 ```
 
-These are correctness runs. [Instrumentation and quality checks](instrumentation.md)
-record complete-job timing, raw dependency/GPU/Spark traces and ROUGE-L. The paired
-experiment runner is documented in [experiment runner](experiment-runner.md). Native scheduling/resource
+These are correctness runs; use [instrumentation](instrumentation.md) to inspect
+their evidence. The paired experiment runner is documented in
+[experiment runner](experiment-runner.md). Native scheduling/resource
 semantics follow the [Spark 4.0.1 configuration reference](https://spark.apache.org/docs/4.0.1/configuration.html).

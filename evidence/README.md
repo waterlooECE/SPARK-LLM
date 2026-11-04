@@ -1,20 +1,20 @@
 # Saved experiment evidence
 
-This directory retains selected checkpoints in the implementation repository.
+This directory retains selected measurements and their supporting records.
 Local working copies and installed environments remain under ignored `results/`.
 Keep each named checkpoint unchanged; a different set of runs gets a new name.
 
-Retain raw outputs and traces needed to check the measurements, together with
-their frozen source, input manifests and selected source/reference records.
-Keep the checked analysis exports and publication figures used by the findings.
-Installed environments, model weights and full dataset caches stay outside Git.
-Temporary reviews and superseded working checkpoints stay in ignored local storage.
+For the folder structure of your own runs, see
+[study and result storage](../docs/reference/execution.md#study-identifiers-and-result-storage).
+It distinguishes working attempts, collected snapshots and analysis exports.
+This repository directory holds the selected publication records; a study's
+own `evidence/` is a link to its latest verified raw snapshot.
 
-For new studies, keep raw bundles in ignored local storage and a separately
-verified backup. Track the compact measurements, provenance and publication
-inputs needed to reproduce figures and tables. Existing archives listed here
-remain retained at their documented paths; they have not been migrated to an
-external store.
+Use the [retention procedure](../docs/guides/result-exports.md#keep-the-results-used-by-a-publication)
+when selecting records from a new study, and the
+[raw-bundle storage rules](../docs/guides/result-bundles.md#store-the-evidence)
+for original archives and backups. Existing archives listed here remain at
+their documented paths; they have not been migrated to an external store.
 
 | Checkpoint | Scope | Campaign ID |
 |---|---|---|
@@ -81,17 +81,15 @@ The checked CSV/JSON measurements are kept outside the archives so readers can
 inspect individual runs and use them for tables. Selected figures stay alongside
 their analysis or in `docs/report/figures/`.
 
-To regenerate the selected report graphs, use the checked records under
-`docs/report/data/` and follow the [report guide](../docs/report/how-to.md).
-Those plotting and report-build commands do not require archive extraction,
-server access or model inference. They also work when all raw archives are absent.
+Use [figure reproduction](../docs/guides/reproduce-results.md) for the selected
+report graphs and the [report guide](../docs/report/how-to.md) for the PDF.
 [`publication-inputs/`](publication-inputs/README.md) supplies the frozen workload
 layouts and trace-derived diagnostics alongside the existing per-run CSV/JSON
 records. It retains original configurations and timing receipts for all 129
 accepted benchmark runs, including the workload-size retry's separate attempts.
 No repetitions or inconclusive quality decisions are removed.
-`make report-data OUTPUT=results/report-data` prepares the checked report inputs
-from these retained diagnostics; see [report input preparation](../docs/report/how-to.md#evidence-and-reproduction).
+Use [report input preparation](../docs/report/how-to.md#evidence-and-reproduction)
+to derive the intermediate report records from these retained diagnostics.
 
 The separate [input-shape records](input-shape-benchmark/README.md) retain their
 own original receipts and checked analysis. To reproduce their frozen export,

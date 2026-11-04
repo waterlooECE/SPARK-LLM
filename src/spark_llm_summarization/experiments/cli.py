@@ -15,6 +15,8 @@ import time
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
+from spark_llm_summarization.artifacts import file_sha256
+from spark_llm_summarization.experiments.bundles import result_file_signatures
 from spark_llm_summarization.experiments.catalog import (
     load_catalog,
     load_personal_settings,
@@ -97,6 +99,12 @@ def parser() -> argparse.ArgumentParser:
     analyze = commands.add_parser("analyze", help="Export and score collected runs")
     analyze.add_argument("study")
     analyze.add_argument("--output", type=Path)
+    analyze.add_argument(
+        "--source",
+        choices=("auto", "snapshot", "working"),
+        default="auto",
+        help="Choose collected evidence or controller checkpoints (default: auto)",
+    )
     analyze.add_argument(
         "--requirements",
         action="append",
@@ -256,7 +264,7 @@ def new_output(root: Path, category: str, study: str = "") -> Path:
     return root / "results" / category / study / f"{stamp}-{os.getpid()}"
 
 
-def quality_requirements(root, resolved, overrides):
+def quality_requirements(root, resolved, overrides, *, source=None):
     requirements = {}
     if resolved.profile.reproduction:
         for campaign, recipe in resolved.profile.reproduction["campaigns"].items():
@@ -264,9 +272,12 @@ def quality_requirements(root, resolved, overrides):
                 requirements[campaign] = root / recipe["requirements"]
 
     for campaign, relative in resolved.profile.requirements.items():
-        snapshot = resolved.local_study / "evidence" / relative
-        local = resolved.local_study / relative
-        requirements[campaign] = snapshot if snapshot.is_file() else local
+        if source is not None:
+            requirements[campaign] = source / relative
+        else:
+            snapshot = resolved.local_study / "evidence" / relative
+            local = resolved.local_study / relative
+            requirements[campaign] = snapshot if snapshot.is_file() else local
 
     for override in overrides:
         campaign, separator, value = override.partition("=")
@@ -283,18 +294,72 @@ def quality_requirements(root, resolved, overrides):
     return requirements
 
 
-def analyze_study(root, resolved, output, overrides):
-    requirements = quality_requirements(root, resolved, overrides)
+def _newer_analysis_source(resolved, evidence: Path) -> Path:
+    """Choose the copy containing the other's unchanged retained attempt history.
+
+    Collection preserves existing working campaigns, while the controller adds
+    checkpoints there. File timestamps cannot establish which copy has more work.
+    Conflicting histories need an explicit source rather than an inferred merge.
+    """
+    working_attempts, snapshot_attempts = {}, {}
+    for campaign in resolved.profile.campaigns:
+        working = resolved.local_study / campaign
+        snapshot = evidence / campaign
+        if file_sha256(working / "plan.json") != file_sha256(snapshot / "plan.json"):
+            raise ValueError(
+                "Working and snapshot plans differ; inspect them and choose "
+                "--source snapshot or --source working"
+            )
+
+        for directory, hashes in (
+            (working / "attempts", working_attempts),
+            (snapshot / "attempts", snapshot_attempts),
+        ):
+            if directory.is_symlink():
+                raise ValueError(f"Attempt history cannot be a symbolic link: {directory}")
+
+            for relative in result_file_signatures(directory):
+                hashes[f"{campaign}/{relative}"] = file_sha256(directory / relative)
+
+            for attempt in directory.glob("*/attempt-*"):
+                if not attempt.is_dir() or attempt.is_symlink():
+                    raise ValueError(f"Invalid attempt directory: {attempt}")
+
+                relative = attempt.relative_to(directory).as_posix()
+                hashes[f"{campaign}/{relative}/"] = ""
+
+    common = working_attempts.keys() & snapshot_attempts.keys()
+    conflicting = any(working_attempts[name] != snapshot_attempts[name] for name in common)
+    if not conflicting:
+        if working_attempts.keys() <= snapshot_attempts.keys():
+            return evidence
+
+        if snapshot_attempts.keys() <= working_attempts.keys():
+            return resolved.local_study
+
+    raise ValueError(
+        "Working and snapshot attempt histories differ; inspect them and choose "
+        "--source snapshot or --source working"
+    )
+
+
+def analyze_study(root, resolved, output, overrides, *, source_choice="auto"):
     evidence = resolved.local_study / "evidence"
     running = saved_status(resolved)["state"] == "running"
     if session_active(resolved.local_study) and not running:
         raise ValueError("Final processing is already active; inspect the workflow status")
 
-    working_ready = all(
-        (resolved.local_study / name / "plan.json").is_file()
-        for name in resolved.profile.campaigns
-    )
-    if evidence.is_dir() and (running or not working_ready):
+    if source_choice == "working" and running:
+        raise ValueError(
+            "Analyze a collected snapshot while a controller is running; "
+            "the working campaigns are still changing"
+        )
+
+    if source_choice == "snapshot" and not evidence.is_dir():
+        raise ValueError("No collected snapshot is available; collect the stopped study")
+
+    source = resolved.local_study
+    if source_choice != "working" and evidence.is_dir():
         archive = resolved.local_study / "bundles/study.tar.gz"
         run_local(
             root,
@@ -308,16 +373,22 @@ def analyze_study(root, resolved, output, overrides):
             ],
         )
         source = evidence
-    else:
-        if running:
-            raise ValueError(
-                "Analyze a collected snapshot while a controller is running; "
-                "the working campaigns are still changing"
-            )
+        working_ready = all(
+            (resolved.local_study / name / "plan.json").is_file()
+            for name in resolved.profile.campaigns
+        )
+        if source_choice == "auto" and not running and working_ready:
+            source = _newer_analysis_source(resolved, evidence)
 
-        source = resolved.local_study
+    if running and source == resolved.local_study:
+        raise ValueError(
+            "Analyze a collected snapshot while a controller is running; "
+            "the working campaigns are still changing"
+        )
 
+    requirements = quality_requirements(root, resolved, overrides, source=source)
     campaigns = {name: source / name for name in resolved.profile.campaigns}
+    print(f"Analysis source: {source}", flush=True)
     return workflows.analyze(root, campaigns, output, requirements)
 
 
@@ -697,7 +768,9 @@ def execute(args, catalog):
 
     if args.command == "analyze":
         output = args.output or new_output(root, "study-analysis", name)
-        return analyze_study(root, resolved, output, args.requirements)
+        return analyze_study(
+            root, resolved, output, args.requirements, source_choice=args.source
+        )
 
     if args.command == "freeze":
         require_remote_settings(settings)

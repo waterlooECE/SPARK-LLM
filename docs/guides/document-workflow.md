@@ -6,13 +6,11 @@ shared chunking, prompting or merge code.
 
 ## Local planning and tests
 
-Jinja2 is pinned explicitly because CPU-side chat-template rendering requires it.
-Use the pinned development environment to plan graphs and run checks without
-Torch or a GPU:
+Complete [local installation](install.md), then run the planner from the
+repository root without Torch or a GPU. Use [development checks](development.md)
+for the associated unit tests:
 
 ```bash
-make setup
-make test
 .venv/bin/python scripts/plan_workloads.py \
   --manifest data/processed/workloads-development/high.json \
   --output data/processed/workflow-plans/high.json
@@ -26,14 +24,15 @@ manifests fixed across matched comparisons.
 
 ## Real GPU validation
 
-Use the inference runtime on an idle, booked GPU host. The pinned model assets
-and GovReport files must already be cached. Set `worker_environment` to the
-installed worker environment as in the [runtime guide](runtime.md), and run on
-each configured host:
+Use an idle, booked GPU host with pinned model assets and GovReport files cached.
+Follow [runtime setup](runtime.md#select-frozen-inputs) to select `run_config`,
+set `PYTHONPATH` and install `worker_environment`. On each configured host, run
+the diagnostic from the tooling checkout's repository root. Integration scripts
+are not included in the frozen source; `PYTHONPATH` selects its saved package.
 
 ```bash
 "$worker_environment/bin/python" tests/integration/check_document_workflow.py \
-  --config configs/local-two-gpu.toml \
+  --config "$run_config" \
   --manifest /absolute/path/to/calibration.json \
   --output /absolute/path/to/new-workflow-check.json
 ```
@@ -43,8 +42,9 @@ two-level merge. It verifies required calls and final IDs, checks one model load
 across documents/chunks/merges, and requires the ownership lease to reject a
 second process.
 
-The final capacity-only call uses a synthetic 32,000-token payload and forces
-256 output tokens. It is labeled separately from natural-EOS document processing
+The final capacity-only call uses a synthetic payload at `merge.max_source_tokens`
+and forces the configured `generation.max_new_tokens` output budget.
+It is labeled separately from natural-EOS document processing
 and does not supply a performance measurement. Reports contain the plans and
 final summaries, with per-call tokens/EOS/cap flags, model identity/load count
 and GPU memory high-water marks. Output paths must be new.

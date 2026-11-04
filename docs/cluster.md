@@ -13,30 +13,11 @@ starting another pool or changing system drivers.
 
 ## Connection and execution
 
-Set up your personal `.env` using the
-[reproduction guide](guides/reproducing-experiments.md), then run locally:
-
-```bash
-./scripts/study connect af
-```
-
-Type `exit` to return to your local machine. Inspect the selected study with:
-
-```bash
-./scripts/study status af --remote
-```
-
-After booking an idle pool, validate the installed runtime and run the real-model
-smoke check for a frozen study:
-
-```bash
-./scripts/study smoke af
-```
-
-The model smoke must end with `SHARED_CLUSTER_MODEL_SMOKE_OK`. Use the
-[runtime procedure](guides/runtime.md) for worker setup and validation. Complete
-[capacity and preparation checks](guides/calibration.md) before timing a new
-configuration. Follow the reproduction guide to prepare, run and collect a study.
+Use [server-tool setup](guides/prepare-experiment.md#set-up-server-tools-once)
+for personal settings and SSH commands, then
+[runtime setup](guides/runtime.md) for worker environments. Follow the
+[experiment workflow](guides/reproducing-experiments.md#experiment-workflow)
+to prepare, validate and run a study.
 
 ## Booking and shared-cluster rules
 

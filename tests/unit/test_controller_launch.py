@@ -11,10 +11,13 @@ import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 from spark_llm_summarization.artifacts import file_sha256, read_json
-from spark_llm_summarization.experiments.controller_launch import launch_controller
+from spark_llm_summarization.experiments.controller_launch import (
+    _interrupt,
+    launch_controller,
+)
 
 
 class ControllerLaunchTests(unittest.TestCase):
@@ -154,12 +157,14 @@ class ControllerLaunchTests(unittest.TestCase):
             (self.batch() / "batch.log").read_text(), "wrapped controller\n"
         )
 
-    def test_foreground_interrupt_reaps_child_and_retains_shutdown_output(self):
+    def _write_interruptible_controller(self):
         child_pid = self.root / "child.pid"
         self.script.write_text(
-            "import os, signal, sys, time\n"
+            "import os, signal, time\n"
             "from pathlib import Path\n"
             "def stop(signum, frame):\n"
+            "    print('fixture stopping', flush=True)\n"
+            "    time.sleep(0.2)\n"
             "    print('fixture stopped', flush=True)\n"
             "    raise SystemExit(130)\n"
             "signal.signal(signal.SIGINT, stop)\n"
@@ -167,6 +172,26 @@ class ControllerLaunchTests(unittest.TestCase):
             "print('fixture ready', flush=True)\n"
             "time.sleep(30)\n"
         )
+        return child_pid
+
+    def _wait_for_ready(self, child_pid):
+        deadline = time.monotonic() + 5
+
+        while time.monotonic() < deadline:
+            logs = list((self.study / "control").glob("batch-*/batch.log"))
+            if (
+                child_pid.is_file()
+                and len(logs) == 1
+                and b"fixture ready\n" in logs[0].read_bytes()
+            ):
+                return
+
+            time.sleep(0.01)
+
+        self.fail("Fixture child did not become ready")
+
+    def _assert_foreground_interrupt(self, *, whole_group):
+        child_pid = self._write_interruptible_controller()
         launcher = self.root / "launcher.py"
         launcher.write_text(
             "from pathlib import Path\n"
@@ -186,24 +211,145 @@ class ControllerLaunchTests(unittest.TestCase):
             start_new_session=True,
         )
         try:
-            deadline = time.monotonic() + 5
-            while not child_pid.exists() and time.monotonic() < deadline:
-                time.sleep(0.01)
-
-            self.assertTrue(child_pid.is_file(), "Fixture child did not start")
+            self._wait_for_ready(child_pid)
             pid = int(child_pid.read_text())
-            os.killpg(process.pid, signal.SIGINT)
-            output, _ = process.communicate(timeout=10)
+
+            if whole_group:
+                os.killpg(process.pid, signal.SIGINT)
+            else:
+                process.send_signal(signal.SIGINT)
+
+            output, _ = process.communicate(timeout=20)
 
             self.assertEqual(process.returncode, 130, output.decode())
             with self.assertRaises(ProcessLookupError):
                 os.kill(pid, 0)
 
-            self.assertIn(b"fixture stopped", (self.batch() / "batch.log").read_bytes())
+            log = (self.batch() / "batch.log").read_bytes()
+            self.assertEqual(log.count(b"fixture stopping\n"), 1)
+            self.assertIn(b"fixture stopped\n", log)
+            self.assertIn(b"fixture stopped\n", output)
         finally:
             if process.poll() is None:
                 os.killpg(process.pid, signal.SIGKILL)
                 process.communicate()
+
+    def test_foreground_interrupt_reaps_child_and_retains_shutdown_output(self):
+        self._assert_foreground_interrupt(whole_group=True)
+
+    def test_parent_only_interrupt_is_forwarded_and_reaps_child(self):
+        self._assert_foreground_interrupt(whole_group=False)
+
+    def test_console_interrupt_preserves_all_written_output(self):
+        expected = b"fixture ready\nfixture stopped\ntrailing output"
+        self.script.write_text(f"import os\nos.write(1, {expected!r})\n")
+        interrupted = False
+
+        def interrupt_console(text):
+            nonlocal interrupted
+
+            if text and not interrupted:
+                interrupted = True
+                raise KeyboardInterrupt
+
+        with (
+            patch(
+                "spark_llm_summarization.experiments.controller_launch._echo",
+                side_effect=interrupt_console,
+            ),
+            redirect_stdout(io.StringIO()),
+        ):
+            exit_code = launch_controller(
+                self.study, self.script, ["--foreground"], background=False
+            )
+
+        self.assertTrue(interrupted)
+        self.assertEqual(exit_code, 130)
+        self.assertEqual((self.batch() / "batch.log").read_bytes(), expected)
+
+    def test_console_failure_reaps_foreground_child_and_keeps_log(self):
+        for failure_at in ("metadata", "output"):
+            with self.subTest(failure_at=failure_at):
+                self.study = self.root / failure_at
+                child_pid = self._write_interruptible_controller()
+                target = (
+                    "builtins.print"
+                    if failure_at == "metadata"
+                    else "spark_llm_summarization.experiments.controller_launch._echo"
+                )
+
+                def closed_console(*arguments, **options):
+                    self._wait_for_ready(child_pid)
+                    raise BrokenPipeError("closed terminal")
+
+                with (
+                    redirect_stdout(io.StringIO()),
+                    patch(target, side_effect=closed_console),
+                    self.assertRaisesRegex(BrokenPipeError, "closed terminal"),
+                ):
+                    launch_controller(
+                        self.study, self.script, ["--foreground"], background=False
+                    )
+
+                self.assertTrue(child_pid.is_file())
+                pid = int(child_pid.read_text())
+
+                with self.assertRaises(ProcessLookupError):
+                    os.kill(pid, 0)
+
+                self.assertIn(
+                    b"fixture stopped\n", (self.batch() / "batch.log").read_bytes()
+                )
+
+    def test_foreground_follows_split_utf8_and_unterminated_output(self):
+        self.script.write_text(
+            "import os, time\n"
+            "os.write(1, b'caf\\xc3')\n"
+            "time.sleep(0.1)\n"
+            "os.write(1, b'\\xa9: final output')\n"
+        )
+        output = io.StringIO()
+
+        with redirect_stdout(output):
+            exit_code = launch_controller(
+                self.study, self.script, ["--foreground"], background=False
+            )
+
+        self.assertEqual(exit_code, 0)
+        self.assertEqual((self.batch() / "batch.log").read_text(), "café: final output")
+        self.assertIn("café: final output", output.getvalue())
+
+    def test_group_interrupt_grace_does_not_signal_an_exiting_child(self):
+        process = Mock()
+        process.wait.return_value = 130
+
+        _interrupt(process)
+
+        process.send_signal.assert_not_called()
+        process.terminate.assert_not_called()
+        process.kill.assert_not_called()
+
+    def test_interrupt_escalation_waits_and_reaps_unresponsive_child(self):
+        process = Mock()
+        process.wait.side_effect = [
+            subprocess.TimeoutExpired("fixture", timeout)
+            for timeout in (1, 10, 5)
+        ] + [0]
+
+        _interrupt(process)
+
+        self.assertEqual(
+            process.method_calls,
+            [
+                call.wait(timeout=1),
+                call.send_signal(signal.SIGINT),
+                call.wait(timeout=10),
+                call.terminate(),
+                call.wait(timeout=5),
+                call.kill(),
+                call.wait(),
+            ],
+        )
 
 
 if __name__ == "__main__":

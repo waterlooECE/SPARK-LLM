@@ -1,30 +1,25 @@
 # Advanced campaign operations
 
-Use the [study workflow](reproducing-experiments.md) for the agreed presets.
+Use [experiment preparation](prepare-experiment.md) and
+[run and monitor](run-experiments.md) for the agreed presets.
 This page documents lower-level freezing, preflight and recovery operations.
 
-The runner freezes experiment conditions and a randomized order of paired
-repetitions. It submits jobs sequentially through the Spark launcher and combines
-accepted results. Both document-owned and independent-chunk execution support
-[tensor batching](tensor-batching.md), with merge width one. Intentional
-batch-formation waits are unsupported.
+The [execution reference](../reference/execution.md) defines campaign order,
+execution policies and batching controls.
 
 ## Freeze a campaign
 
-Install the pinned driver environment and prepare workload manifests using the
+Install the [pinned environment](install.md) and prepare workload manifests using the
 [data preparation commands](data-preparation.md):
 
 ```bash
-uv sync --frozen --extra data --extra evaluation
 .venv/bin/python scripts/run_experiments.py freeze \
   --spec configs/experiments/calibration.example.toml \
   --output /absolute/shared/path/to/new-campaign
 ```
 
-The example is a small calibration campaign for the two configured workers;
-the core study has its own frozen specification. Each specification declares
-a base configuration and purpose, with a repetition count, run-order seed and
-set of conditions. Paths are relative to the specification's directory.
+The example is a small calibration campaign for two configured workers. Paths
+are relative to the specification's directory.
 
 Use the [specification contract](../reference/execution.md#campaign-specifications)
 for supported fields, calibration separation and run-order semantics. For an
@@ -40,20 +35,31 @@ Inspect commands without running them:
 ## CPU preparation preflight
 
 Before submitting a larger workload, run its real source verification,
-tokenization and merge planning without Spark or inference:
+tokenization and merge planning without Spark or inference. On the server
+driver, follow the [frozen-input procedure](runtime.md#select-frozen-inputs).
+From the same condition
+in `plan.json`, use its `manifest` path relative to the campaign and its
+`partitions` value (12 in this example):
 
 ```bash
-PYTHONPATH=src .venv/bin/python scripts/preflight_preparation.py \
-  --config configs/local.toml \
-  --manifest configs/workloads/af/af01.json \
-  --output results/preflight/af01.json
+run_manifest="$campaign/inputs/workloads/MANIFEST_SHA256.json"
+partition_count=12
+PYTHONPATH="$frozen_source/src" "$driver_python" \
+  "$frozen_source/scripts/preflight_preparation.py" \
+  --config "$run_config" --manifest "$run_manifest" \
+  --partitions "$partition_count" \
+  --output /absolute/shared/path/to/new-preparation.json
 ```
 
-Use the intended run configuration and locally cached dataset/tokenizer. The
-command disables GPU visibility and network downloads. Run each workload in a
-fresh process and use a new receipt path; existing receipts are never replaced.
-The default checks policies A/B at K=3, 12 and 48. `--partitions` changes those
-counts without changing any saved configuration or manifest.
+Replace `MANIFEST_SHA256.json` with the exact filename from the selected
+condition. Use the locally cached dataset/tokenizer specified by its frozen
+configuration. The command disables GPU visibility and network downloads.
+Run each workload in a fresh process and use a new receipt path; existing
+receipts are never replaced.
+The check evaluates policies A/B. Without `--partitions`, it uses K=3, 12 and 48;
+the explicit value above checks the selected condition's partition count instead.
+Additional declared counts can be passed together without changing any saved
+configuration or manifest.
 
 The receipt records preparation timings, process peak RSS, graph coverage and
 actual serialized tokenized payload sizes, including each partition's keyed
@@ -70,21 +76,17 @@ run settings. Timing and capacity coverage are reported separately.
 
 ## Execute and resume
 
-On the configured driver, using the shared output filesystem and existing
-authorized cluster:
+Complete the [session preflights](run-experiments.md#validate-before-a-session),
+then run on the configured driver using the shared output filesystem:
 
 ```bash
 .venv/bin/python scripts/run_experiments.py run /absolute/path/to/campaign
 ```
 
-The runner launches the saved source copy using the current pinned driver
-environment. The existing submission preflight checks the runtime, worker pool
-and active applications. Each application retains allocation checks, model
-identity/reuse checks, raw traces, completeness and quality validation. A
-campaign lock rejects overlapping runner processes for that campaign.
-
-Each attempt gets a new directory with its command, driver log and status.
-The runner executes saved source and rechecks accepted work against frozen inputs.
+The runner launches the saved source using the pinned driver environment and
+checks accepted work against frozen inputs. See the
+[execution contract](../reference/execution.md#spark-placement-and-model-reuse)
+for allocation, model reuse and task validation.
 Measured jobs recompute placement and use `--expected-assignments` to verify it;
 `--assignments` is correctness-only replay. The
 [measurement reference](../reference/measurements.md#timing-and-acceptance) defines
@@ -99,40 +101,24 @@ attempts automatically. To add new attempts for incomplete runs:
   --retry-incomplete
 ```
 
-Earlier attempts and logs remain intact. Retries retain the original condition
-and repetition identity and are explicitly marked as occurring outside the
-original randomized position. An explicit retry rechecks previously successful
-attempts and can replace one whose saved evidence is now invalid. Ctrl-C terminates the owned launcher process
-group and records interruption; a hard-killed runner leaves an identifiable
-unfinished attempt. The launcher preflight still prevents starting a new job
-while an old Spark application remains active.
+The [retry controls](../reference/study-cli.md#execution-controls) describe retained
+attempts and ordering. This lower-level flag also rechecks previously successful
+attempts and adds an attempt when their saved evidence is invalid.
 
-For the checkpoint controller, use
-`./scripts/study resume af --retry-run RUN_ID` after reviewing that run's
-incomplete attempt, or pass the same option to `scripts/run_study.py`. The
-controller checks the idle pool before a retry and preserves every earlier
-attempt when collecting the new outcome. Its receipts include the retry's
-attempt number. Ordinary resumes do not retry incomplete work.
+In this direct-run interface, Ctrl-C terminates the owned launcher process group
+and records interruption; a hard-killed runner leaves an identifiable unfinished
+attempt. The launcher preflight still prevents starting a new application while
+an old Spark application remains active.
+
+For checkpoint-controller retries, use the
+[reviewed retry procedure](run-experiments.md#investigate-interrupted-or-failed-work).
 
 ### Limit a sequential session
 
-The [study CLI](study-cli.md#continue-and-inspect-an-existing-experiment) exposes
-the same controller with explicit study selection:
-
-```bash
-./scripts/study plan af
-./scripts/study resume af --max-hours 16 --analyze
-```
-
-The detached controller collects and verifies each result before the next job.
-`--analyze` runs local analysis after the controller stops; missing evidence
-remains explicit. Omit `--max-hours` for no admission window.
-
-The time limit stops admission of new matched policy blocks. It finishes the
-active block and collection before recording `time_budget_reached`, so it can
-exceed the requested hours. Allow for the longest block within the booking.
-Resuming follows the same frozen order and skips verified work. It does not
-retry incomplete attempts automatically.
+Use the [session run procedure](run-experiments.md#start-and-watch-the-controller)
+to set an admission window and monitor execution. The
+[CLI controls](../reference/study-cli.md#execution-controls) define `--max-hours`,
+postprocessing and resume behavior.
 
 ### Continue after a reviewed capacity failure
 

@@ -1,7 +1,89 @@
 # Execution contracts
 
-Detailed contracts used by the shared implementation. For commands, use the
-[reproduction guide](../guides/reproducing-experiments.md) or the linked component guides.
+For the normal workflow, start with
+[experiment preparation](../guides/prepare-experiment.md) or choose a task in the
+[README](../../README.md#start-here). This reference describes the saved inputs,
+execution rules and result paths used by those procedures.
+
+## Study identifiers and result storage
+
+| Term | Meaning | Where to find its identity |
+|---|---|---|
+| Preset | A reusable registry selection, including current designs and historical recipes | The key under `studies` in [configs/studies.toml](../../configs/studies.toml) |
+| Prepared study instance | A separate family created by `prepare PRESET` using the current implementation | The printed `PRESET-<UTC timestamp>` identifier and `preparation.json` |
+| Frozen campaign | A set of conditions, scientific inputs and executable source with a declared run order | The campaign directory's `plan.json`, `plan.sha256` and hashed `campaign_id` |
+| Condition | One workload with its fixed configuration | A condition ID in the plan |
+| Run | One planned condition/repetition combination | A `run_id`, such as `r001-s2048-b1`, within its campaign |
+| Attempt | One execution of a planned run | `attempts/<run_id>/attempt-0001/`, then increasing attempt numbers for explicit retries |
+| Analysis export | Derived observations, tables and figures with the analysis implementation and provenance | A separate export directory and `provenance.json` |
+
+The instance identifier is the argument to `plan`, `resume`, `status`, `collect`
+and `analyze`. A campaign directory name such as `input-shape` selects a member
+of that instance. The hashed `campaign_id` identifies frozen inputs; it is not
+an instance registration or a replacement for the CLI study name. Run IDs need
+their campaign and instance context when results from several studies are joined.
+
+Each successful pipeline attempt uses one Spark application containing several
+Spark jobs. The project's [complete-job time](measurements.md#timing-and-acceptance)
+includes preparation and startup; it does not time a single native Spark job.
+See the [Spark glossary](https://spark.apache.org/docs/4.0.1/cluster-overview.html#glossary)
+for the distinction between applications, jobs, stages and tasks.
+
+Personal `.env` roots resolve storage without changing the registry. The server
+copy is under `REMOTE_STUDIES_ROOT/<study-directory>/`; the local working copy is
+under `LOCAL_STUDIES_ROOT/<local-directory>/`. A prepared instance uses its new
+identifier for both directory names. Some historical presets deliberately have
+different local and server directory names.
+
+Within a local study:
+
+```text
+<instance>/
+  preparation.json                 # origin and frozen campaign identities
+  checks/                          # campaign-bound output-pair declarations
+  <campaign>/
+    plan.json, plan.sha256          # frozen design and file hashes
+    source/, inputs/               # saved implementation and scientific inputs
+    attempts/<run_id>/attempt-NNNN/ # requests, logs, status and result artifacts
+    reports/                       # derived campaign reports
+  control/                         # controller captures, logs and transfer receipts
+  bundles/                         # checksum-bound transport archives
+  snapshots/<collection-id>/        # separate verified whole-study copies
+  evidence -> snapshots/...        # latest whole-study collection pointer
+  analysis/<session-id>/            # requested detached-session analysis
+```
+
+The checkpoint controller saves per-run evidence before admitting another run.
+It updates the working campaign and does not replace the whole-study `evidence`
+pointer on every checkpoint. A stopped-study `collect` creates a new snapshot
+and changes that pointer only after verification. Existing matching working
+campaigns are preserved, so they can be older or newer than the latest snapshot.
+See [collection and analysis source selection](../guides/collect-results.md).
+
+Preparation also writes a checksum bundle under `results/prepared-study-bundles/`
+and a local registration under `results/study-instances/<instance>.json` in the
+checkout. These locations are independent of `LOCAL_STUDIES_ROOT`. Sharing a
+result archive alone does not register its instance in another checkout; follow
+the [handoff procedure](../guides/prepare-experiment.md#share-a-prepared-instance).
+
+Standalone CLI analysis defaults to a new directory under
+`results/study-analysis/<instance>/`, while saved reproduction uses
+`results/reproductions/<recipe>/`. Both print the selected paths and save
+`workflow.json`. Repeated exports and reproductions need new output directories.
+The CLI accepts generated paths under ignored `results/` or `tmp/` within the
+checkout, or a separate external directory.
+
+Choose separate personal storage roots when two people prepare the same preset.
+Preparation uses a UTC timestamp with microseconds and refuses an existing
+destination. It never changes what the original preset name selects. Running an
+existing identifier resumes the same resolved campaign; use a new prepared
+instance for separate measurements. Locks reject overlapping use of the same
+campaign, and all GPU work still follows the shared-pool booking procedure.
+
+Use the [raw-bundle storage rules](../guides/result-bundles.md#store-the-evidence)
+for archive backups and the
+[retention procedure](../guides/result-exports.md#keep-the-results-used-by-a-publication)
+for selecting compact publication records.
 
 ## Source records
 
@@ -124,7 +206,7 @@ or an experiment condition. The default remains `document_owned`. Use the same
 source manifest, chunk size, fixed merge graphs, GPU count, chunk-stage partition
 count and batch treatment in comparisons.
 
-The independent path performs two native Spark stages:
+The independent path performs two inference phases through native Spark:
 
 1. Source chunks are numbered in manifest/source order and assigned round-robin
    to `K` physical partitions. `chunk-layout.json` records every destination and
@@ -139,21 +221,21 @@ The independent path performs two native Spark stages:
 The document equal-count/token-balanced assignment controls merge placement in
 this mode; the independent source-chunk layout uses the common round-robin rule.
 It does not pretend that whole-document token balancing distributes individual
-chunks. The explicit whole-chunk-stage barrier and regroup shuffle differ from
+chunks. The explicit barrier after the chunk phase and regroup shuffle differ from
 local document-owned merging. This is an execution-policy comparison, with all
 synchronization, serialization, transfer and merging included in complete-job
 time, rather than a claim to isolate only load balancing.
 
-Chunk results are persisted in Spark memory/disk during the job, so collecting
-stage evidence and regrouping reuse the same inference outputs. The cache is
-released in `finally`. Recomputed/duplicate logical calls cannot pass trace
-completeness. There is no cross-run summary cache and no automatic inference
+Chunk results are persisted in Spark memory/disk during the application, so
+collecting chunk evidence and regrouping reuse the same inference outputs. The
+cache is released in `finally`. Recomputed/duplicate logical calls cannot pass
+trace completeness. There is no cross-run summary cache and no automatic inference
 retry. Each nonempty task must reuse the initialized host/PID/GPU/model instance
-across chunk and merge stages.
+across chunk and merge phases.
 
 `partition-results.json` retains both phases, including empty partitions, with
 `phase=chunks` or `phase=merges`. Metrics report per-phase task distributions;
-combined task statistics describe both stages, rather than `K` whole-document
+combined task statistics describe both phases, rather than `K` whole-document
 tasks. LLM-stage timing uses tasks with actual inference work; complete-job time
 also includes pass-through finalization for one-chunk documents.
 
@@ -247,10 +329,12 @@ partitioning seeds. Reusing the same manifest, policy, seed and `K` across worke
 counts produces one shared expected assignment. It never pins partitions to
 particular GPUs; native Spark still chooses destinations.
 
-An optional top-level `stage_order` lists ordered stage labels. In that case,
-every condition supplies a `stage`, and each matched policy block must belong
-to one stage. The runner randomizes blocks and policy order within each stage's
-repetitions, then advances to the next stage. Without stages, the existing
-whole-campaign randomization applies. The
-[principal campaign](../guides/principal-campaign.md) uses stages to share scalar controls
-across sequential studies without submitting them twice.
+An optional top-level `stage_order` lists ordered campaign stage labels, distinct
+from native Spark stages. When present, every condition supplies a `stage`, and
+each matched policy block must belong to one stage. The runner randomizes blocks
+and policy order within each stage's repetitions, then advances to the next
+stage. Without stages, the existing whole-campaign randomization applies. The
+[historical principal campaign](../guides/principal-campaign.md#reproduce-retained-results)
+uses stages to share scalar controls across sequential studies without submitting
+them twice. The current `large-principal` specification has no `stage_order`;
+its whole-campaign order is frozen together.

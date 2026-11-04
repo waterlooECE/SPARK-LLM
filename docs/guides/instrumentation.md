@@ -1,7 +1,8 @@
 # Inspect instrumentation and quality checks
 
-Use the [study workflow](reproducing-experiments.md) to collect and analyze a
-registered experiment. Use the procedures below for an individual run or a
+For a registered study, [collect results](collect-results.md) and use the
+[analysis workflow](result-exports.md#generate-an-export-from-collected-results).
+Use the procedures below for an individual run or a
 separate offline assessment. Work on stopped, verified copies and write new
 analysis outputs outside retained evidence.
 
@@ -20,23 +21,19 @@ with the run. Do not change those files to repair an analysis failure.
 ## Timing and acceptance
 
 See the [measurement reference](../reference/measurements.md#timing-and-acceptance)
-for the complete-job clock and acceptance markers. Spark shutdown and offline
-scoring are outside that clock. Historical runs retain the boundary recorded by
-their saved implementation.
+for the complete-job clock, acceptance markers and historical timing boundaries.
 
 ## Events and metrics
 
 Use `metrics.json` together with the raw traces. The
 [reference](../reference/measurements.md#events-and-metrics) defines throughput,
-task counters and timing scopes. Nested spans and parallel counters cannot be
-summed into job wall time.
+task counters and timing scopes.
 
 ## Host-memory checkpoints
 
-New implementations write `host-memory.json` and worker checkpoint events.
-These are process-lifetime RSS high-water marks, not isolated phase peaks.
-See the [memory definitions](../reference/measurements.md#host-memory-checkpoints).
-Older campaigns have no retroactively inferred memory measurements.
+Inspect `host-memory.json` and worker checkpoint events using the
+[memory definitions](../reference/measurements.md#host-memory-checkpoints).
+Those definitions state the measurement's scope and historical availability.
 
 ## Reproduce metrics and quality scores
 
@@ -77,14 +74,10 @@ have the same repetition and identical source/reference content.
 
 ### Check required output preservation
 
-Inspect the JSON `acceptance` decision. Identical text passes relative output
-preservation; changed text stays inconclusive. Missing or incompatible required
-partners fail the check. Neither outcome establishes factual accuracy.
-
-The direct validator returns 0 for pass, 1 for unsatisfied or invalid evidence,
-3 for an inconclusive decision and 2 for argument errors. Make reports a nonzero
-status for failures or inconclusive checks; use the JSON to distinguish them.
-Analysis completion alone does not mean that a preservation requirement passed.
+Inspect `acceptance` in `quality-report.json`. See the
+[preservation contract](../reference/measurements.md#output-preservation) and
+[exit decisions](../reference/study-cli.md#quality-and-exit-decisions)
+before interpreting the command's result.
 
 The output keeps the exact `requirements.json` bytes. To reproduce the saved
 assessment with its own evaluator:

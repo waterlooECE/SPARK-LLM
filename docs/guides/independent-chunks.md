@@ -1,8 +1,8 @@
 # Validate independent-chunk execution
 
 Use `large-execution-policy` for the agreed measured comparison and follow the
-[reproduction procedure](reproducing-experiments.md). Inspect its frozen inputs
-before launch. Capacity and actual-manifest preparation checks remain required.
+[preparation procedure](prepare-experiment.md), then the
+[session preflights](run-experiments.md#validate-before-a-session).
 
 The [execution reference](../reference/execution.md#independent-chunks) describes
 chunk distribution, regrouping and clock handling. The comparison includes the
@@ -31,7 +31,7 @@ the same stopped campaign copy.
 
 ## Verification
 
-Run `make test` after code changes, then validate both execution modes on a booked,
-idle GPU pool. Check actual chunk destinations, ordered regrouping, one model
+After the [local checks](development.md) and session preflights, validate both
+execution modes. Check actual chunk destinations, ordered regrouping, one model
 load across stages and complete summaries. Keep source/call coverage and model
-identity checks enabled. CPU tests do not establish distributed GPU execution.
+identity checks enabled.

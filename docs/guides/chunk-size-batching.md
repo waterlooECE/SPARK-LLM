@@ -15,11 +15,9 @@ Take the source limits and common higher width from the declared specification.
 Check them in increasing order and keep a separate scalar-only proof when a
 size is used only at width one.
 
-Larger chunks increase input length per call without changing the source
-documents or their total source-token count. Source tokens and the chat wrapper,
-together with the fixed output allowance, must fit the context limit. A condition
-that exceeds it cannot be made to fit by truncating documents or reducing the
-output cap.
+Check each source limit against the
+[chunk and merge budgets](../reference/execution.md#chunk-and-merge-graphs).
+Do not truncate documents or reduce the output cap to admit an oversized condition.
 
 On the configured driver, run a separate capacity check for each size, using a
 new shared output directory every time. For example:
@@ -31,13 +29,12 @@ new shared output directory every time. For example:
   --output /absolute/shared/path/to/capacity-s4096
 ```
 
-The override is saved in `resolved-config.json`. The diagnostic forces full
-chunks, left-padded full/half-length batches and the full output allowance on
-every allocated GPU, and checks the longest scalar merge. Retain failures and
-successful memory evidence using the [calibration procedure](calibration.md).
-Review device memory and allocated/
-reserved peaks, then run complete calibration documents to check actual batch
-occupancy, exact source coverage, accepted summaries and quality at each setting.
+The override is saved in `resolved-config.json`. Apply the exact-shape and
+padded-batch requirements in the
+[capacity procedure](calibration.md#maximum-inputoutput-capacity).
+Review its memory evidence, then run complete calibration documents to check
+actual batch occupancy, exact source coverage, accepted summaries and quality
+at each setting.
 Synthetic success alone is insufficient for a measured condition.
 
 Use `--widths 1` for a separate scalar-only proof. This lets a larger size be
@@ -51,7 +48,6 @@ the controlled grid and remove infeasible size pairs before freezing. If testing
 the largest scalar-only size is useful, declare it as a separate condition outside
 this comparison. Width four requires its own
 capacity checks. There is no automatic search, fallback, retry or cap reduction.
-Capacity on two workers does not validate a later three-worker campaign.
 
 ## Freeze and run
 

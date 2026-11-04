@@ -43,10 +43,9 @@ determine scientific validity and completeness.
 
 ## Transfer and verify
 
-For a registered study, use the collection command in the
-[reproduction guide](reproducing-experiments.md). It uses the configured connection
-and verifies the copied outcomes. For a standalone bundle, copy both the archive
-and its `.sha256` companion using the same connection settings, then run:
+For a registered study, use the [collection procedure](collect-results.md).
+For a standalone bundle, copy both the archive and its `.sha256` companion
+using the same connection settings, then run:
 
 ```bash
 .venv/bin/python scripts/bundle_results.py verify results/bundles/study.tar.gz
@@ -88,10 +87,10 @@ separate verified archive location. Keep a recoverable copy before removing any
 expanded raw directory. Verification must pass after transfer and extraction.
 Gzip changes storage size, not the measurements.
 
-Track compact checked CSV/JSON observations, the receipts identifying their raw
-sources and the figures needed by the findings or publication. Do not track a
-second expanded copy of a raw archive, model weights or installed environments.
-The [evidence index](../../evidence/README.md) defines the retained records.
+Select compact publication records using the
+[retention procedure](result-exports.md#keep-the-results-used-by-a-publication).
+The [evidence index](../../evidence/README.md) catalogs the selected checkpoints.
+Do not track expanded raw copies, model weights or installed environments.
 
 Existing tracked raw archives keep their original paths and bytes until a
 separate storage migration verifies backup/restore and updates their catalog

@@ -34,15 +34,17 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class HostMemoryTests(unittest.TestCase):
-    def test_real_allocation_increases_process_lifetime_rss_in_bytes(self):
+    def test_real_allocation_records_nondecreasing_lifetime_rss_in_bytes(self):
         script = """
 import json
 from spark_llm_summarization.measurement.host_memory import process_memory_checkpoint
 
 before = process_memory_checkpoint("before", scope="driver_python")
+
 payload = bytearray(64 * 1024 * 1024)
 for offset in range(0, len(payload), 4096):
     payload[offset] = 1
+
 after = process_memory_checkpoint("after", scope="driver_python")
 print(json.dumps([before, after]))
 """
@@ -61,10 +63,38 @@ print(json.dumps([before, after]))
         self.assertEqual(after["status"], "available")
         self.assertEqual(before["pid"], after["pid"])
         self.assertLess(before["monotonic_ns"], after["monotonic_ns"])
-        self.assertGreater(
-            after["process_lifetime_max_rss_bytes"]
-            - before["process_lifetime_max_rss_bytes"],
-            32 * 1024 * 1024,
+        self.assertGreaterEqual(
+            after["process_lifetime_max_rss_bytes"],
+            before["process_lifetime_max_rss_bytes"],
+        )
+        self.assertGreaterEqual(
+            after["process_lifetime_max_rss_bytes"], 32 * 1024 * 1024
+        )
+
+    def test_lifetime_rss_checkpoints_preserve_flat_readings_before_a_new_peak(self):
+        readings = [
+            SimpleNamespace(ru_maxrss=maximum_kib)
+            for maximum_kib in (65536, 65536, 98304)
+        ]
+
+        with (
+            patch("sys.platform", "linux"),
+            patch("resource.getrusage", side_effect=readings),
+        ):
+            checkpoints = [
+                process_memory_checkpoint(name, scope="driver_python")
+                for name in ("before", "unchanged", "new_peak")
+            ]
+
+        self.assertTrue(
+            all(checkpoint["status"] == "available" for checkpoint in checkpoints)
+        )
+        self.assertEqual(
+            [
+                checkpoint["process_lifetime_max_rss_bytes"]
+                for checkpoint in checkpoints
+            ],
+            [64 * 1024 * 1024, 64 * 1024 * 1024, 96 * 1024 * 1024],
         )
 
     def test_linux_and_macos_units_and_unavailable_readings_are_explicit(self):

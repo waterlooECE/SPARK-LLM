@@ -282,13 +282,21 @@ def _review_contrasts(
 
 
 def analyze_input_volume(
-    root: Path,
+    root: Path | None,
     output: Path,
     *,
     purpose: str = "calibration",
     benchmark_scope: str = "retained",
+    campaign: Path | None = None,
+    export: Path | None = None,
+    quality: Path | None = None,
 ) -> dict:
-    """Review validated local evidence for a supported calibration or benchmark scope."""
+    """Review a supported design using either named or explicit input directories.
+
+    With explicit campaign, export and quality paths, ``root`` may be ``None``.
+    Otherwise, the named directories under ``root`` retain their existing layout.
+    Every selected analysis must refer to the same unchanged campaign inputs.
+    """
     if purpose not in {"calibration", "benchmark"}:
         raise ValueError(
             "Input-shape reviews require calibration or benchmark evidence"
@@ -301,21 +309,41 @@ def analyze_input_volume(
             "Select a supported benchmark scope only for benchmark reviews"
         )
 
-    root, output = Path(root).resolve(), Path(output).resolve()
-    if output.exists() or output.is_relative_to(root / "evidence"):
+    explicit_paths = (campaign, export, quality)
+    if any(path is not None for path in explicit_paths) and not all(
+        path is not None for path in explicit_paths
+    ):
+        raise ValueError("Provide campaign, export and quality directories together")
+
+    if root is None and campaign is None:
+        raise ValueError("Provide an analysis root or explicit input directories")
+
+    root = Path(root).resolve() if root is not None else Path.cwd()
+    campaign = Path(campaign or root / "evidence" / purpose).resolve()
+    export = Path(export or root / f"{purpose}-export").resolve()
+    quality_directory = Path(quality or root / f"{purpose}-quality").resolve()
+    output = Path(output).resolve()
+    protected = (root / "evidence", campaign, export, quality_directory)
+    if output.exists() or any(output.is_relative_to(path) for path in protected):
         raise ValueError("Use a new review directory outside retained evidence")
 
-    report, quality, provenance = checked_inputs(root, purpose, purpose=purpose)
-    campaign = root / "evidence" / purpose
+    report, quality_report, provenance = checked_inputs(
+        root,
+        purpose,
+        purpose=purpose,
+        campaign_directory=campaign,
+        export_directory=export,
+        quality_directory=quality_directory,
+    )
     plan = read_json(campaign / "plan.json")
     kind, shapes, document_count, repetitions, expected_pairs = _review_scope(
-        report, quality, plan, purpose, benchmark_scope=benchmark_scope
+        report, quality_report, plan, purpose, benchmark_scope=benchmark_scope
     )
-    observations = _run_observations(campaign, report, quality)
+    observations = _run_observations(campaign, report, quality_report)
     _validate_observations(observations, shapes, document_count, repetitions)
     contrasts = _review_contrasts(
         report,
-        quality,
+        quality_report,
         observations,
         kind,
         purpose,
@@ -339,10 +367,10 @@ def analyze_input_volume(
         repetitions_per_condition=repetitions,
         observations=observations,
         contrasts=contrasts,
-        acceptance=quality["acceptance"],
+        acceptance=quality_report["acceptance"],
         quality_comparisons=[
             {key: value for key, value in pair.items() if key != "per_document"}
-            for pair in quality["comparisons"]
+            for pair in quality_report["comparisons"]
         ],
         interpretation=interpretation,
     )
@@ -378,7 +406,7 @@ def analyze_input_volume(
         dict(
             input_files=provenance["input_files"],
             quality_report_sha256=file_sha256(
-                root / f"{purpose}-quality/quality-report.json"
+                quality_directory / "quality-report.json"
             ),
             source_sha256=file_sha256(Path(__file__)),
             output_files={

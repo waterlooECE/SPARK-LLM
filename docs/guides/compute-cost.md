@@ -23,8 +23,9 @@ least two documents per subset. If fitting documents contain no merge work,
 prepare a new disjoint calibration selection before running comparisons; a
 merge coefficient cannot be learned from chunk-only work.
 
-Create `configs/local.toml` as described in the [README](../../README.md), then
-freeze a calibration campaign:
+Copy the complete shared base configuration to ignored `configs/local.toml` and
+set its personal runtime paths; see [configuration roles](../../configs/README.md).
+Then freeze a calibration campaign on the configured driver:
 
 ```bash
 .venv/bin/python scripts/run_experiments.py freeze \
@@ -40,7 +41,8 @@ checks. Keep runtime, prompts, graph budgets, startup, queue/admission rules and
 CPU threads fixed. Failed or contaminated runs remain retained by the runner.
 
 For remote execution and collection, use the
-[reproduction procedure](reproducing-experiments.md). Calibration campaigns retain
+[run procedure](run-experiments.md) and [collection](collect-results.md).
+Calibration campaigns retain
 their declared purpose and frozen order.
 
 ## Fit once, then evaluate
@@ -119,9 +121,10 @@ identity is still retained. Actual merge graphs must agree with the fitted graph
 budget. Allocated GPU model, driver and memory must match calibration before
 document inference begins.
 
-Configuration loading, including embedded model/screen JSON, is inside the
-complete-job clock for all policies. Source-derived cost calculation, sorting and greedy assignment are recomputed
-inside complete-job time. Saved assignments retain model/screen hashes, document
+Follow the [complete-job timing boundary](../reference/measurements.md#timing-and-acceptance)
+for all policies, including loading embedded model/screen JSON. Recompute
+source-derived cost calculation, sorting and greedy assignment within that boundary.
+Saved assignments retain model/screen hashes, document
 costs and predicted partition demand. Use `--expected-assignments` for measured
 runs; replay is correctness-only. Development checks may use a smaller disjoint
 manifest with the same controls; those runs do not establish benchmark results.

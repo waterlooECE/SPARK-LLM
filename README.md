@@ -7,38 +7,33 @@ describes the research; [findings](docs/findings.md) describe the saved results.
 
 ## Start here
 
-Run from the repository root:
+Follow the [experiment workflow](docs/guides/reproducing-experiments.md#experiment-workflow)
+to run an experiment. For individual tasks, choose a procedure below.
 
-```bash
-make setup
-./scripts/study studies
-```
-
-Follow the [reproduction guide](docs/guides/reproducing-experiments.md) to connect,
-prepare an experiment and collect its results. It also covers saved-result
-reproduction and publication builds. Server work uses one ignored `.env` for
-personal settings; shared experiment presets live in
-[configs/studies.toml](configs/studies.toml).
-
-For local development checks:
-
-```bash
-make lint
-make test
-make check-publication
-```
+| I want to… | Start with | What I need |
+|---|---|---|
+| Install and check the project | [Install and verify locally](docs/guides/install.md) | uv and access to install the pinned CPU dependencies |
+| Run a preset as my own experiment | [Prepare a separate experiment](docs/guides/prepare-experiment.md) | A current preset, personal storage roots and installed server tools |
+| Start, monitor or continue GPU work | [Run and monitor experiments](docs/guides/run-experiments.md) | A frozen instance, booked pool and the required preflight evidence |
+| Copy and inspect a stopped study | [Collect and verify results](docs/guides/collect-results.md) | Its instance identifier, connection settings and storage space |
+| Analyze my results | [Generate figures and tables](docs/guides/result-exports.md) | My verified campaign results and required comparisons |
+| Regenerate the selected publication figures | [Rebuild figures from saved results](docs/guides/reproduce-results.md) | The compact measurements and inputs already in the checkout |
+| Build the existing report | [Build the report](docs/report/how-to.md) | Local setup, checked publication assets and TeX tools |
+| Update the talk | [Update the presentation](docs/presentation/README.md) | The saved PowerPoint and the selected evidence |
+| Change the code | [Develop and test](docs/guides/development.md) | Local setup and the repository's code style |
 
 ## Documents and artifacts
 
 | Purpose | Location |
 |---|---|
-| Run experiments and reproduce results | [Reproduction guide](docs/guides/reproducing-experiments.md) |
-| Select a comparison and its settings | [Experiment list](docs/experiments.md), [configuration matrices](docs/proposal/experiment-plan.md) |
+| Find experiment and report issues | [Team task index](TASKS.md) |
+| Select a comparison and its settings | [Experiment list](docs/experiments.md), [experiment matrix](docs/proposal/experiment-plan.md), [configuration roles](configs/README.md) |
+| Look up commands and result paths | [Study CLI](docs/reference/study-cli.md), [execution reference](docs/reference/execution.md), [measurements](docs/reference/measurements.md) |
 | Inspect results and their sources | [Findings](docs/findings.md), [saved evidence](evidence/README.md), [evidence map](docs/report/evidence-map.md) |
 | Build the paper | [Paper source](docs/report/report.tex), [build guide](docs/report/how-to.md) |
 | Edit the presentation | [PowerPoint](docs/presentation/presentation.pptx), [presentation guide](docs/presentation/README.md) |
 | Understand the implementation | [Architecture](docs/architecture.md), [approach diagrams](docs/diagrams.md) |
-| Develop and submit | [Development guide](docs/guides/development.md), [testing](docs/guides/testing.md), [packaging](docs/guides/packaging.md) |
+| Package the project | [Packaging procedure](docs/guides/packaging.md) |
 
 ## Repository layout
 
@@ -49,7 +44,7 @@ make check-publication
 | `configs/` | Shared presets and scientific configurations |
 | `tests/` | Automated checks and fixtures |
 | `docs/` | Guides, research documents and publication sources |
-| `evidence/` | Saved measurements and publication inputs |
+| `evidence/` | Per-run measurements and compact publication inputs |
 | `research/` | Sources and assessments supporting study decisions |
 | `data/`, `results/`, `local/` | Ignored inputs, working outputs and personal files |
 

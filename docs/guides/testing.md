@@ -1,24 +1,15 @@
-# Testing workflow
+# Testing reference
 
-Choose checks based on the behavior you changed. Run commands from the repository
-root after completing the [README setup](../../README.md).
+Follow [develop and test](development.md) for the local change procedure and
+routine lint/unit commands. This page describes what the checks cover and when
+real assets or the shared cluster are needed. Complete [local setup](install.md)
+and run commands from the repository root unless a procedure names a host.
 
 ## Local unit tests
 
 Use these for record validation, exact token boundaries, partition assignments,
 ordered merge graphs, batching controls, measurement calculations and campaign
-bookkeeping without GPUs or model downloads:
-
-```bash
-make lint
-make test
-```
-
-To run one test module:
-
-```bash
-.venv/bin/python -m unittest discover -s tests/unit -p 'test_batching.py' -v
-```
+bookkeeping without GPUs or model downloads.
 
 Shared sample records belong in `tests/fixtures/`. The unit suite also checks
 that Spark's source ZIP imports without an installed project package and that
@@ -37,10 +28,9 @@ counters, and check that incomplete pairs cannot supply a measured contrast.
 ## Continuous integration
 
 The [CPU unit workflow](../../.github/workflows/unit-tests.yml) runs on pushes
-and pull requests, and can also be started manually in GitHub Actions. It uses
-Ubuntu, the Python version in `.python-version` and dependencies from `uv.lock`.
-It runs `make setup`, `make lint` and `make test`. Setup includes the CPU extras
-needed for plotting checks and the pinned lint dependency group.
+and pull requests, and can also be started manually in GitHub Actions. On Ubuntu,
+it runs `make setup`, `make lint` and `make test` using the same
+[local environment](install.md#install-once-per-checkout).
 
 The suite uses fixtures with model and dataset access disabled. It needs no GPU,
 server credentials or personal `.env`. Real-model and cluster checks remain
@@ -85,11 +75,8 @@ Use these when correctness depends on Spark allocation, package distribution or
 model reuse across tasks. The existing cluster must already be running; follow
 [cluster setup](../cluster.md) and [runtime validation](runtime.md).
 
-The basic GPU smoke command is:
-
-```bash
-./scripts/submit_cluster.sh --config configs/local.toml
-```
+Use the runtime guide's [smoke procedure](runtime.md#validate-hosts-and-the-existing-cluster)
+for the basic allocation and model check.
 
 For both placement policies and persistent models across Spark stages, use
 `tests/integration/check_spark_execution.py` with a calibration manifest as

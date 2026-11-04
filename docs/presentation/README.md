@@ -8,7 +8,8 @@ findings and their original measurements.
 ## Edit and check
 
 1. Confirm the source measurements in the evidence map. If publication inputs
-   changed, run `make publication-assets` first.
+   changed, follow the [asset update procedure](../guides/result-exports.md#regenerate-the-selected-publication-assets)
+   first.
 2. Edit the saved deck. Keep chart workbooks and labels consistent with
    [chart data](data/chart-data.json), and update the
    [slide manifest](data/slide-manifest.json) when slide ownership changes.
@@ -22,7 +23,8 @@ findings and their original measurements.
 4. Open the changed slides and inspect their labels, axes and layout before
    committing the deck and its changed data files together.
 
-Run commands from the repository root after `make setup`. The checker uses the
+Run commands from your local repository root after
+[local installation](../guides/install.md). The checker uses the
 standard library and needs no presentation-authoring runtime. It verifies native
 chart values, supporting tables and source hashes; it does not render slides or
 rebuild the deck.
@@ -65,6 +67,6 @@ CPU CI checks the saved presentation on pushes and pull requests. It does not
 run the authoring updater or generate PowerPoint files. The experiment runner
 also leaves the deck unchanged.
 
-`make publication-assets` generates shared figure/table data, not the deck.
-`make report` builds the paper PDF; CI builds that PDF after pushes to `main`.
-See the [paper build guide](../report/how-to.md) for those commands and artifacts.
+Use the [asset update procedure](../guides/result-exports.md#regenerate-the-selected-publication-assets)
+for shared chart data and the [paper build guide](../report/how-to.md) for PDF
+commands and CI artifacts.

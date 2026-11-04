@@ -1,5 +1,6 @@
 """Launch a captured study controller with retained logs and source hashes."""
 
+import codecs
 from datetime import datetime, timezone
 import json
 import os
@@ -8,6 +9,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 
 from spark_llm_summarization.artifacts import (
     file_sha256,
@@ -46,28 +48,44 @@ def _capture_controller(study: Path, source_script: Path) -> Path:
     return batch
 
 
-def _echo(data: bytes, stream) -> None:
-    stream.write(data)
-    stream.flush()
-    sys.stdout.write(data.decode("utf-8", errors="replace"))
+def _echo(text: str) -> None:
+    sys.stdout.write(text)
     sys.stdout.flush()
 
 
-def _interrupt(process: subprocess.Popen) -> bytes:
-    if process.poll() is None:
+def _follow_output(process: subprocess.Popen, output, decoder) -> None:
+    """Follow the child's log until exit, including bytes written during shutdown."""
+    while True:
+        finished = process.poll() is not None
+        data = output.read(64 * 1024)
+
+        if data:
+            _echo(decoder.decode(data))
+        elif finished:
+            _echo(decoder.decode(b"", final=True))
+            return
+        else:
+            time.sleep(0.05)
+
+
+def _interrupt(process: subprocess.Popen) -> None:
+    """Allow group Ctrl-C cleanup before forwarding or escalating an interrupt."""
+    try:
+        process.wait(timeout=1)
+        return
+    except subprocess.TimeoutExpired:
         process.send_signal(signal.SIGINT)
 
     try:
-        remaining, _ = process.communicate(timeout=10)
+        process.wait(timeout=10)
     except subprocess.TimeoutExpired:
         process.terminate()
+
         try:
-            remaining, _ = process.communicate(timeout=5)
+            process.wait(timeout=5)
         except subprocess.TimeoutExpired:
             process.kill()
-            remaining, _ = process.communicate()
-
-    return remaining or b""
+            process.wait()
 
 
 def launch_controller(
@@ -83,7 +101,7 @@ def launch_controller(
     Both modes retain the same source snapshot, dependency pins, log and launcher
     PID. Foreground execution inherits the terminal's process group so Ctrl-C
     reaches the controller and its local subprocesses. The launcher waits for its
-    child and preserves its output before returning the child's exit status.
+    child and follows its directly written log before returning its exit status.
     """
     study = Path(study).resolve()
     batch = _capture_controller(study, Path(source_script))
@@ -102,34 +120,37 @@ def launch_controller(
         PYTHONUNBUFFERED="1",
     )
     log = batch / "batch.log"
-    with log.open("xb") as stream:
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+
+    with log.open("xb") as stream, log.open("rb") as output:
         process = subprocess.Popen(
             command,
             cwd=Path.cwd(),
             env=environment,
             stdin=subprocess.DEVNULL,
-            stdout=stream if background else subprocess.PIPE,
+            stdout=stream,
             stderr=subprocess.STDOUT,
             start_new_session=background,
         )
-        (study / "control/launcher.pid").write_text(str(process.pid) + "\n")
-        print(json.dumps(dict(launcher_pid=process.pid, log=str(log)), indent=2), flush=True)
-        if background:
-            return 0
-
         try:
-            for line in process.stdout:
-                _echo(line, stream)
+            (study / "control/launcher.pid").write_text(str(process.pid) + "\n")
+            print(
+                json.dumps(dict(launcher_pid=process.pid, log=str(log)), indent=2),
+                flush=True,
+            )
 
+            if background:
+                return 0
+
+            _follow_output(process, output, decoder)
             return_code = process.wait()
         except KeyboardInterrupt:
-            _echo(_interrupt(process), stream)
+            _interrupt(process)
+            _follow_output(process, output, decoder)
             return 130
         except BaseException:
             _interrupt(process)
             raise
-        finally:
-            process.stdout.close()
 
     if return_code < 0:
         return 128 - return_code

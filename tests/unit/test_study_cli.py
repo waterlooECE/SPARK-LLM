@@ -57,6 +57,22 @@ class StudyCLITests(unittest.TestCase):
                 ]
             )
 
+    def analysis_copies(self, *, working=(), snapshot=()):
+        evidence = self.study / "evidence"
+        (evidence / "checks").mkdir(parents=True)
+        (evidence / "checks/required-pairs.json").write_text("{}\n")
+
+        for directory, attempts in ((self.study, working), (evidence, snapshot)):
+            campaign = directory / "paired"
+            campaign.mkdir()
+            (campaign / "plan.json").write_text("{}\n")
+            for run, contents in attempts:
+                attempt = campaign / "attempts" / run / "attempt-0001"
+                attempt.mkdir(parents=True)
+                (attempt / "status.json").write_text(contents)
+
+        return evidence
+
     def test_listing_and_noninteractive_help_do_not_read_personal_settings(self):
         self.settings.unlink()
         with patch.object(cli.sys.stdin, "isatty", return_value=False):
@@ -377,7 +393,7 @@ class StudyCLITests(unittest.TestCase):
         )
 
     def test_collected_analysis_verifies_snapshot_before_workflow(self):
-        (self.study / "evidence").mkdir()
+        self.analysis_copies()
         actions = []
         with (
             patch.object(
@@ -393,7 +409,7 @@ class StudyCLITests(unittest.TestCase):
         self.assertEqual(actions[0], "verify")
         self.assertEqual(actions[1][1], {"paired": self.study / "evidence/paired"})
         self.assertEqual(
-            actions[1][3], {"paired": self.study / "checks/required-pairs.json"}
+            actions[1][3], {"paired": self.study / "evidence/checks/required-pairs.json"}
         )
 
     def test_missing_declared_quality_requirements_block_analysis(self):
@@ -408,10 +424,8 @@ class StudyCLITests(unittest.TestCase):
         analyze.assert_not_called()
 
     def test_completed_analysis_uses_current_checkpoints_instead_of_old_snapshot(self):
-        (self.study / "evidence").mkdir()
+        self.analysis_copies(working=(("r001", "accepted\n"),))
         campaign = self.study / "paired"
-        campaign.mkdir()
-        (campaign / "plan.json").write_text("{}\n")
         (self.study / "status.json").write_text('{"state":"study_complete"}')
         with (
             patch.object(cli, "run_local") as verify,
@@ -419,8 +433,144 @@ class StudyCLITests(unittest.TestCase):
         ):
             self.assertEqual(self.invoke("analyze", "fixture"), 0)
 
-        verify.assert_not_called()
+        verify.assert_called_once()
         self.assertEqual(analyze.call_args.args[1], {"paired": campaign})
+        self.assertEqual(
+            analyze.call_args.args[3], {"paired": self.study / "checks/required-pairs.json"}
+        )
+
+    def test_repeated_collection_analysis_uses_the_snapshot_with_later_attempts(self):
+        evidence = self.analysis_copies(
+            working=(("r001", "accepted\n"),),
+            snapshot=(("r001", "accepted\n"),),
+        )
+
+        def collect(root, action, profile, env_file):
+            self.assertEqual(action, "collect")
+            attempt = evidence / "paired/attempts/r002/attempt-0001"
+            attempt.mkdir(parents=True)
+            (attempt / "status.json").write_text("accepted later\n")
+
+        with (
+            patch.object(cli, "project_command", side_effect=collect),
+            patch.object(cli, "run_local") as verify,
+            patch.object(cli.workflows, "analyze", return_value=0) as analyze,
+        ):
+            self.assertEqual(self.invoke("collect", "fixture"), 0)
+            self.assertEqual(self.invoke("analyze", "fixture"), 0)
+
+        verify.assert_called_once()
+        self.assertEqual(analyze.call_args.args[1], {"paired": evidence / "paired"})
+        self.assertFalse((self.study / "paired/attempts/r002").exists())
+
+    def test_conflicting_histories_require_an_explicit_source(self):
+        evidence = self.analysis_copies(
+            working=(("r001", "original\n"),),
+            snapshot=(("r001", "changed\n"),),
+        )
+        with (
+            patch.object(cli, "run_local"),
+            patch.object(cli.workflows, "analyze", return_value=0) as analyze,
+        ):
+            self.assertEqual(self.invoke("analyze", "fixture"), 1)
+            analyze.assert_not_called()
+
+            self.assertEqual(
+                self.invoke("analyze", "fixture", "--source", "snapshot"), 0
+            )
+
+        self.assertIn("attempt histories differ", self.errors.getvalue())
+        self.assertEqual(analyze.call_args.args[1], {"paired": evidence / "paired"})
+
+    def test_working_retry_and_empty_unfinished_attempt_remain_visible(self):
+        self.analysis_copies(
+            working=(("r001", "failed\n"),),
+            snapshot=(("r001", "failed\n"),),
+        )
+        retry = self.study / "paired/attempts/r001/attempt-0002"
+        retry.mkdir()
+        with (
+            patch.object(cli, "run_local"),
+            patch.object(cli.workflows, "analyze", return_value=0) as analyze,
+        ):
+            self.assertEqual(self.invoke("analyze", "fixture"), 0)
+            self.assertEqual(
+                analyze.call_args.args[1], {"paired": self.study / "paired"}
+            )
+
+            (retry / "status.json").write_text("accepted retry\n")
+            self.assertEqual(self.invoke("analyze", "fixture"), 0)
+
+        self.assertEqual(analyze.call_args.args[1], {"paired": self.study / "paired"})
+        self.assertEqual(
+            (self.study / "paired/attempts/r001/attempt-0001/status.json").read_text(),
+            "failed\n",
+        )
+
+    def test_divergent_histories_and_different_plans_are_not_combined(self):
+        evidence = self.analysis_copies(
+            working=(("r001", "accepted\n"),),
+            snapshot=(("r002", "accepted\n"),),
+        )
+        with (
+            patch.object(cli, "run_local"),
+            patch.object(cli.workflows, "analyze") as analyze,
+        ):
+            self.assertEqual(self.invoke("analyze", "fixture"), 1)
+            (evidence / "paired/plan.json").write_text('{"another":"campaign"}\n')
+            self.assertEqual(self.invoke("analyze", "fixture"), 1)
+
+        analyze.assert_not_called()
+        self.assertIn("attempt histories differ", self.errors.getvalue())
+        self.assertIn("plans differ", self.errors.getvalue())
+
+    def test_failed_snapshot_verification_does_not_fall_back_to_working_copy(self):
+        self.analysis_copies(working=(("r001", "accepted\n"),))
+        with (
+            patch.object(
+                cli, "run_local", side_effect=subprocess.CalledProcessError(1, "verify")
+            ),
+            patch.object(cli.workflows, "analyze") as analyze,
+        ):
+            self.assertEqual(self.invoke("analyze", "fixture"), 1)
+
+        analyze.assert_not_called()
+
+    def test_working_source_never_uses_snapshot_requirements(self):
+        self.analysis_copies()
+        requirement = self.study / "evidence/checks/required-pairs.json"
+        requirement.write_text('{"snapshot":"declaration"}\n')
+        with (
+            patch.object(cli, "run_local") as verify,
+            patch.object(cli.workflows, "analyze", return_value=0) as analyze,
+        ):
+            self.assertEqual(self.invoke("analyze", "fixture", "--source", "working"), 0)
+
+        verify.assert_not_called()
+        self.assertEqual(analyze.call_args.args[1], {"paired": self.study / "paired"})
+        self.assertEqual(
+            analyze.call_args.args[3], {"paired": self.study / "checks/required-pairs.json"}
+        )
+
+    def test_snapshot_source_requires_its_own_declared_comparisons(self):
+        evidence = self.analysis_copies()
+        (evidence / "checks/required-pairs.json").unlink()
+        with (
+            patch.object(cli, "run_local"),
+            patch.object(cli.workflows, "analyze") as analyze,
+        ):
+            self.assertEqual(self.invoke("analyze", "fixture", "--source", "snapshot"), 1)
+
+        analyze.assert_not_called()
+        self.assertIn("evidence/checks/required-pairs.json", self.errors.getvalue())
+
+    def test_requested_snapshot_must_exist_and_working_source_must_be_stopped(self):
+        with patch.object(cli.workflows, "analyze") as analyze:
+            self.assertEqual(self.invoke("analyze", "fixture", "--source", "snapshot"), 1)
+            (self.study / "status.json").write_text('{"state":"running"}')
+            self.assertEqual(self.invoke("analyze", "fixture", "--source", "working"), 1)
+
+        analyze.assert_not_called()
 
     def test_analysis_prefers_snapshot_bound_quality_requirements(self):
         requirement = self.study / "evidence/checks/required-pairs.json"

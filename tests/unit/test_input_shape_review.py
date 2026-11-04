@@ -441,7 +441,123 @@ class InputShapeReviewTests(unittest.TestCase):
             Path("output"),
             purpose="benchmark",
             benchmark_scope="large-ladder",
+            campaign=None,
+            export=None,
+            quality=None,
         )
+
+    def test_cli_reviews_the_prepared_input_shape_layout_without_rearranging_files(self):
+        fixture = review_fixture(benchmark_scope="large-ladder")
+        script = Path(__file__).resolve().parents[2] / "scripts/analyze_input_volume.py"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_fixture(root, fixture, "input-shape")
+            campaign = root / "prepared-instance/input-shape"
+            campaign.parent.mkdir()
+            (root / "evidence/input-shape").rename(campaign)
+            analysis = root / "study-analysis/instance/exported"
+            analysis.mkdir(parents=True)
+            export = analysis / "input-shape-export"
+            quality = analysis / "input-shape-quality"
+            (root / "input-shape-export").rename(export)
+            (root / "input-shape-quality").rename(quality)
+            before = {
+                path: file_sha256(path)
+                for directory in (campaign, export, quality)
+                for path in directory.rglob("*")
+                if path.is_file()
+            }
+            output = root / "shape-review"
+            argv = [
+                str(script),
+                "--campaign", str(campaign),
+                "--export", str(export),
+                "--quality", str(quality),
+                "--output", str(output),
+                "--purpose", "benchmark",
+                "--benchmark-scope", "large-ladder",
+            ]
+
+            with (
+                mock.patch("sys.argv", argv),
+                mock.patch(
+                    f"{MODULE}.run_observation",
+                    side_effect=lambda selected, run, _: dict(
+                        fixture[-1][run["run_id"]]
+                    ),
+                ) as observe,
+                redirect_stdout(io.StringIO()),
+            ):
+                runpy.run_path(str(script), run_name="__main__")
+
+            data = json.loads((output / "analysis.json").read_text())
+            self.assertEqual(data["accepted_runs"], 33)
+            self.assertEqual(len(data["quality_comparisons"]), 45)
+            self.assertEqual(data["acceptance"]["status"], "inconclusive")
+            self.assertTrue(
+                all(
+                    call.args[0] == campaign.resolve()
+                    for call in observe.call_args_list
+                )
+            )
+            self.assertEqual(
+                {path: file_sha256(path) for path in before}, before
+            )
+            provenance = json.loads((output / "provenance.json").read_text())
+            self.assertEqual(
+                provenance["quality_report_sha256"],
+                file_sha256(quality / "quality-report.json"),
+            )
+
+    def test_explicit_inputs_reject_mixed_evidence_and_outputs_inside_inputs(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture = review_fixture()
+            write_fixture(root, fixture, "input-shape")
+            inputs = dict(
+                campaign=root / "evidence/input-shape",
+                export=root / "input-shape-export",
+                quality=root / "input-shape-quality",
+            )
+
+            for directory in inputs.values():
+                with self.subTest(directory=directory), self.assertRaisesRegex(
+                    ValueError, "new review directory"
+                ):
+                    analyze_input_volume(
+                        None, directory / "review", purpose="benchmark", **inputs
+                    )
+
+            provenance_path = inputs["quality"] / "provenance.json"
+            provenance = json.loads(provenance_path.read_text())
+            provenance["input_files"]["plan.json"] = "0" * 64
+            provenance_path.write_text(json.dumps(provenance))
+
+            with self.assertRaisesRegex(ValueError, "different raw evidence"):
+                analyze_input_volume(
+                    None, root / "review", purpose="benchmark", **inputs
+                )
+            self.assertFalse((root / "review").exists())
+
+    def test_explicit_inputs_must_be_supplied_together(self):
+        with self.assertRaisesRegex(ValueError, "directories together"):
+            analyze_input_volume(None, Path("review"), campaign=Path("campaign"))
+
+        with self.assertRaisesRegex(ValueError, "analysis root or explicit"):
+            analyze_input_volume(None, Path("review"))
+
+        script = Path(__file__).resolve().parents[2] / "scripts/analyze_input_volume.py"
+        argv = [str(script), "--campaign", "input", "--output", "output"]
+        with (
+            mock.patch("sys.argv", argv),
+            mock.patch(f"{MODULE}.analyze_input_volume") as analyze,
+            mock.patch("sys.stderr", io.StringIO()),
+            self.assertRaises(SystemExit) as error,
+        ):
+            runpy.run_path(str(script), run_name="__main__")
+
+        self.assertEqual(error.exception.code, 2)
+        analyze.assert_not_called()
 
     def test_rejects_incomplete_runs_contrasts_and_quality_coverage(self):
         for fault in (
