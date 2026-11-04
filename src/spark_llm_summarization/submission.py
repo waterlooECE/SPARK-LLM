@@ -228,8 +228,9 @@ def create_submission(root: Path, report_build: Path, output: Path) -> dict:
     names = _source_files(root)
     sources = {name: root / name for name in names}
     additions = _report_files(root, report_build)
-    if set(sources) & set(additions):
-        raise ValueError("Generated report deliverables must remain outside Git")
+    conflicts = (set(sources) & set(additions)) - {"docs/report/report.pdf"}
+    if conflicts:
+        raise ValueError("The report build receipt must remain outside Git")
 
     sources.update(additions)
     initial_hashes = {name: file_sha256(path) for name, path in sources.items()}

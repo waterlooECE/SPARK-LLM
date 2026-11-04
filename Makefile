@@ -92,10 +92,8 @@ connect deploy remote-setup status smoke freeze run run-all preview-all collect 
 	  "$(STUDY_CAMPAIGNS)" "$(STUDY_DEFERRALS)" "$(MAX_HOURS)"
 
 report:
-	@output="$(if $(OUTPUT),$(OUTPUT),results/report-builds/$$(date -u +%Y%m%dT%H%M%SZ)-$$$$)"; \
-	.venv/bin/python scripts/build_report.py --output "$$output" && \
-	cp "$$output/build/report.pdf" docs/report/report.pdf && \
-	printf 'Paper: docs/report/report.pdf\n'
+	@.venv/bin/python scripts/build_report.py \
+	  $(if $(OUTPUT),--output "$(OUTPUT)",--preview)
 
 publication-assets:
 	@output="$(if $(OUTPUT),$(OUTPUT),results/publication-assets/$$(date -u +%Y%m%dT%H%M%SZ)-$$$$)"; \

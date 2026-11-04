@@ -5,11 +5,13 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from scripts.build_report import (
     OBSERVATIONS,
     ROOT,
     STUDY_RESULTS,
+    build_preview,
     checked_study_results,
     checked_export,
     checked_observations,
@@ -134,6 +136,82 @@ class ReportBuildTests(unittest.TestCase):
         )
         with self.assertRaises(FileExistsError):
             prepare_report(self.root / "report", [])
+
+    def test_preview_reuses_its_path_and_replaces_old_build_files(self):
+        unrelated = self.root / "results/experiments/run.txt"
+        unrelated.parent.mkdir(parents=True)
+        unrelated.write_text("Retained experiment record.\n")
+        versions = iter((b"first PDF", b"updated PDF"))
+
+        def compile_report(output, exports):
+            pdf = output / "build/report.pdf"
+            pdf.parent.mkdir(parents=True)
+            pdf.write_bytes(next(versions))
+            return pdf
+
+        with (
+            patch("scripts.build_report.ROOT", self.root),
+            patch("scripts.build_report.build_report", side_effect=compile_report),
+        ):
+            first = build_preview()
+            stale = first.parent / "obsolete.log"
+            stale.write_text("previous build")
+            second = build_preview()
+
+        self.assertEqual(first, second)
+        self.assertEqual(second, self.root / "results/report-preview/build/report.pdf")
+        self.assertEqual(second.read_bytes(), b"updated PDF")
+        self.assertFalse(stale.exists())
+        self.assertFalse((self.root / "results/report-preview-build").exists())
+        self.assertEqual(unrelated.read_text(), "Retained experiment record.\n")
+
+    def test_failed_preview_build_preserves_the_previous_pdf_and_receipt(self):
+        preview = self.root / "results/report-preview"
+        (preview / "build").mkdir(parents=True)
+        (preview / "build/report.pdf").write_bytes(b"previous successful PDF")
+        (preview / "build-manifest.json").write_text("previous build receipt")
+
+        def failed_build(output, exports):
+            output.mkdir()
+            (output / "build.log").write_text("compiler failure")
+            raise ValueError("Report compilation failed")
+
+        with (
+            patch("scripts.build_report.ROOT", self.root),
+            patch("scripts.build_report.build_report", side_effect=failed_build),
+            self.assertRaisesRegex(ValueError, "Report compilation failed"),
+        ):
+            build_preview()
+
+        self.assertEqual(
+            (preview / "build/report.pdf").read_bytes(), b"previous successful PDF"
+        )
+        self.assertEqual(
+            (preview / "build-manifest.json").read_text(), "previous build receipt"
+        )
+        self.assertEqual(
+            (self.root / "results/report-preview-build/build.log").read_text(),
+            "compiler failure",
+        )
+
+    def test_preview_refuses_a_link_to_another_directory(self):
+        target = self.root / "retained-records"
+        target.mkdir()
+        (target / "record.txt").write_text("Keep this record.\n")
+        preview = self.root / "results/report-preview"
+        preview.parent.mkdir()
+        preview.symlink_to(target, target_is_directory=True)
+
+        with (
+            patch("scripts.build_report.ROOT", self.root),
+            patch("scripts.build_report.build_report") as compiler,
+            self.assertRaisesRegex(ValueError, "regular directory"),
+        ):
+            build_preview()
+
+        compiler.assert_not_called()
+        self.assertTrue(preview.is_symlink())
+        self.assertEqual((target / "record.txt").read_text(), "Keep this record.\n")
 
     def test_execution_policy_table_keeps_all_pairs_and_the_negative_saving(self):
         source = prepare_report(self.root / "execution-policy", [])

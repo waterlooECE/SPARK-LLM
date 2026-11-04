@@ -16,25 +16,42 @@ repository root, check the tools and build:
 make report
 ```
 
-Open `docs/report/report.pdf`. Build inputs, logs and checksums are saved under
-ignored `results/report-builds/`. The builder checks asset hashes and rejects
+Open `results/report-preview/build/report.pdf`. Each successful `make report`
+replaces this ignored preview, including its build inputs, logs and checksums.
+A failed build leaves the previous preview in place.
+The builder checks asset hashes and rejects
 unresolved citations, references and overflowing boxes.
 Inspect the PDF before using it. A successful build checks the selected inputs
 and compilation; it does not repeat scientific analysis or select new results.
 
-To build in a new directory without replacing the maintained PDF:
+To keep a separate build instead:
 
 ```bash
-./scripts/study publication build
+make report OUTPUT=results/my-report
 ```
 
-The command prints the directory containing `report/build/report.pdf` and its
-workflow receipt.
+The PDF is `results/my-report/build/report.pdf`; the selected directory must be
+new. Local builds leave the versioned PDF unchanged.
 
-After a push to `main`, including a merge, download `final-report` from the
-successful **Build LaTeX report** GitHub Actions workflow. CI uses TeX Live 2026.
-Pull requests run CPU and saved-publication checks, without building a PDF.
-Generated PDFs stay outside Git; commit the source and checked assets.
+After a push to `main`, including a merge, the **Build LaTeX report** workflow
+builds with TeX Live 2026 and commits the checked PDF to `docs/report/report.pdf`,
+replacing the previous version. It also uploads `final-report` with the build
+inputs and logs. A newer `main` revision prevents an older build from publishing.
+The workflow needs repository write permission and branch rules that permit its
+push. It uses `GITHUB_TOKEN`, whose pushes do not
+[start another workflow run](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#triggering-a-workflow-from-a-workflow).
+
+Commit source and checked assets on feature branches; CI updates the PDF on
+`main`. Pull requests run CPU and saved-publication checks without building a PDF.
+
+## Download the report
+
+- **Latest PDF:** open [report.pdf](report.pdf) on the repository's `main` branch
+  and use the download button. The versioned PDF has no artifact expiry; updates
+  replace the same file, and earlier versions remain in Git history.
+- **Build inputs and logs:** open **Actions > Build LaTeX report**, select a
+  successful run, then download **final-report** under **Artifacts**. Unzip it
+  and open `build/report.pdf`. This archive is retained for **30 days**.
 
 ## Regenerate figures and tables
 

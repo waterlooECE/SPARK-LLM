@@ -29,8 +29,8 @@ Unchanged inputs produce the same archive bytes.
 The package includes maintained implementation and tests, shared configuration,
 documentation and the retained evidence selected by Git's tracked/nonignored
 file inventory. It includes the editable PowerPoint and its sources. The freshly
-built report PDF and build receipt are added explicitly, although generated
-report PDFs stay outside Git.
+built report PDF replaces the versioned PDF in the package, and its build receipt
+is added explicitly. The working copy's PDF is left unchanged.
 
 Local settings, private-key files and installed environments are excluded.
 Working results, dataset/model caches, temporary reviews and personal notes are

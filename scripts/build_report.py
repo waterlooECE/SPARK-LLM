@@ -269,13 +269,40 @@ def build_report(output, exports=()):
     return pdf
 
 
+def build_preview(exports=()) -> Path:
+    """Replace the local preview only after a successful isolated build."""
+    preview = ROOT / "results/report-preview"
+    staged = ROOT / "results/report-preview-build"
+    for directory in (preview, staged):
+        if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
+            raise ValueError("Each local report build path must be a regular directory")
+
+    preview.parent.mkdir(parents=True, exist_ok=True)
+    if staged.exists():
+        shutil.rmtree(staged)
+
+    build_report(staged, exports)
+
+    if preview.exists():
+        shutil.rmtree(preview)
+
+    staged.rename(preview)
+
+    return preview / "build/report.pdf"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    destination = parser.add_mutually_exclusive_group(required=True)
+    destination.add_argument(
         "--output",
         type=Path,
-        required=True,
         help="New build directory outside input exports",
+    )
+    destination.add_argument(
+        "--preview",
+        action="store_true",
+        help="Replace the local preview under results/report-preview after success",
     )
     parser.add_argument(
         "--export",
@@ -296,7 +323,12 @@ def main():
         exports.append((label, Path(directory)))
 
     try:
-        print(build_report(args.output, exports))
+        if args.preview:
+            pdf = build_preview(exports)
+        else:
+            pdf = build_report(args.output, exports)
+
+        print(pdf)
     except (
         ValueError,
         OSError,
