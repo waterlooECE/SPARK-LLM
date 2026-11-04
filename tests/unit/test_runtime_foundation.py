@@ -2,12 +2,14 @@ from copy import deepcopy
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from spark_llm_summarization.config import (
     ConfigurationError,
@@ -208,6 +210,27 @@ class SubmissionTests(unittest.TestCase):
             )
             hashes = json.loads((snapshot / "source-hashes.json").read_text())
             self.assertIn("src/spark_llm_summarization/data/workload_manifest.py", hashes)
+
+    def test_executor_archive_accepts_epoch_dated_source(self):
+        submit = load_script("submit_cluster")
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "src/spark_llm_summarization/__init__.py"
+            source.parent.mkdir(parents=True)
+            source.write_text("VALUE = 42\n")
+            os.utime(source, (0, 0))
+            package = root / "source.zip"
+
+            with patch.object(submit, "ROOT", root):
+                submit.archive_source(package)
+
+            with ZipFile(package) as archive:
+                member = archive.getinfo("spark_llm_summarization/__init__.py")
+                self.assertEqual(member.date_time[0], 1980)
+                self.assertEqual(archive.read(member), source.read_bytes())
+
+            self.assertEqual(source.stat().st_mtime_ns, 0)
 
     def test_one_two_three_gpu_requests_preserve_other_controls(self):
         submit = load_script("submit_cluster")

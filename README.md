@@ -1,60 +1,52 @@
 # Spark LLM summarization
 
-This project measures how document placement affects LLM summarization of
-unchanged GovReport documents using Apache Spark and Qwen. A separate comparison
-tests how GPU tensor batching changes the relative performance of the placement
-policies. The evaluation measures complete-job throughput and summary quality.
+This project measures document placement for distributed LLM summarization of
+GovReport documents using Apache Spark and Qwen. It also compares GPU batching
+and alternative execution settings. The [proposal](docs/proposal/proposal.md)
+describes the research; [findings](docs/findings.md) describe the saved results.
 
-## Run and reproduce
+## Start here
 
-Start with the [connection and reproduction guide](docs/guides/reproducing-experiments.md).
-It covers the server workflow through result collection, followed by local
-analysis and report builds.
+Follow the [experiment workflow](docs/guides/reproducing-experiments.md#experiment-workflow)
+to run an experiment. For individual tasks, choose a procedure below.
 
-```bash
-make init
-```
+| I want to… | Start with | What I need |
+|---|---|---|
+| Install and check the project | [Install and verify locally](docs/guides/install.md) | uv and access to install the pinned CPU dependencies |
+| Run a preset as my own experiment | [Prepare a separate experiment](docs/guides/prepare-experiment.md) | A current preset, personal storage roots and installed server tools |
+| Start, monitor or continue GPU work | [Run and monitor experiments](docs/guides/run-experiments.md) | A frozen instance, booked pool and the required preflight evidence |
+| Copy and inspect a stopped study | [Collect and verify results](docs/guides/collect-results.md) | Its instance identifier, connection settings and storage space |
+| Analyze my results | [Generate figures and tables](docs/guides/result-exports.md) | My verified campaign results and required comparisons |
+| Regenerate the selected publication figures | [Rebuild figures from saved results](docs/guides/reproduce-results.md) | The compact measurements and inputs already in the checkout |
+| Build the existing report | [Build the report](docs/report/how-to.md) | Local setup, checked publication assets and TeX tools |
+| Update the talk | [Update the presentation](docs/presentation/README.md) | The saved PowerPoint and the selected evidence |
+| Change the code | [Develop and test](docs/guides/development.md) | Local setup and the repository's code style |
 
-Edit the ignored `.env` once with your server and study locations. Then use the
-same Make commands from the repository root:
+## Documents and artifacts
 
-```bash
-make setup
-make test
-make status
-```
-
-`make help` lists the available commands. Server jobs use the retained campaign
-source and configurations; local analysis uses verified result snapshots.
+| Purpose | Location |
+|---|---|
+| Find experiment and report issues | [Team task index](TASKS.md) |
+| Select a comparison and its settings | [Experiment list](docs/experiments.md), [experiment matrix](docs/proposal/experiment-plan.md), [configuration roles](configs/README.md) |
+| Look up commands and result paths | [Study CLI](docs/reference/study-cli.md), [execution reference](docs/reference/execution.md), [measurements](docs/reference/measurements.md) |
+| Inspect results and their sources | [Findings](docs/findings.md), [saved evidence](evidence/README.md), [evidence map](docs/report/evidence-map.md) |
+| Build the paper | [Paper source](docs/report/report.tex), [build guide](docs/report/how-to.md) |
+| Edit the presentation | [PowerPoint](docs/presentation/presentation.pptx), [presentation guide](docs/presentation/README.md) |
+| Understand the implementation | [Architecture](docs/architecture.md), [approach diagrams](docs/diagrams.md) |
+| Package the project | [Packaging procedure](docs/guides/packaging.md) |
 
 ## Repository layout
 
-- `src/spark_llm_summarization/`: reusable implementation grouped by responsibility.
-- `scripts/`: command-line entry points.
-- `configs/`: shared scientific controls and experiment specifications.
-- `tests/`: automated checks and fixtures.
-- `docs/`: project documentation and presentation materials.
-- `data/`: ignored corpus inputs and prepared manifests.
-- `evidence/`: compressed raw checkpoints and checked analysis data.
-- `results/`: ignored working copies and generated outputs.
-- `local/`: ignored personal notes and archived working files.
-- `research/`: cited sources and assessments that explain study decisions.
+| Directory | Purpose |
+|---|---|
+| `src/spark_llm_summarization/` | Reusable implementation |
+| `scripts/` | Command-line entry points |
+| `configs/` | Shared presets and scientific configurations |
+| `tests/` | Automated checks and fixtures |
+| `docs/` | Guides, research documents and publication sources |
+| `evidence/` | Per-run measurements and compact publication inputs |
+| `research/` | Sources and assessments supporting study decisions |
+| `data/`, `results/`, `local/` | Ignored inputs, working outputs and personal files |
 
-## Documentation
-
-- [Paper source](docs/report/report.tex)
-- [Presentation](docs/presentation/presentation.pptx)
-- [Saved experiment evidence](evidence/README.md)
-- [Study findings](docs/findings.md)
-- [Experiments and expected mechanisms](docs/experiments.md)
-- [Architecture](docs/architecture.md)
-- [Approach diagrams](docs/diagrams.md)
-- [Research evidence](research/README.md)
-- [Cluster and booking](docs/cluster.md)
-- [Report build and figure selection](docs/report/how-to.md)
-- [Testing](docs/guides/testing.md)
-- [Project packaging](docs/guides/packaging.md)
-- [Proposal](docs/proposal/proposal.md)
-
-The report has a LaTeX build workflow. The reproduction guide is the operating
-entry point.
+PDF builds run after pushes to `main`. See the [paper build guide](docs/report/how-to.md#build-the-paper)
+for the CI artifact. Publication builds need no server connection.

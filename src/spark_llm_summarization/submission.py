@@ -110,7 +110,13 @@ def _source_files(root: Path) -> list[str]:
         capture_output=True,
     )
     names = sorted({name for name in result.stdout.decode().split("\0") if name})
-    selected = [name for name in names if _allowed_file(name)]
+    deleted_result = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "--deleted", "-z"],
+        check=True,
+        capture_output=True,
+    )
+    deleted = set(deleted_result.stdout.decode().split("\0"))
+    selected = [name for name in names if _allowed_file(name) and name not in deleted]
 
     for name in selected:
         path = root / name

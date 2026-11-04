@@ -14948,7 +14948,9 @@
       "units": "seconds",
       "evidence_status": "27 accepted timings; unavailable 16384 width-two cell has no value",
       "slide_number": 53,
-      "report_finding_ids": []
+      "report_finding_ids": [
+        "E18"
+      ]
     },
     "H02": {
       "title": "Chunk-size paired batching speedup",
@@ -15125,7 +15127,9 @@
       "units": "ratio",
       "evidence_status": "27 accepted timings; unavailable 16384 width-two cell has no value",
       "slide_number": 54,
-      "report_finding_ids": []
+      "report_finding_ids": [
+        "E18"
+      ]
     },
     "I01": {
       "title": "Repeated input-shape complete-job time",
@@ -16208,7 +16212,7 @@
     },
     {
       "number": 16,
-      "title": "Batching changes the absolute placement benefit",
+      "title": "Batching changes the A-minus-B time contrast",
       "section": "main",
       "charts": [
         "N02"
@@ -18526,23 +18530,59 @@
     {
       "charts": [],
       "diagrams": [],
-      "finding_ids": [],
+      "finding_ids": [
+        "E18"
+      ],
       "number": 52,
       "title": "Separate sweep: chunk size at widths one and two",
       "section": "appendix",
-      "report_finding_ids": [],
-      "supporting_runs": []
+      "report_finding_ids": [
+        "E18"
+      ],
+      "supporting_runs": [
+        "e5d3e6fdb0cab112e29d/r001-balanced-s4096-b1",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s2048-b1",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s12288-b1",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s8192-b1",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s12288-b2",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s8192-b2",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s2048-b2",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s4096-b2",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s16384-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s2048-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s12288-b2",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s12288-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s4096-b2",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s8192-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s4096-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s16384-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s8192-b2",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s2048-b2",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s4096-b1",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s12288-b2",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s16384-b1",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s12288-b1",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s4096-b2",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s2048-b2",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s8192-b2",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s2048-b1",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s8192-b1"
+      ]
     },
     {
       "charts": [
         "H01"
       ],
       "diagrams": [],
-      "finding_ids": [],
+      "finding_ids": [
+        "E18"
+      ],
       "number": 53,
       "title": "Larger scalar chunks reduce complete-job time",
       "section": "appendix",
-      "report_finding_ids": [],
+      "report_finding_ids": [
+        "E18"
+      ],
       "supporting_runs": [
         "e5d3e6fdb0cab112e29d/r001-balanced-s4096-b1",
         "e5d3e6fdb0cab112e29d/r001-balanced-s2048-b1",
@@ -18578,11 +18618,15 @@
         "H02"
       ],
       "diagrams": [],
-      "finding_ids": [],
+      "finding_ids": [
+        "E18"
+      ],
       "number": 54,
       "title": "Batching helps smaller chunks, slows larger ones",
       "section": "appendix",
-      "report_finding_ids": [],
+      "report_finding_ids": [
+        "E18"
+      ],
       "supporting_runs": [
         "e5d3e6fdb0cab112e29d/r001-balanced-s4096-b1",
         "e5d3e6fdb0cab112e29d/r001-balanced-s2048-b1",
@@ -18616,13 +18660,45 @@
     {
       "charts": [],
       "diagrams": [],
-      "finding_ids": [],
+      "finding_ids": [
+        "E18"
+      ],
       "number": 55,
       "title": "Width-two sweep: quality and padded-input limit",
       "section": "appendix",
       "native_table": "H03",
-      "report_finding_ids": [],
-      "supporting_runs": []
+      "report_finding_ids": [
+        "E18"
+      ],
+      "supporting_runs": [
+        "e5d3e6fdb0cab112e29d/r001-balanced-s4096-b1",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s2048-b1",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s12288-b1",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s8192-b1",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s12288-b2",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s8192-b2",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s2048-b2",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s4096-b2",
+        "e5d3e6fdb0cab112e29d/r001-balanced-s16384-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s2048-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s12288-b2",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s12288-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s4096-b2",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s8192-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s4096-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s16384-b1",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s8192-b2",
+        "e5d3e6fdb0cab112e29d/r002-balanced-s2048-b2",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s4096-b1",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s12288-b2",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s16384-b1",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s12288-b1",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s4096-b2",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s2048-b2",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s8192-b2",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s2048-b1",
+        "e5d3e6fdb0cab112e29d/r003-balanced-s8192-b1"
+      ]
     },
     {
       "number": 56,

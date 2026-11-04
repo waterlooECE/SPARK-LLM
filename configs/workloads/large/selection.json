@@ -1,0 +1,122 @@
+{
+  "format_version": 1,
+  "scope": "New source-only 1000-document matched workloads; no model inference or benchmark measurement",
+  "created_at": "2026-11-03T23:54:47.745601+00:00",
+  "corpus_index_sha256": "91bd04eab697049ab8b646eb3f2304e0e2d1b6ce8038eb0708ddc6d2566486df",
+  "calibration_guard_sha256": "0b9fd43659912f08a58125c4f44a21dc08953d1f4f95caaace5ec0dd425c5e3c",
+  "eligible_sources": 17195,
+  "selection_recipe": {
+    "seed": 845001,
+    "profile_order": [
+      "low",
+      "moderate",
+      "high"
+    ],
+    "document_count_per_profile": 1000,
+    "source_quotas": {
+      "GAO": 628,
+      "CRS": 372
+    },
+    "target_mean_source_tokens": 10163.859610351847,
+    "target_total_source_tokens": 10163860,
+    "target_cvs": {
+      "low": 0.1,
+      "moderate": 0.5,
+      "high": 1.0
+    },
+    "relative_total_token_tolerance": 0.01,
+    "pairwise_total_token_tolerance": 0.02,
+    "absolute_cv_tolerance": 0.05,
+    "cross_profile_source_disjoint": true,
+    "method": "Existing select_profile: nearest real source reports to lognormal targets, then whole-report token-total swaps; earlier profiles excluded from subsequent selections"
+  },
+  "files": {
+    "low-1000.json": {
+      "source": "results/plan-preparation-20261103/matched-1000/low.json",
+      "sha256": "86b37bb5ac91f26e7c684e972540023bdcb33febf5580a95f8f01741ddc1f744",
+      "size_bytes": 315237,
+      "statistics": {
+        "document_count": 1000,
+        "total_source_tokens": 10163860,
+        "mean_source_tokens": 10163.86,
+        "median_source_tokens": 10115.0,
+        "min_source_tokens": 7381,
+        "max_source_tokens": 13856,
+        "length_cv": 0.0998739875652351,
+        "source_counts": {
+          "CRS": 372,
+          "GAO": 628
+        }
+      }
+    },
+    "moderate-1000.json": {
+      "source": "results/plan-preparation-20261103/matched-1000/moderate.json",
+      "sha256": "533640f2058dd41dfd813fbca25998453657b712aee6eee13f149449b3182a6b",
+      "size_bytes": 315305,
+      "statistics": {
+        "document_count": 1000,
+        "total_source_tokens": 10163860,
+        "mean_source_tokens": 10163.86,
+        "median_source_tokens": 9094.0,
+        "min_source_tokens": 2017,
+        "max_source_tokens": 40543,
+        "length_cv": 0.4971917367096206,
+        "source_counts": {
+          "CRS": 372,
+          "GAO": 628
+        }
+      }
+    },
+    "high-1000.json": {
+      "source": "results/plan-preparation-20261103/matched-1000/high.json",
+      "sha256": "4936ef52dad0b66d38241cfb0dbd3c0b4211c19528e29da798593fc2233332d8",
+      "size_bytes": 315348,
+      "statistics": {
+        "document_count": 1000,
+        "total_source_tokens": 10163860,
+        "mean_source_tokens": 10163.86,
+        "median_source_tokens": 7187.5,
+        "min_source_tokens": 167,
+        "max_source_tokens": 98155,
+        "length_cv": 0.9743193911601218,
+        "source_counts": {
+          "CRS": 372,
+          "GAO": 628
+        }
+      }
+    }
+  },
+  "source_code_sha256": {
+    "results/plan-preparation-20261103/prepare_matched_candidates.py": "b11b588a877e3e41dd92dfd102f97591dcb9b2858bf602cc640bc91bc4e13f1b",
+    "src/spark_llm_summarization/data/workloads.py": "5714750f80fc158ad20e020031a1bc7e9edb965e6e432d05761b5b736cd2bfe5",
+    "src/spark_llm_summarization/data/workload_manifest.py": "e9e610a7af858f27856e4e86ad10b0a157ef40ee988a7a2d5e8e214e352201c1",
+    "src/spark_llm_summarization/data/source_selection.py": "f847856ee6c0920f2d47cff22c9c6d6e0f8119cce74aa014211da0703084fa23",
+    "scripts/replay_source_selection.py": "78fcdb96d240c55c81d14b00e06d4677af90498adc94f22d6b0c0612b2c78380"
+  },
+  "retained_exclusion_source_sha256": {
+    "evidence/publication-inputs/manifest.json": "97b6bb555190506d5aa0ac71ec8226b5f793e1b0b03cdebedbf50a0d6461f2a9",
+    "evidence/publication-inputs/members.json": "e86ea7910cf7af847ed2315f5eb047482bf74b6e137d4ba0a5bd8b8b4dc2ae92",
+    "evidence/publication-inputs/diagnostics.json": "8f54841293239adf16c443d964793ccaf6032e6e0c79d01323de1c73162797dd",
+    "evidence/full-study/study.json": "96a584afe43572cb1fba1b678d56df2c38edd9218d2c215be92349ec174f4f6d",
+    "evidence/chunk-size-benchmark/manifest.json": "c65da985f11e83dfaf7d6b19b52c92acdd6527d8f54470739eee5ee3bc0845d2",
+    "evidence/chunk-size-benchmark/original/plan.json": "11f157b99ab012b1d8d3804d3e8738b712e0a085870a18680c939fa2c5d696ec",
+    "evidence/chunk-size-benchmark/original/inputs/workloads/9a3b33bea9599123d066da43828e73cbbe0965ed6daa7ffcde19d754bc1bffb4.json": "9a3b33bea9599123d066da43828e73cbbe0965ed6daa7ffcde19d754bc1bffb4",
+    "evidence/input-shape-benchmark/manifest.json": "ee84835201413194a0348a9f6f2b26eb11d607903b98771f9ad59785646fe430",
+    "evidence/input-shape-benchmark/original/plan.json": "b15e4dc11867541a104b7bddef9f6c4df5a7eda88bb5960a2911e57f1e8f6f7f",
+    "evidence/input-shape-benchmark/original/inputs/workloads/9a3b33bea9599123d066da43828e73cbbe0965ed6daa7ffcde19d754bc1bffb4.json": "9a3b33bea9599123d066da43828e73cbbe0965ed6daa7ffcde19d754bc1bffb4",
+    "evidence/input-volume-calibration/manifest.json": "7e7c3940579461def593160e54da17a85742311b0218bf85c5ce148ab3a3d37a",
+    "evidence/input-volume-calibration/original/plan.json": "f6308b53fe8adb7f5c61394e9b3d2d8af8d742550c856cf541f41603bcabed04",
+    "evidence/input-volume-calibration/original/inputs/workloads/9f8ac233578c8e2177c07a910711714443fa243cacc87f57fa1094cb979e5967.json": "9f8ac233578c8e2177c07a910711714443fa243cacc87f57fa1094cb979e5967"
+  },
+  "source_overlap_with_af": {
+    "high-1000/af03": 54,
+    "high-1000/af02": 65,
+    "high-1000/af01": 70,
+    "moderate-1000/af03": 60,
+    "moderate-1000/af02": 56,
+    "moderate-1000/af01": 57,
+    "low-1000/af03": 62,
+    "low-1000/af02": 54,
+    "low-1000/af01": 47
+  }
+}

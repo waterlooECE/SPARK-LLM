@@ -1,0 +1,168 @@
+{
+  "af_controls": {
+    "campaign_id": "f072c4787eaccd04933e",
+    "config_sha256": "566395b806963e867c88209b9fc44062e7f1f37bfa89bf63cb2d883add5e88cc",
+    "mismatched_control_sections": [],
+    "model_weight_format": "fp16",
+    "partitions": 12,
+    "scalar_chunk_width": 1
+  },
+  "archive": {
+    "path": "evidence/compute-cost-calibration/campaign.tar.gz",
+    "sha256": "e680cf2fca2617985c9079b8065a3fcaab2b716eaccf6c98315ce3c11d18cf44",
+    "verification": "extract_bundle verified archive companion and every payload member before extraction"
+  },
+  "created_at": "2026-11-04T00:02:45.671872+00:00",
+  "current_generation_sources": [
+    {
+      "actual_sha256": "47e8dbcef9127e7c09ebf6e9bfa4da80a398e7e3462bf940792e5855b89bac9a",
+      "expected_sha256": "47e8dbcef9127e7c09ebf6e9bfa4da80a398e7e3462bf940792e5855b89bac9a",
+      "match": true,
+      "path": "src/spark_llm_summarization/models.py"
+    },
+    {
+      "actual_sha256": "302ad0ff11d01de066116aab1de61be40c55496631e5dfdf5fe31e9464bd3809",
+      "expected_sha256": "302ad0ff11d01de066116aab1de61be40c55496631e5dfdf5fe31e9464bd3809",
+      "match": true,
+      "path": "src/spark_llm_summarization/data/tokenization.py"
+    },
+    {
+      "actual_sha256": "b21ff3982548e510e82d80b4e4c00b2d4ceaf23e5326cd938b1956a192ca93b5",
+      "expected_sha256": "b21ff3982548e510e82d80b4e4c00b2d4ceaf23e5326cd938b1956a192ca93b5",
+      "match": true,
+      "path": "src/spark_llm_summarization/measurement/traces.py"
+    },
+    {
+      "actual_sha256": "acec133face191c1176e3faebcfccf98bf69567974d7f8b89c9943fafe3828fe",
+      "expected_sha256": "acec133face191c1176e3faebcfccf98bf69567974d7f8b89c9943fafe3828fe",
+      "match": true,
+      "path": "src/spark_llm_summarization/summarization/chunking.py"
+    },
+    {
+      "actual_sha256": "86768293e96f07c5492800cc897f9bd61d4ec09a21f7078a4505b9609f615cea",
+      "expected_sha256": "86768293e96f07c5492800cc897f9bd61d4ec09a21f7078a4505b9609f615cea",
+      "match": true,
+      "path": "src/spark_llm_summarization/summarization/prompting.py"
+    },
+    {
+      "actual_sha256": "bf2b3edb2498ec2afc9992e9cf811fcb35321cc9b3505a50d4a44561cfc9e9ab",
+      "expected_sha256": "bf2b3edb2498ec2afc9992e9cf811fcb35321cc9b3505a50d4a44561cfc9e9ab",
+      "match": true,
+      "path": "src/spark_llm_summarization/summarization/inference.py"
+    },
+    {
+      "actual_sha256": "1e39068cd98c759fe71001e17ca8abdf97ac03a97581ef0d58aeeb60ed5511e2",
+      "expected_sha256": "1e39068cd98c759fe71001e17ca8abdf97ac03a97581ef0d58aeeb60ed5511e2",
+      "match": true,
+      "path": "src/spark_llm_summarization/summarization/merge.py"
+    },
+    {
+      "actual_sha256": "6741405d5e03b94964a952d4896ca0941fc0ec9bc79a660832dd465ba3613542",
+      "expected_sha256": "6741405d5e03b94964a952d4896ca0941fc0ec9bc79a660832dd465ba3613542",
+      "match": true,
+      "path": "src/spark_llm_summarization/summarization/workflow.py"
+    },
+    {
+      "actual_sha256": "4f834dfa1bea06bfceee03611281ad630577d40d4d41c98572319d054f26256a",
+      "expected_sha256": "4f834dfa1bea06bfceee03611281ad630577d40d4d41c98572319d054f26256a",
+      "match": true,
+      "path": "src/spark_llm_summarization/summarization/batching.py"
+    },
+    {
+      "actual_sha256": "850e7c72c99ab394830f4b2ef53cc2cfe9c6517ad0c45fcaf75ec763bb0a61ea",
+      "expected_sha256": "850e7c72c99ab394830f4b2ef53cc2cfe9c6517ad0c45fcaf75ec763bb0a61ea",
+      "match": true,
+      "path": "src/spark_llm_summarization/summarization/loading.py"
+    }
+  ],
+  "eligibility": {
+    "disjoint_and_source_compatible_scalar_fp16": true,
+    "gpu_capacity_or_performance_established": false,
+    "positive_held_out_screen": true,
+    "runtime_hardware_validation_required": true,
+    "target_assignment_changed": true
+  },
+  "held_out": {
+    "held_out_mae_improves": true,
+    "prediction_errors": {
+      "compute": {
+        "mean_absolute_relative_error": 0.12531165703428673,
+        "mean_absolute_seconds": 2.606747207969113
+      },
+      "token": {
+        "mean_absolute_relative_error": 0.20714110174032693,
+        "mean_absolute_seconds": 10.040704570920623
+      }
+    },
+    "validation_observations": 12,
+    "validation_runs": [
+      {
+        "examples_sha256": "f70415c0131514eb6ed1c6bd36d30c7bfcfa4e8f172de63b28736a81a9440a05",
+        "manifest_sha256": "6ae052fc046f225fd8b0d5e94ab9003aa7457108b5cde7e1f4ac410d703fa7ce",
+        "run_id": "03e471eda1564c4a89b0cb4491e44d61"
+      },
+      {
+        "examples_sha256": "9a93b9337d731b0e7f4e73d391d212089011e41ccf289f16b2af557035d526ad",
+        "manifest_sha256": "6ae052fc046f225fd8b0d5e94ab9003aa7457108b5cde7e1f4ac410d703fa7ce",
+        "run_id": "f88fd99b48e246558bca82263026b8fa"
+      },
+      {
+        "examples_sha256": "1208989eea183203b337cd3350c07c3d31c3b6fb546689d313d9a04000283a6c",
+        "manifest_sha256": "6ae052fc046f225fd8b0d5e94ab9003aa7457108b5cde7e1f4ac410d703fa7ce",
+        "run_id": "20b08f5b8648495b8ab6324117af19de"
+      }
+    ],
+    "validation_unique_documents": 4
+  },
+  "kind": "source_only_high_1000_compute_cost_rescreen",
+  "limitations": [
+    "Four unique held-out calibration reports provide twelve repeated observations.",
+    "The target screen consumes source metadata only, without target timings or generated text.",
+    "Predicted partition loads are not Spark makespan or measured speedup.",
+    "Current server state, runtime hardware identity and GPU capacity were not checked."
+  ],
+  "model": {
+    "copied_bytes_unchanged": true,
+    "model_sha256": "82b17bdf2a76fae377c6760751312da88c996096fb4b021c4b70341d59c4a91d",
+    "path": "evidence/compute-cost-calibration/model.json",
+    "sha256": "052b04d23c16a90a4afcba5c66ff80aad892a5de883372a3def7f11fd3b43e8b"
+  },
+  "model_refitted": false,
+  "new_gpu_runs": 0,
+  "outputs": {
+    "model.json": {
+      "sha256": "052b04d23c16a90a4afcba5c66ff80aad892a5de883372a3def7f11fd3b43e8b",
+      "size_bytes": 16632
+    },
+    "screen.json": {
+      "sha256": "8ad17816e16608ea0bca8b9b7356b6305d70371e076ec991ac41bec1cb801bf1",
+      "size_bytes": 661680
+    }
+  },
+  "predicted_max_to_mean": {
+    "equal_count": 1.1518687768243292,
+    "estimated_compute": 1.0015497782261642,
+    "token_balanced": 1.003351075913332
+  },
+  "production_policy_enabled": false,
+  "protected_inputs_before": {
+    "configs/workloads/large/high-1000.json": "4936ef52dad0b66d38241cfb0dbd3c0b4211c19528e29da798593fc2233332d8",
+    "evidence/compute-cost-calibration/campaign.tar.gz": "e680cf2fca2617985c9079b8065a3fcaab2b716eaccf6c98315ce3c11d18cf44",
+    "evidence/compute-cost-calibration/model.json": "052b04d23c16a90a4afcba5c66ff80aad892a5de883372a3def7f11fd3b43e8b",
+    "evidence/compute-cost-calibration/screen.json": "c57b08fd9390447e4d102517a27136f9602856f5b1344cefff6eae65d66e4cfa"
+  },
+  "protected_inputs_unchanged": true,
+  "strict_policy_evidence_check": {
+    "error": null,
+    "passed": true
+  },
+  "target": {
+    "documents": 1000,
+    "manifest_sha256": "a85d0d8ed32f7eb188f5bdba3c8fe80b34f9cedbfd8c26916f2735fe5ae3d3e0",
+    "partitions": 12,
+    "path": "configs/workloads/large/high-1000.json",
+    "placement_seed": 42,
+    "same_groups_as_token_balanced": false,
+    "sha256": "4936ef52dad0b66d38241cfb0dbd3c0b4211c19528e29da798593fc2233332d8"
+  }
+}

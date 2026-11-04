@@ -29,8 +29,13 @@ def validate_comparisons(groups, conditions, read):
     result, seen = [], set()
 
     for group in groups:
+        fields = {"id", "kind", "conditions"}
+        if group.get("kind") == INPUT_VOLUME_KIND:
+            fields.add("unmatched_batch_widths")
+
         if (
-            set(group) != {"id", "kind", "conditions"}
+            set(group) - fields
+            or not {"id", "kind", "conditions"} <= set(group)
             or group["kind"]
             not in {
                 "workload_size",
@@ -71,7 +76,11 @@ def validate_comparisons(groups, conditions, read):
             continue
 
         if group["kind"] == INPUT_VOLUME_KIND:
-            validate_input_volume(selected, read)
+            unmatched = group.get("unmatched_batch_widths", [])
+            if not isinstance(unmatched, list):
+                raise ValueError("Declare unmatched_batch_widths as a list")
+
+            validate_input_volume(selected, read, unmatched_batch_widths=unmatched)
             result.append(deepcopy(group))
             continue
 

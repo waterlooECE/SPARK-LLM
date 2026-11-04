@@ -1,37 +1,8 @@
-# NF4 weight-format and batching experiment
+# Validate an NF4 comparison
 
-NF4 is an optional supporting study after the FP16 principal comparison. The
-backend, configuration, campaign comparison and exports are implemented. Local
-checks exercise loading options and validation with test doubles; real CUDA
-inference, memory capacity and quality still need validation on the cluster.
-INT8 is not implemented.
-
-## Fixed inference controls
-
-`model.weight_format` selects `fp16` or `nf4`. `model.precision="float16"`
-continues to specify computation and unquantized-module precision. Older frozen
-configurations without a weight-format field retain their FP16 meaning.
-NF4 uses bitsandbytes 0.45.5 with Accelerate 1.6.0, four-bit normal-float weights,
-FP16 computation, packed UINT8 storage and no nested/double quantization.
-Unconverted layers remain FP16. The model is loaded onto the single Spark-assigned
-CUDA GPU; CPU/disk offload and model parallelism are rejected.
-
-Prompt/token handling, greedy decoding, output cap, source coverage, tensor
-batch formation and scalar merges use the existing inference path. The KV cache
-remains unquantized. Identity records distinguish observed parameter storage,
-converted-layer count, computation dtype and the cache dtype policy; they do not
-claim a separate measurement of cache tensors. The model footprint field is
-Transformers' parameter/buffer accounting. Actual capacity decisions use retained
-allocator and sampled device-memory peaks, including the longest merge.
-
-The loader checks converted NF4 layers and physical parameter/buffer placement.
-Worker allocation, capacity-proof validation and offline metric rebuilding also
-require the corresponding identity evidence. Worker reuse cannot cross weight
-formats. Policy C remains FP16-only; this study uses one fixed A or B policy.
-
-These loading controls follow the pinned
-[Transformers bitsandbytes API](https://huggingface.co/docs/transformers/v4.51.3/en/quantization/bitsandbytes)
-and [bitsandbytes release](https://github.com/bitsandbytes-foundation/bitsandbytes/tree/0.45.5).
+NF4 is an optional weight-format comparison, separate from the agreed FP16 run
+matrix. The [execution reference](../reference/execution.md#nf4-weight-format)
+defines its loading controls and memory accounting. INT8 is not supported.
 
 ## Prepare the environment and local configurations
 
@@ -48,7 +19,8 @@ The added packages are restricted to Linux x86_64. CPU preparation on the Mac
 does not install or run bitsandbytes. Use the same source, lockfile and worker
 environment for both treatments; install before any measured application starts.
 The original pinned model assets are reused and quantized locally during loading.
-That loading cost remains inside complete-job time and its initialization span.
+Charge loading according to the
+[complete-job timing boundary](../reference/measurements.md#timing-and-acceptance).
 
 Copy your deployment configuration to ignored `configs/local-quantization.toml`.
 Add these entries to its existing `[runtime.packages]` table, retaining the other
@@ -67,8 +39,10 @@ change the base between format comparisons.
 ## Validate before freezing measurements
 
 Run the existing per-host CUDA/model smoke and complete-document integration
-checks with each configuration, following the runtime and
-[testing](testing.md) guides. Inspect each replica's `inference` identity and
+checks with each configuration through the
+[session preflights](run-experiments.md#validate-before-a-session) and
+[integration checks](testing.md#host-integration-checks).
+Inspect each replica's `inference` identity and
 check output acceptance, token/call coverage, merging, memory and quality.
 Two-worker checks support development but do not validate the principal pool.
 
@@ -97,12 +71,10 @@ establish padded capacity for these settings.
 
 ## Freeze, run and interpret the comparison
 
-The [candidate template](../../configs/experiments/quantization.example.toml)
-selects one high-variability manifest, token-balanced placement, three GPUs,
-`K=12`, source chunk size 2,048 and widths one/two for both formats. Its four
-conditions and three randomized repetitions add 12 supporting runs outside the
-principal budget. Replace candidate settings with calibrated choices before
-freezing. Existing campaigns do not automatically supply its FP16 controls.
+Use the [candidate template](../../configs/experiments/quantization.example.toml)
+only for a separately declared comparison. Set its base configuration, manifests
+and calibrated widths before freezing. It does not inherit FP16 controls from
+an earlier campaign automatically.
 
 ```bash
 .venv/bin/python scripts/run_experiments.py freeze \
@@ -113,8 +85,8 @@ freezing. Existing campaigns do not automatically supply its FP16 controls.
 .venv/bin/python scripts/run_experiments.py report /absolute/shared/path/to/study/quantization
 ```
 
-Freeze and command inspection use no GPU. The runner randomizes conditions within
-each repetition; comparisons match by repetition. The `quantization_batching`
+Follow the [campaign rules](../reference/execution.md#campaign-specifications)
+for freezing and repetition matching. The `quantization_batching`
 group requires one unchanged source manifest and partition assignment, fixed
 inference controls and a common pinned environment. Reports separate:
 
@@ -133,8 +105,9 @@ cells supply no numeric contrast; common-width pairs remain usable when an
 extra wider cell fails. A changed processing graph invalidates the comparison.
 Lower memory or fewer generated tokens alone is not a throughput/quality gain.
 
-Use the shared [bundle](result-bundles.md), [export](result-exports.md) and
-[report](../report/how-to.md) tools. CSV controls identify weight format;
+Use the [bundle procedure](result-bundles.md) for a standalone campaign, or
+[collection](collect-results.md) for a registered study. Then follow the
+[export procedure](result-exports.md). CSV controls identify weight format;
 comparison tables/figures retain common-width and within-format effects.
 
 ## Local verification

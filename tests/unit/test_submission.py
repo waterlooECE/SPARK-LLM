@@ -132,6 +132,37 @@ class SubmissionTests(unittest.TestCase):
         for name in (".env", ".venv/private.txt", "configs/local.toml", expanded):
             self.assertNotIn(name, manifest["files"])
 
+    def test_deleted_staged_files_are_not_restored_from_the_index(self):
+        old_source = self.write("src/obsolete.py", "old source\n")
+        old_specification = self.write("configs/obsolete.toml", "old = true\n")
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(self.root),
+                "add",
+                "src/obsolete.py",
+                "configs/obsolete.toml",
+            ],
+            check=True,
+        )
+        old_source.unlink()
+        old_specification.unlink()
+        current = self.write("src/current.py", "current source\n")
+
+        manifest = create_submission(self.root, self.build, self.parent / "package")
+
+        self.assertNotIn("src/obsolete.py", manifest["files"])
+        self.assertNotIn("configs/obsolete.toml", manifest["files"])
+        self.assertEqual(
+            manifest["files"]["src/current.py"]["sha256"], file_sha256(current)
+        )
+        staged = subprocess.check_output(
+            ["git", "-C", str(self.root), "ls-files"], text=True
+        )
+        self.assertIn("src/obsolete.py", staged)
+        self.assertIn("configs/obsolete.toml", staged)
+
     def test_changed_report_source_pdf_or_snapshot_prevents_packaging(self):
         for fault in ("source", "pdf", "snapshot"):
             with self.subTest(fault=fault):

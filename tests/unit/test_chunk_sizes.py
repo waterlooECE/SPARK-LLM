@@ -58,6 +58,7 @@ class ChunkSizeTests(unittest.TestCase):
         report = input_volume_reports(plan, rows, storage.__getitem__)[0]
         wider = next(pair for pair in report["contrasts"] if pair["kind"] == "wider_batch")
         self.assertFalse(report["complete"])
+        self.assertNotIn("unmatched_batch_widths", report)
         self.assertEqual(wider["speedup"]["n"], 0)
         self.assertEqual(len(wider["incomplete_repetitions"]), 2)
 
@@ -80,6 +81,169 @@ class ChunkSizeTests(unittest.TestCase):
         candidate["plan_sha256"] = "changed-short-input-graph"
         with self.assertRaisesRegex(ValueError, "processing graph"):
             input_volume_reports(plan, rows, storage.__getitem__)
+
+    def input_volume_group(self):
+        """Build six exact matched levels plus a separately declared width sixteen."""
+        old_configs, old_plan, old_runs = self.group()
+        config_template = old_configs["s2048-b1"]
+        condition_template = next(
+            row for row in old_plan["conditions"] if row["id"] == "s2048-b1"
+        )
+        run_template = next(
+            row for row in old_runs if row["condition_id"] == "s2048-b1"
+        )
+        widths = (1, 2, 4, 8, 12, 15, 16)
+        cells = {(2048, width) for width in widths}
+        cells.update((2048 * width, 1) for width in widths if width != 16)
+        storage, conditions, runs = {}, [], []
+
+        for size, width in sorted(cells):
+            identifier = f"s{size}-b{width}"
+            config = deepcopy(config_template)
+            config["chunking"]["max_source_tokens"] = size
+            config["batching"]["chunk_width"] = width
+            storage[identifier] = config
+            condition = dict(condition_template, id=identifier, config=identifier)
+            conditions.append(condition)
+            chunks = 983040 // size
+
+            for repetition in (1, 2, 3):
+                run = deepcopy(run_template)
+                run.update(
+                    condition_id=identifier,
+                    run_id=f"r{repetition:03d}-{identifier}",
+                    repetition=repetition,
+                    plan_sha256=f"graph-{size}",
+                    complete_job_seconds=100 + repetition,
+                    work=dict(
+                        chunk_calls=chunks,
+                        merge_calls=1,
+                        generated_tokens=(chunks + 1) * 20,
+                        padding_tokens=width - 1,
+                        eos_inactive_slots=width,
+                    ),
+                    work_by_stage={
+                        "chunk": {"generated_tokens": chunks * 20},
+                        "merge": {"generated_tokens": 20},
+                    },
+                    realized_batch_widths=(
+                        {"1": chunks + 1}
+                        if width == 1 else {"1": 1, str(width): chunks // width}
+                    ),
+                )
+                runs.append(run)
+
+        group = dict(
+            id="input-shape",
+            kind="input_volume",
+            conditions=list(storage),
+            unmatched_batch_widths=[16],
+        )
+        plan = dict(
+            campaign_id="test",
+            conditions=conditions,
+            comparisons=[group],
+            repetitions=3,
+        )
+        return storage, plan, runs
+
+    def test_explicit_unmatched_width_has_only_a_baseline_batch_contrast(self):
+        storage, plan, rows = self.input_volume_group()
+
+        retained = validate_comparisons(
+            plan["comparisons"], plan["conditions"], storage.__getitem__
+        )
+        report = input_volume_reports(plan, rows, storage.__getitem__)[0]
+        requirements = input_volume_requirements(plan, storage.__getitem__)
+
+        self.assertEqual(retained[0]["unmatched_batch_widths"], [16])
+        self.assertEqual(len(plan["conditions"]), 12)
+        self.assertEqual(len(rows), 36)
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["unmatched_batch_widths"], [16])
+        self.assertEqual(len(report["contrasts"]), 16)
+        self.assertEqual(len(requirements["comparisons"]), 48)
+        extra = [
+            contrast for contrast in report["contrasts"]
+            if contrast["level"] in (16, 32768)
+        ]
+        self.assertEqual(
+            [(contrast["kind"], contrast["level"]) for contrast in extra],
+            [("wider_batch", 16)],
+        )
+        self.assertEqual(extra[0]["completed_repetitions"], 3)
+        self.assertFalse(
+            any(
+                "s32768-b1" in identifier
+                for pair in requirements["comparisons"] for identifier in pair
+            )
+        )
+
+        plan["comparisons"][0]["unmatched_batch_widths"].append(15)
+        self.assertEqual(retained[0]["unmatched_batch_widths"], [16])
+
+    def test_unmatched_declaration_does_not_hide_missing_scalar_partners(self):
+        for declaration in (
+            "absent", None, [], [0], [1], [True], [16.0], [16, 16],
+            [32], [15, 16], "16", (16,),
+        ):
+            storage, plan, _ = self.input_volume_group()
+            group = plan["comparisons"][0]
+            if declaration == "absent":
+                del group["unmatched_batch_widths"]
+            else:
+                group["unmatched_batch_widths"] = declaration
+
+            with self.subTest(declaration=declaration), self.assertRaises(ValueError):
+                validate_comparisons(
+                    plan["comparisons"], plan["conditions"], storage.__getitem__
+                )
+
+        for fault in ("required_scalar", "unmatched_batch", "admission", "wrong_kind"):
+            storage, plan, _ = self.input_volume_group()
+            group = plan["comparisons"][0]
+            if fault == "required_scalar":
+                group["conditions"].remove("s24576-b1")
+            elif fault == "unmatched_batch":
+                group["conditions"].remove("s2048-b16")
+            elif fault == "admission":
+                storage["s2048-b16"]["batching"]["max_inflight_documents"] += 1
+            else:
+                group["kind"] = "chunk_size_batching"
+
+            with self.subTest(fault=fault), self.assertRaises(ValueError):
+                validate_comparisons(
+                    plan["comparisons"], plan["conditions"], storage.__getitem__
+                )
+
+    def test_missing_unmatched_run_stays_required_without_invalidating_other_pairs(self):
+        storage, plan, rows = self.input_volume_group()
+        rows = [
+            row for row in rows
+            if row["run_id"] != "r002-s2048-b16"
+        ]
+
+        report = input_volume_reports(plan, rows, storage.__getitem__)[0]
+        requirements = input_volume_requirements(plan, storage.__getitem__)
+        extra = next(
+            contrast for contrast in report["contrasts"]
+            if contrast["kind"] == "wider_batch" and contrast["level"] == 16
+        )
+
+        self.assertFalse(report["complete"])
+        self.assertEqual(extra["completed_repetitions"], 2)
+        self.assertEqual(len(extra["incomplete_repetitions"]), 1)
+        self.assertEqual(extra["incomplete_repetitions"][0]["repetition"], 2)
+        self.assertTrue(
+            all(
+                contrast["complete"] for contrast in report["contrasts"]
+                if contrast is not extra
+            )
+        )
+        self.assertEqual(len(requirements["comparisons"]), 48)
+        self.assertIn(
+            ["r002-s2048-b1", "r002-s2048-b16"], requirements["comparisons"]
+        )
 
     def group(self):
         storage, conditions, rows = {}, [], []

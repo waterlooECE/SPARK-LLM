@@ -1,0 +1,24 @@
+{
+  "verified_at": "2026-11-03T23:33:26.149521+00:00",
+  "scope": "Byte-preserving local promotion and metadata consistency checks; no inference or server access",
+  "success": true,
+  "original_files_unchanged": {
+    "af_source_pool_verification.json": "9f28e6b207f10c0b10023d18d9b469448468813d845701860f763ab9b32adf8f",
+    "current_dataset_characterization.json": "2cc5a635927d3356f37a76df67b28bf701283c67025b0d7c3d6eaf1ef9fec8a9",
+    "dataset_source_replay.json": "1034acf7dd85521ae548ac73c15ac6c5e0859cf2deffc3a8d636726ce58c3463"
+  },
+  "copied_metadata_bytes": 573193,
+  "checks": {
+    "copies_byte_identical": true,
+    "manifest_hashes_and_sizes_match": true,
+    "retained_files_not_gitignored": true,
+    "corpus_index_hashes_consistent": true,
+    "document_counts_match_original_metadata": true,
+    "af_manifest_counts_and_selected_union_match": true,
+    "readme_links_resolve": true
+  },
+  "supporting_file_sha256": {
+    "README.md": "87fc426d5bfde98e1ccbb6b645d95a05650ec1b3a9667b621a651febd653b598",
+    "manifest.json": "765773464ddd709884429c18a9e7b95ffd05f8a5f0fa22fcf23e671ec2ddfa56"
+  }
+}

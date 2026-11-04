@@ -1,25 +1,38 @@
 # Data preparation and workload manifests
 
-This block runs on CPUs. Use the pinned development environment for data
-preparation and local checks without Torch/CUDA:
+Complete [local installation](install.md) before these CPU commands. Run from the
+repository root on the machine where you are preparing the dataset/tokenizer
+cache, normally the server driver for fresh measurements. No Torch/CUDA or model
+weights are needed for these steps.
 
-```bash
-make setup
-make test
-```
-
-The adapter implements the [pinned GovReport loader's](https://huggingface.co/datasets/launch/gov_report/blob/32feeaede49fed993aef070bc4da09263fd0429a/gov_report.py)
-`plain_text` conversion:
-GAO Letter sections are omitted while their children are retained; CRS Letters
-are retained; GAO recommendation highlights are omitted from references. The
-adapter resolves the raw JSONL files at the configured commit, rather than the
-upstream script's mutable `main` URLs. Documents are not rewritten after this
-canonical conversion. IDs retain their `GAO_`/`CRS_` prefixes.
+For agreed studies, use the exact tracked manifests in the
+[experiment plan](../proposal/experiment-plan.md). Do not regenerate them with
+selector defaults. The [source-record contract](../reference/execution.md#source-records)
+describes canonical conversion and identity checks.
 
 ## Prepare and select
 
+### Cache inputs for a prepared study
+
+On the server driver, select `run_config`, `frozen_source` and `driver_python`
+using the [runtime procedure](runtime.md#select-frozen-inputs). Populate the
+dataset/tokenizer caches named by that configuration:
+
+```bash
+"$driver_python" "$frozen_source/scripts/prepare_data.py" index \
+  --config "$run_config" \
+  --output /absolute/shared/path/to/new-corpus-index.json --download
+```
+
+For `af` and the `large-*` presets, keep the supplied workload manifests.
+The selector examples below create development candidates; they are not steps
+for running those presets. Continue with the
+[actual-manifest preflight](experiment-runner.md#cpu-preparation-preflight).
+
+### Create development candidates
+
 The first command permits dataset and tokenizer downloads during preparation.
-The training raw files occupy approximately 1.1 GB. No model weights are needed.
+The training raw files occupy approximately 1.1 GB.
 
 ```bash
 .venv/bin/python scripts/prepare_data.py index \
@@ -37,7 +50,7 @@ Omit `--download` to require cached assets. Source files use the standard Hub
 cache unless `dataset.cache_dir` is set; tokenizer assets use `cache.model_dir`.
 
 Selection creates `calibration.json`, `low.json`, `moderate.json`, and `high.json`.
-Defaults are **development candidates**: eight calibration reports, 48 reports
+Defaults create separate development candidates: eight calibration reports, 48 reports
 per evaluation workload, CV targets 0.1/0.5/1.0, and at most 2% pairwise source-token
 volume difference. These values are explicit calibration inputs, not frozen
 experimental choices. Change them with `--documents`, `--calibration-documents`,
@@ -120,10 +133,9 @@ benchmark leakage and malformed fresh-selection controls before execution.
 
 Each draw samples without replacement from the sorted eligible IDs, then uses
 its separate source-order seed to shuffle the selected records. Replay verifies
-exact membership, order and statistics. The saved AF draws reproduce from a
-17,195-source pool and contain 2,808 distinct sources, with pairwise overlaps
-64, 68 and 62. The receipt preserves these overlaps and input checksums. Timing
-repetitions do not create additional source selections.
+exact membership, order and statistics. The receipt preserves overlap counts and input checksums; inspect it against the
+[retained source-pool records](../../evidence/workload-design/README.md).
+Timing repetitions do not create additional source selections.
 
 This check uses indexed metadata without loading a tokenizer, raw report text
 or a model. It does not replace the raw-content check below or authorize the
@@ -162,6 +174,7 @@ For a small local check, add `--fixture-dir tests/fixtures/govreport --download`
 This fetches only the reference script and tokenizer assets. Integration output
 must be a new file; no GPU is required.
 
-For Spark/GPU validation on two configured workers, use
-`./scripts/submit_cluster.sh --config configs/local-two-gpu.toml`.
-The primary three-GPU configuration remains in `configs/default.toml`.
+For Spark/GPU validation, use the selected frozen condition and follow
+[runtime validation](runtime.md#validate-hosts-and-the-existing-cluster).
+The direct launcher supports a selected one/two-GPU condition as well as the
+three-GPU study configuration.

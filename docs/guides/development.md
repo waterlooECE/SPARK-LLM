@@ -1,42 +1,72 @@
-# Development workflow
+# Make and check a code change
 
-Use the pinned Python environment and setup commands in the [README](../../README.md).
-See the [architecture](../architecture.md) for component boundaries.
+Start from a checkout with [local setup](install.md) complete. Run the commands
+below on your local machine from the repository root. Unit tests use fixtures
+without model downloads, server credentials or GPUs.
 
-Follow the [code style guide](code-style.md) for every code change. Readability,
-including blank lines between logical blocks, is part of normal implementation
-and review; it does not require a separate request. For documentation, use
-familiar vocabulary while preserving technical terms, the meaning of claims and
-the sentence structure needed to explain them. State expected and measured
-behavior without suggesting which result the reader should prefer.
+1. Inspect `git status` and the relevant diff before editing. Preserve work
+   already in the checkout. Read the [repository instructions](../../AGENTS.md)
+   and [code style](code-style.md), then find the affected component in the
+   [architecture](../architecture.md).
 
-Run `make lint` and the relevant tests before sharing code changes. `make setup`
-installs the pinned lint dependency group for local development and CPU CI.
+2. Make the change in the appropriate location. Reusable implementation belongs
+   in `src/spark_llm_summarization/`; command-line entry points belong in
+   `scripts/`, and verification belongs in `tests/`. Use the existing record
+   types and configuration validation rather than copying those contracts into
+   another component. Review the complete function or logical unit you touched
+   for readability.
 
-Implementation belongs under `src/spark_llm_summarization/`. Keep command-line
-entry points under `scripts/`, correctness checks under `tests/`, and campaign
-execution and comparison logic in the `experiments` package. Share record types
-from `models.py` and configuration validation from `config.py`.
+3. Update relevant checks when behavior changes. During development, run a
+   focused module, for example:
 
-The folder under `src/` provides the Python package name. Drivers and Spark
-workers use the same package imports. Setuptools and the Spark source archive
-both use this layout.
+   ```bash
+   .venv/bin/python -m unittest discover -s tests/unit -p 'test_batching.py' -v
+   ```
 
-Update the relevant unit checks when behavior changes. Use fixtures for checks
-that do not need a real dataset, tokenizer or model. Run host integration checks
-when those dependencies matter, and shared-cluster checks when behavior depends
-on Spark executors or GPUs. The [testing guide](testing.md) describes those checks.
+   Fixtures belong in `tests/fixtures/`. For checks requiring real pinned assets
+   or distributed execution, choose the relevant procedure in the
+   [testing reference](testing.md#host-integration-checks).
 
-Keep generated inputs, run artifacts and temporary working files in ignored
-`data/`, `results/` or `tmp/` directories. Keep personal configuration in ignored
-`configs/local*.toml` files. Save source snapshots and resolved configuration
-through the experiment runner rather than copying another developer's outputs.
-Keep old working versions in ignored `local/archive/`.
+4. Before sharing a code change, run:
 
-Changes to package paths or implementation affect source hashes. Existing frozen
-campaigns retain their saved source. Freeze a new campaign to use the changed
-implementation; see the [runner guide](experiment-runner.md).
+   ```bash
+   make lint
+   make test
+   ```
 
-Use the existing shared Spark cluster for integration checks. Follow the
-[cluster guide](../cluster.md) for coordination and submission. Do not start a
-separate Spark master or worker pool for development.
+   Also run `make check-publication` when changing publication inputs, plotting,
+   packaging or publication validation. Follow the [paper](../report/how-to.md)
+   or [presentation](../presentation/README.md) procedure for publication edits.
+   Documentation-only edits need link and whitespace checks; they do not
+   require a pipeline run. Use
+   `git diff --check` for edited tracked files, and check new files as well.
+
+5. Review the diff and report which checks passed. A local unit test establishes
+   only the behavior exercised by its fixture. Host checks cover real assets;
+   shared-cluster checks cover Spark allocation, worker imports and GPU behavior.
+   Run those only with the required resources and authorization. A passing unit
+   suite does not establish real GPU or distributed execution.
+
+Success means the change has the relevant passing checks and preserves existing
+work and retained evidence. Review the patch before committing or sharing it.
+If the changed implementation will be measured, next
+[prepare a new experiment](prepare-experiment.md). Existing frozen campaigns
+continue to use their saved source.
+
+## Working files and documentation
+
+Keep generated inputs and temporary outputs under ignored `data/`, `results/` or
+`tmp/`. Personal development configurations belong in ignored
+`configs/local*.toml` or `configs/local*.json`. Save source and resolved controls
+through the experiment runner; retained campaign files are not working copies.
+Keep remaining development tasks in the root `TODO.md`.
+
+Follow the [documentation style](../../AGENTS.md#documentation-style). Update
+shared definitions and procedures on their owning page, and link from other
+guides. Keep task prerequisites and commands with the task; keep research
+settings and findings in their research documents. The paper and presentation
+still need the scientific context required to understand their claims.
+
+Integration checks use the existing shared pool and the
+[booking procedure](../cluster.md#booking-and-shared-cluster-rules). Do not start
+another Spark master or worker pool for development.

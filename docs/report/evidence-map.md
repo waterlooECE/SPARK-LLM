@@ -220,6 +220,9 @@ The [compact evidence](../../evidence/chunk-size-benchmark/README.md) links
 plan, configurations and monotonic timing receipts. Its manifest identifies the
 complete raw checkpoint by checksum. The original 129-run register is unchanged.
 
+The presentation's chunk-size design and result slides carry E18. Charts H01/H02
+share that finding, which links all 27 accepted runs in the presentation register.
+
 `figures/chunk-size-batching` and `tables/chunk-size-batching.tex` use all
 three repetitions of `balanced-s{2048,4096,8192,12288}-b{1,2}` and
 `balanced-s16384-b1`. The plotting source is

@@ -172,9 +172,10 @@ class CalibrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "records incomplete"):
             validate_capacity(untested_width, self.config)
 
-    def padded_proof(self):
+    def padded_proof(self, *, widths=(1, 2), version=2):
         proof = self.proof()
-        proof["format_version"] = 2
+        proof["format_version"] = version
+        proof["widths"] = list(widths)
         records = proof["workers"][0]["records"]
         padded = deepcopy(records[1])
         padded["kind"] = "padded_chunk_batch"
@@ -199,21 +200,6 @@ class CalibrationTests(unittest.TestCase):
                     padding_tokens=max(lengths) - measurement["input_tokens"],
                 )
 
-        return proof
-
-    def test_new_capacity_proof_requires_padded_batch_coverage(self):
-        proof = self.padded_proof()
-
-        self.assertTrue(validate_capacity(proof, self.config))
-        proof["workers"][0]["records"].pop()
-
-        with self.assertRaisesRegex(ValueError, "records incomplete"):
-            validate_capacity(proof, self.config)
-
-    def test_wide_capacity_requires_every_row_padding_and_output_limit(self):
-        proof = self.padded_proof()
-        proof["widths"] = [1, 2, 4, 6, 8, 16]
-        records = proof["workers"][0]["records"]
         full = next(
             record
             for record in records
@@ -222,7 +208,7 @@ class CalibrationTests(unittest.TestCase):
         padded = next(
             record for record in records if record["kind"] == "padded_chunk_batch"
         )
-        for width in (4, 6, 8, 16):
+        for width in widths[2:]:
             for template in (full, padded):
                 record = deepcopy(template)
                 record["width"] = width
@@ -240,12 +226,58 @@ class CalibrationTests(unittest.TestCase):
                         event["batch_width"] = width
                 records.append(record)
 
+        return proof
+
+    def test_new_capacity_proof_requires_padded_batch_coverage(self):
+        proof = self.padded_proof()
+
+        self.assertTrue(validate_capacity(proof, self.config))
+        proof["workers"][0]["records"].pop()
+
+        with self.assertRaisesRegex(ValueError, "records incomplete"):
+            validate_capacity(proof, self.config)
+
+    def test_wide_capacity_requires_every_row_padding_and_output_limit(self):
+        proof = self.padded_proof(widths=(1, 2, 4, 6, 8, 16))
+
         self.assertTrue(validate_capacity(proof, self.config))
         for fault in ("row", "padding", "output"):
             invalid = deepcopy(proof)
             record = invalid["workers"][0]["records"][-1]
             if fault == "row":
                 record["measurements"].pop()
+            elif fault == "padding":
+                record["events"][-2]["padding_tokens"] = 0
+            else:
+                record["measurements"][-1]["generated_tokens"] = 255
+
+            with self.subTest(fault=fault), self.assertRaises(ValueError):
+                validate_capacity(invalid, self.config)
+
+    def test_width_twelve_requires_version_three_and_complete_padding_evidence(self):
+        proof = self.padded_proof(widths=(1, 2, 4, 6, 8, 12, 16), version=3)
+
+        self.assertTrue(validate_capacity(proof, self.config))
+
+        for version in (1, 2):
+            invalid = deepcopy(proof)
+            invalid["format_version"] = version
+
+            with self.subTest(version=version):
+                with self.assertRaisesRegex(ValueError, "must be a prefix"):
+                    validate_capacity(invalid, self.config)
+
+        for fault in ("missing_case", "payload", "padding", "output"):
+            invalid = deepcopy(proof)
+            records = invalid["workers"][0]["records"]
+            record = next(
+                item for item in records
+                if item["kind"] == "padded_chunk_batch" and item["width"] == 12
+            )
+            if fault == "missing_case":
+                records.remove(record)
+            elif fault == "payload":
+                record["payload_source_tokens"][1] = 2048
             elif fault == "padding":
                 record["events"][-2]["padding_tokens"] = 0
             else:
@@ -272,17 +304,53 @@ class CalibrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "maximum input/output"):
             validate_capacity(proof, self.config)
 
+    def test_version_four_requires_complete_width_fifteen_and_sixteen_evidence(self):
+        proof = self.padded_proof(widths=(1, 2, 4, 6, 8, 12, 15, 16), version=4)
+
+        self.assertTrue(validate_capacity(proof, self.config))
+
+        for version in (1, 2, 3):
+            invalid = deepcopy(proof)
+            invalid["format_version"] = version
+
+            with self.subTest(version=version):
+                with self.assertRaisesRegex(ValueError, "must be a prefix"):
+                    validate_capacity(invalid, self.config)
+
+        for width in (15, 16):
+            for kind in ("chunk_batch", "padded_chunk_batch"):
+                for fault in ("missing_case", "padding", "output"):
+                    invalid = deepcopy(proof)
+                    records = invalid["workers"][0]["records"]
+                    record = next(
+                        item for item in records
+                        if item["kind"] == kind and item["width"] == width
+                    )
+                    if fault == "missing_case":
+                        records.remove(record)
+                    elif fault == "padding":
+                        record["events"][-2]["padding_tokens"] = (
+                            1 if kind == "chunk_batch" else 0
+                        )
+                    else:
+                        record["measurements"][-1]["generated_tokens"] = 255
+
+                    with self.subTest(width=width, kind=kind, fault=fault):
+                        with self.assertRaises(ValueError):
+                            validate_capacity(invalid, self.config)
+
     def test_capacity_rejects_unknown_proof_version(self):
         proof = self.proof()
-        proof["format_version"] = 3
+        proof["format_version"] = 5
 
         with self.assertRaisesRegex(ValueError, "Unsupported capacity proof"):
             validate_capacity(proof, self.config)
 
-    def test_uniform_only_proofs_leave_batched_campaign_capacity_uncovered(self):
+    def capacity_coverage(self, proof, *, width):
+        """Compare a fixture proof with one frozen campaign's requested width."""
         config = deepcopy(self.config)
         config["spark"]["expected_hosts"] = ["worker"]
-        config["batching"]["chunk_width"] = 2
+        config["batching"]["chunk_width"] = width
         condition = dict(
             id="batched",
             config="config.json",
@@ -296,31 +364,38 @@ class CalibrationTests(unittest.TestCase):
             order=[dict(condition_id="batched")],
         )
 
-        for padded in (False, True):
-            with self.subTest(padded=padded), TemporaryDirectory() as temporary:
-                directory = Path(temporary)
-                proof = self.padded_proof() if padded else self.proof()
-                proof.update(success=True, kind="synthetic_maximum_capacity")
-                write_json(directory / "config.json", config)
-                write_json(directory / "manifest.json", {})
-                write_json(directory / "resolved-config.json", config)
-                write_json(directory / "capacity.json", proof)
+        with TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            proof = deepcopy(proof)
+            proof.update(success=True, kind="synthetic_maximum_capacity")
+            write_json(directory / "config.json", config)
+            write_json(directory / "manifest.json", {})
+            write_json(directory / "resolved-config.json", config)
+            write_json(directory / "capacity.json", proof)
 
-                with (
-                    patch(
-                        "spark_llm_summarization.experiments.calibration.load_campaign",
-                        return_value=plan,
-                    ),
-                    patch(
-                        "spark_llm_summarization.experiments.calibration.saved_software",
-                        return_value={"src/example.py": "same"},
-                    ),
-                ):
-                    report = calibration_report(
-                        [], campaign=directory, capacity_proofs=[directory]
-                    )
+            with (
+                patch(
+                    "spark_llm_summarization.experiments.calibration.load_campaign",
+                    return_value=plan,
+                ),
+                patch(
+                    "spark_llm_summarization.experiments.calibration.saved_software",
+                    return_value={"src/example.py": "same"},
+                ),
+            ):
+                report = calibration_report(
+                    [], campaign=directory, capacity_proofs=[directory]
+                )
 
-                coverage = report["capacity_coverage"][0]
+        return report["capacity_coverage"][0]
+
+    def test_uniform_only_proofs_leave_batched_campaign_capacity_uncovered(self):
+        for version in (1, 2, 3, 4):
+            proof = self.proof() if version == 1 else self.padded_proof(version=version)
+            coverage = self.capacity_coverage(proof, width=2)
+            padded = version >= 2
+
+            with self.subTest(version=version):
                 self.assertEqual(coverage["uniform_capacity_proven_hosts"], ["worker"])
                 self.assertEqual(
                     coverage["capacity_proven_hosts"], ["worker"] if padded else []
@@ -328,3 +403,29 @@ class CalibrationTests(unittest.TestCase):
                 self.assertEqual(
                     coverage["missing_configured_hosts"], [] if padded else ["worker"]
                 )
+
+    def test_retained_width_sixteen_proof_does_not_imply_width_twelve_coverage(self):
+        retained = self.padded_proof(widths=(1, 2, 4, 6, 8, 16), version=2)
+        current = self.padded_proof(widths=(1, 2, 4, 6, 8, 12, 16), version=3)
+
+        missing = self.capacity_coverage(retained, width=12)
+        covered = self.capacity_coverage(current, width=12)
+
+        self.assertEqual(missing["capacity_proven_hosts"], [])
+        self.assertEqual(missing["missing_padded_batch_hosts"], ["worker"])
+        self.assertEqual(covered["capacity_proven_hosts"], ["worker"])
+        self.assertEqual(covered["missing_padded_batch_hosts"], [])
+
+    def test_version_three_width_sixteen_does_not_imply_width_fifteen_coverage(self):
+        retained = self.padded_proof(widths=(1, 2, 4, 6, 8, 12, 16), version=3)
+        current = self.padded_proof(widths=(1, 2, 4, 6, 8, 12, 15, 16), version=4)
+
+        missing = self.capacity_coverage(retained, width=15)
+        covered = self.capacity_coverage(current, width=15)
+        extra_width = self.capacity_coverage(current, width=16)
+
+        self.assertEqual(missing["capacity_proven_hosts"], [])
+        self.assertEqual(missing["missing_padded_batch_hosts"], ["worker"])
+        self.assertEqual(covered["capacity_proven_hosts"], ["worker"])
+        self.assertEqual(covered["missing_padded_batch_hosts"], [])
+        self.assertEqual(extra_width["capacity_proven_hosts"], ["worker"])

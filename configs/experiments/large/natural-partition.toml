@@ -1,0 +1,268 @@
+format_version = 1
+base_config = "../../default.toml"
+purpose = "benchmark"
+repetitions = 3
+run_order_seed = 852401
+calibration_manifest = "../../workloads/af/calibration-source-guard.json"
+analysis_plan = "../natural-partition-analysis.json"
+
+[exclusion_rules]
+external_workload = "Documented unrelated GPU/CPU work during the attempt; retain the evidence and exclusion reason."
+
+[[conditions]]
+id = "af01-a-k3-b4"
+manifest = "../../workloads/af/af01.json"
+gpu_workers = 3
+partitions = 3
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af01-b-k3-b4"
+manifest = "../../workloads/af/af01.json"
+gpu_workers = 3
+partitions = 3
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af01-a-k12-b4"
+manifest = "../../workloads/af/af01.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af01-b-k12-b4"
+manifest = "../../workloads/af/af01.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af01-a-k48-b4"
+manifest = "../../workloads/af/af01.json"
+gpu_workers = 3
+partitions = 48
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af01-b-k48-b4"
+manifest = "../../workloads/af/af01.json"
+gpu_workers = 3
+partitions = 48
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af02-a-k3-b4"
+manifest = "../../workloads/af/af02.json"
+gpu_workers = 3
+partitions = 3
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af02-b-k3-b4"
+manifest = "../../workloads/af/af02.json"
+gpu_workers = 3
+partitions = 3
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af02-a-k12-b4"
+manifest = "../../workloads/af/af02.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af02-b-k12-b4"
+manifest = "../../workloads/af/af02.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af02-a-k48-b4"
+manifest = "../../workloads/af/af02.json"
+gpu_workers = 3
+partitions = 48
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af02-b-k48-b4"
+manifest = "../../workloads/af/af02.json"
+gpu_workers = 3
+partitions = 48
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af03-a-k3-b4"
+manifest = "../../workloads/af/af03.json"
+gpu_workers = 3
+partitions = 3
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af03-b-k3-b4"
+manifest = "../../workloads/af/af03.json"
+gpu_workers = 3
+partitions = 3
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af03-a-k12-b4"
+manifest = "../../workloads/af/af03.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af03-b-k12-b4"
+manifest = "../../workloads/af/af03.json"
+gpu_workers = 3
+partitions = 12
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af03-a-k48-b4"
+manifest = "../../workloads/af/af03.json"
+gpu_workers = 3
+partitions = 48
+partition_policy = "equal_count"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[conditions]]
+id = "af03-b-k48-b4"
+manifest = "../../workloads/af/af03.json"
+gpu_workers = 3
+partitions = 48
+partition_policy = "token_balanced"
+scheduling_mode = "document_owned"
+chunk_width = 4
+chunk_source_tokens = 2048
+weight_format = "fp16"
+
+[[comparisons]]
+id = "af01-k3-k12"
+kind = "partition_count"
+conditions = [
+  "af01-a-k3-b4",
+  "af01-b-k3-b4",
+  "af01-a-k12-b4",
+  "af01-b-k12-b4",
+]
+
+[[comparisons]]
+id = "af01-k3-k48"
+kind = "partition_count"
+conditions = [
+  "af01-a-k3-b4",
+  "af01-b-k3-b4",
+  "af01-a-k48-b4",
+  "af01-b-k48-b4",
+]
+
+[[comparisons]]
+id = "af02-k3-k12"
+kind = "partition_count"
+conditions = [
+  "af02-a-k3-b4",
+  "af02-b-k3-b4",
+  "af02-a-k12-b4",
+  "af02-b-k12-b4",
+]
+
+[[comparisons]]
+id = "af02-k3-k48"
+kind = "partition_count"
+conditions = [
+  "af02-a-k3-b4",
+  "af02-b-k3-b4",
+  "af02-a-k48-b4",
+  "af02-b-k48-b4",
+]
+
+[[comparisons]]
+id = "af03-k3-k12"
+kind = "partition_count"
+conditions = [
+  "af03-a-k3-b4",
+  "af03-b-k3-b4",
+  "af03-a-k12-b4",
+  "af03-b-k12-b4",
+]
+
+[[comparisons]]
+id = "af03-k3-k48"
+kind = "partition_count"
+conditions = [
+  "af03-a-k3-b4",
+  "af03-b-k3-b4",
+  "af03-a-k48-b4",
+  "af03-b-k48-b4",
+]

@@ -441,6 +441,50 @@ class PipelineStartupTests(unittest.TestCase):
                 json.loads((output / "failure.json").read_text())["error"],
             )
 
+            memory = json.loads((output / "host-memory.json").read_text())
+            checkpoints = memory["driver_checkpoints"]
+
+            self.assertEqual(checkpoints[-1]["checkpoint"], "job_failed")
+            self.assertEqual(checkpoints[-2]["outcome"], "failed")
+            self.assertNotIn(
+                "after_acceptance", [entry["checkpoint"] for entry in checkpoints]
+            )
+
+    def test_host_memory_boundaries_preserve_the_acceptance_clock_endpoint(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = self.run_mock_pipeline(Path(temporary))
+            memory = json.loads((output / "host-memory.json").read_text())
+            timing = json.loads((output / "timing.json").read_text())
+            checkpoints = memory["driver_checkpoints"]
+            names = {entry["checkpoint"] for entry in checkpoints}
+
+            self.assertTrue(
+                {
+                    "job_started",
+                    "before_corpus_preparation",
+                    "after_corpus_preparation",
+                    "before_partition_assignment",
+                    "after_partition_assignment",
+                    "before_write_outputs",
+                    "after_write_outputs",
+                    "before_acceptance",
+                    "after_acceptance",
+                }
+                <= names
+            )
+
+            for checkpoint in checkpoints:
+                if checkpoint["inside_complete_job"]:
+                    self.assertLess(
+                        checkpoint["monotonic_ns"], timing["finish_monotonic_ns"]
+                    )
+
+            self.assertFalse(checkpoints[-1]["inside_complete_job"])
+            self.assertGreater(
+                checkpoints[-1]["monotonic_ns"], timing["finish_monotonic_ns"]
+            )
+            self.assertEqual(memory["worker_records"]["status"], "not_observed")
+
     def test_missing_trace_rejects_an_otherwise_complete_inference_result(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = self.run_mock_pipeline(Path(temporary), trace_fail=True)

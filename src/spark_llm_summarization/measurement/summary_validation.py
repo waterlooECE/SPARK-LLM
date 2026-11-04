@@ -263,7 +263,8 @@ def _compare_runs(baseline, candidate, plan):
     )
 
 
-def _read_requirements(path, plan):
+def read_requirements(path, plan):
+    """Validate a campaign-bound comparison declaration and retain its bytes."""
     content = Path(path).read_bytes()
     requirements = json.loads(content)
     fields = {"format_version", "name", "campaign_id", "policy", "comparisons"}
@@ -544,7 +545,7 @@ def validate_summaries(
         inputs = _input_hashes(campaign)
         plan = load_campaign(campaign)
         required, requirement_bytes = (
-            _read_requirements(requirements, plan) if requirements is not None
+            read_requirements(requirements, plan) if requirements is not None
             else (None, None)
         )
 

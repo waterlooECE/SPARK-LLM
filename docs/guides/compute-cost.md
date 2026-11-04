@@ -1,15 +1,10 @@
 # Compute-cost calibration screen
 
-This implements the screening step before proposal experiment 7. It fits a
-source-derived cost proxy, evaluates held-out calibration work and compares
-candidate partition layouts offline. Policy C is available as `estimated_compute` after a positive screen. It uses
-the same source-cost and placement implementation as the offline diagnostic.
-No new GPU policy is selected automatically.
-
-The retained [nine-run A/B/C comparison](../../evidence/estimated-compute/README.md)
-provides raw measurements, output checks and local analysis-reproduction commands.
-Its [findings](../findings.md) distinguish partition-task balance from complete-job
-runtime. The calibration screen remains separate evidence.
+Use this procedure to fit and screen the scalar cost model before enabling
+`estimated_compute` placement. For the agreed comparison, use the
+[tracked preset](../../configs/experiments/large/README.md) and its exact target
+screen. The [findings](../findings.md#estimated-compute-improves-task-balance-without-a-consistent-job-time-gain)
+retain the separate historical results.
 
 ## Prepare separate calibration inputs
 
@@ -28,8 +23,9 @@ least two documents per subset. If fitting documents contain no merge work,
 prepare a new disjoint calibration selection before running comparisons; a
 merge coefficient cannot be learned from chunk-only work.
 
-Create `configs/local.toml` as described in the [README](../../README.md), then
-freeze a calibration campaign:
+Copy the complete shared base configuration to ignored `configs/local.toml` and
+set its personal runtime paths; see [configuration roles](../../configs/README.md).
+Then freeze a calibration campaign on the configured driver:
 
 ```bash
 .venv/bin/python scripts/run_experiments.py freeze \
@@ -44,11 +40,10 @@ it does not validate distributed performance or replace three-GPU capacity
 checks. Keep runtime, prompts, graph budgets, startup, queue/admission rules and
 CPU threads fixed. Failed or contaminated runs remain retained by the runner.
 
-For remote execution with a local copy after every run, use the sequential
-controller described in the [reproduction guide](reproducing-experiments.md).
-It accepts calibration campaigns as well as benchmarks. Select the calibration
-campaign directory with `--campaigns`; its frozen order and calibration purpose
-are preserved, and each transferred outcome is verified before the next run.
+For remote execution and collection, use the
+[run procedure](run-experiments.md) and [collection](collect-results.md).
+Calibration campaigns retain
+their declared purpose and frozen order.
 
 ## Fit once, then evaluate
 
@@ -126,9 +121,10 @@ identity is still retained. Actual merge graphs must agree with the fitted graph
 budget. Allocated GPU model, driver and memory must match calibration before
 document inference begins.
 
-Configuration loading, including embedded model/screen JSON, is inside the
-complete-job clock for all policies. Source-derived cost calculation, sorting and greedy assignment are recomputed
-inside complete-job time. Saved assignments retain model/screen hashes, document
+Follow the [complete-job timing boundary](../reference/measurements.md#timing-and-acceptance)
+for all policies, including loading embedded model/screen JSON. Recompute
+source-derived cost calculation, sorting and greedy assignment within that boundary.
+Saved assignments retain model/screen hashes, document
 costs and predicted partition demand. Use `--expected-assignments` for measured
 runs; replay is correctness-only. Development checks may use a smaller disjoint
 manifest with the same controls; those runs do not establish benchmark results.

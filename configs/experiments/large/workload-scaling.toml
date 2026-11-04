@@ -1,0 +1,138 @@
+format_version = 1
+base_config = "../../default.toml"
+purpose = "benchmark"
+analysis_plan = "analysis.json"
+repetitions = 3
+calibration_manifest = "../../workloads/af/calibration-source-guard.json"
+run_order_seed = 845103
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity; retain its evidence and exclusion reason."
+
+[[conditions]]
+id = "n1000-a-p3-b1"
+manifest = "../../workloads/large/weak-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "n1000-b-p3-b1"
+manifest = "../../workloads/large/weak-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "n2000-a-p3-b1"
+manifest = "../../workloads/large/weak-2000.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "n2000-b-p3-b1"
+manifest = "../../workloads/large/weak-2000.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "n3000-a-p3-b1"
+manifest = "../../workloads/large/weak-3000.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "n3000-b-p3-b1"
+manifest = "../../workloads/large/weak-3000.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "n1000-a-p1-b1"
+manifest = "../../workloads/large/weak-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 1
+partitions = 4
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "n1000-b-p1-b1"
+manifest = "../../workloads/large/weak-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 4
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "n2000-a-p2-b1"
+manifest = "../../workloads/large/weak-2000.json"
+partition_policy = "equal_count"
+gpu_workers = 2
+partitions = 8
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "n2000-b-p2-b1"
+manifest = "../../workloads/large/weak-2000.json"
+partition_policy = "token_balanced"
+gpu_workers = 2
+partitions = 8
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[comparisons]]
+id = "workload-size"
+kind = "workload_size"
+conditions = [
+    "n1000-a-p3-b1", "n1000-b-p3-b1",
+    "n2000-a-p3-b1", "n2000-b-p3-b1",
+    "n3000-a-p3-b1", "n3000-b-p3-b1",
+]
+
+[[comparisons]]
+id = "weak-scaling"
+kind = "weak_scaling"
+conditions = [
+    "n1000-a-p1-b1", "n1000-b-p1-b1",
+    "n2000-a-p2-b1", "n2000-b-p2-b1",
+    "n3000-a-p3-b1", "n3000-b-p3-b1",
+]

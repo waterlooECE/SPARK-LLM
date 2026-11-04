@@ -1,14 +1,18 @@
 .DEFAULT_GOAL := help
 
 ENV_FILE ?= .env
-CAMPAIGN ?= principal
+STUDY ?=
+MAX_HOURS ?=
+CAMPAIGN ?= $(or $(firstword $(STUDY_CAMPAIGNS)),principal)
 STAGE ?= length-scaling
 SPEC ?=
 CAMPAIGN_DIR ?=
 OUTPUT ?=
 REQUIREMENTS ?=
 
-.PHONY: help init setup lint test quality
+include configs/studies.mk
+
+.PHONY: help init setup lint test quality study studies
 .PHONY: connect deploy remote-setup status smoke freeze run run-all preview-all collect verify
 .PHONY: charts reproduce-charts report report-data publication-assets presentation check-publication
 .PHONY: prepare-publication-inputs
@@ -16,22 +20,20 @@ REQUIREMENTS ?=
 
 help:
 	@printf '%s\n' \
-	  'One-time setup:  make init, edit .env, make setup' \
-	  'Server tools:    make connect | deploy | remote-setup | status | smoke' \
-	  'Run a stage:     make run STAGE=length-scaling|partition-control|batching' \
-	  'Natural check:   make run CAMPAIGN=natural' \
-	  'Sequential batch: make preview-all, then make run-all' \
-	  'Save results:    make collect, then make verify' \
-	  'Local analysis:  make charts [CAMPAIGN=natural] | reproduce-charts | report' \
-	  'Publications:    make report | presentation | check-publication' \
-	  'Project archive: make package [OUTPUT=results/submission-package]' \
+	  'Local setup:     make setup (docs/guides/install.md)' \
+	  'Server settings: make init, then edit your .env once' \
+	  'Study names:     ./scripts/study studies' \
+	  'Preview:         ./scripts/study plan af' \
+	  'Continue:        ./scripts/study resume af --analyze' \
+	  'Progress:        ./scripts/study status af' \
+	  'Saved results:   ./scripts/study reproduce principal' \
+	  'Fresh runs:      ./scripts/study prepare large-input-shape' \
+	  'Study options:   ./scripts/study --help' \
 	  'Figures/tables:  make publication-assets' \
-	  'Local tests:     make test' \
-	  'Code checks:     make lint' \
-	  'Offline quality: make quality CAMPAIGN_DIR=/local/campaign OUTPUT=/new/output' \
-	  'Acceptance:      add REQUIREMENTS=/local/required-pairs.json to make quality' \
-	  'New study only:  make freeze SPEC=/absolute/server/path/to/spec.toml' \
-	  'Full sequence:   docs/guides/reproducing-experiments.md'
+	  'Publications:    make report | presentation | check-publication' \
+	  'Development:     make lint | test' \
+	  'Project archive: make package' \
+	  'Choose a task:   README.md#start-here'
 
 init:
 	@test -e "$(ENV_FILE)" || cp .env.example "$(ENV_FILE)"
@@ -39,6 +41,12 @@ init:
 
 setup:
 	uv sync --frozen --extra data --extra evaluation --extra analysis --group lint
+
+study:
+	@.venv/bin/python scripts/study.py
+
+studies:
+	@.venv/bin/python scripts/study.py studies
 
 lint:
 	.venv/bin/ruff check src scripts tests
@@ -79,7 +87,9 @@ input-volume-pairs:
 	  --campaign "$(CAMPAIGN_DIR)" --output "$(OUTPUT)"
 
 connect deploy remote-setup status smoke freeze run run-all preview-all collect verify charts reproduce-charts:
-	@bash scripts/project.sh "$@" "$(ENV_FILE)" "$(CAMPAIGN)" "$(STAGE)" "$(SPEC)"
+	@bash scripts/project.sh "$@" "$(ENV_FILE)" "$(CAMPAIGN)" "$(STAGE)" "$(SPEC)" \
+	  "$(STUDY)" "$(STUDY_DIRECTORY)" "$(STUDY_LOCAL_DIRECTORY)" \
+	  "$(STUDY_CAMPAIGNS)" "$(STUDY_DEFERRALS)" "$(MAX_HOURS)"
 
 report:
 	@output="$(if $(OUTPUT),$(OUTPUT),results/report-builds/$$(date -u +%Y%m%dT%H%M%SZ)-$$$$)"; \

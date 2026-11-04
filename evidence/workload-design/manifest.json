@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "scope": "Original metadata evidence for the selected larger-workload design",
+  "files": {
+    "af_source_pool_verification.json": {
+      "original_path": "reviews/spark_llm_experimental_review/supporting/af_source_pool_verification.json",
+      "retained_path": "evidence/workload-design/af_source_pool_verification.json",
+      "sha256": "9f28e6b207f10c0b10023d18d9b469448468813d845701860f763ab9b32adf8f",
+      "size_bytes": 505056
+    },
+    "current_dataset_characterization.json": {
+      "original_path": "reviews/spark_llm_experimental_review/supporting/current_dataset_characterization.json",
+      "retained_path": "evidence/workload-design/current_dataset_characterization.json",
+      "sha256": "2cc5a635927d3356f37a76df67b28bf701283c67025b0d7c3d6eaf1ef9fec8a9",
+      "size_bytes": 66460
+    },
+    "dataset_source_replay.json": {
+      "original_path": "reviews/spark_llm_experimental_review/supporting/dataset_source_replay.json",
+      "retained_path": "evidence/workload-design/dataset_source_replay.json",
+      "sha256": "1034acf7dd85521ae548ac73c15ac6c5e0859cf2deffc3a8d636726ce58c3463",
+      "size_bytes": 1677
+    }
+  }
+}

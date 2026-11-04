@@ -87,16 +87,34 @@ def validate_chunk_sizes(selected, read):
     return sizes, widths
 
 
-def validate_input_volume(selected, read):
-    """Match longer scalar inputs with wider batches at one fixed short length."""
+def validate_input_volume(
+    selected, read, *, unmatched_batch_widths: list[int] | tuple[int, ...] = ()
+) -> tuple[int, list[int]]:
+    """Require exact scalar partners except for explicitly unmatched batch widths."""
     cells = _controlled_cells(selected, read)
     short_size = min(size for size, _ in cells)
     widths = sorted(width for size, width in cells if size == short_size)
+
+    if (
+        not isinstance(unmatched_batch_widths, (list, tuple))
+        or any(
+            type(width) is not int or width <= 1 for width in unmatched_batch_widths
+        )
+        or len(set(unmatched_batch_widths)) != len(unmatched_batch_widths)
+        or not set(unmatched_batch_widths) <= set(widths)
+    ):
+        raise ValueError(
+            "Unmatched batch widths must be distinct selected widths above one"
+        )
+
+    unmatched = set(unmatched_batch_widths)
     expected = {(short_size, width) for width in widths}
-    expected.update((short_size * width, 1) for width in widths)
+    expected.update(
+        (short_size * width, 1) for width in widths if width not in unmatched
+    )
     if len(widths) < 2 or widths[0] != 1 or Counter(cells) != Counter(expected):
         raise ValueError(
-            "Input-volume comparison needs each short-input width and its equal-token scalar partner"
+            "Input-volume comparison needs each short-input width and its equal-token scalar partner, except explicitly unmatched widths"
         )
 
     return short_size, widths
@@ -160,9 +178,13 @@ def scalar_size_reports(plan, rows, read):
     return reports
 
 
-def input_volume_pairs(selected, read):
+def input_volume_pairs(
+    selected, read, *, unmatched_batch_widths: list[int] | tuple[int, ...] = ()
+):
     """Declare both baseline sweeps and equal-token contrasts without duplicates."""
-    size, widths = validate_input_volume(selected, read)
+    size, widths = validate_input_volume(
+        selected, read, unmatched_batch_widths=unmatched_batch_widths
+    )
     cells = {}
     for condition in selected:
         config = read(condition["config"])
@@ -172,7 +194,12 @@ def input_volume_pairs(selected, read):
 
     pairs = []
     for width in widths[1:]:
-        long_input, short_batch = cells[size * width, 1], cells[size, width]
+        short_batch = cells[size, width]
+        if width in unmatched_batch_widths:
+            pairs.append(("wider_batch", width, cells[size, 1], short_batch))
+            continue
+
+        long_input = cells[size * width, 1]
         pairs.extend(
             [
                 ("longer_input", size * width, cells[size, 1], long_input),
@@ -193,7 +220,10 @@ def input_volume_reports(plan, rows, read):
             continue
 
         selected = [conditions[identifier] for identifier in group["conditions"]]
-        size, widths = validate_input_volume(selected, read)
+        unmatched = group.get("unmatched_batch_widths", ())
+        size, widths = validate_input_volume(
+            selected, read, unmatched_batch_widths=unmatched
+        )
         configs = {condition["id"]: read(condition["config"]) for condition in selected}
         successful, states = index_inference_runs(rows, configs)
         for repetition in range(1, plan["repetitions"] + 1):
@@ -209,7 +239,9 @@ def input_volume_reports(plan, rows, read):
                 )
 
         contrasts = []
-        for kind, level, baseline, candidate in input_volume_pairs(selected, read):
+        for kind, level, baseline, candidate in input_volume_pairs(
+            selected, read, unmatched_batch_widths=unmatched
+        ):
             contrast = paired_inference_report(
                 baseline,
                 candidate,
@@ -220,17 +252,22 @@ def input_volume_reports(plan, rows, read):
             )
             contrasts.append(dict(kind=kind, level=level, **contrast))
 
-        reports.append(
-            dict(
-                id=group["id"],
-                condition_ids=group["conditions"],
-                short_source_tokens=size,
-                chunk_widths=widths,
-                complete=len(successful) == len(selected) * plan["repetitions"],
-                contrasts=contrasts,
-                interpretation="Equal nominal source tokens per full call do not imply equal generated work, padding, memory or summary quality. Each speedup divides the named baseline time by candidate time within a repetition. Requested widths may be underfilled; actual histograms and work remain attached. Failed and missing cells supply no timing.",
-            )
+        report = dict(
+            id=group["id"],
+            condition_ids=group["conditions"],
+            short_source_tokens=size,
+            chunk_widths=widths,
+            complete=len(successful) == len(selected) * plan["repetitions"],
+            contrasts=contrasts,
+            interpretation="Equal nominal source tokens per full call do not imply equal generated work, padding, memory or summary quality. Each speedup divides the named baseline time by candidate time within a repetition. Requested widths may be underfilled; actual histograms and work remain attached. Failed and missing cells supply no timing.",
         )
+        if unmatched:
+            report["unmatched_batch_widths"] = list(unmatched)
+            report["interpretation"] += (
+                " Explicitly unmatched widths have only a baseline batching contrast; no equal-source scalar partner is inferred."
+            )
+
+        reports.append(report)
 
     return reports
 
@@ -244,7 +281,11 @@ def input_volume_requirements(plan, read):
             continue
 
         selected = [conditions[identifier] for identifier in group["conditions"]]
-        for _, _, baseline, candidate in input_volume_pairs(selected, read):
+        for _, _, baseline, candidate in input_volume_pairs(
+            selected,
+            read,
+            unmatched_batch_widths=group.get("unmatched_batch_widths", ()),
+        ):
             for repetition in range(1, plan["repetitions"] + 1):
                 pairs.append(
                     [

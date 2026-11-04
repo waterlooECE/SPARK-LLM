@@ -8,6 +8,7 @@ the assessment of scientific suitability.
 
 | Question | Evidence and assessment | Proposed experiment | Short decision |
 |---|---|---|---|
+| Which workload size and controls address the original small-workload limits? | [Source-pool and corpus records](../evidence/workload-design/README.md) | [Larger-workload plan](../docs/proposal/experiment-plan.md) | Three fresh 1,000-document selections with matched A/B and K=3/12/48. Earlier candidate matrices are not an instruction to rerun every historical comparison. |
 | Which extensions could strengthen the study within the three-GPU budget? | [Assessment](study-extensions/assessment.md) and [source register](study-extensions/sources.md) | [Comparison methodology](study-extensions/methodology.md) | The [proposal](../docs/proposal/proposal.md) selects bounded rolling admission with a separate ready-merge priority comparison, subject to a mechanism check. Continuous batching remains conditional. Token-aware reordering is an unselected candidate. |
 
 ## Evidence standard

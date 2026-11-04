@@ -1,0 +1,174 @@
+format_version = 1
+
+[studies.large-principal]
+prepare_enabled = true
+description = "Principal study on 1,000-report profiles"
+directory = "large-principal"
+campaigns = ["principal"]
+
+[studies.large-principal.preparation_specs]
+principal = "configs/experiments/large/principal.toml"
+
+[studies.large-execution-policy]
+prepare_enabled = true
+description = "1,000 high-profile reports: document-owned versus independent chunks"
+directory = "large-execution-policy"
+campaigns = ["execution-policy"]
+
+[studies.large-execution-policy.preparation_specs]
+execution-policy = "configs/experiments/large/execution-policy.toml"
+
+[studies.large-workload-scaling]
+prepare_enabled = true
+description = "1,000/2,000/3,000 reports: workload size and reduced weak scaling"
+directory = "large-workload-scaling"
+campaigns = ["workload-scaling"]
+
+[studies.large-workload-scaling.preparation_specs]
+workload-scaling = "configs/experiments/large/workload-scaling.toml"
+
+[studies.large-estimated-compute]
+prepare_enabled = true
+description = "1,000 high-profile reports: A/B/C with the declared calibration screen"
+directory = "large-estimated-compute"
+campaigns = ["estimated-compute"]
+
+[studies.large-estimated-compute.preparation_specs]
+estimated-compute = "configs/experiments/large/estimated-compute.toml"
+
+[studies.large-input-shape]
+prepare_enabled = true
+description = "1,000 AF01 reports: short batches versus scalar inputs up to 30,720 tokens"
+directory = "large-input-shape"
+campaigns = ["input-shape"]
+
+[studies.large-input-shape.preparation_specs]
+input-shape = "configs/experiments/large/input-shape.toml"
+
+[studies.principal]
+prepare_enabled = true
+description = "Complete FP16 principal and natural-workload study"
+directory = "study-fp16-20261031T102217Z"
+campaigns = ["principal", "natural"]
+
+[studies.principal.reproduction]
+evidence = "evidence/full-study"
+analysis_source = "evidence/full-study/analysis-source"
+provenance = "evidence/full-study/analysis-provenance.json"
+
+[studies.principal.reproduction.campaigns.principal]
+archive = "evidence/full-study/principal.tar.gz"
+requirements = "configs/quality/study-fp16-20261031/principal-all.json"
+
+[studies.principal.reproduction.campaigns.natural]
+archive = "evidence/full-study/natural.tar.gz"
+requirements = "configs/quality/study-fp16-20261031/natural.json"
+
+[studies.af]
+prepare_enabled = true
+description = "Fresh natural workloads with paired placement and partition counts"
+directory = "af-natural-20261103"
+campaigns = ["natural-partition"]
+
+[studies.af.requirements]
+natural-partition = "checks/required-pairs.json"
+
+[studies.af.preparation_specs]
+natural-partition = "configs/experiments/large/natural-partition.toml"
+
+[studies.2000x16]
+prepare_enabled = true
+description = "Short-wide versus long-scalar input-shape benchmark"
+directory = "input-shape-2000x16-study-20261102"
+campaigns = ["benchmark"]
+
+[studies.2000x16.reproduction]
+kind = "input_shape"
+evidence = "evidence/input-shape-benchmark"
+provenance = "evidence/input-shape-benchmark/analysis-provenance.json"
+
+[studies.2000x16.reproduction.campaigns.benchmark]
+archive = "results/experiments/input-shape-2000x16-study-20261102/bundles/benchmark-evaluation-complete.tar.gz"
+requirements = "evidence/input-shape-benchmark/required-pairs.json"
+
+[studies.chunk-size]
+description = "Complete-document chunk-size calibration"
+directory = "chunk-size-supporting-20261101"
+local_directory = "chunk-size-calibration-20261102"
+campaigns = ["calibration"]
+
+[studies.chunk-size-benchmark]
+description = "Chunk-size and width-two batching benchmark"
+directory = "chunk-size-benchmark-20261102"
+campaigns = ["chunk-size"]
+deferrals = "control/deferral-review-20261102/review.json"
+
+[studies.chunk-size-benchmark.reproduction]
+kind = "chunk_size"
+evidence = "evidence/chunk-size-benchmark"
+provenance = "evidence/chunk-size-benchmark/analysis-provenance.json"
+deferrals = "results/experiments/chunk-size-benchmark-20261102/control/deferral-review-20261102/review.json"
+
+[studies.chunk-size-benchmark.reproduction.campaigns.chunk-size]
+archive = "results/experiments/chunk-size-benchmark-20261102/bundles/chunk-size-evaluation-checkpoint-cc59055543aca06c.tar.gz"
+requirements = "evidence/chunk-size-benchmark/required-pairs.json"
+
+[studies.estimated-compute]
+prepare_enabled = true
+description = "Source-derived compute-cost placement comparison"
+directory = "estimated-compute-20261101"
+local_directory = "estimated-compute-prepared-20261101"
+campaigns = ["estimated-compute"]
+
+[studies.estimated-compute.reproduction]
+kind = "compute_policy"
+evidence = "evidence/estimated-compute"
+provenance = "evidence/estimated-compute/analysis-provenance.json"
+analysis_archive = "evidence/estimated-compute/analysis-source.tar.gz"
+
+[studies.estimated-compute.reproduction.campaigns.estimated-compute]
+archive = "evidence/estimated-compute/campaign.tar.gz"
+requirements = "evidence/estimated-compute/required-pairs.json"
+
+[studies.input-volume]
+description = "Input-volume calibration study"
+directory = "input-volume-study-20261102"
+campaigns = ["calibration"]
+
+[studies.large-scalar]
+description = "Large scalar-input calibration study"
+directory = "large-scalar-study-20261102"
+campaigns = ["calibration"]
+
+[studies.execution-policy]
+prepare_enabled = true
+description = "Document-owned versus independent-chunk execution"
+directory = "execution-policy-20261101T121312Z"
+campaigns = ["execution-policy"]
+
+[studies.execution-policy.reproduction]
+kind = "execution_policy"
+evidence = "evidence/execution-policy"
+analysis_source = "evidence/execution-policy/analysis-source"
+provenance = "evidence/execution-policy/validation.json"
+
+[studies.execution-policy.reproduction.campaigns.execution-policy]
+archive = "evidence/execution-policy/campaign.tar.gz"
+requirements = "evidence/execution-policy/quality-requirements.json"
+
+[studies.workload-scaling]
+prepare_enabled = true
+description = "Workload-size and reduced weak-scaling measurements"
+directory = "workload-scaling-20261101T134513Z"
+campaigns = ["workload-scaling"]
+
+[studies.workload-scaling.reproduction]
+kind = "workload_scaling"
+evidence = "evidence/workload-scaling"
+analysis_source = "evidence/workload-scaling/analysis-source"
+provenance = "evidence/workload-scaling/provenance.json"
+control_archive = "evidence/workload-scaling/control.tar.gz"
+
+[studies.workload-scaling.reproduction.campaigns.workload-scaling]
+archive = "evidence/workload-scaling/campaign.tar.gz"
+requirements = "evidence/workload-scaling/quality-requirements.json"
