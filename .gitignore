@@ -31,6 +31,7 @@ data/processed/*
 
 # PDF working copies / generated exports
 *.pdf
+!/docs/report/report.pdf
 !evidence/**/*.pdf
 !/docs/report/figures/*.pdf
 *.pdf.tmp

@@ -48,5 +48,6 @@ to run an experiment. For individual tasks, choose a procedure below.
 | `research/` | Sources and assessments supporting study decisions |
 | `data/`, `results/`, `local/` | Ignored inputs, working outputs and personal files |
 
-PDF builds run after pushes to `main`. See the [paper build guide](docs/report/how-to.md#build-the-paper)
-for the CI artifact. Publication builds need no server connection.
+After successful builds on `main`, CI updates `docs/report/report.pdf` and keeps
+the build artifact. See the [paper build guide](docs/report/how-to.md#build-the-paper).
+Publication builds need no server connection.

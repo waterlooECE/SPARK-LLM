@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: latex-report-${{ github.ref }}
@@ -32,3 +32,5 @@ jobs:
           path: results/report-ci/
           if-no-files-found: error
           retention-days: 30
+      - name: Publish the checked PDF to main
+        run: bash scripts/publish_report.sh

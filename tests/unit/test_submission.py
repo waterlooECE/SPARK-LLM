@@ -109,6 +109,36 @@ class SubmissionTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             create_submission(self.root, self.build, first)
 
+    def test_checked_build_replaces_the_versioned_pdf_only_inside_the_package(self):
+        published_pdf = self.write("docs/report/report.pdf", b"previous published PDF")
+        subprocess.run(
+            ["git", "-C", str(self.root), "add", "docs/report/report.pdf"],
+            check=True,
+        )
+        output = self.parent / "package"
+
+        manifest = create_submission(self.root, self.build, output)
+
+        with tarfile.open(output / "submission.tar.gz") as archive:
+            packaged_pdf = archive.extractfile("spark-llm/docs/report/report.pdf").read()
+
+        self.assertEqual(packaged_pdf, (self.build / "build/report.pdf").read_bytes())
+        self.assertEqual(
+            manifest["files"]["docs/report/report.pdf"]["sha256"],
+            self.receipt["pdf_sha256"],
+        )
+        self.assertEqual(published_pdf.read_bytes(), b"previous published PDF")
+        self.assertEqual(verify_submission(output / "submission.tar.gz"), manifest)
+
+    def test_a_versioned_build_receipt_cannot_replace_the_checked_receipt(self):
+        self.write("docs/report/build-manifest.json", "{}\n")
+        output = self.parent / "package"
+
+        with self.assertRaisesRegex(ValueError, "build receipt must remain outside Git"):
+            create_submission(self.root, self.build, output)
+
+        self.assertFalse(output.exists())
+
     def test_tracked_private_files_and_expanded_working_evidence_are_excluded(self):
         expanded = "evidence/checkpoint/results/raw.json"
         self.write(expanded, "working evidence\n")
