@@ -63,9 +63,9 @@ not supply a standalone full-deck rebuild environment.
 
 ## CI and related builds
 
-CPU CI checks the saved presentation on pushes and pull requests. It does not
-run the authoring updater or generate PowerPoint files. The experiment runner
-also leaves the deck unchanged.
+The [CPU CI workflow](../guides/testing.md#continuous-integration) checks the saved
+presentation. It does not run the authoring updater or generate PowerPoint files.
+The experiment runner also leaves the deck unchanged.
 
 Use the [asset update procedure](../guides/result-exports.md#regenerate-the-selected-publication-assets)
 for shared chart data and the [paper build guide](../report/how-to.md) for PDF

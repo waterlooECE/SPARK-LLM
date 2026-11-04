@@ -27,9 +27,9 @@ counters, and check that incomplete pairs cannot supply a measured contrast.
 
 ## Continuous integration
 
-The [CPU unit workflow](../../.github/workflows/unit-tests.yml) runs on pushes
-and pull requests, and can also be started manually in GitHub Actions. On Ubuntu,
-it runs `make setup`, `make lint` and `make test` using the same
+The [CPU unit workflow](../../.github/workflows/unit-tests.yml) runs on pull
+requests and pushes to `main`. It can also be started manually in GitHub Actions.
+On Ubuntu, it runs `make setup`, `make lint` and `make test` using the same
 [local environment](install.md#install-once-per-checkout).
 
 The suite uses fixtures with model and dataset access disabled. It needs no GPU,
