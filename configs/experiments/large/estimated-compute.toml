@@ -1,0 +1,45 @@
+format_version = 1
+base_config = "../../default.toml"
+purpose = "benchmark"
+analysis_plan = "analysis.json"
+repetitions = 3
+calibration_manifest = "../../workloads/af/calibration-source-guard.json"
+run_order_seed = 845104
+compute_cost_model = "../../../evidence/compute-cost-calibration/model.json"
+compute_cost_screen = "../../../evidence/workload-design/compute-cost-high-1000/screen.json"
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity; retain its evidence and exclusion reason."
+
+[[conditions]]
+id = "equal-count"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "token-balanced"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "estimated-compute"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "estimated_compute"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"

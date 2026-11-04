@@ -15,10 +15,46 @@ from spark_llm_summarization.artifacts import (
 from .study_diagnostics import checked_inputs, run_observation
 
 
+BENCHMARK_SCOPES = ("retained", "large-ladder")
+
+
+def _benchmark_design(scope: str) -> dict:
+    """Name the supported benchmark shapes and directed scientific contrasts."""
+    if scope not in BENCHMARK_SCOPES:
+        raise ValueError("Choose a supported input-shape benchmark scope")
+
+    short_size, widths, documents = 2000, (1, 16), 48
+    if scope == "large-ladder":
+        short_size, widths, documents = 2048, (1, 2, 4, 8, 12, 15), 1000
+
+    shapes = {(short_size, width) for width in widths}
+    shapes.update((short_size * width, 1) for width in widths)
+    declarations = {}
+    for width in widths[1:]:
+        baseline, short_batch = (short_size, 1), (short_size, width)
+        declarations["wider_batch", width] = (baseline, short_batch)
+        scalar = (short_size * width, 1)
+        declarations["longer_input", scalar[0]] = (baseline, scalar)
+        declarations["equal_source_tokens", scalar[0]] = (scalar, short_batch)
+
+    return dict(
+        short_size=short_size,
+        widths=widths,
+        document_count=documents,
+        shapes=shapes,
+        declarations=declarations,
+    )
+
+
 def _review_scope(
-    report: dict, quality: dict, plan: dict, purpose: str
+    report: dict,
+    quality: dict,
+    plan: dict,
+    purpose: str,
+    *,
+    benchmark_scope: str = "retained",
 ) -> tuple[str, set[tuple[int, int]], int, int, int]:
-    """Limit reuse to the retained calibration grids and the three-shape benchmark."""
+    """Require an explicitly selected calibration or benchmark design."""
     kinds = [kind for kind in ("input_volume", "scalar_chunk_size") if report.get(kind)]
     if len(kinds) != 1 or (purpose == "benchmark" and kinds != ["input_volume"]):
         raise ValueError("Review exactly one supported input-shape comparison")
@@ -31,8 +67,9 @@ def _review_scope(
         shapes = {(size, 1) for size in (16384, 18000, 20000, 24000)}
         expected_pairs = 3
     elif purpose == "benchmark":
-        shapes = {(2000, 1), (2000, 16), (32000, 1)}
-        document_count, repetitions, expected_pairs = 48, 3, 9
+        design = _benchmark_design(benchmark_scope)
+        shapes, document_count = design["shapes"], design["document_count"]
+        repetitions, expected_pairs = 3, 3 * len(design["declarations"])
 
     expected_runs = len(shapes) * repetitions
     if (
@@ -49,6 +86,32 @@ def _review_scope(
         raise ValueError(
             f"{purpose.capitalize()} run counts or declared output comparisons differ"
         )
+
+    if purpose == "benchmark" and benchmark_scope != "retained":
+        groups = [
+            group
+            for group in plan.get("comparisons", [])
+            if group["kind"] == "input_volume"
+        ]
+        reported = report[kind][0]
+        if len(groups) != 1:
+            raise ValueError("Benchmark shape and unmatched-width declarations differ")
+
+        for group in (groups[0], reported):
+            declared = group.get("unmatched_batch_widths", [])
+            if (
+                not isinstance(declared, list)
+                or any(type(width) is not int for width in declared)
+                or declared
+            ):
+                raise ValueError(
+                    "Benchmark shape and unmatched-width declarations differ"
+                )
+
+        if reported.get("short_source_tokens") != design["short_size"] or reported.get(
+            "chunk_widths"
+        ) != list(design["widths"]):
+            raise ValueError("Benchmark shape and unmatched-width declarations differ")
 
     return kind, shapes, document_count, repetitions, expected_pairs
 
@@ -117,18 +180,21 @@ def _review_contrasts(
     purpose: str,
     repetitions: int,
     expected_pairs: int,
+    *,
+    benchmark_scope: str = "retained",
 ) -> list[dict]:
     """Keep benchmark groups intact and preserve the existing calibration row schema."""
     groups = report[kind][0]["contrasts"]
     if len(groups) * repetitions != expected_pairs:
         raise ValueError("Input-shape contrast count differs from the declared scope")
 
-    if purpose == "benchmark" and {
-        (contrast["kind"], contrast["level"]) for contrast in groups
-    } != {("longer_input", 32000), ("wider_batch", 16), ("equal_source_tokens", 32000)}:
-        raise ValueError(
-            "Benchmark contrasts must cover the three declared input shapes"
-        )
+    declarations = {}
+    if purpose == "benchmark":
+        declarations = _benchmark_design(benchmark_scope)["declarations"]
+        if {
+            (contrast["kind"], contrast["level"]) for contrast in groups
+        } != declarations.keys():
+            raise ValueError("Benchmark contrasts must cover the declared input shapes")
 
     runs = {run["run_id"]: run for run in observations}
     expected_repetitions = set(range(1, repetitions + 1))
@@ -160,6 +226,28 @@ def _review_contrasts(
                 raise ValueError(
                     "A contrast names unknown or mismatched repetition partners"
                 )
+
+            if purpose == "benchmark":
+                expected_shapes = declarations[contrast["kind"], contrast["level"]]
+                actual_shapes = tuple(
+                    (
+                        runs[identifier]["chunk_source_tokens"],
+                        runs[identifier]["chunk_width"],
+                    )
+                    for identifier in (baseline, candidate)
+                )
+                if actual_shapes != expected_shapes:
+                    raise ValueError(
+                        "A benchmark contrast changes its declared shape partners"
+                    )
+
+                if (
+                    contrast["kind"] == "wider_batch"
+                    and pair["processing_graph_equal"] is not True
+                ):
+                    raise ValueError(
+                        "Batch width changed the short-input processing graph"
+                    )
 
             matched_pairs.append((baseline, candidate))
 
@@ -194,12 +282,23 @@ def _review_contrasts(
 
 
 def analyze_input_volume(
-    root: Path, output: Path, *, purpose: str = "calibration"
+    root: Path,
+    output: Path,
+    *,
+    purpose: str = "calibration",
+    benchmark_scope: str = "retained",
 ) -> dict:
     """Review validated local evidence for a supported calibration or benchmark scope."""
     if purpose not in {"calibration", "benchmark"}:
         raise ValueError(
             "Input-shape reviews require calibration or benchmark evidence"
+        )
+
+    if benchmark_scope not in BENCHMARK_SCOPES or (
+        purpose != "benchmark" and benchmark_scope != "retained"
+    ):
+        raise ValueError(
+            "Select a supported benchmark scope only for benchmark reviews"
         )
 
     root, output = Path(root).resolve(), Path(output).resolve()
@@ -210,17 +309,26 @@ def analyze_input_volume(
     campaign = root / "evidence" / purpose
     plan = read_json(campaign / "plan.json")
     kind, shapes, document_count, repetitions, expected_pairs = _review_scope(
-        report, quality, plan, purpose
+        report, quality, plan, purpose, benchmark_scope=benchmark_scope
     )
     observations = _run_observations(campaign, report, quality)
     _validate_observations(observations, shapes, document_count, repetitions)
     contrasts = _review_contrasts(
-        report, quality, observations, kind, purpose, repetitions, expected_pairs
+        report,
+        quality,
+        observations,
+        kind,
+        purpose,
+        repetitions,
+        expected_pairs,
+        benchmark_scope=benchmark_scope,
     )
 
     interpretation = "Single timings on sixteen disjoint calibration reports. Descriptive configuration observations, not repeated benchmark estimates or evidence of an optimal setting. Larger chunks change generated work; changed text does not establish quality preservation. All accepted runs are retained."
     if purpose == "benchmark":
         interpretation = "Three matched repetitions on forty-eight benchmark reports. Equal nominal source tokens per full call do not imply equal generated work, padding, memory or summary quality. Timing ratios retain their named baseline and candidate. Changed text does not establish quality preservation. All accepted runs are retained."
+        if benchmark_scope != "retained":
+            interpretation = "Three matched repetitions on 1,000 benchmark reports. Equal nominal source tokens per full call do not imply equal generated work, padding, memory or summary quality. Timing ratios retain their named baseline and candidate. Changed text does not establish quality preservation. All accepted runs are retained."
 
     data = dict(
         format_version=1,
@@ -238,6 +346,9 @@ def analyze_input_volume(
         ],
         interpretation=interpretation,
     )
+    if purpose == "benchmark" and benchmark_scope != "retained":
+        data["benchmark_scope"] = benchmark_scope
+
     output.mkdir(parents=True)
     save_source_snapshot(output)
     script_snapshot = output / "source/scripts/analyze_input_volume.py"

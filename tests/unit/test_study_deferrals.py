@@ -247,12 +247,12 @@ class StudyDeferralTests(CampaignFixture, unittest.TestCase):
         with self.assertRaises(ValueError):
             verified_controller(self.remote, checksum)
 
-    def test_preview_uses_environment_selection_and_keeps_review_paths_with_spaces(
+    def test_preview_keeps_review_paths_with_spaces_for_legacy_and_shared_settings(
         self,
     ):
         failed = self.fail_second_run()
         path = self.review(failed)
-        directory = path.parent.with_name("review with spaces")
+        directory = self.local / "review with spaces"
         path.parent.rename(directory)
         path = directory / path.name
         settings = self.root / "study.env"
@@ -268,18 +268,37 @@ class StudyDeferralTests(CampaignFixture, unittest.TestCase):
             "".join(f"{key}={shlex.quote(value)}\n" for key, value in values.items())
         )
 
-        result = subprocess.run(
+        shared_command = [
+            "make",
+            "--no-print-directory",
+            "preview-all",
+            f"ENV_FILE={settings}",
+            "STUDY=reviewed",
+            f"STUDY_DIRECTORY={self.remote.name}",
+            f"STUDY_LOCAL_DIRECTORY={self.local.name}",
+            "STUDY_CAMPAIGNS=supporting",
+        ]
+        commands = [
             ["bash", "scripts/project.sh", "preview-all", str(settings)],
-            text=True,
-            capture_output=True,
-            check=True,
-        )
+            [*shared_command, f"STUDY_DEFERRALS={path}"],
+            [*shared_command, f"STUDY_DEFERRALS={path.relative_to(self.local)}"],
+        ]
 
-        preview = json.loads(result.stdout)
-        self.assertEqual(len(preview), 1)
-        self.assertEqual(preview[0]["target"], 6)
-        self.assertEqual(preview[0]["pending_selected"], 2)
-        self.assertEqual(len(preview[0]["deferred_run_ids"]), 3)
+        for command in commands:
+            with self.subTest(command=command):
+                result = subprocess.run(
+                    command,
+                    text=True,
+                    capture_output=True,
+                    check=True,
+                )
+
+                preview = json.loads(result.stdout)
+                self.assertEqual(len(preview), 1)
+                self.assertEqual(preview[0]["target"], 6)
+                self.assertEqual(preview[0]["pending_selected"], 2)
+                self.assertEqual(len(preview[0]["deferred_run_ids"]), 3)
+
         self.assertEqual(len(self.transport.submissions), 2)
 
     def test_review_retains_successful_repetitions_and_rejects_undeclared_work(self):

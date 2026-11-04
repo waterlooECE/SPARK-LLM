@@ -93,7 +93,14 @@ The report also records UVM module/device availability: a successful
 `nvidia-smi` inventory alone does not establish CUDA readiness. Missing NVIDIA
 UVM support needs host-administrator repair before that host can pass validation.
 
-On ecetesla1, once the existing cluster is running:
+For the configured study, run the normal smoke check from your local checkout:
+
+```bash
+./scripts/study smoke af
+```
+
+This uses the personal connection settings and submits GPU work. Book an idle
+pool first. For detailed driver/model diagnostics on ecetesla1, use:
 
 ```bash
 .venv/bin/python -m spark_llm_summarization.execution.environment --config configs/local.toml --profile driver

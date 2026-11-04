@@ -1,37 +1,8 @@
-# NF4 weight-format and batching experiment
+# Validate an NF4 comparison
 
-NF4 is an optional supporting study after the FP16 principal comparison. The
-backend, configuration, campaign comparison and exports are implemented. Local
-checks exercise loading options and validation with test doubles; real CUDA
-inference, memory capacity and quality still need validation on the cluster.
-INT8 is not implemented.
-
-## Fixed inference controls
-
-`model.weight_format` selects `fp16` or `nf4`. `model.precision="float16"`
-continues to specify computation and unquantized-module precision. Older frozen
-configurations without a weight-format field retain their FP16 meaning.
-NF4 uses bitsandbytes 0.45.5 with Accelerate 1.6.0, four-bit normal-float weights,
-FP16 computation, packed UINT8 storage and no nested/double quantization.
-Unconverted layers remain FP16. The model is loaded onto the single Spark-assigned
-CUDA GPU; CPU/disk offload and model parallelism are rejected.
-
-Prompt/token handling, greedy decoding, output cap, source coverage, tensor
-batch formation and scalar merges use the existing inference path. The KV cache
-remains unquantized. Identity records distinguish observed parameter storage,
-converted-layer count, computation dtype and the cache dtype policy; they do not
-claim a separate measurement of cache tensors. The model footprint field is
-Transformers' parameter/buffer accounting. Actual capacity decisions use retained
-allocator and sampled device-memory peaks, including the longest merge.
-
-The loader checks converted NF4 layers and physical parameter/buffer placement.
-Worker allocation, capacity-proof validation and offline metric rebuilding also
-require the corresponding identity evidence. Worker reuse cannot cross weight
-formats. Policy C remains FP16-only; this study uses one fixed A or B policy.
-
-These loading controls follow the pinned
-[Transformers bitsandbytes API](https://huggingface.co/docs/transformers/v4.51.3/en/quantization/bitsandbytes)
-and [bitsandbytes release](https://github.com/bitsandbytes-foundation/bitsandbytes/tree/0.45.5).
+NF4 is an optional weight-format comparison, separate from the agreed FP16 run
+matrix. The [execution reference](../reference/execution.md#nf4-weight-format)
+defines its loading controls and memory accounting. INT8 is not supported.
 
 ## Prepare the environment and local configurations
 
@@ -97,12 +68,10 @@ establish padded capacity for these settings.
 
 ## Freeze, run and interpret the comparison
 
-The [candidate template](../../configs/experiments/quantization.example.toml)
-selects one high-variability manifest, token-balanced placement, three GPUs,
-`K=12`, source chunk size 2,048 and widths one/two for both formats. Its four
-conditions and three randomized repetitions add 12 supporting runs outside the
-principal budget. Replace candidate settings with calibrated choices before
-freezing. Existing campaigns do not automatically supply its FP16 controls.
+Use the [candidate template](../../configs/experiments/quantization.example.toml)
+only for a separately declared comparison. Set its base configuration, manifests
+and calibrated widths before freezing. It does not inherit FP16 controls from
+an earlier campaign automatically.
 
 ```bash
 .venv/bin/python scripts/run_experiments.py freeze \

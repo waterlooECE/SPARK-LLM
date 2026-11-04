@@ -26,10 +26,10 @@ mask path, so equal-length rows alone do not establish padded-batch capacity.
 The diagnostic forces the full output cap in every case.
 
 Width four (`--widths 1 2 4`) can be tested after width-two evidence supports it.
-The ordered ladder also supports widths six, eight and sixteen. For example,
-`--chunk-source-tokens 2000 --widths 1 2 4 6 8 16` checks up to sixteen
-2,000-token source requests per tensor call, including padded batches. This is
-32,000 nominal source tokens across the full batch; each row has its own prompt
+The ordered ladder also supports widths six, eight, twelve, fifteen and sixteen. For example,
+`--chunk-source-tokens 2048 --widths 1 2 4 6 8 12 15 16` checks up to sixteen
+2,048-token source requests per tensor call, including padded batches. This is
+32,768 nominal source tokens across the full batch; each row has its own prompt
 and output allowance.
 
 Use `--widths 1` when only scalar capacity is being checked. That proof covers
@@ -48,30 +48,48 @@ labeled synthetic capacity work. Forced-cap outputs are not natural summaries
 or quality/job-time evidence.
 Per-worker progress under `workers/` retains completed cases and the failing
 shape when a later case fails. A failed invocation is not a successful proof.
-Version-two proofs include padded batches. Historical version-one proofs remain
-valid for the uniform shapes they tested; the evidence report lists missing
-padded-batch host coverage separately.
-All configured GPUs need compatible capacity proofs before a complete pool is
-considered covered. Host coverage is historical evidence; revalidate after
-runtime/hardware changes. A two-GPU diagnostic does not establish three-GPU
-capacity.
+Check the proof's recorded version and tested shapes before reuse. Older uniform
+proofs do not establish padded-batch capacity. All required GPUs need compatible
+proofs; a two-GPU check does not establish coverage of the three-GPU pool.
+Revalidate after runtime or hardware changes.
+
+## Check saved GPU identities
+
+Run the offline check on a stopped campaign copy and its declared output pairs:
+
+```bash
+.venv/bin/python scripts/check_gpu_identity.py \
+  --campaign results/analysis-copy/campaign \
+  --requirements results/analysis-copy/required-pairs.json \
+  --capacity-proof results/copied-capacity-proof \
+  --output results/gpu-identity-review.json
+```
+
+The checker resolves accepted attempts automatically, verifies their frozen
+configurations and saved source, and compares host/physical-GPU UUID mappings.
+It reports available and missing partners; incomplete coverage cannot pass the
+complete check. A one/two-GPU allocation may use a proven subset of the larger
+pool. Repeat `--capacity-proof` for separately recorded proofs.
+
+Physical identity and strict capacity compatibility are separate outcomes.
+Matching UUIDs do not establish software compatibility. Missing padded cases,
+changed model controls or different saved package/lockfile hashes leave capacity
+reuse unproven. The tool does not waive those differences or change historical
+acceptance. A successful saved-record check does not establish current availability.
+
+For individual records, `--run RESULT_DIR` and
+`--matched-run LEFT_RESULT_DIR RIGHT_RESULT_DIR` select explicit pools. A saved
+prelaunch check uses `--prelaunch-config`, `--prelaunch-worker-pool` and
+`--prelaunch-source` together. Its pool file must contain actual UUID-bearing
+allocation and loaded-replica records; a host-only idle checkpoint is insufficient.
+Neither mode contacts workers or starts inference.
 
 ## Inspect complete-job pilots
 
-The [batching-calibration template](../../configs/experiments/batching-calibration.example.toml)
-runs A/B at widths one, two and four on three GPUs, with one seeded randomized
-repetition for screening. Use it only after compatible capacity checks cover
-those widths on every selected GPU. It retains fixed source/merge controls and
-reuses scalar cells in the two declared batching comparisons. Freeze and run it
-through the [experiment runner](experiment-runner.md).
-
-These pilots help select a candidate higher width; they are not the repeated
-principal study. With the initial eight-report calibration set and 12 partitions,
-nonempty partitions contain single reports, so cross-document supply is not
-representative of the larger evaluation workload. Keep actual batch occupancy,
-generated work, quality differences and timing variation visible when choosing
-settings. One pilot per condition does not establish a repeatable speedup or
-equivalent summary quality.
+Use a calibration-purpose campaign on disjoint calibration inputs. Keep its
+controls compatible with the conditions being screened. A single pilot supports
+selection and cost inspection, not a repeated benchmark or quality-equivalence
+claim. Inspect actual occupancy as well as capacity.
 
 Run small complete documents through the existing pipeline or a calibration
 campaign. Preserve raw traces, outputs, quality, failed attempts and exact
@@ -98,38 +116,10 @@ separate from maximum-capacity checks.
 
 ## Budget matching and scope
 
-A condition receives an estimate only from complete-job pilots with the exact
-same input manifest, resolved controls, package source and lockfile hashes.
-Changing corpus size, `p`, `K`, policy, batching, scheduling, startup/cache policy
-or implementation leaves it uncovered. No single-chunk extrapolation or
-assumed scaling factor fills the gap. Obtain a representative complete-job pilot
-for each uncovered condition before treating its cost as known.
+Inspect missing-condition and capacity coverage in the generated report before
+using its cost estimate. A condition needs complete-job pilots matching its exact
+inputs, controls and source. An uncovered condition has unknown cost.
 
-Per-condition estimates include observed median/range and sample count, planned
-run count, complete-job seconds and `sum(p*T)/3600` GPU-hours. Initialization and
-warmup are already in `T` and are not added twice. For runner attempts, the
-recorded launcher time also supports an explicit submission/shutdown/analysis
-allowance. The declared reserve fraction applies to nominal reservation time;
-it is a planning allowance, not measured GPU busy time or a promise that it
-covers all failures. When launcher overhead was not recorded, reservation cost
-stays unknown.
-
-Totals describe the complete frozen run list, not only remaining runs. Missing
-pilots are listed, the known partial total is labeled, and `budget_complete`
-stays false. These totals do not silently include extra calibration/capacity
-work or unplanned confirmation repeats. Budget those separately.
-Capacity coverage is independent of timing coverage and checks compatible
-model/backend/tokenizer-related settings, output/context limits and source.
-
-Freeze scientific settings only after reviewing workload supply, occupancy,
-capacity on required GPUs, complete-job cost/variation and quality. The report
-supplies evidence without declaring the full experiment campaign ready or
-turning development pilots into performance conclusions.
-
-## Verification
-
-Unit checks cover exact-match budget keys, source/lock differences, startup
-accounting, explicit reserves, unknown overhead and incomplete maximum-capacity
-proofs. Validate the real capacity diagnostic on available GPUs and reproduce
-evidence reports offline. Main three-GPU calibration remains pending whenever
-one of the required GPUs is not covered.
+The [cost-estimate reference](../reference/measurements.md#calibration-cost-estimates)
+defines GPU-hours, reserves and launcher overhead. Those fields are planning
+estimates, not measured GPU busy time or campaign-readiness decisions.

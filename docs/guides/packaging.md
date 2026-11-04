@@ -44,9 +44,10 @@ retained under the maintained project directories.
 ```bash
 .venv/bin/python scripts/package_submission.py verify \
   results/submission-package/submission.tar.gz
-mkdir -p results/submission-extracted
+extraction=$(mktemp -d)
 tar -xzf results/submission-package/submission.tar.gz \
-  -C results/submission-extracted
+  -C "$extraction"
+cd "$extraction/spark-llm"
 ```
 
 Verification checks the archive inventory and payload hashes without extraction.
@@ -55,3 +56,24 @@ Use the included README to configure and test the extracted project. The
 execution; [report reproduction](../report/how-to.md) covers the PDF build.
 Presentation generation has its separate authoring runtime. Viewing the saved
 PowerPoint and checking its evidence do not need that runtime.
+
+## Check the extracted package
+
+With uv and the documented TeX tools installed, run inside the extracted project:
+
+```bash
+make setup
+make lint
+make test
+make check-publication
+make report-data OUTPUT=results/reproduced-inputs
+make publication-assets OUTPUT=results/reproduced-assets
+make report OUTPUT=results/reproduced-report
+```
+
+The extraction has its own environment. These commands need only packaged
+project inputs and installed tools; they do not use personal settings or GPU
+servers. Compare the regenerated inputs and assets with `docs/report/data/`,
+`docs/report/figures/` and `docs/report/tables/`. The rebuilt PDF is under
+`results/reproduced-report/build/`; the package's original build receipt is
+`docs/report/build-manifest.json`.

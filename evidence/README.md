@@ -10,6 +10,12 @@ Keep the checked analysis exports and publication figures used by the findings.
 Installed environments, model weights and full dataset caches stay outside Git.
 Temporary reviews and superseded working checkpoints stay in ignored local storage.
 
+For new studies, keep raw bundles in ignored local storage and a separately
+verified backup. Track the compact measurements, provenance and publication
+inputs needed to reproduce figures and tables. Existing archives listed here
+remain retained at their documented paths; they have not been migrated to an
+external store.
+
 | Checkpoint | Scope | Campaign ID |
 |---|---|---|
 | [Complete FP16 study](full-study/) | 84 runs across all principal and natural conditions | `fc9c2feb908d5e168fa8`, `d92d0913946d2312cb8e` |
@@ -28,6 +34,12 @@ The seven benchmark cohorts now contain 165 accepted runs. Historical records
 with 84, 120, 129 or 156 runs retain their earlier scopes; overlapping scalar
 checkpoints add no observations. Calibration and synthetic capacity checks are
 separate from this total.
+
+The [larger-workload design records](workload-design/README.md) retain the
+original source-pool verification and corpus characterization adopted for the
+1,000-document studies. These are compact CPU metadata receipts, separate from
+benchmark timings. Temporary review reports and their earlier candidate matrices
+remain outside Git.
 
 The separate [compute-cost calibration](compute-cost-calibration/README.md)
 retains six calibration runs with a fixed fit/held-out split and a reproduced

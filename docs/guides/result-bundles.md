@@ -43,14 +43,12 @@ determine scientific validity and completeness.
 
 ## Transfer and verify
 
-Copy both files with the usual `scp` or `rsync` command. For example, on the local
-machine, replacing the account, host and paths:
+For a registered study, use the collection command in the
+[reproduction guide](reproducing-experiments.md). It uses the configured connection
+and verifies the copied outcomes. For a standalone bundle, copy both the archive
+and its `.sha256` companion using the same connection settings, then run:
 
 ```bash
-mkdir -p results/bundles
-scp cluster-user@cluster-host:/absolute/shared/path/to/bundles/study.tar.gz \
-  cluster-user@cluster-host:/absolute/shared/path/to/bundles/study.tar.gz.sha256 \
-  results/bundles/
 .venv/bin/python scripts/bundle_results.py verify results/bundles/study.tar.gz
 .venv/bin/python scripts/bundle_results.py extract results/bundles/study.tar.gz \
   --output results/study-copy
@@ -83,29 +81,20 @@ separate evidence reports. Keep the original archive and create a working copy
 for new analyses or annotations. Changes to reports are detected by subsequent
 directory verification; Python caches and lock files remain excluded.
 
-## Version selected evidence
+## Store the evidence
 
-Keep selected complete snapshots as `.tar.gz` archives with their `.sha256`
-files under `evidence/`. Keep the compact analysis records and publication
-figures directly accessible. Expanded campaigns and temporary analysis copies
-belong under ignored `results/`; do not track both representations.
+Keep new raw bundles and checksum companions in ignored `results/` storage or a
+separate verified archive location. Keep a recoverable copy before removing any
+expanded raw directory. Verification must pass after transfer and extraction.
+Gzip changes storage size, not the measurements.
 
-The [evidence index](../../evidence/README.md) defines the retained checkpoints
-and provides their reproduction commands. For a new checkpoint, copy the
-original archive and checksum together, then verify before adding them to Git:
+Track compact checked CSV/JSON observations, the receipts identifying their raw
+sources and the figures needed by the findings or publication. Do not track a
+second expanded copy of a raw archive, model weights or installed environments.
+The [evidence index](../../evidence/README.md) defines the retained records.
 
-```bash
-.venv/bin/python scripts/bundle_results.py verify evidence/NEW_CHECKPOINT/study.tar.gz
-.venv/bin/python scripts/bundle_results.py extract evidence/NEW_CHECKPOINT/study.tar.gz \
-  --output results/study-copy
-```
-
-Do not prune frozen source, logs or duplicated inputs from an existing archive.
-Its exact file inventory is part of the saved provenance. These records support
-validation; plotting selected report figures uses the checked analysis data.
-
-Focused local checks:
-
-```bash
-.venv/bin/python -m unittest tests.unit.test_result_bundles -v
-```
+Existing tracked raw archives keep their original paths and bytes until a
+separate storage migration verifies backup/restore and updates their catalog
+recipes. This guide does not authorize deleting or moving those records. Raw
+revalidation still requires the corresponding original archive; routine charts
+use the checked compact records.

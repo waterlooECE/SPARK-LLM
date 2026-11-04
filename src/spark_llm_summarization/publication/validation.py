@@ -55,8 +55,8 @@ CHART_FINDINGS = {
     "N07": ["E09"],
     "N08": ["E09"],
     "N09": ["E09"],
-    "H01": [],
-    "H02": [],
+    "H01": ["E18"],
+    "H02": ["E18"],
     "I01": ["E19"],
     "I02": ["E19"],
 }
@@ -81,13 +81,18 @@ def build_evidence_register(root: Path) -> dict:
             "The publication register must cover 129 distinct accepted runs"
         )
 
+    chunk_sizes = checked_chunk_sizes(root)
+    claims["E18"] = [
+        dict(campaign_id=chunk_sizes["campaign_id"], run_id=run["run_id"])
+        for run in chunk_sizes["observations"]
+    ]
     input_shapes = checked_input_shapes(root)
     claims["E19"] = [
         dict(campaign_id=input_shapes["campaign_id"], run_id=run["run_id"])
         for run in input_shapes["observations"]
     ]
     cohorts = (
-        ("chunk-size-benchmark", checked_chunk_sizes(root)),
+        ("chunk-size-benchmark", chunk_sizes),
         ("input-shape-benchmark", input_shapes),
     )
     for name, cohort in cohorts:

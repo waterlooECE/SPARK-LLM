@@ -13,19 +13,32 @@ from spark_llm_summarization.execution.spark import (
 from spark_llm_summarization.models import Chunk
 
 
-CAPACITY_WIDTHS = (1, 2, 4, 6, 8, 16)
+CAPACITY_PROOF_VERSION = 4
+CAPACITY_WIDTHS = (1, 2, 4, 6, 8, 12, 15, 16)
+_WIDTHS_BY_VERSION = {
+    1: (1, 2, 4),
+    2: (1, 2, 4, 6, 8, 16),
+    3: (1, 2, 4, 6, 8, 12, 16),
+    CAPACITY_PROOF_VERSION: CAPACITY_WIDTHS,
+}
 
 
-def validate_capacity_widths(widths: list[int], *, legacy: bool = False) -> None:
-    """Require an increasing tested prefix; legacy proofs stop at width four."""
-    candidates = CAPACITY_WIDTHS[:3] if legacy else CAPACITY_WIDTHS
+def validate_capacity_widths(
+    widths: list[int], *, format_version: int = CAPACITY_PROOF_VERSION
+) -> None:
+    """Require an ordered prefix of the declared proof version's tested ladder."""
+    if type(format_version) is not int or format_version not in _WIDTHS_BY_VERSION:
+        raise ValueError("Unsupported capacity proof format")
+
+    candidates = _WIDTHS_BY_VERSION[format_version]
     prefixes = [list(candidates[:count]) for count in range(1, len(candidates) + 1)]
     if (
         not isinstance(widths, list)
         or any(type(width) is not int for width in widths)
         or widths not in prefixes
     ):
-        raise ValueError("Capacity widths must be a prefix of 1, 2, 4, 6, 8, 16 in order")
+        ladder = ", ".join(str(width) for width in candidates)
+        raise ValueError(f"Capacity widths must be a prefix of {ladder} in order")
 
 
 def capacity_cases(config: dict, widths: list[int]) -> list[tuple[str, tuple[int, ...]]]:
@@ -208,7 +221,7 @@ def main():
             args.output / "capacity.json",
             dict(
                 success=True,
-                format_version=2,
+                format_version=CAPACITY_PROOF_VERSION,
                 kind="synthetic_maximum_capacity",
                 widths=args.widths,
                 worker_pool=pool,

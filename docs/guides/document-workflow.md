@@ -1,33 +1,8 @@
-# Fixed chunk and merge workflow
+# Validate the chunk and merge workflow
 
-`workflow.summarize_document` takes one complete `TokenizedDocument`, plans its
-work before generation, summarizes every source chunk, and returns one final
-summary plus chunk results and the merge graph. It uses the same components that
-the document-owned and independent-chunk Spark paths share.
-
-## Content and graph contracts
-
-- Source chunks contain consecutive spans at the configured source-token limit
-  (2,048 by default), except the final remainder.
-  IDs are `(document_id, chunk_id)` with chunk IDs starting at zero. No source
-  token is dropped, duplicated, overlapped or moved to a different document.
-- The pinned chat template supplies a fixed user/assistant wrapper around exact
-  content token IDs. Source chunks are never decoded and re-encoded. This also
-  preserves byte-BPE tokens that split a Unicode character at a chunk boundary.
-- Chunk/merge output retains exact non-special generated token IDs. Merges join
-  these payloads in source order with fixed separator token IDs. They do not
-  tokenize decoded intermediate summary text again. EOS/special control tokens
-  are excluded from content; generated-token accounting includes the first EOS
-  and excludes later filler.
-- Each child contributes at most 256 content tokens. Fan-in is derived from the
-  smaller of the 32,000-token merge payload cap and available model context after
-  wrapper/output allowances. With the pinned tokenizer this gives fan-in 124,
-  a 57-token merge wrapper, and a one-token separator. Singleton groups carry
-  forward. Recursive nodes are fixed from source chunk count, not output lengths.
-- Every request is checked before inference. Context overflow and oversized
-  payloads fail, as do invalid/missing/duplicate/mixed IDs, empty summaries and
-  inconsistent plans. Inputs are not truncated and the graph is not reduced to
-  fit a request. A one-chunk document needs no extra merge call.
+The [execution reference](../reference/execution.md#chunk-and-merge-graphs)
+defines token coverage and the fixed merge graph. Use these checks after changing
+shared chunking, prompting or merge code.
 
 ## Local planning and tests
 
@@ -74,12 +49,5 @@ and does not supply a performance measurement. Reports contain the plans and
 final summaries, with per-call tokens/EOS/cap flags, model identity/load count
 and GPU memory high-water marks. Output paths must be new.
 
-`get_worker_summarizer` reuses one process-owned Qwen replica (FP16 by default)
-and refuses inference-setting changes while it exists. `close_worker_summarizer`
-releases it.
-No completed summary or request KV state is reused across documents; model
-weights and the allocator remain warm between calls. Failures/OOMs propagate;
-batches and output caps are never silently reduced.
-
-This block validates persistence within a GPU process. See [Spark execution](spark-execution.md)
-for partition placement and verified reuse across successive Spark tasks/stages.
+For partition placement and reuse across Spark tasks, run the
+[Spark execution check](spark-execution.md#verification).

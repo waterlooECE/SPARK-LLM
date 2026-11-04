@@ -1,0 +1,115 @@
+{
+  "format_version": 1,
+  "scope": "Validated workload-size source family only; not certified for strict weak scaling",
+  "created_at": "2026-11-04T00:03:19.246504+00:00",
+  "family_id": "0c0d244816d59a27f39778fcb0101f3f1e4e70ecd704dbe2c2c650c240bee84e",
+  "seed": 844001,
+  "index_sha256": "91bd04eab697049ab8b646eb3f2304e0e2d1b6ce8038eb0708ddc6d2566486df",
+  "files": {
+    "size-1000.json": {
+      "source": "results/plan-preparation-20261103/size-family-1000-2000-3000/n1000.json",
+      "sha256": "c98c310ce2dad138124913817f86a368a80ef49594839993352f507a2f0c2110",
+      "size_bytes": 340356,
+      "document_count": 1000,
+      "statistics": {
+        "document_count": 1000,
+        "total_source_tokens": 10163860,
+        "mean_source_tokens": 10163.86,
+        "median_source_tokens": 7187.5,
+        "min_source_tokens": 167,
+        "max_source_tokens": 98155,
+        "length_cv": 0.9743193911601218,
+        "source_counts": {
+          "CRS": 372,
+          "GAO": 628
+        }
+      }
+    },
+    "size-2000.json": {
+      "source": "results/plan-preparation-20261103/size-family-1000-2000-3000/n2000.json",
+      "sha256": "7ae67e2b7eabbcf02f92b07c33ef6014e801ae0aa7f65bc6cdc291aae464af00",
+      "size_bytes": 630637,
+      "document_count": 2000,
+      "statistics": {
+        "document_count": 2000,
+        "total_source_tokens": 20327720,
+        "mean_source_tokens": 10163.86,
+        "median_source_tokens": 7187.0,
+        "min_source_tokens": 167,
+        "max_source_tokens": 98155,
+        "length_cv": 0.973146895280928,
+        "source_counts": {
+          "CRS": 744,
+          "GAO": 1256
+        }
+      }
+    },
+    "size-3000.json": {
+      "source": "results/plan-preparation-20261103/size-family-1000-2000-3000/n3000.json",
+      "sha256": "60c27c48e01952da9905d927dc9c8cf6fbb9af7e941363164e8f94b567bb7074",
+      "size_bytes": 920967,
+      "document_count": 3000,
+      "statistics": {
+        "document_count": 3000,
+        "total_source_tokens": 30491580,
+        "mean_source_tokens": 10163.86,
+        "median_source_tokens": 7187.0,
+        "min_source_tokens": 167,
+        "max_source_tokens": 98155,
+        "length_cv": 0.9715272342771571,
+        "source_counts": {
+          "CRS": 1116,
+          "GAO": 1884
+        }
+      }
+    }
+  },
+  "nested_prefixes": true,
+  "first_1000_document_records_equal_high_1000": true,
+  "metadata_note": "Family annotations change manifest hashes; reuse conditions only when all comparisons point to the same size-1000 manifest.",
+  "fresh_pool_sources_verified": true,
+  "target_mean_source_tokens": 10163.86,
+  "distribution_tolerances": {
+    "mean_relative": 0.02,
+    "cv_absolute": 0.15,
+    "quantile_mean_normalized": 0.25
+  },
+  "construction": "The exact high-1000 records form block one. Two fresh source-disjoint blocks select nearest records to its empirical source-length targets, preserving per-block628GAO/372CRS and exact source-token total.",
+  "overlap_with_matched_profiles": {
+    "1000": {
+      "high-1000": 1000,
+      "moderate-1000": 0,
+      "low-1000": 0
+    },
+    "2000": {
+      "high-1000": 1000,
+      "moderate-1000": 61,
+      "low-1000": 60
+    },
+    "3000": {
+      "high-1000": 1000,
+      "moderate-1000": 134,
+      "low-1000": 116
+    }
+  },
+  "weak_scaling": {
+    "certified": false,
+    "tested_seed_count": 100,
+    "seed_sequence": "844001 + 1000*j for j=0..99",
+    "cdf_limit": 0.05,
+    "observed_cdf_range": [
+      0.074,
+      0.075
+    ],
+    "failure_receipt": "results/plan-preparation-20261103/nested-size-1000-2000-3000-empirical/feasibility.json",
+    "interpretation": "No candidate from this bounded nearest-target construction passed the strict block-CDF criterion. This is not a proof that all possible stratified constructions are infeasible."
+  },
+  "verification": {
+    "schema_valid": true,
+    "canonical_rows_equal": true,
+    "source_contents_unique_within_each_member": true,
+    "calibration_and_previous_benchmark_sources_excluded": true,
+    "nested_record_order_valid": true,
+    "copies_byte_identical": true
+  }
+}

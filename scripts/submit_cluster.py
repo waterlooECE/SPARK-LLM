@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def archive_source(package):
-    with ZipFile(package, "w", ZIP_DEFLATED) as archive:
+    """Bundle executor imports, allowing epoch-dated release sources."""
+    with ZipFile(package, "w", ZIP_DEFLATED, strict_timestamps=False) as archive:
         for path in sorted((ROOT / "src/spark_llm_summarization").rglob("*.py")):
             if "__pycache__" not in path.parts:
                 archive.write(path, path.relative_to(ROOT / "src"))

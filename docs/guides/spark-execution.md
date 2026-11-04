@@ -1,41 +1,9 @@
-# Document-owned Spark execution
+# Run the document-owned Spark pipeline
 
-The pipeline now connects a pinned workload manifest to verified source tokens,
-saved partition assignments, native Spark tasks, persistent Qwen inference, fixed
-ordered merges, and one accepted final summary per input document.
-
-## Placement and process lifetime
-
-Equal-count placement sorts IDs, applies a fixed seeded shuffle, then distributes
-documents round-robin across `K` partitions. Token balancing sorts by descending
-source-token length, breaks ties by document ID, and greedily assigns to the
-least-loaded partition, breaking load ties by partition ID. Each document is
-assigned once. Both paths process each partition's documents in the common
-input-manifest order.
-
-Policy C (`estimated_compute`) uses frozen scalar chunk/merge cost estimates with
-the same native Spark dispatch. It requires a compatible positive held-out screen;
-see the [compute-cost guide](compute-cost.md) for its configuration and validation.
-
-Integer partition keys and an explicit `partitionBy(K, ...)` preserve the saved
-mapping. Execution checks each task's actual partition ID and document
-multiplicities before inference. Spark chooses the GPU worker; partition IDs are
-not GPU ownership. Empty partitions still return records and require no document
-inference.
-
-The worker pool first verifies exactly `p` distinct configured GPU allocations.
-Ordinary Python tasks then initialize one process-owned model per GPU and apply
-the configured warm-up rule. Warm mode uses a fixed short synthetic input for
-`startup.warmup_calls`; cold mode skips those calls. Warm-up measurements are
-saved separately from required document work. Python-worker reuse is enabled,
-and subsequent shuffle/inference stages must retain the initialized host, PID,
-GPU UUID and model-instance ID, with model-load count one. A mismatch fails.
-
-Submissions use one CPU core and GPU per executor/task, fixed CPU-library thread
-limits and a total executor-core limit of `p`. Speculation, dynamic allocation
-and automatic task/stage retries are disabled for this controlled path. Unexpected
-attempts, changed graphs, missing/duplicate outputs or missing required calls
-cannot produce an accepted run. Chunk requests use [tensor batching](tensor-batching.md); merges retain width one.
+Use the [reproduction guide](reproducing-experiments.md) for prepared studies.
+The commands below run one pipeline job or integration check directly on the
+configured driver. Detailed placement and process-lifetime rules are in the
+[execution reference](../reference/execution.md#spark-placement-and-model-reuse).
 
 ## Run
 
@@ -83,14 +51,6 @@ and does not measure the full partitioning cost. Calibration and benchmark modes
 reject that option before preparing inputs or starting Spark.
 
 ## Verification
-
-Local unit tests cover seeded length-independent placement, deterministic token
-balancing, empty partitions, assignment replay, membership/completeness rejection,
-and process/model identity checks:
-
-```bash
-.venv/bin/python -m unittest discover -s tests/unit -v
-```
 
 The integration check runs both policies in one Spark application on unchanged
 calibration reports, with `K > p`. It verifies native membership and one accepted

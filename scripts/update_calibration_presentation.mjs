@@ -130,6 +130,16 @@ async function main() {
       ? String(index + 1) : `A${index - mainCount + 1}`;
   }
 
+  namedShape(15, "slide-title").text = "Batching changes the A-minus-B time contrast";
+  namedShape(15, "How the A-minus-B job-time gap changes at chunk wi").text =
+    "I = (TA4 − TB4) − (TA1 − TB1), in seconds";
+  namedShape(15, "scientific-caption").text =
+    "Negative I means the signed A-minus-B time gap decreases at width four. Every high-profile value is negative. Natural-workload values change sign.";
+  namedShape(18, "scientific-caption").text =
+    "Follow-up: do effects persist across independently selected larger workloads at competitive K values?\nDo changed summaries preserve meaning?";
+  namedShape(50, "Six largest observed ranges among 40 conditions, a").text =
+    "Ranked among 40 conditions; displayed rows use p=3 and K=12";
+
   namedShape(12, "slide-title").text = "Throughput per GPU and scaling efficiency";
   const efficiencies = ["C06", "C07", "C08"].map((identifier, index) => {
     const values = chartData.charts[identifier].series
@@ -358,6 +368,8 @@ async function main() {
     ...manifest.slides[originalIndex], number: index + 1,
     section: index < mainCount ? "main" : "appendix",
     ...(index === 12 ? { title: "Throughput per GPU and scaling efficiency" } : {}),
+    ...(index === 15 ? { title: "Batching changes the A-minus-B time contrast" } : {}),
+    ...(index >= 51 && index <= 54 ? { finding_ids: ["E18"] } : {}),
   }));
   const supporting = [
     ["Input-shape calibration on 16 reports", "L01", []],

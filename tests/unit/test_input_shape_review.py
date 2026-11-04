@@ -1,8 +1,11 @@
 """Keep input-shape review bounded and preserve calibration and benchmark schemas."""
 
 import csv
+from contextlib import redirect_stdout
+import io
 import json
 from pathlib import Path
+import runpy
 import tempfile
 import unittest
 from unittest import mock
@@ -17,11 +20,15 @@ from spark_llm_summarization.experiments.input_volume_review import (
 MODULE = "spark_llm_summarization.experiments.input_volume_review"
 
 
-def review_fixture(purpose="benchmark", kind="input_volume"):
+def review_fixture(
+    purpose="benchmark", kind="input_volume", *, benchmark_scope="retained"
+):
     """Build small receipts while leaving physical run diagnostics to their own tests."""
     short_size, widths, repetitions, documents = 2000, (1, 16), 3, 48
     if purpose == "calibration":
         short_size, widths, repetitions, documents = 2048, (1, 2, 4, 6, 8), 1, 16
+    elif benchmark_scope == "large-ladder":
+        short_size, widths, documents = 2048, (1, 2, 4, 8, 12, 15), 1000
 
     shapes = {(short_size, width) for width in widths}
     shapes.update((short_size * width, 1) for width in widths)
@@ -147,6 +154,13 @@ def review_fixture(purpose="benchmark", kind="input_volume"):
         ),
     )
     plan = dict(campaign_id=campaign_id, purpose=purpose, repetitions=repetitions)
+    if purpose == "benchmark" and benchmark_scope != "retained":
+        plan["comparisons"] = [dict(kind="input_volume")]
+        report["input_volume"][0].update(
+            short_source_tokens=short_size,
+            chunk_widths=list(widths),
+        )
+
     return report, quality, plan, configs, observations
 
 
@@ -178,14 +192,25 @@ def write_fixture(root, fixture, directory="benchmark"):
 
 
 class InputShapeReviewTests(unittest.TestCase):
-    def review(self, root, fixture, purpose="benchmark", output=None):
+    def review(
+        self,
+        root,
+        fixture,
+        purpose="benchmark",
+        output=None,
+        *,
+        benchmark_scope="retained",
+    ):
         observations = fixture[-1]
         with mock.patch(
             f"{MODULE}.run_observation",
             side_effect=lambda _, run, __: dict(observations[run["run_id"]]),
         ):
             return analyze_input_volume(
-                root, output or root / "review", purpose=purpose
+                root,
+                output or root / "review",
+                purpose=purpose,
+                benchmark_scope=benchmark_scope,
             )
 
     def test_benchmark_keeps_groups_repetitions_quality_and_memory_maxima(self):
@@ -259,6 +284,164 @@ class InputShapeReviewTests(unittest.TestCase):
                 self.assertTrue(
                     all("repetitions" not in pair for pair in data["contrasts"])
                 )
+
+    def test_larger_ladder_requires_explicit_scope_and_keeps_all_declared_pairs(self):
+        fixture = review_fixture(benchmark_scope="large-ladder")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_fixture(root, fixture)
+
+            with self.assertRaises(ValueError):
+                self.review(root, fixture)
+
+            data = self.review(root, fixture, benchmark_scope="large-ladder")
+
+            self.assertEqual(data["benchmark_scope"], "large-ladder")
+            self.assertEqual(data["document_count"], 1000)
+            self.assertEqual(data["accepted_runs"], 33)
+            self.assertEqual(len(data["quality_comparisons"]), 45)
+            self.assertEqual(data["acceptance"]["status"], "inconclusive")
+            self.assertEqual(len(data["contrasts"]), 15)
+            self.assertNotIn("unmatched_batch_widths", data)
+            self.assertFalse(
+                any(
+                    contrast["kind"] == "equal_source_tokens"
+                    and contrast["level"] == 32768
+                    for contrast in data["contrasts"]
+                )
+            )
+
+    def test_main_ladder_rejects_unmatched_widths_and_wrong_shape_declarations(self):
+        for fault in (
+            "unmatched_plan",
+            "unmatched_report",
+            "wrong_width",
+            "wrong_shapes",
+            "float_width",
+        ):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temporary:
+                fixture = review_fixture(benchmark_scope="large-ladder")
+                report, _, plan, _, _ = fixture
+                if fault == "unmatched_plan":
+                    plan["comparisons"][0]["unmatched_batch_widths"] = [16]
+                elif fault == "unmatched_report":
+                    report["input_volume"][0]["unmatched_batch_widths"] = [16]
+                elif fault == "wrong_width":
+                    report["input_volume"][0]["unmatched_batch_widths"] = [15]
+                elif fault == "float_width":
+                    plan["comparisons"][0]["unmatched_batch_widths"] = [16.0]
+                else:
+                    report["input_volume"][0]["chunk_widths"].remove(15)
+                root = Path(temporary)
+                write_fixture(root, fixture)
+
+                with self.assertRaisesRegex(ValueError, "unmatched-width declarations"):
+                    self.review(root, fixture, benchmark_scope="large-ladder")
+
+    def test_larger_ladder_rejects_wrong_shape_partners_even_if_quality_matches(self):
+        fixture = review_fixture(benchmark_scope="large-ladder")
+        report, quality, _, _, _ = fixture
+        extra = next(
+            contrast
+            for contrast in report["input_volume"][0]["contrasts"]
+            if contrast["kind"] == "wider_batch" and contrast["level"] == 15
+        )
+        extra["repetitions"][0]["baseline"]["run_id"] = "r001-s2048-b8"
+        for decisions in (quality["comparisons"], quality["acceptance"]["comparisons"]):
+            next(
+                pair for pair in decisions if pair["candidate_run"] == "r001-s2048-b15"
+            )["baseline_run"] = "r001-s2048-b8"
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_fixture(root, fixture)
+
+            with self.assertRaisesRegex(ValueError, "declared shape partners"):
+                self.review(root, fixture, benchmark_scope="large-ladder")
+
+    def test_larger_ladder_rejects_changed_graphs_and_observation_counts(self):
+        for fault in (
+            "graph",
+            "documents",
+            "run",
+            "fake_scalar_contrast",
+            "width_sixteen",
+        ):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temporary:
+                fixture = review_fixture(benchmark_scope="large-ladder")
+                if fault == "graph":
+                    extra = next(
+                        contrast
+                        for contrast in fixture[0]["input_volume"][0]["contrasts"]
+                        if contrast["kind"] == "wider_batch" and contrast["level"] == 15
+                    )
+                    extra["repetitions"][0]["processing_graph_equal"] = False
+                elif fault == "documents":
+                    next(iter(fixture[-1].values()))["document_count"] = 48
+                elif fault == "fake_scalar_contrast":
+                    extra = next(
+                        contrast
+                        for contrast in fixture[0]["input_volume"][0]["contrasts"]
+                        if contrast["kind"] == "wider_batch" and contrast["level"] == 15
+                    )
+                    extra.update(kind="equal_source_tokens", level=32768)
+                elif fault == "width_sixteen":
+                    fixture[-1]["r001-s2048-b15"]["chunk_width"] = 16
+                else:
+                    fixture[0]["runs"].pop()
+                root = Path(temporary)
+                write_fixture(root, fixture)
+
+                with self.assertRaises(ValueError):
+                    self.review(root, fixture, benchmark_scope="large-ladder")
+
+    def test_benchmark_scope_rejects_unknown_names_and_calibration_use(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for purpose, scope in (
+                ("benchmark", "unknown"),
+                ("benchmark", "large-endpoint"),
+                ("calibration", "large-ladder"),
+            ):
+                with self.subTest(purpose=purpose, scope=scope):
+                    with self.assertRaisesRegex(
+                        ValueError, "supported benchmark scope"
+                    ):
+                        analyze_input_volume(
+                            root,
+                            root / "review",
+                            purpose=purpose,
+                            benchmark_scope=scope,
+                        )
+
+    def test_cli_forwards_the_explicit_benchmark_scope(self):
+        script = Path(__file__).resolve().parents[2] / "scripts/analyze_input_volume.py"
+        argv = [
+            str(script),
+            "--analysis-root",
+            "input",
+            "--output",
+            "output",
+            "--purpose",
+            "benchmark",
+            "--benchmark-scope",
+            "large-ladder",
+        ]
+        with (
+            mock.patch("sys.argv", argv),
+            mock.patch(
+                f"{MODULE}.analyze_input_volume", return_value={"accepted_runs": 33}
+            ) as analyze,
+            redirect_stdout(io.StringIO()),
+        ):
+            runpy.run_path(str(script), run_name="__main__")
+
+        analyze.assert_called_once_with(
+            Path("input"),
+            Path("output"),
+            purpose="benchmark",
+            benchmark_scope="large-ladder",
+        )
 
     def test_rejects_incomplete_runs_contrasts_and_quality_coverage(self):
         for fault in (

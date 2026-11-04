@@ -452,7 +452,7 @@ We aggregate paired percentages after calculating them, rather than taking
 the ratio of separate median times. Batching speedup is $T_{B=1,r}/T_{B=4,r}$
 within a workload and policy. To examine interaction in seconds, define
 $I_r=(T_{A,4,r}-T_{B,4,r})-(T_{A,1,r}-T_{B,1,r})$.
-A negative $I_r$ means the absolute A-minus-B contrast becomes smaller.
+A negative $I_r$ means the signed A-minus-B time contrast decreases.
 Because the baseline duration also changes, this seconds-based interaction
 need not have the same sign as the change in percentage saving $D_r$.
 
@@ -649,9 +649,9 @@ combined effect.
   \includegraphics[width=\linewidth]{figures/batching-effects.pdf}
   \caption{Paired batching effects at three GPUs and $K=12$. (a) Each point
   is the same-repetition ratio of width-one to width-four complete-job time.
-  The dotted line marks no speedup. (b) The change in the absolute A-minus-B
-  time difference is $(T_{A,4}-T_{B,4})-(T_{A,1}-T_{B,1})$. Negative values
-  mean B's absolute benefit shrinks. Shapes identify repetitions; black ticks
+  The dotted line marks no speedup. (b) The signed interaction in seconds is
+  $(T_{A,4}-T_{B,4})-(T_{A,1}-T_{B,1})$. Negative values mean the signed
+  A-minus-B time contrast decreases at width four. Shapes identify repetitions; black ticks
   show medians. Natural-sample interaction changes sign. Stage-separated
   principal controls and changed summaries qualify interpretation.}
   \label{fig:batching}

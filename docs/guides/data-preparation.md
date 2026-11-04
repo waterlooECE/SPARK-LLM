@@ -8,13 +8,10 @@ make setup
 make test
 ```
 
-The adapter implements the [pinned GovReport loader's](https://huggingface.co/datasets/launch/gov_report/blob/32feeaede49fed993aef070bc4da09263fd0429a/gov_report.py)
-`plain_text` conversion:
-GAO Letter sections are omitted while their children are retained; CRS Letters
-are retained; GAO recommendation highlights are omitted from references. The
-adapter resolves the raw JSONL files at the configured commit, rather than the
-upstream script's mutable `main` URLs. Documents are not rewritten after this
-canonical conversion. IDs retain their `GAO_`/`CRS_` prefixes.
+For agreed studies, use the exact tracked manifests in the
+[experiment plan](../proposal/experiment-plan.md). Do not regenerate them with
+selector defaults. The [source-record contract](../reference/execution.md#source-records)
+describes canonical conversion and identity checks.
 
 ## Prepare and select
 
@@ -37,7 +34,7 @@ Omit `--download` to require cached assets. Source files use the standard Hub
 cache unless `dataset.cache_dir` is set; tokenizer assets use `cache.model_dir`.
 
 Selection creates `calibration.json`, `low.json`, `moderate.json`, and `high.json`.
-Defaults are **development candidates**: eight calibration reports, 48 reports
+Defaults create separate development candidates: eight calibration reports, 48 reports
 per evaluation workload, CV targets 0.1/0.5/1.0, and at most 2% pairwise source-token
 volume difference. These values are explicit calibration inputs, not frozen
 experimental choices. Change them with `--documents`, `--calibration-documents`,
@@ -120,10 +117,9 @@ benchmark leakage and malformed fresh-selection controls before execution.
 
 Each draw samples without replacement from the sorted eligible IDs, then uses
 its separate source-order seed to shuffle the selected records. Replay verifies
-exact membership, order and statistics. The saved AF draws reproduce from a
-17,195-source pool and contain 2,808 distinct sources, with pairwise overlaps
-64, 68 and 62. The receipt preserves these overlaps and input checksums. Timing
-repetitions do not create additional source selections.
+exact membership, order and statistics. The receipt preserves overlap counts and input checksums; inspect it against the
+[retained source-pool records](../../evidence/workload-design/README.md).
+Timing repetitions do not create additional source selections.
 
 This check uses indexed metadata without loading a tokenizer, raw report text
 or a model. It does not replace the raw-content check below or authorize the

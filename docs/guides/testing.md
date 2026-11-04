@@ -60,20 +60,10 @@ run's graph and document order for each document-owned condition. The option can
 be repeated for separate stopped copies. Replay uses placeholder payloads and
 preserves the saved graph; it does not evaluate generated text or predict time.
 
-The model queues newly ready requests in arrival order, forms chunk batches only
-from consecutive queue entries, and keeps merges scalar. Rolling admission
-refills a slot after a document completes. The window variant first has to match
-the existing batcher's exact call order. Recursive graphs can fail that check
-because the existing batcher finishes one report's merge graph before the next.
-Such cases cannot establish an effect of admission alone.
-
-Compare physical call membership as well as admission events. Earlier admission
-can leave dispatch unchanged. A one-chunk report needs no merge, so early
-completion can expose a later report's chunks before another report's merge
-becomes ready. An observed change supplies a mechanism to investigate, not a
-GPU speedup, capacity proof or quality-preservation result.
-Different batch membership can change padding and decoding, so fewer physical
-calls alone do not establish higher throughput.
+Inspect dispatch order and physical batch membership, not only admission events.
+The [execution reference](../reference/execution.md#cpu-admission-screen) explains
+the screen's semantics and limits. A changed CPU trace is a mechanism check,
+not a GPU speedup or capacity result.
 
 ## Host integration checks
 

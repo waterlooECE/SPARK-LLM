@@ -7,6 +7,9 @@ dependencies = [
     "pyspark==4.0.1",
 ]
 
+[project.scripts]
+spark-study = "spark_llm_summarization.experiments.cli:main"
+
 [project.optional-dependencies]
 evaluation = ["rouge-score==0.1.2"]
 analysis = ["matplotlib==3.10.8"]

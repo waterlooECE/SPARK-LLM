@@ -10,6 +10,10 @@ from spark_llm_summarization.execution.spark import (
     task_identity,
     validate_spark_configuration,
 )
+from spark_llm_summarization.measurement.host_memory import (
+    driver_memory_boundary,
+    worker_memory_boundary,
+)
 from spark_llm_summarization.measurement.traces import DocumentTrace, EventTrace
 from spark_llm_summarization.summarization.batching import traced_chunks
 from spark_llm_summarization.summarization.chunking import chunk_document
@@ -63,88 +67,90 @@ def _chunks(
 
     started = time.monotonic_ns()
     task = task_identity(TaskContext.get())
-    rows = list(rows)
-    chunks = [chunk for _, chunk in rows]
-    actual = [(chunk.document_id, chunk.chunk_id) for chunk in chunks]
-
-    if (
-        task["partition_id"] != partition
-        or any(key != partition for key, _ in rows)
-        or Counter(actual) != Counter(expected[partition])
-    ):
-        raise ValueError("Physical chunk partition differs from frozen source layout")
-
-    calls, outputs = [], []
-    model = None
     trace = EventTrace(session, scope="document", task=task) if session else None
 
-    try:
-        if chunks:
-            model = _replica(config, replicas, task, calls)
-            groups = defaultdict(list)
-            for chunk in chunks:
-                groups[chunk.document_id].append(chunk)
+    with worker_memory_boundary(trace, "independent_chunk_partition"):
+        rows = list(rows)
+        chunks = [chunk for _, chunk in rows]
+        actual = [(chunk.document_id, chunk.chunk_id) for chunk in chunks]
+
+        if (
+            task["partition_id"] != partition
+            or any(key != partition for key, _ in rows)
+            or Counter(actual) != Counter(expected[partition])
+        ):
+            raise ValueError("Physical chunk partition differs from frozen source layout")
+
+        calls, outputs = [], []
+        model = None
+
+        try:
+            if chunks:
+                model = _replica(config, replicas, task, calls)
+                groups = defaultdict(list)
+                for chunk in chunks:
+                    groups[chunk.document_id].append(chunk)
+
+                identifiers = sorted(
+                    groups, key=lambda identifier: document_order[identifier]
+                )
+                admission = config["batching"]["max_inflight_documents"]
+                width = config["batching"]["chunk_width"]
+                for start in range(0, len(identifiers), admission):
+                    window = identifiers[start : start + admission]
+                    tracers, ready = {}, []
+                    for identifier in window:
+                        if trace:
+                            tracer = DocumentTrace(trace, plans[identifier])
+                            tracer.ready = trace.emit(
+                                "source_chunks_ready", document_id=identifier
+                            )
+                            tracers[identifier] = tracer
+
+                        ready.extend(
+                            sorted(groups[identifier], key=lambda chunk: chunk.chunk_id)
+                        )
+
+                    for offset in range(0, len(ready), width):
+                        batch = ready[offset : offset + width]
+
+                        if trace:
+                            values = traced_chunks(
+                                batch, [tracers[c.document_id] for c in batch], model
+                            )
+                        else:
+                            values = model.summarize_chunks(batch)
+
+                        if [(s.document_id, s.chunk_id) for s in values] != _chunk_ids(
+                            batch
+                        ):
+                            raise ValueError("Chunk batch changed membership")
+
+                        outputs.extend(values)
 
             identifiers = sorted(
-                groups, key=lambda identifier: document_order[identifier]
+                {c.document_id for c in chunks}, key=lambda key: document_order[key]
             )
-            admission = config["batching"]["max_inflight_documents"]
-            width = config["batching"]["chunk_width"]
-            for start in range(0, len(identifiers), admission):
-                window = identifiers[start : start + admission]
-                tracers, ready = {}, []
-                for identifier in window:
-                    if trace:
-                        tracer = DocumentTrace(trace, plans[identifier])
-                        tracer.ready = trace.emit(
-                            "source_chunks_ready", document_id=identifier
-                        )
-                        tracers[identifier] = tracer
+            yield PartitionExecution(
+                partition_id=partition,
+                task=task,
+                document_ids=tuple(identifiers),
+                executions=(),
+                model_identity=model.identity() if model else None,
+                measurements=tuple(calls),
+                started_monotonic_ns=started,
+                finished_monotonic_ns=time.monotonic_ns(),
+                phase="chunks",
+                chunk_summaries=tuple(outputs),
+            )
+        except BaseException as exc:
+            if trace:
+                trace.emit("partition_failed", error=str(exc))
 
-                    ready.extend(
-                        sorted(groups[identifier], key=lambda chunk: chunk.chunk_id)
-                    )
-
-                for offset in range(0, len(ready), width):
-                    batch = ready[offset : offset + width]
-
-                    if trace:
-                        values = traced_chunks(
-                            batch, [tracers[c.document_id] for c in batch], model
-                        )
-                    else:
-                        values = model.summarize_chunks(batch)
-
-                    if [(s.document_id, s.chunk_id) for s in values] != _chunk_ids(
-                        batch
-                    ):
-                        raise ValueError("Chunk batch changed membership")
-
-                    outputs.extend(values)
-
-        identifiers = sorted(
-            {c.document_id for c in chunks}, key=lambda key: document_order[key]
-        )
-        yield PartitionExecution(
-            partition_id=partition,
-            task=task,
-            document_ids=tuple(identifiers),
-            executions=(),
-            model_identity=model.identity() if model else None,
-            measurements=tuple(calls),
-            started_monotonic_ns=started,
-            finished_monotonic_ns=time.monotonic_ns(),
-            phase="chunks",
-            chunk_summaries=tuple(outputs),
-        )
-    except BaseException as exc:
-        if trace:
-            trace.emit("partition_failed", error=str(exc))
-
-        raise
-    finally:
-        if model:
-            model.on_measurement = None
+            raise
+        finally:
+            if model:
+                model.on_measurement = None
 
 
 def _chunk_ids(chunks):
@@ -156,76 +162,78 @@ def _merges(partition, rows, *, config, replicas, memberships, plans, session):
 
     started = time.monotonic_ns()
     task = task_identity(TaskContext.get())
-    groups = defaultdict(list)
-
-    for key, summary in rows:
-        if key != partition:
-            raise ValueError("Merge destination differs from saved assignment")
-
-        groups[summary.document_id].append(summary)
-
-    expected = memberships[partition]
-
-    if task["partition_id"] != partition or set(groups) != set(expected):
-        raise ValueError("Regrouped document membership differs from saved assignment")
-
-    ordered = {
-        key: restore_summaries(key, groups[key], plans[key].chunk_count)
-        for key in expected
-    }
-    calls, executions = [], []
-    model = None
     trace = EventTrace(session, scope="document", task=task) if session else None
 
-    try:
-        if expected:
-            model = _replica(config, replicas, task, calls)
-            for identifier in expected:
-                tracer = DocumentTrace(trace, plans[identifier]) if trace else None
+    with worker_memory_boundary(trace, "independent_merge_partition"):
+        groups = defaultdict(list)
 
-                if tracer:
-                    tracer.begin()
-                    for summary in ordered[identifier]:
-                        node = f"chunk:{summary.chunk_id}"
-                        tracer.outputs[node] = trace.emit(
-                            "predecessor_received",
-                            document_id=identifier,
-                            predecessor_call_id=f"{identifier}/{node}",
-                        )
+        for key, summary in rows:
+            if key != partition:
+                raise ValueError("Merge destination differs from saved assignment")
 
-                final = merge_chunk_summaries(
-                    ordered[identifier],
-                    summarizer=model,
-                    plan=plans[identifier],
-                    trace=tracer,
-                )
+            groups[summary.document_id].append(summary)
 
-                if tracer:
-                    tracer.complete()
+        expected = memberships[partition]
 
-                executions.append(
-                    DocumentExecution(final, plans[identifier], ordered[identifier])
-                )
+        if task["partition_id"] != partition or set(groups) != set(expected):
+            raise ValueError("Regrouped document membership differs from saved assignment")
 
-        yield PartitionExecution(
-            partition_id=partition,
-            task=task,
-            document_ids=expected,
-            executions=tuple(executions),
-            model_identity=model.identity() if model else None,
-            measurements=tuple(calls),
-            started_monotonic_ns=started,
-            finished_monotonic_ns=time.monotonic_ns(),
-            phase="merges",
-        )
-    except BaseException as exc:
-        if trace:
-            trace.emit("partition_failed", error=str(exc))
+        ordered = {
+            key: restore_summaries(key, groups[key], plans[key].chunk_count)
+            for key in expected
+        }
+        calls, executions = [], []
+        model = None
 
-        raise
-    finally:
-        if model:
-            model.on_measurement = None
+        try:
+            if expected:
+                model = _replica(config, replicas, task, calls)
+                for identifier in expected:
+                    tracer = DocumentTrace(trace, plans[identifier]) if trace else None
+
+                    if tracer:
+                        tracer.begin()
+                        for summary in ordered[identifier]:
+                            node = f"chunk:{summary.chunk_id}"
+                            tracer.outputs[node] = trace.emit(
+                                "predecessor_received",
+                                document_id=identifier,
+                                predecessor_call_id=f"{identifier}/{node}",
+                            )
+
+                    final = merge_chunk_summaries(
+                        ordered[identifier],
+                        summarizer=model,
+                        plan=plans[identifier],
+                        trace=tracer,
+                    )
+
+                    if tracer:
+                        tracer.complete()
+
+                    executions.append(
+                        DocumentExecution(final, plans[identifier], ordered[identifier])
+                    )
+
+            yield PartitionExecution(
+                partition_id=partition,
+                task=task,
+                document_ids=expected,
+                executions=tuple(executions),
+                model_identity=model.identity() if model else None,
+                measurements=tuple(calls),
+                started_monotonic_ns=started,
+                finished_monotonic_ns=time.monotonic_ns(),
+                phase="merges",
+            )
+        except BaseException as exc:
+            if trace:
+                trace.emit("partition_failed", error=str(exc))
+
+            raise
+        finally:
+            if model:
+                model.on_measurement = None
 
 
 def validate_independent_results(
@@ -316,7 +324,15 @@ def validate_independent_results(
 
 
 def execute_independent(
-    context, documents, assignments, plans, config, pool, *, trace_session=None
+    context,
+    documents,
+    assignments,
+    plans,
+    config,
+    pool,
+    *,
+    trace_session=None,
+    host_memory=None,
 ):
     """Execute source chunks independently, then regroup and merge in source order.
 
@@ -332,26 +348,29 @@ def execute_independent(
     }
     replicas = {row["task"]["host"]: row["model_identity"] for row in pool["replicas"]}
     document_order = {document.document_id: i for i, document in enumerate(documents)}
-    cached = (
-        context.parallelize(layout, count)
-        .partitionBy(count, lambda key: key)
-        .mapPartitionsWithIndex(
-            partial(
-                _chunks,
-                config=config,
-                replicas=replicas,
-                expected=expected,
-                plans=plans,
-                document_order=document_order,
-                session=trace_session,
+
+    with driver_memory_boundary(host_memory, "independent_rdd_construction"):
+        cached = (
+            context.parallelize(layout, count)
+            .partitionBy(count, lambda key: key)
+            .mapPartitionsWithIndex(
+                partial(
+                    _chunks,
+                    config=config,
+                    replicas=replicas,
+                    expected=expected,
+                    plans=plans,
+                    document_order=document_order,
+                    session=trace_session,
+                )
             )
+            .persist(StorageLevel.MEMORY_AND_DISK)
         )
-        .persist(StorageLevel.MEMORY_AND_DISK)
-    )
 
     try:
+        with driver_memory_boundary(host_memory, "independent_chunk_collect"):
+            chunks = tuple(cached.collect())
 
-        chunks = tuple(cached.collect())
         placement = {
             assignment.document_id: assignment.partition_id
             for assignment in assignments
@@ -359,20 +378,22 @@ def execute_independent(
         regrouped = cached.flatMap(
             lambda row: ((placement[s.document_id], s) for s in row.chunk_summaries)
         ).partitionBy(count, lambda key: key)
-        merges = tuple(
-            regrouped.mapPartitionsWithIndex(
-                partial(
-                    _merges,
-                    config=config,
-                    replicas=replicas,
-                    memberships=partition_memberships(
-                        documents, assignments, partition_count=count
-                    ),
-                    plans=plans,
-                    session=trace_session,
-                )
-            ).collect()
+        merge_rdd = regrouped.mapPartitionsWithIndex(
+            partial(
+                _merges,
+                config=config,
+                replicas=replicas,
+                memberships=partition_memberships(
+                    documents, assignments, partition_count=count
+                ),
+                plans=plans,
+                session=trace_session,
+            )
         )
+
+        with driver_memory_boundary(host_memory, "independent_merge_collect"):
+            merges = tuple(merge_rdd.collect())
+
         validate_independent_results(
             chunks, merges, documents, assignments, plans, config, pool
         )

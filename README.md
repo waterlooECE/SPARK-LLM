@@ -1,60 +1,57 @@
 # Spark LLM summarization
 
-This project measures how document placement affects LLM summarization of
-unchanged GovReport documents using Apache Spark and Qwen. A separate comparison
-tests how GPU tensor batching changes the relative performance of the placement
-policies. The evaluation measures complete-job throughput and summary quality.
+This project measures document placement for distributed LLM summarization of
+GovReport documents using Apache Spark and Qwen. It also compares GPU batching
+and alternative execution settings. The [proposal](docs/proposal/proposal.md)
+describes the research; [findings](docs/findings.md) describe the saved results.
 
-## Run and reproduce
+## Start here
 
-Start with the [connection and reproduction guide](docs/guides/reproducing-experiments.md).
-It covers the server workflow through result collection, followed by local
-analysis and report builds.
-
-```bash
-make init
-```
-
-Edit the ignored `.env` once with your server and study locations. Then use the
-same Make commands from the repository root:
+Run from the repository root:
 
 ```bash
 make setup
-make test
-make status
+./scripts/study studies
 ```
 
-`make help` lists the available commands. Server jobs use the retained campaign
-source and configurations; local analysis uses verified result snapshots.
+Follow the [reproduction guide](docs/guides/reproducing-experiments.md) to connect,
+prepare an experiment and collect its results. It also covers saved-result
+reproduction and publication builds. Server work uses one ignored `.env` for
+personal settings; shared experiment presets live in
+[configs/studies.toml](configs/studies.toml).
+
+For local development checks:
+
+```bash
+make lint
+make test
+make check-publication
+```
+
+## Documents and artifacts
+
+| Purpose | Location |
+|---|---|
+| Run experiments and reproduce results | [Reproduction guide](docs/guides/reproducing-experiments.md) |
+| Select a comparison and its settings | [Experiment list](docs/experiments.md), [configuration matrices](docs/proposal/experiment-plan.md) |
+| Inspect results and their sources | [Findings](docs/findings.md), [saved evidence](evidence/README.md), [evidence map](docs/report/evidence-map.md) |
+| Build the paper | [Paper source](docs/report/report.tex), [build guide](docs/report/how-to.md) |
+| Edit the presentation | [PowerPoint](docs/presentation/presentation.pptx), [presentation guide](docs/presentation/README.md) |
+| Understand the implementation | [Architecture](docs/architecture.md), [approach diagrams](docs/diagrams.md) |
+| Develop and submit | [Development guide](docs/guides/development.md), [testing](docs/guides/testing.md), [packaging](docs/guides/packaging.md) |
 
 ## Repository layout
 
-- `src/spark_llm_summarization/`: reusable implementation grouped by responsibility.
-- `scripts/`: command-line entry points.
-- `configs/`: shared scientific controls and experiment specifications.
-- `tests/`: automated checks and fixtures.
-- `docs/`: project documentation and presentation materials.
-- `data/`: ignored corpus inputs and prepared manifests.
-- `evidence/`: compressed raw checkpoints and checked analysis data.
-- `results/`: ignored working copies and generated outputs.
-- `local/`: ignored personal notes and archived working files.
-- `research/`: cited sources and assessments that explain study decisions.
+| Directory | Purpose |
+|---|---|
+| `src/spark_llm_summarization/` | Reusable implementation |
+| `scripts/` | Command-line entry points |
+| `configs/` | Shared presets and scientific configurations |
+| `tests/` | Automated checks and fixtures |
+| `docs/` | Guides, research documents and publication sources |
+| `evidence/` | Saved measurements and publication inputs |
+| `research/` | Sources and assessments supporting study decisions |
+| `data/`, `results/`, `local/` | Ignored inputs, working outputs and personal files |
 
-## Documentation
-
-- [Paper source](docs/report/report.tex)
-- [Presentation](docs/presentation/presentation.pptx)
-- [Saved experiment evidence](evidence/README.md)
-- [Study findings](docs/findings.md)
-- [Experiments and expected mechanisms](docs/experiments.md)
-- [Architecture](docs/architecture.md)
-- [Approach diagrams](docs/diagrams.md)
-- [Research evidence](research/README.md)
-- [Cluster and booking](docs/cluster.md)
-- [Report build and figure selection](docs/report/how-to.md)
-- [Testing](docs/guides/testing.md)
-- [Project packaging](docs/guides/packaging.md)
-- [Proposal](docs/proposal/proposal.md)
-
-The report has a LaTeX build workflow. The reproduction guide is the operating
-entry point.
+PDF builds run after pushes to `main`. See the [paper build guide](docs/report/how-to.md#build-the-paper)
+for the CI artifact. Publication builds need no server connection.

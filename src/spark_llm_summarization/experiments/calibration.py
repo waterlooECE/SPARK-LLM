@@ -95,7 +95,7 @@ def summarize_costs(samples, *, count, p, reserve_fraction):
 
 
 def validate_capacity(proof, config):
-    """Validate tested shapes; legacy proofs do not establish padded coverage."""
+    """Validate each proof's original ladder and required padding evidence."""
     from spark_llm_summarization.experiments.capacity import (
         capacity_cases,
         validate_capacity_widths,
@@ -103,10 +103,7 @@ def validate_capacity(proof, config):
     from spark_llm_summarization.summarization.loading import validate_model_identity
 
     version = proof.get("format_version", 1)
-    if version not in (1, 2):
-        raise ValueError("Unsupported capacity proof format")
-
-    validate_capacity_widths(proof["widths"], legacy=version == 1)
+    validate_capacity_widths(proof["widths"], format_version=version)
 
     workers = proof["workers"]
     pool = {
@@ -155,7 +152,7 @@ def validate_capacity(proof, config):
             wrapper = row["formatter"]["wrapper_tokens"][stage]
             input_lengths = [length + wrapper for length in payload_lengths]
 
-            if version == 2 and record.get("payload_source_tokens") != list(
+            if version >= 2 and record.get("payload_source_tokens") != list(
                 payload_lengths
             ):
                 raise ValueError("Capacity payload shape differs")
@@ -183,7 +180,7 @@ def validate_capacity(proof, config):
             ):
                 raise ValueError("No actual tensor-width evidence")
 
-            if version == 2:
+            if version >= 2:
                 for request, payload, input_tokens in zip(
                     requests, payload_lengths, input_lengths
                 ):
@@ -363,7 +360,7 @@ def calibration_report(
                 hosts=sorted(row["task"]["host"] for row in proof["workers"]),
                 widths=proof["widths"],
                 padded_batches_checked=(
-                    proof.get("format_version", 1) == 2
+                    proof.get("format_version", 1) >= 2
                     and any(width > 1 for width in proof["widths"])
                 ),
                 config=config,

@@ -8,6 +8,12 @@ settings=${2:-.env}
 campaign=${3:-principal}
 stage=${4:-length-scaling}
 spec=${5:-}
+study=${6:-}
+study_directory=${7:-}
+study_local_directory=${8:-$study_directory}
+study_campaigns=${9:-}
+study_deferrals=${10:-}
+max_hours=${11:-}
 
 if [[ ! -f "$settings" ]]; then
     printf 'Run make init and edit %s first.\n' "$settings" >&2
@@ -15,8 +21,46 @@ if [[ ! -f "$settings" ]]; then
 fi
 source "$settings"
 
-: "${REMOTE_STUDY:?Set REMOTE_STUDY in .env}"
-: "${LOCAL_STUDY:?Set LOCAL_STUDY in .env}"
+# Preserve legacy study files until callers select a shared study explicitly.
+if [[ -n "$study" || -z "${REMOTE_STUDY:-}" ]]; then
+    if [[ -z "$study_directory" || -z "$study_campaigns" ]]; then
+        printf 'Unknown or incomplete study: %s. See configs/studies.toml.\n' "${study:-principal}" >&2
+        exit 1
+    fi
+
+    remote_studies_root=${REMOTE_STUDIES_ROOT:-}
+    local_studies_root=${LOCAL_STUDIES_ROOT:-}
+
+    if [[ -z "$remote_studies_root" && -n "${REMOTE_STUDY:-}" ]]; then
+        remote_studies_root=$(dirname -- "$REMOTE_STUDY")
+    fi
+
+    if [[ -z "$local_studies_root" && -n "${LOCAL_STUDY:-}" ]]; then
+        local_studies_root=$(dirname -- "$LOCAL_STUDY")
+    fi
+
+    : "${remote_studies_root:?Set REMOTE_STUDIES_ROOT in your personal settings}"
+
+    : "${local_studies_root:?Set LOCAL_STUDIES_ROOT in your personal settings}"
+
+    REMOTE_STUDY="$remote_studies_root/$study_directory"
+    LOCAL_STUDY="$local_studies_root/$study_local_directory"
+    STUDY_CAMPAIGNS="$study_campaigns"
+    STUDY_DEFERRALS="$study_deferrals"
+
+    if [[ -n "$STUDY_DEFERRALS" && "$STUDY_DEFERRALS" != /* ]]; then
+        STUDY_DEFERRALS="$LOCAL_STUDY/$STUDY_DEFERRALS"
+    fi
+
+    STUDY_MAX_HOURS="$max_hours"
+elif [[ -n "$max_hours" ]]; then
+    STUDY_MAX_HOURS="$max_hours"
+fi
+
+: "${REMOTE_STUDY:?Select a shared study with STUDY=name}"
+
+: "${LOCAL_STUDY:?Set LOCAL_STUDIES_ROOT in your personal settings}"
+
 [[ "$LOCAL_STUDY" = /* ]] || LOCAL_STUDY="$ROOT/$LOCAL_STUDY"
 [[ "$campaign" =~ ^[a-zA-Z0-9_-]+$ ]] || { printf 'Invalid campaign name.\n' >&2; exit 1; }
 python="$ROOT/.venv/bin/python"
@@ -45,9 +89,17 @@ remote() {
 # Refuse mutations while this study's checkpoint controller is running.
 require_stopped() {
     local check_status='
-import json, sys
+import fcntl, json, sys
 from pathlib import Path
-path = Path(sys.argv[1]) / "status.json"
+root = Path(sys.argv[1])
+lock = root / "control/workflow.lock"
+if lock.is_file():
+    with lock.open("r") as stream:
+        try:
+            fcntl.flock(stream, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SystemExit("The study workflow is running. Leave it in control; use status.")
+path = root / "status.json"
 if path.exists() and json.loads(path.read_text()).get("state") == "running":
     raise SystemExit("The study controller is running. Leave it in control; use make status.")
 '
@@ -152,6 +204,25 @@ print(root / condition["config"])
         remote env PYTHONPATH="$REMOTE_CODE/src" \
             "$REMOTE_PYTHON" "$REMOTE_CODE/scripts/run_experiments.py" freeze \
             --spec "$spec" --output "$REMOTE_STUDY/$campaign"
+        ;;
+    install)
+        require_stopped
+        [[ -f "$spec" && -f "$spec.sha256" ]] || { printf 'Prepared study bundle and checksum are required.\n' >&2; exit 1; }
+        "$python" scripts/bundle_results.py verify "$spec"
+        remote_archive="$REMOTE_STUDY-install.tar.gz"
+        remote python3 -c '
+import sys
+from pathlib import Path
+study, archive = map(Path, sys.argv[1:])
+if study.exists() or archive.exists():
+    raise SystemExit("Prepared study destination already exists; no files were replaced.")
+study.parent.mkdir(parents=True, exist_ok=True)
+' "$REMOTE_STUDY" "$remote_archive"
+        for suffix in '' .sha256; do
+            scp "${ssh_options[@]}" -o BatchMode=yes "$spec$suffix" "$SERVER:$remote_archive$suffix"
+        done
+        remote "$REMOTE_PYTHON" "$REMOTE_CODE/scripts/bundle_results.py" extract \
+            "$remote_archive" --output "$REMOTE_STUDY"
         ;;
     run)
         require_stopped

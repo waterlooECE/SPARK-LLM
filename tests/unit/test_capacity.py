@@ -19,12 +19,14 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class CapacityFailureTests(unittest.TestCase):
     def test_extended_widths_require_an_ordered_prefix_and_padded_cases(self):
-        validate_capacity_widths([1, 2, 4, 6, 8, 16])
+        validate_capacity_widths([1, 2, 4, 6, 8, 12, 15, 16])
+        validate_capacity_widths([1, 2, 4, 6, 8, 12, 15])
+        validate_capacity_widths([1, 2, 4, 6, 8, 12])
         validate_capacity_widths([1, 2, 4, 6, 8])
         validate_capacity_widths([1, 2, 4, 6])
         config = load_config(ROOT / "configs/default.toml")
         config["chunking"]["max_source_tokens"] = 2000
-        cases = dict(capacity_cases(config, [1, 2, 4, 6, 8, 16]))
+        cases = dict(capacity_cases(config, [1, 2, 4, 6, 8, 12, 15, 16]))
         self.assertEqual(cases["chunk_batch"], (2000,) * 16)
         self.assertEqual(cases["padded_chunk_batch"], (2000,) + (1000,) * 15)
         self.assertEqual(cases["longest_merge"], (32000,))
@@ -32,7 +34,8 @@ class CapacityFailureTests(unittest.TestCase):
         for widths in (
             [1, 8],
             [1, 16],
-            [1, 2, 4, 6, 8, 12],
+            [1, 2, 4, 6, 8, 16],
+            [1, 2, 4, 6, 8, 12, 16],
             [1, 2, 6, 4],
             [1, 2, 4, 4],
             [True],
@@ -42,11 +45,57 @@ class CapacityFailureTests(unittest.TestCase):
             with self.subTest(widths=widths), self.assertRaises(ValueError):
                 validate_capacity_widths(widths)
 
-        with self.assertRaises(ValueError):
-            validate_capacity_widths([1, 2, 4, 6], legacy=True)
+    def test_retained_versions_keep_their_original_ladders(self):
+        validate_capacity_widths([1, 2, 4], format_version=1)
+        validate_capacity_widths([1, 2, 4, 6, 8, 16], format_version=2)
+        validate_capacity_widths([1, 2, 4, 6, 8, 12, 16], format_version=3)
+
+        for version in (1, 2):
+            for widths in ([1, 2, 4, 6, 8, 12], [1, 2, 4, 6, 8, 12, 16]):
+                with self.subTest(version=version, widths=widths):
+                    with self.assertRaises(ValueError):
+                        validate_capacity_widths(widths, format_version=version)
 
         with self.assertRaises(ValueError):
-            validate_capacity_widths([1, 2, 4, 6, 8, 16], legacy=True)
+            validate_capacity_widths([1, 2, 4, 6], format_version=1)
+
+        for version in (1, 2, 3):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                validate_capacity_widths(
+                    [1, 2, 4, 6, 8, 12, 15], format_version=version
+                )
+
+    def test_width_twelve_has_full_padded_and_scalar_merge_cases(self):
+        config = load_config(ROOT / "configs/default.toml")
+        config["chunking"]["max_source_tokens"] = 2000
+
+        cases = capacity_cases(config, [1, 2, 4, 6, 8, 12])
+        width_twelve = {
+            kind: lengths for kind, lengths in cases if len(lengths) == 12
+        }
+
+        self.assertEqual(width_twelve["chunk_batch"], (2000,) * 12)
+        self.assertEqual(
+            width_twelve["padded_chunk_batch"], (2000,) + (1000,) * 11
+        )
+        self.assertEqual(cases[-1], ("longest_merge", (32000,)))
+
+    def test_width_fifteen_and_sixteen_have_full_and_padded_cases(self):
+        config = load_config(ROOT / "configs/default.toml")
+
+        cases = capacity_cases(config, [1, 2, 4, 6, 8, 12, 15, 16])
+        for width in (15, 16):
+            selected = {
+                kind: lengths for kind, lengths in cases if len(lengths) == width
+            }
+
+            with self.subTest(width=width):
+                self.assertEqual(selected["chunk_batch"], (2048,) * width)
+                self.assertEqual(
+                    selected["padded_chunk_batch"], (2048,) + (1024,) * (width - 1)
+                )
+
+        self.assertEqual(cases[-1], ("longest_merge", (32000,)))
 
     def test_padded_failure_retains_shape_and_completed_uniform_cases(self):
         config = load_config(ROOT / "configs/default.toml")

@@ -1,0 +1,183 @@
+{
+  "format_version": 1,
+  "scope": "Source-only strict weak-scaling family; no GPU inference, runtime validation or benchmark measurements",
+  "created_at": "2026-11-04T00:18:35.719029+00:00",
+  "accepted": true,
+  "family_id": "3b1cb09ad4c313defee96d2653d29c658b4e26da83352ede464d1ac9421b5933",
+  "seed": 856001,
+  "index_sha256": "91bd04eab697049ab8b646eb3f2304e0e2d1b6ce8038eb0708ddc6d2566486df",
+  "reference_high_1000_sha256": "4936ef52dad0b66d38241cfb0dbd3c0b4211c19528e29da798593fc2233332d8",
+  "method": "nearest_global_reference_targets_with_fixed_source_margins",
+  "construction": "Assign globally sorted high-reference length targets to the nearest unused source under628GAO/372CRS margins, then existing select_profile matches source-assigned targets and repairs token totals. First1000 block stays unchanged; two extra blocks are disjoint.",
+  "declared_seed_sequence": [
+    856001,
+    856002,
+    856003,
+    856004,
+    856005,
+    856006,
+    856007,
+    856008,
+    856009,
+    856010
+  ],
+  "maximum_trials": 10,
+  "trials_used": 1,
+  "bounds": {
+    "tokens_relative": 0.01,
+    "chunks_relative": 0.02,
+    "merges_relative": 0.01,
+    "pairwise_cdf_absolute": 0.05
+  },
+  "verified_block_measurements": {
+    "accepted": true,
+    "demands": [
+      {
+        "tokens": 10163860,
+        "chunks": 5482,
+        "merges": 963
+      },
+      {
+        "tokens": 10163860,
+        "chunks": 5480,
+        "merges": 962
+      },
+      {
+        "tokens": 10163860,
+        "chunks": 5480,
+        "merges": 963
+      }
+    ],
+    "relative_errors": {
+      "tokens": 0.0,
+      "chunks": 0.00024327940639823353,
+      "merges": 0.0006925207756232066
+    },
+    "maximum_pairwise_cdf_distance": 0.02500000000000001,
+    "source_counts": [
+      {
+        "GAO": 628,
+        "CRS": 372
+      },
+      {
+        "GAO": 628,
+        "CRS": 372
+      },
+      {
+        "GAO": 628,
+        "CRS": 372
+      }
+    ],
+    "unique_sources": 3000
+  },
+  "files": {
+    "weak-1000.json": {
+      "source": "results/plan-preparation-20261103/weak-global-target-candidates/weak-1000.json",
+      "sha256": "3edc02e030600ec2d805a45b59f9282e52f0dac7036f8ed59cff0ed93a631c70",
+      "size_bytes": 340380,
+      "document_count": 1000,
+      "statistics": {
+        "document_count": 1000,
+        "total_source_tokens": 10163860,
+        "mean_source_tokens": 10163.86,
+        "median_source_tokens": 7187.5,
+        "min_source_tokens": 167,
+        "max_source_tokens": 98155,
+        "length_cv": 0.9743193911601218,
+        "source_counts": {
+          "CRS": 372,
+          "GAO": 628
+        }
+      }
+    },
+    "weak-2000.json": {
+      "source": "results/plan-preparation-20261103/weak-global-target-candidates/weak-2000.json",
+      "sha256": "2fe58eb8879810ef0d82247fc59e975a3b5d4dd3481f93156de0ce419f21cc6b",
+      "size_bytes": 630602,
+      "document_count": 2000,
+      "statistics": {
+        "document_count": 2000,
+        "total_source_tokens": 20327720,
+        "mean_source_tokens": 10163.86,
+        "median_source_tokens": 7187.5,
+        "min_source_tokens": 159,
+        "max_source_tokens": 98155,
+        "length_cv": 0.9780142722163845,
+        "source_counts": {
+          "CRS": 744,
+          "GAO": 1256
+        }
+      }
+    },
+    "weak-3000.json": {
+      "source": "results/plan-preparation-20261103/weak-global-target-candidates/weak-3000.json",
+      "sha256": "bf5b1d8289a9c5afd9686126645cd8f182229b5a71cd64d82b15e97d3d303f49",
+      "size_bytes": 920851,
+      "document_count": 3000,
+      "statistics": {
+        "document_count": 3000,
+        "total_source_tokens": 30491580,
+        "mean_source_tokens": 10163.86,
+        "median_source_tokens": 7187.0,
+        "min_source_tokens": 32,
+        "max_source_tokens": 115449,
+        "length_cv": 0.9837805207567698,
+        "source_counts": {
+          "CRS": 1116,
+          "GAO": 1884
+        }
+      }
+    }
+  },
+  "implementation_sha256": {
+    "results/plan-preparation-20261103/prepare_weak_global_targets.py": "bb6b3a8376d2b5adf7cae58cddb1d35c07b5200eca38196b69d8183d44e9d230",
+    "src/spark_llm_summarization/data/workloads.py": "5714750f80fc158ad20e020031a1bc7e9edb965e6e432d05761b5b736cd2bfe5"
+  },
+  "declaration_sha256": "a69a49bedcf14a3865d50162f54e28e879c08f0164b8a9b92fb66591369f3f43",
+  "earlier_failed_method": {
+    "source": "results/plan-preparation-20261103/nested-size-1000-2000-3000-empirical/feasibility.json",
+    "tested_seeds": 100,
+    "accepted": false,
+    "bounds_unchanged": true
+  },
+  "overlap_with_other_selections": {
+    "1000": {
+      "high-1000": 1000,
+      "moderate-1000": 0,
+      "low-1000": 0,
+      "af03": 54,
+      "af02": 65,
+      "af01": 70
+    },
+    "2000": {
+      "high-1000": 1000,
+      "moderate-1000": 60,
+      "low-1000": 48,
+      "af03": 115,
+      "af02": 117,
+      "af01": 133
+    },
+    "3000": {
+      "high-1000": 1000,
+      "moderate-1000": 114,
+      "low-1000": 99,
+      "af03": 163,
+      "af02": 185,
+      "af01": 181
+    }
+  },
+  "verification": {
+    "schema_valid": true,
+    "canonical_records_match": true,
+    "fresh_exclusions_checked": true,
+    "unique_and_disjoint_blocks": true,
+    "strict_global_bounds_recomputed": true,
+    "nested_order_valid": true,
+    "copies_byte_identical": true
+  },
+  "limits": [
+    "Source-conditional length distributions can differ; fixed bounds apply to global source margins and global length CDFs.",
+    "CPU source-metadata validation does not establish actual host-memory or GPU capacity, generated-work equality or runtime scalability.",
+    "Conditions share timings only when they reference exactly the same manifest and inference controls."
+  ]
+}

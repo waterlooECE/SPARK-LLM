@@ -1,0 +1,338 @@
+format_version = 1
+base_config = "../../default.toml"
+purpose = "benchmark"
+analysis_plan = "analysis.json"
+repetitions = 3
+calibration_manifest = "../../workloads/af/calibration-source-guard.json"
+run_order_seed = 845101
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity; retain its evidence and exclusion reason."
+
+[[conditions]]
+id = "low-a-p1-b1"
+manifest = "../../workloads/large/low-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "low-b-p1-b1"
+manifest = "../../workloads/large/low-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "low-a-p2-b1"
+manifest = "../../workloads/large/low-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 2
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "low-b-p2-b1"
+manifest = "../../workloads/large/low-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 2
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "low-a-p3-b1"
+manifest = "../../workloads/large/low-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "low-b-p3-b1"
+manifest = "../../workloads/large/low-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "moderate-a-p1-b1"
+manifest = "../../workloads/large/moderate-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "moderate-b-p1-b1"
+manifest = "../../workloads/large/moderate-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "moderate-a-p2-b1"
+manifest = "../../workloads/large/moderate-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 2
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "moderate-b-p2-b1"
+manifest = "../../workloads/large/moderate-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 2
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "moderate-a-p3-b1"
+manifest = "../../workloads/large/moderate-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "moderate-b-p3-b1"
+manifest = "../../workloads/large/moderate-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-a-p1-b1"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-b-p1-b1"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-a-p2-b1"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 2
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-b-p2-b1"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 2
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-a-p3-b1"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-b-p3-b1"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "low-a-p3-b4"
+manifest = "../../workloads/large/low-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 4
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "low-b-p3-b4"
+manifest = "../../workloads/large/low-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 4
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-a-p3-b4"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 4
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-b-p3-b4"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 4
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-a-p3-k3"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 3
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "high-b-p3-k3"
+manifest = "../../workloads/large/high-1000.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 3
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "natural-a-p3-b1"
+manifest = "../../workloads/af/af01.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "natural-b-p3-b1"
+manifest = "../../workloads/af/af01.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "natural-a-p3-b4"
+manifest = "../../workloads/af/af01.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 4
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "natural-b-p3-b4"
+manifest = "../../workloads/af/af01.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 4
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[comparisons]]
+id = "low-batching"
+kind = "batching_interaction"
+conditions = ["low-a-p3-b1", "low-a-p3-b4", "low-b-p3-b1", "low-b-p3-b4"]
+
+[[comparisons]]
+id = "high-batching"
+kind = "batching_interaction"
+conditions = ["high-a-p3-b1", "high-a-p3-b4", "high-b-p3-b1", "high-b-p3-b4"]
+
+[[comparisons]]
+id = "natural-batching"
+kind = "batching_interaction"
+conditions = ["natural-a-p3-b1", "natural-a-p3-b4", "natural-b-p3-b1", "natural-b-p3-b4"]
+
+[[comparisons]]
+id = "high-partitions"
+kind = "partition_count"
+conditions = ["high-a-p3-b1", "high-a-p3-k3", "high-b-p3-b1", "high-b-p3-k3"]

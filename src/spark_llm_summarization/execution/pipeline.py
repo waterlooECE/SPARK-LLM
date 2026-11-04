@@ -24,6 +24,10 @@ from spark_llm_summarization.summarization.prompting import formatter_from_confi
 from spark_llm_summarization.execution.documents import execute_documents
 from spark_llm_summarization.execution.spark import initialize_worker_pool
 from spark_llm_summarization.data.tokenization import QwenTokenizer
+from spark_llm_summarization.measurement.host_memory import (
+    HostMemoryRecorder,
+    driver_memory_boundary,
+)
 from spark_llm_summarization.measurement.traces import (
     EventTrace,
     SamplingLease,
@@ -189,9 +193,12 @@ def run_pipeline() -> None:
 
     started = time.monotonic_ns()
     started_wall = time.time_ns()
+    host_memory = HostMemoryRecorder(args.output / "host-memory.json")
+    host_memory.checkpoint("job_started", persist=False)
     config = load_config(args.config)
     configured_at = time.monotonic_ns()
     args.output.mkdir(parents=True, exist_ok=False)
+    host_memory.checkpoint("configuration_loaded")
     session = create_session(
         args.output,
         sample_interval_seconds=config["instrumentation"][
@@ -210,9 +217,15 @@ def run_pipeline() -> None:
     @contextmanager
     def phase(name):
         beginning = trace.emit("phase_started", phase=name)
+        host_memory.checkpoint(f"before_{name}")
+
         try:
             yield
         finally:
+            host_memory.checkpoint(
+                f"after_{name}",
+                outcome="failed" if sys.exception() is not None else "completed",
+            )
             ending = trace.emit("phase_finished", phase=name)
             phases[name] = dict(
                 start_monotonic_ns=beginning,
@@ -221,6 +234,7 @@ def run_pipeline() -> None:
             )
 
     context = None
+    finished = None
     sampling_stopped = False
     sampling_lease = SamplingLease(session)
 
@@ -232,9 +246,12 @@ def run_pipeline() -> None:
 
         manifest_bytes = args.manifest.read_bytes()
         manifest = json.loads(manifest_bytes)
-        write_json(args.output / "resolved-config.json", config)
-        write_json(args.output / "input-manifest.json", manifest)
-        save_source_snapshot(args.output)
+
+        with driver_memory_boundary(host_memory, "input_artifact_writes"):
+            write_json(args.output / "resolved-config.json", config)
+            write_json(args.output / "input-manifest.json", manifest)
+            save_source_snapshot(args.output)
+
         preparation = {}
 
         with phase("corpus_preparation"):
@@ -338,6 +355,7 @@ def run_pipeline() -> None:
                     config,
                     pool,
                     trace_session=session,
+                    host_memory=host_memory,
                 )
             else:
                 results = execute_documents(
@@ -348,6 +366,7 @@ def run_pipeline() -> None:
                     config,
                     pool,
                     trace_session=session,
+                    host_memory=host_memory,
                 )
 
         with phase("write_outputs"):
@@ -366,6 +385,7 @@ def run_pipeline() -> None:
             sampling_lease.close()
             events = stop_gpu_sampling(session, pool["replicas"])
             sampling_stopped = True
+            host_memory.record_workers(events)
             validate_call_traces(
                 events,
                 plans,
@@ -374,6 +394,7 @@ def run_pipeline() -> None:
                 distributed=bool(chunk_results),
             )
 
+        host_memory.checkpoint("before_acceptance")
         write_json(
             args.output / "accepted.json",
             {
@@ -390,6 +411,7 @@ def run_pipeline() -> None:
             },
         )
         finished = time.monotonic_ns()
+        host_memory.checkpoint("after_acceptance", inside_complete_job=False)
         write_json(
             args.output / "timing.json",
             dict(
@@ -403,6 +425,9 @@ def run_pipeline() -> None:
             ),
         )
     except Exception as exc:
+        host_memory.checkpoint(
+            "job_failed", inside_complete_job=finished is None, outcome="failed"
+        )
         write_json(
             args.output / "failure.json",
             {

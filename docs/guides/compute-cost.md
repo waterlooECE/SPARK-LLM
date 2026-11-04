@@ -1,15 +1,10 @@
 # Compute-cost calibration screen
 
-This implements the screening step before proposal experiment 7. It fits a
-source-derived cost proxy, evaluates held-out calibration work and compares
-candidate partition layouts offline. Policy C is available as `estimated_compute` after a positive screen. It uses
-the same source-cost and placement implementation as the offline diagnostic.
-No new GPU policy is selected automatically.
-
-The retained [nine-run A/B/C comparison](../../evidence/estimated-compute/README.md)
-provides raw measurements, output checks and local analysis-reproduction commands.
-Its [findings](../findings.md) distinguish partition-task balance from complete-job
-runtime. The calibration screen remains separate evidence.
+Use this procedure to fit and screen the scalar cost model before enabling
+`estimated_compute` placement. For the agreed comparison, use the
+[tracked preset](../../configs/experiments/large/README.md) and its exact target
+screen. The [findings](../findings.md#estimated-compute-improves-task-balance-without-a-consistent-job-time-gain)
+retain the separate historical results.
 
 ## Prepare separate calibration inputs
 
@@ -44,11 +39,9 @@ it does not validate distributed performance or replace three-GPU capacity
 checks. Keep runtime, prompts, graph budgets, startup, queue/admission rules and
 CPU threads fixed. Failed or contaminated runs remain retained by the runner.
 
-For remote execution with a local copy after every run, use the sequential
-controller described in the [reproduction guide](reproducing-experiments.md).
-It accepts calibration campaigns as well as benchmarks. Select the calibration
-campaign directory with `--campaigns`; its frozen order and calibration purpose
-are preserved, and each transferred outcome is verified before the next run.
+For remote execution and collection, use the
+[reproduction procedure](reproducing-experiments.md). Calibration campaigns retain
+their declared purpose and frozen order.
 
 ## Fit once, then evaluate
 

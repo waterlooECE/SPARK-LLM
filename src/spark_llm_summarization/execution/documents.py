@@ -11,6 +11,10 @@ from spark_llm_summarization.execution.spark import (
     task_identity,
     validate_spark_configuration,
 )
+from spark_llm_summarization.measurement.host_memory import (
+    driver_memory_boundary,
+    worker_memory_boundary,
+)
 
 
 def _execute_partition(
@@ -29,82 +33,85 @@ def _execute_partition(
         trace = EventTrace(trace_session, scope="document", task=task)
         trace.emit("partition_started")
 
-    received = list(rows)
-    expected = memberships[partition]
-    ids = [document.document_id for _, document in received]
+    with worker_memory_boundary(trace, "document_partition"):
+        received = list(rows)
+        expected = memberships[partition]
+        ids = [document.document_id for _, document in received]
 
-    if task["partition_id"] != partition or any(
-        key != partition for key, _ in received
-    ):
-        raise RuntimeError("Spark physical partition differs from the saved assignment")
-
-    if Counter(ids) != Counter(expected):
-        raise RuntimeError(
-            "Spark partition contains missing, duplicate or unexpected documents"
-        )
-
-    calls, executions = [], []
-    identity = None
-    summarizer = None
-
-    try:
-        if received:
-            summarizer = get_worker_summarizer(config, on_measurement=calls.append)
-            identity = summarizer.identity()
-            allocated = replicas[task["host"]]
-
-            if (
-                any(
-                    identity[key] != allocated[key]
-                    for key in ("pid", "model_instance_id", "gpu_uuid")
-                )
-                or identity["model_load_count"] != 1
-            ):
-                raise RuntimeError(
-                    f"Spark Python worker lost its initialized model: expected {allocated}, got {identity}"
-                )
-
-            by_id = {document.document_id: document for _, document in received}
-            from spark_llm_summarization.summarization.batching import (
-                summarize_partition,
+        if task["partition_id"] != partition or any(
+            key != partition for key, _ in received
+        ):
+            raise RuntimeError(
+                "Spark physical partition differs from the saved assignment"
             )
 
-            executions.extend(
-                summarize_partition(
-                    [by_id[key] for key in expected],
-                    summarizer,
-                    plans=plans,
-                    width=config["batching"]["chunk_width"],
-                    admission=config["batching"]["max_inflight_documents"],
-                    max_source_tokens=config["chunking"]["max_source_tokens"],
-                    trace=trace,
+        if Counter(ids) != Counter(expected):
+            raise RuntimeError(
+                "Spark partition contains missing, duplicate or unexpected documents"
+            )
+
+        calls, executions = [], []
+        identity = None
+        summarizer = None
+
+        try:
+            if received:
+                summarizer = get_worker_summarizer(config, on_measurement=calls.append)
+                identity = summarizer.identity()
+                allocated = replicas[task["host"]]
+
+                if (
+                    any(
+                        identity[key] != allocated[key]
+                        for key in ("pid", "model_instance_id", "gpu_uuid")
+                    )
+                    or identity["model_load_count"] != 1
+                ):
+                    raise RuntimeError(
+                        f"Spark Python worker lost its initialized model: expected {allocated}, got {identity}"
+                    )
+
+                by_id = {document.document_id: document for _, document in received}
+                from spark_llm_summarization.summarization.batching import (
+                    summarize_partition,
                 )
+
+                executions.extend(
+                    summarize_partition(
+                        [by_id[key] for key in expected],
+                        summarizer,
+                        plans=plans,
+                        width=config["batching"]["chunk_width"],
+                        admission=config["batching"]["max_inflight_documents"],
+                        max_source_tokens=config["chunking"]["max_source_tokens"],
+                        trace=trace,
+                    )
+                )
+                identity = summarizer.identity()
+
+            if trace is not None:
+                trace.emit("partition_finished")
+
+            yield PartitionExecution(
+                partition,
+                task,
+                expected,
+                tuple(executions),
+                identity,
+                tuple(calls),
+                started,
+                time.monotonic_ns(),
             )
-            identity = summarizer.identity()
+        except BaseException as exc:
+            if trace is not None:
+                trace.emit(
+                    "partition_failed", error_type=type(exc).__name__, error=str(exc)
+                )
 
-        if trace is not None:
-            trace.emit("partition_finished")
-
-        yield PartitionExecution(
-            partition,
-            task,
-            expected,
-            tuple(executions),
-            identity,
-            tuple(calls),
-            started,
-            time.monotonic_ns(),
-        )
-    except BaseException as exc:
-        if trace is not None:
-            trace.emit(
-                "partition_failed", error_type=type(exc).__name__, error=str(exc)
-            )
-
-        raise
-    finally:
-        if summarizer is not None:
-            summarizer.on_measurement = None
+            raise
+        finally:
+            if summarizer is not None:
+                summarizer.on_measurement = None
 
 
 def validate_partition_results(
@@ -186,7 +193,15 @@ def validate_partition_results(
 
 
 def execute_documents(
-    context, documents, assignments, plans, config, pool, *, trace_session=None
+    context,
+    documents,
+    assignments,
+    plans,
+    config,
+    pool,
+    *,
+    trace_session=None,
+    host_memory=None,
 ):
     validate_spark_configuration(context, config)
     count = config["execution"]["partitions"]
@@ -200,9 +215,11 @@ def execute_documents(
         (assignment.partition_id, by_id[assignment.document_id])
         for assignment in assignments
     ]
-    rdd = context.parallelize(pairs, count).partitionBy(count, _partition_key)
+    with driver_memory_boundary(host_memory, "document_rdd_construction"):
+        rdd = context.parallelize(pairs, count).partitionBy(count, _partition_key)
+
     replicas = {row["task"]["host"]: row["model_identity"] for row in pool["replicas"]}
-    results = rdd.mapPartitionsWithIndex(
+    result_rdd = rdd.mapPartitionsWithIndex(
         partial(
             _execute_partition,
             config=config,
@@ -211,7 +228,11 @@ def execute_documents(
             replicas=replicas,
             trace_session=trace_session,
         )
-    ).collect()
+    )
+
+    with driver_memory_boundary(host_memory, "document_collect"):
+        results = result_rdd.collect()
+
     validate_partition_results(
         results, documents, assignments, plans, partition_count=count, pool=pool
     )

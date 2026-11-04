@@ -1,0 +1,41 @@
+{
+  "status": "pass",
+  "kind": "CPU-only complete pinned-source replay; no model inference",
+  "cpu_workers": 4,
+  "dataset_revision": "32feeaede49fed993aef070bc4da09263fd0429a",
+  "tokenizer_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "raw_files": {
+    "GAO": {
+      "path": "tmp/research-review-raw/gao_train.jsonl",
+      "size_bytes": 709026557,
+      "sha256": "ee7a981a768c7f0c68d635e4a3cbfac03b95e45284181232d6c7021d511ea729"
+    },
+    "CRS": {
+      "path": "tmp/research-review-raw/crs_train.jsonl",
+      "size_bytes": 359025392,
+      "sha256": "5de865c921b76c4f1bc5f7f73fd38f9eeeef3ab7fe7cff205089853f079f74c6"
+    }
+  },
+  "index_sha256": "91bd04eab697049ab8b646eb3f2304e0e2d1b6ce8038eb0708ddc6d2566486df",
+  "record_count": 17519,
+  "total_source_tokens": 178194565,
+  "empty_reports": 0,
+  "malformed_records": 0,
+  "record_mismatch_count": 0,
+  "mismatches": [],
+  "missing_document_ids": [],
+  "extra_document_ids": [],
+  "elapsed_seconds": 132.42993020778522,
+  "software_versions": {
+    "transformers": "4.51.3",
+    "tokenizers": "0.21.1",
+    "numpy": "2.1.3",
+    "huggingface-hub": "0.30.2"
+  },
+  "verification_source_sha256": {
+    "src/spark_llm_summarization/data/govreport.py": "a10faf9b4189bfb4d3f10ab93f3884948314d444ea49b061a0aae97bd97a053f",
+    "src/spark_llm_summarization/data/tokenization.py": "302ad0ff11d01de066116aab1de61be40c55496631e5dfdf5fe31e9464bd3809",
+    "src/spark_llm_summarization/summarization/prompting.py": "86768293e96f07c5492800cc897f9bd61d4ec09a21f7078a4505b9609f615cea",
+    "src/spark_llm_summarization/summarization/merge.py": "1e39068cd98c759fe71001e17ca8abdf97ac03a97581ef0d58aeeb60ed5511e2"
+  }
+}

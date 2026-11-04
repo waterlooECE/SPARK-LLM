@@ -3,19 +3,10 @@
 import argparse
 import json
 import math
-import os
-import shutil
-import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
-from spark_llm_summarization.artifacts import (
-    file_sha256,
-    json_bytes,
-    read_json,
-    save_source_snapshot,
-)
+from spark_llm_summarization.experiments.controller_launch import launch_controller
 from spark_llm_summarization.experiments.study import (
     StudySSH,
     frozen_report,
@@ -59,6 +50,7 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--preview", action="store_true")
     modes.add_argument("--background", action="store_true")
+    modes.add_argument("--foreground", action="store_true")
     args = parser.parse_args()
     if args.max_hours is not None and (
         not math.isfinite(args.max_hours) or args.max_hours <= 0
@@ -109,57 +101,13 @@ def main():
         print(json.dumps(stages, indent=2))
         return
 
-    if args.background:
-        batch = (
-            study
-            / "control"
-            / (
-                "batch-"
-                + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-                + "-"
-                + str(os.getpid())
-            )
+    if args.background or args.foreground:
+        return launch_controller(
+            study,
+            Path(__file__),
+            sys.argv[1:],
+            background=args.background,
         )
-        batch.mkdir(parents=True)
-        save_source_snapshot(batch)
-        hashes = read_json(batch / "source-hashes.json")
-        for name in ("run_study.py", "run_experiments.py"):
-            script = batch / "source/scripts" / name
-            script.parent.mkdir(exist_ok=True)
-            shutil.copyfile(Path(__file__).with_name(name), script)
-            hashes["scripts/" + name] = file_sha256(script)
-
-        (batch / "source-hashes.json").write_bytes(json_bytes(hashes))
-        script = batch / "source/scripts/run_study.py"
-
-        command = [
-            sys.executable,
-            str(script),
-            *[argument for argument in sys.argv[1:] if argument != "--background"],
-        ]
-        if Path("/usr/bin/caffeinate").is_file():
-            command = ["/usr/bin/caffeinate", "-i", *command]
-
-        environment = dict(
-            os.environ,
-            PYTHONPATH=str(batch / "source/src"),
-            PYTHONDONTWRITEBYTECODE="1",
-            PYTHONUNBUFFERED="1",
-        )
-        log = batch / "batch.log"
-        with log.open("x") as stream:
-            process = subprocess.Popen(
-                command,
-                cwd=Path.cwd(),
-                env=environment,
-                stdin=subprocess.DEVNULL,
-                stdout=stream,
-                stderr=subprocess.STDOUT,
-                start_new_session=True,
-            )
-        (study / "control/launcher.pid").write_text(str(process.pid) + "\n")
-        print(json.dumps(dict(launcher_pid=process.pid, log=str(log)), indent=2))
-        return
 
     transport = StudySSH(
         args.server, args.remote_study, args.remote_python, args.ssh_key
@@ -175,4 +123,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
