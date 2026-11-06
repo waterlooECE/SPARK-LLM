@@ -347,7 +347,13 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
 
         self.assertEqual(self.transport.submissions, [])
 
-    def test_archive_cleanup_preserves_continuation_raw_evidence_and_final_checks(self):
+    @patch(
+        "spark_llm_summarization.experiments.result_backup.shutil.which",
+        return_value="/tools/rclone",
+    )
+    def test_archive_cleanup_preserves_continuation_raw_evidence_and_final_checks(
+        self, _available
+    ):
         from spark_llm_summarization.experiments.result_backup import ResultBackup
         from spark_llm_summarization.experiments.study_session import _verified_checkpoints
 
@@ -374,7 +380,13 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
         self.assertEqual(len(self.transport.submissions), 9)
         self.assertEqual(read_json(self.local / "status.json")["state"], "study_complete")
 
-    def test_background_upload_allows_next_job_and_drains_before_stage_completion(self):
+    @patch(
+        "spark_llm_summarization.experiments.result_backup.shutil.which",
+        return_value="/tools/rclone",
+    )
+    def test_background_upload_allows_next_job_and_drains_before_stage_completion(
+        self, _available
+    ):
         from spark_llm_summarization.experiments.result_backup import ResultBackup
         from spark_llm_summarization.experiments.upload_queue import UploadQueue
 
@@ -391,6 +403,7 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
             return cloud(operation, source, destination, *flags)
 
         original_idle = self.transport.require_idle
+
         def require_idle(config):
             if len(self.transport.submissions) == 1:
                 self.assertTrue(started.wait(3))
@@ -399,8 +412,14 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
             return original_idle(config)
 
         backup = ResultBackup(self.local, "fixture:background", cleanup_archives=True)
-        queue = UploadQueue(backup, reserve_bytes=1, max_pending_bytes=1024**3, source_directory=self.remote)
-        with patch.object(backup, "_rclone", side_effect=transfer), patch.object(self.transport, "require_idle", side_effect=require_idle):
+        queue = UploadQueue(
+            backup, reserve_bytes=1, max_pending_bytes=1024**3,
+            source_directory=self.remote,
+        )
+        with (
+            patch.object(backup, "_rclone", side_effect=transfer),
+            patch.object(self.transport, "require_idle", side_effect=require_idle),
+        ):
             self.execute_batch(backup=queue)
 
         self.assertEqual(len(admitted), 1)
@@ -410,12 +429,23 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
         self.assertEqual(status["upload_queue"]["pending_runs"], 0)
         self.assertEqual(status["upload_queue"]["completed_runs"], 9)
 
-    def test_failed_background_upload_retains_jobs_and_resume_does_not_repeat_inference(self):
-        from spark_llm_summarization.experiments.result_backup import ResultBackup, BackupError, BackupTransferError
+    @patch(
+        "spark_llm_summarization.experiments.result_backup.shutil.which",
+        return_value="/tools/rclone",
+    )
+    def test_failed_background_upload_retains_jobs_and_resume_does_not_repeat_inference(
+        self, _available
+    ):
+        from spark_llm_summarization.experiments.result_backup import (
+            BackupError,
+            BackupTransferError,
+            ResultBackup,
+        )
         from spark_llm_summarization.experiments.upload_queue import UploadQueue
 
         cloud = LocalCloud(self.root / "cloud")
         failed = []
+
         def transfer(operation, source, destination, *flags):
             if operation == "copy" and "/runs/" in str(destination) and not failed:
                 failed.append(str(destination))
@@ -423,8 +453,10 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
             return cloud(operation, source, destination, *flags)
 
         backup = ResultBackup(self.local, "fixture:retry-background")
-        queue = UploadQueue(backup, reserve_bytes=1, max_pending_bytes=1024**3,
-                            source_directory=self.remote, retry_seconds=100)
+        queue = UploadQueue(
+            backup, reserve_bytes=1, max_pending_bytes=1024**3,
+            source_directory=self.remote, retry_seconds=100,
+        )
         with patch.object(backup, "_rclone", side_effect=transfer):
             with self.assertRaisesRegex(BackupError, "remain unverified"):
                 self.execute_batch(backup=queue)
@@ -432,8 +464,10 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
         self.assertGreater(queue.status()["pending_runs"], 0)
 
         resumed_backup = ResultBackup(self.local, "fixture:retry-background")
-        resumed = UploadQueue(resumed_backup, reserve_bytes=1, max_pending_bytes=1024**3,
-                              source_directory=self.remote)
+        resumed = UploadQueue(
+            resumed_backup, reserve_bytes=1, max_pending_bytes=1024**3,
+            source_directory=self.remote,
+        )
         with patch.object(resumed_backup, "_rclone", side_effect=cloud):
             self.execute_batch(backup=resumed)
         self.assertEqual(len(self.transport.submissions), 9)

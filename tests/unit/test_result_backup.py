@@ -198,6 +198,17 @@ class ResultBackupTests(unittest.TestCase):
                 self.study, "mega:SPARK-LLM", rclone_config=self.root / "missing"
             )
 
+    def test_missing_rclone_fails_before_creating_checkpoint_directories(self):
+        study = self.root / "missing-uploader"
+        with patch(
+            "spark_llm_summarization.experiments.result_backup.shutil.which",
+            return_value=None,
+        ):
+            with self.assertRaisesRegex(BackupError, "Install rclone"):
+                ResultBackup(study, "fixture:results")
+
+        self.assertFalse(study.exists())
+
     def checkpoint(self, *, state="success"):
         raw = self.study / "raw-results"
         raw.mkdir()
@@ -378,7 +389,13 @@ class ServerControllerTransportTests(unittest.TestCase):
 
 
 class ServerStudySeedingTests(CampaignFixture, unittest.TestCase):
-    def test_mapping_upload_is_flat_verified_and_does_not_replace_frozen_archives(self):
+    @patch(
+        "spark_llm_summarization.experiments.result_backup.shutil.which",
+        return_value="/tools/rclone",
+    )
+    def test_mapping_upload_is_flat_verified_and_does_not_replace_frozen_archives(
+        self, _available
+    ):
         from spark_llm_summarization.artifacts import file_sha256
 
         directory, plan = self.freeze(name="paired", purpose="benchmark")
