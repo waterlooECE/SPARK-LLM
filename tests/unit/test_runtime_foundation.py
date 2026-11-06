@@ -65,6 +65,9 @@ class ConfigurationTests(unittest.TestCase):
             ("spark", "expected_hosts", ["same", "same"]),
             ("chunking", "max_source_tokens", 32768),
             ("runtime", "packages", []),
+            ("runtime", "gpu_name", ""),
+            ("runtime", "gpu_name", "  "),
+            ("runtime", "gpu_name", 1),
             ("prompts", "merge", "  "),
         ]
 
@@ -114,6 +117,54 @@ class ConfigurationTests(unittest.TestCase):
 
 
 class EnvironmentTests(unittest.TestCase):
+    def gpu_report(self, gpu_rows, expected_gpu=None):
+        config = load_config(ROOT / "configs/default.toml")
+        if expected_gpu is not None:
+            config["runtime"]["gpu_name"] = expected_gpu
+
+        module = "spark_llm_summarization.execution.environment"
+        java = subprocess.CompletedProcess([], 0, "", 'openjdk version "21.0.1"')
+        nvidia = subprocess.CompletedProcess([], 0, gpu_rows, "")
+        with (
+            patch(
+                f"{module}.platform.python_version",
+                return_value=config["runtime"]["python"],
+            ),
+            patch(f"{module}.platform.system", return_value="Linux"),
+            patch(f"{module}.platform.machine", return_value="x86_64"),
+            patch(
+                f"{module}.metadata.version",
+                side_effect=config["runtime"]["packages"].__getitem__,
+            ),
+            patch(f"{module}.subprocess.run", side_effect=[java, nvidia]),
+        ):
+            return check_environment(config, gpu=True)
+
+    def test_gpu_expectation_preserves_the_default_and_requires_an_explicit_platform(self):
+        tesla = "NVIDIA GeForce RTX 3070, GPU-tesla, driver, 8192"
+        nebula = (
+            "NVIDIA RTX PRO 6000 Blackwell Workstation Edition, "
+            "GPU-nebula, driver, 98304"
+        )
+        cases = (
+            (tesla, None, True),
+            (nebula, None, False),
+            (nebula, "RTX PRO 6000 Blackwell", True),
+            (tesla, "RTX PRO 6000 Blackwell", False),
+            (nebula + "\n" + nebula, "RTX PRO 6000 Blackwell", False),
+            (
+                "NVIDIA RTX PRO 6000 Blackwell, , driver, 98304",
+                "RTX PRO 6000 Blackwell",
+                False,
+            ),
+            ("NVIDIA RTX PRO 6000 Blackwell", "RTX PRO 6000 Blackwell", False),
+        )
+        for gpu_rows, expectation, accepted in cases:
+            with self.subTest(gpu_rows=gpu_rows, expectation=expectation):
+                report = self.gpu_report(gpu_rows, expectation)
+                self.assertEqual(not report["errors"], accepted)
+                self.assertEqual("gpu_uuid" in report, accepted)
+
     def test_reports_missing_and_mismatched_components(self):
         config = load_config(ROOT / "configs/default.toml")
         java = subprocess.CompletedProcess([], 0, "", 'openjdk version "25.0.1"')

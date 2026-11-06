@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 import fcntl
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import shutil
@@ -15,6 +16,7 @@ from spark_llm_summarization.artifacts import (
     read_json,
     save_source_snapshot,
 )
+from spark_llm_summarization.experiments.archive_cache import archived_file
 from spark_llm_summarization.experiments import workflows
 from spark_llm_summarization.experiments.study import frozen_report
 from spark_llm_summarization.experiments.study_remote import read_deferrals
@@ -137,6 +139,7 @@ def launch_session(
     max_hours=None,
     retry_runs=(),
     analyze=False,
+    on_server=False,
     python=sys.executable,
 ) -> int:
     """Launch a captured detached workflow without copying personal shell content.
@@ -151,6 +154,39 @@ def launch_session(
         raise ValueError("Quality declarations must name selected campaigns")
 
     connection = _connection_settings(root, settings)
+    cleanup = settings.get("RESULTS_CLEANUP", "")
+    if cleanup not in {"", "archives", "raw"}:
+        raise ValueError("RESULTS_CLEANUP must be empty, archives or raw")
+
+    if cleanup and not settings.get("RESULTS_REMOTE"):
+        raise ValueError("RESULTS_CLEANUP requires RESULTS_REMOTE")
+
+    if cleanup == "raw" and not on_server:
+        raise ValueError("Raw cleanup requires server-hosted control")
+
+    upload_mode = settings.get("RESULTS_UPLOAD_MODE") or "sync"
+    if upload_mode not in {"sync", "background"}:
+        raise ValueError("RESULTS_UPLOAD_MODE must be sync or background")
+    if upload_mode == "background" and (
+        not on_server or not settings.get("RESULTS_REMOTE")
+    ):
+        raise ValueError(
+            "Background uploads require server-hosted control and RESULTS_REMOTE"
+        )
+
+    reserve_gib = float(settings.get("RESULTS_UPLOAD_RESERVE_GIB") or 2)
+    pending_gib = float(settings.get("RESULTS_UPLOAD_MAX_PENDING_GIB") or 1)
+    restore_gib = float(settings.get("RESULTS_RAW_RESTORE_MAX_GIB") or 4)
+    if any(
+        not math.isfinite(value) or value <= 0
+        for value in (reserve_gib, pending_gib, restore_gib)
+    ):
+        raise ValueError("Upload disk budgets must be positive finite GiB values")
+
+    rclone_config = settings.get("RCLONE_CONFIG", "")
+    if rclone_config:
+        rclone_config = str((root / Path(rclone_config).expanduser()).resolve())
+
     control = study / "control"
     control.mkdir(parents=True, exist_ok=True)
     if _lock_held(control / "controller.lock"):
@@ -175,6 +211,17 @@ def launch_session(
             max_hours=max_hours,
             retry_runs=list(retry_runs),
             analyze=analyze,
+            on_server=on_server,
+            execution_backend=resolved.profile.execution_backend,
+            backup_remote=settings.get("RESULTS_REMOTE", ""),
+            cleanup_archives=cleanup == "archives",
+            cleanup_raw=cleanup == "raw",
+            raw_restore_max_gib=restore_gib,
+            upload_mode=upload_mode,
+            upload_reserve_gib=reserve_gib,
+            upload_max_pending_gib=pending_gib,
+            rclone_config=rclone_config,
+            experiment_number=resolved.profile.experiment_number,
             requirements=copied,
             deferrals=deferrals,
             python=python,
@@ -252,6 +299,41 @@ def _controller_command(source, request):
     if connection["identity_file"]:
         command.extend(["--ssh-key", connection["identity_file"]])
 
+    if request.get("on_server"):
+        command.append("--on-server")
+
+    if request.get("execution_backend", "spark_standalone") != "spark_standalone":
+        command.extend(["--execution-backend", request["execution_backend"]])
+
+    if request.get("backup_remote"):
+        command.extend(["--backup-remote", request["backup_remote"]])
+
+    if request.get("cleanup_archives"):
+        command.append("--cleanup-archives")
+
+    if request.get("cleanup_raw"):
+        command.append("--cleanup-raw")
+
+    if request.get("cleanup_raw") or request.get("cleanup_archives"):
+        command.extend([
+            "--raw-restore-max-gib", str(request["raw_restore_max_gib"]),
+        ])
+        if request.get("upload_mode") != "background":
+            command.extend(["--upload-reserve-gib", str(request["upload_reserve_gib"])])
+
+    if request.get("upload_mode") == "background":
+        command.extend([
+            "--upload-mode", "background",
+            "--upload-reserve-gib", str(request["upload_reserve_gib"]),
+            "--upload-max-pending-gib", str(request["upload_max_pending_gib"]),
+        ])
+
+    if request.get("rclone_config"):
+        command.extend(["--rclone-config", request["rclone_config"]])
+
+    if request.get("experiment_number") is not None:
+        command.extend(["--experiment-number", str(request["experiment_number"])])
+
     if request["max_hours"] is not None:
         command.extend(["--max-hours", str(request["max_hours"])])
 
@@ -303,6 +385,19 @@ def _checkpoint_archives(study, campaign, plan, run, checked):
             raise ValueError("Checkpoint archive must stay under the local study")
 
         checksum = remote["bundles"][kind]["sha256"]
+        if not archive.exists():
+            uploaded = archived_file(
+                study, archive, sha256=checksum, campaign_id=plan["campaign_id"],
+                run_id=run["run_id"], attempt_number=number,
+            )
+            if uploaded is None:
+                raise ValueError("Missing checkpoint archive has no cleanup record")
+            companion = Path(str(archive) + ".sha256")
+            if companion.is_symlink() or companion.read_text().strip() != checksum:
+                raise ValueError("Retained archive checksum differs from its run")
+            checked[archive] = checksum
+            continue
+
         if archive in checked:
             if checked[archive] != checksum:
                 raise ValueError("Checkpoint receipts disagree about an archive")
@@ -315,6 +410,7 @@ def _checkpoint_archives(study, campaign, plan, run, checked):
 
 
 def _verified_checkpoints(study, campaigns, *, complete):
+    study = Path(study).resolve()
     checked = {}
     outcomes = {}
     for campaign in campaigns:

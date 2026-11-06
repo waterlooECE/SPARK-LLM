@@ -27,6 +27,7 @@ to run an experiment. For individual tasks, choose a procedure below.
 | Purpose | Location |
 |---|---|
 | Find experiment and report issues | [Team task index](TASKS.md) |
+| Match runs to experiments and find shared controls | [Experiment-to-run map](docs/experiment-runs.md), [run-name table](docs/experiment-runs.csv) |
 | Select a comparison and its settings | [Experiment list](docs/experiments.md), [experiment matrix](docs/proposal/experiment-plan.md), [configuration roles](configs/README.md) |
 | Look up commands and result paths | [Study CLI](docs/reference/study-cli.md), [execution reference](docs/reference/execution.md), [measurements](docs/reference/measurements.md) |
 | Inspect results and their sources | [Findings](docs/findings.md), [saved evidence](evidence/README.md), [evidence map](docs/report/evidence-map.md) |

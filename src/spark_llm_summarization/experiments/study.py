@@ -12,6 +12,8 @@ import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -29,15 +31,49 @@ from spark_llm_summarization.experiments.bundles import (
     verify_bundle,
 )
 from spark_llm_summarization.experiments.runner import attempts_for, load_campaign
+from spark_llm_summarization.experiments.result_backup import BackupError
 from spark_llm_summarization.experiments.study_remote import (
     deferred_runs,
     read_deferrals,
 )
 
 HELPER = Path(__file__).with_name("study_remote.py")
+VALIDATION_HELPER = Path(__file__).with_name("validation_cache.py")
+RAW_CACHE_HELPER = Path(__file__).with_name("raw_cache.py")
+STATUS_MIRROR = ContextVar("study_status_mirror", default=None)
 
 
-def seed_local_campaigns(study: str | Path, snapshot: str | Path) -> list[str]:
+def checkpoint_program(
+    options, *, source=None, validation_source=None, raw_cache_source=None
+):
+    """Carry checkpoint orchestration separately from the frozen campaign package."""
+    source = HELPER.read_text() if source is None else source
+    validation_source = (
+        VALIDATION_HELPER.read_text()
+        if validation_source is None
+        else validation_source
+    )
+    raw_cache_source = (
+        RAW_CACHE_HELPER.read_text() if raw_cache_source is None else raw_cache_source
+    )
+    return (
+        "import sys\n"
+        + "sys.argv = ['study_remote', "
+        + repr(json.dumps(options))
+        + "]\n"
+        + "VALIDATION_SOURCE = "
+        + repr(validation_source)
+        + "\n"
+        + "RAW_CACHE_SOURCE = "
+        + repr(raw_cache_source)
+        + "\n"
+        + source
+    )
+
+
+def seed_local_campaigns(
+    study: str | Path, snapshot: str | Path, *, inputs=()
+) -> list[str]:
     """Seed missing working campaigns from an already verified study snapshot.
 
     Existing matching campaigns keep their local attempts and receipts. A new
@@ -45,6 +81,33 @@ def seed_local_campaigns(study: str | Path, snapshot: str | Path) -> list[str]:
     """
     study, snapshot = Path(study).resolve(), Path(snapshot).resolve()
     seeded = []
+    for name in inputs:
+        relative = Path(name)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError("Study declarations need relative paths without traversal")
+
+        source, destination = snapshot / name, study / name
+        if not source.resolve().is_relative_to(snapshot) or source.is_symlink():
+            raise ValueError("Study declarations must stay within the snapshot")
+
+        if not destination.resolve().is_relative_to(study):
+            raise ValueError("Local study declarations must stay under the study")
+
+        checksum = file_sha256(source)
+        if destination.exists():
+            if destination.is_symlink() or file_sha256(destination) != checksum:
+                raise ValueError(f"Local study declaration differs: {name}")
+
+            continue
+
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".input-seed-", dir=study) as temporary:
+            staged = Path(temporary) / "declaration"
+            shutil.copyfile(source, staged)
+            if file_sha256(staged) != checksum:
+                raise ValueError(f"Study declaration changed while copying: {name}")
+
+            os.link(staged, destination)
 
     for source in sorted(snapshot.iterdir()):
         if source.is_symlink():
@@ -103,11 +166,23 @@ def seed_local_campaigns(study: str | Path, snapshot: str | Path) -> list[str]:
 class StudySSH:
     """Send checkpoint operations and copy archives using the existing SSH identity."""
 
-    def __init__(self, server, remote_study, python, key=None):
+    def __init__(
+        self, server, remote_study, python, key=None, *, on_server: bool = False,
+        execution_backend: str = "spark_standalone",
+    ):
         self.server = server
         self.study = str(remote_study)
         self.python = str(python)
+        self.on_server = on_server
+        self.execution_backend = execution_backend
+        self.queue_controller_sha256 = None
+        if execution_backend == "gpu_submit" and on_server:
+            pointer = Path(self.study) / "control/queue-controller.json"
+            if pointer.is_file():
+                self.queue_controller_sha256 = file_sha256(pointer)
         self.source = HELPER.read_text()
+        self.validation_source = VALIDATION_HELPER.read_text()
+        self.raw_cache_source = RAW_CACHE_HELPER.read_text()
         self.options = [
             "-o",
             "BatchMode=yes",
@@ -127,16 +202,22 @@ class StudySSH:
         options = dict(
             operation=operation, study=self.study, campaign=campaign, **fields
         )
+        if self.execution_backend != "spark_standalone":
+            options["execution_backend"] = self.execution_backend
+
+        if self.queue_controller_sha256 is not None:
+            options["queue_controller_sha256"] = self.queue_controller_sha256
         command = shlex.join([str(python or self.python), "-"])
-        program = (
-            "import sys\n"
-            + "sys.argv = ['study_remote', "
-            + repr(json.dumps(options))
-            + "]\n"
-            + self.source
+        program = checkpoint_program(
+            options, source=self.source, validation_source=self.validation_source,
+            raw_cache_source=self.raw_cache_source,
         )
+        arguments = ["ssh", *self.options, server or self.server, command]
+        if self.on_server and (server is None or server == self.server):
+            arguments = [str(python or self.python), "-"]
+
         result = subprocess.run(
-            ["ssh", *self.options, server or self.server, command],
+            arguments,
             input=program,
             text=True,
             capture_output=True,
@@ -151,6 +232,10 @@ class StudySSH:
         return json.loads(result.stdout)
 
     def copy(self, source, destination):
+        if self.on_server:
+            shutil.copyfile(source, destination)
+            return
+
         subprocess.run(
             ["scp", *self.options, self.server + ":" + source, str(destination)],
             check=True,
@@ -169,6 +254,13 @@ class StudySSH:
         if not prepared["installed"]:
             destination = self.server + ":" + prepared["directory"] + "/controller.tar.gz"
             for suffix in ("", ".sha256"):
+                if self.on_server:
+                    shutil.copyfile(
+                        str(description["archive"]) + suffix,
+                        str(Path(prepared["directory"]) / "controller.tar.gz") + suffix,
+                    )
+                    continue
+
                 subprocess.run(
                     [
                         "scp",
@@ -186,6 +278,13 @@ class StudySSH:
 
     def require_idle(self, config):
         """Check all configured workers before any new inference submission."""
+        if self.execution_backend == "gpu_submit":
+            if config["execution"]["gpu_workers"] != 1:
+                raise ValueError("Queued execution requires one GPU")
+
+            return [dict(host=config["spark"]["driver_host"], allocation="gpu-submit",
+                         readiness="checked_inside_allocation")]
+
         spark = config["spark"]
         account = self.server.rpartition("@")[0]
         suffix = spark["driver_host"].partition(".")[2]
@@ -226,11 +325,13 @@ class StudySSH:
         return records
 
 
-def frozen_report(study, campaign):
-    """Revalidate local evidence with that campaign's own retained package."""
-    options = dict(operation="report", study=str(study), campaign=campaign)
+def frozen_report(study, campaign, *, full_audit=False):
+    """Check local evidence with its retained package, bypassing reuse for audits."""
+    options = dict(
+        operation="report", study=str(study), campaign=campaign, full_audit=full_audit
+    )
     result = subprocess.run(
-        [sys.executable, "-c", HELPER.read_text(), json.dumps(options)],
+        [sys.executable, "-c", checkpoint_program(options)],
         text=True,
         capture_output=True,
         check=True,
@@ -310,6 +411,20 @@ def stage_sequence(study, campaigns=("principal", "natural")):
     return sequence
 
 
+@contextmanager
+def _mirror_server_status(transport):
+    """Expose server-hosted progress to existing remote status and collection guards."""
+    mirror = None
+    if getattr(transport, "on_server", False):
+        mirror = Path(transport.study) / "status.json"
+
+    token = STATUS_MIRROR.set(mirror)
+    try:
+        yield
+    finally:
+        STATUS_MIRROR.reset(token)
+
+
 def publish_status(study, **fields):
     path = study / "status.json"
     record = read_json(path) if path.exists() else {}
@@ -318,11 +433,16 @@ def publish_status(study, **fields):
         controller_pid=os.getpid(),
         updated_utc=datetime.now(timezone.utc).isoformat(),
     )
-    handle, temporary = tempfile.mkstemp(prefix=".status-", dir=study)
-    with os.fdopen(handle, "wb") as stream:
-        stream.write(json_bytes(record))
+    paths = [path]
+    if STATUS_MIRROR.get() is not None:
+        paths.append(STATUS_MIRROR.get())
 
-    os.replace(temporary, path)
+    for destination in paths:
+        handle, temporary = tempfile.mkstemp(prefix=".status-", dir=destination.parent)
+        with os.fdopen(handle, "wb") as stream:
+            stream.write(json_bytes(record))
+
+        os.replace(temporary, destination)
 
 
 def fetch_archive(study, transport, description):
@@ -468,8 +588,48 @@ def checkpoint_attempt(study, transport, campaign, run, receipt):
     return rebuilt
 
 
+def _audit_campaign(study, transport, selected):
+    """Require uncached local/server agreement before publishing a stage checkpoint."""
+    campaign, stage = selected["campaign"], selected["stage"]
+    label = stage or "evaluation"
+    publish_status(study, state="running", phase="auditing_campaign", current_run=None)
+    remote = transport.request(
+        "report", campaign, campaign_id=selected["campaign_id"], full_audit=True
+    )
+    local = frozen_report(study, campaign, full_audit=True)
+    if local["plan"] != remote["plan"] or json_bytes(local["report"]) != json_bytes(
+        remote["report"]
+    ):
+        raise ValueError("Full campaign audit differs between local and server evidence")
+
+    summary = study / campaign / "reports/summary.json"
+    if json_bytes(local["report"]) != summary.read_bytes():
+        raise ValueError("Full campaign audit differs from the collected summary")
+
+    audited_at = datetime.now(timezone.utc)
+    write_new(
+        study / "control" / f"{campaign}-{label}-audit-{audited_at:%Y%m%dT%H%M%S%fZ}.json",
+        dict(
+            campaign_id=selected["campaign_id"],
+            plan_sha256=file_sha256(study / campaign / "plan.json"),
+            stage=stage,
+            full_validation=True,
+            local_and_server_reports_identical=True,
+            summary_sha256=file_sha256(summary),
+            audited_utc=audited_at.isoformat(),
+        ),
+    )
+
+
 def _run_stage(
-    study, transport, selected, retry_runs, continuation=None, *, deadline=None
+    study,
+    transport,
+    selected,
+    retry_runs,
+    continuation=None,
+    *,
+    deadline=None,
+    backup=None,
 ):
     """Finish a stage; return None when its next policy block exceeds the time window."""
     control = study / "control"
@@ -519,10 +679,6 @@ def _run_stage(
         return True
 
     for run in selected["runs"]:
-        if run["run_id"] in deferred:
-            print("DEFERRED", campaign, run["run_id"], flush=True)
-            continue
-
         prefix = f"{campaign}-{run['order_index'] + 1:03d}-{run['run_id']}"
         attempts = attempts_for(study / campaign, run["run_id"])
         if len(attempts) > 1:
@@ -546,6 +702,14 @@ def _run_stage(
             )
             for path in markers
         )
+        proof = next((path for path in markers if path.is_file()), None)
+        if backup is not None and proof is not None:
+            _backup_checkpoint(study, backup, campaign, run, proof)
+
+        if run["run_id"] in deferred:
+            print("DEFERRED", campaign, run["run_id"], flush=True)
+            continue
+
         if states[run["run_id"]] == "success" and verified:
             continue
 
@@ -589,12 +753,24 @@ def _run_stage(
             if block != active_block and budget_reached(run):
                 return None
 
+            if backup is not None and hasattr(backup, "before_run"):
+                publish_status(
+                    study,
+                    phase="checking_upload_budget",
+                    upload_queue=backup.status(),
+                )
+                backup.before_run()
+
             pool_records = transport.require_idle(config)
             checked_at = datetime.now(timezone.utc)
             filename = (
                 f"{campaign}-{run['run_id']}-pool-check-"
                 f"{checked_at.strftime('%Y%m%dT%H%M%S%fZ')}.json"
             )
+            upload_state = {}
+            if backup is not None and hasattr(backup, "before_run"):
+                upload_state["upload_queue"] = backup.status()
+
             write_new(
                 study / "control" / filename,
                 dict(
@@ -602,6 +778,7 @@ def _run_stage(
                     run_id=run["run_id"],
                     checked_utc=checked_at.isoformat(),
                     hosts=pool_records,
+                    **upload_state,
                 ),
             )
             if block != active_block and budget_reached(run):
@@ -626,6 +803,15 @@ def _run_stage(
         )
         publish_status(study, state="running", phase="copying_and_verifying")
         report = checkpoint_attempt(study, transport, campaign, run, receipt)
+        if backup is not None:
+            number = receipt.get("attempt_number", 1)
+            saved_prefix = f"{campaign}-{run['order_index'] + 1:03d}-{run['run_id']}"
+            if number > 1:
+                saved_prefix += f"-attempt-{number:04d}"
+
+            proof = control / (saved_prefix + "-verified.json")
+            _backup_checkpoint(study, backup, campaign, run, proof)
+
         if receipt["state"] != "success":
             raise RuntimeError("Run failed; evidence saved locally and batch stopped")
 
@@ -650,26 +836,38 @@ def _run_stage(
         print("SAVED_LOCALLY", campaign, run["run_id"], flush=True)
 
     label = stage or "evaluation"
+    compact = backup is not None and getattr(backup, "cleanup_raw", False)
+    if compact and hasattr(backup, "drain"):
+        backup.drain()
+
+    _audit_campaign(study, transport, selected)
     ending = (
         "checkpoint-" + continuation["controller_sha256"][:16]
         if stage_deferred
         else "complete"
     )
     archive = study / "bundles" / f"{campaign}-{label}-{ending}.tar.gz"
-    if archive.exists():
-        verify_bundle(archive)
-    else:
-        description = transport.request(
-            "checkpoint" if stage_deferred else "bundle",
-            campaign,
-            stage=stage,
-            campaign_id=selected["campaign_id"],
-            **continuation_options,
-        )
-        archive = fetch_archive(study, transport, description)
-        verify_bundle(archive, directory=study / campaign)
+    if not compact:
+        if archive.exists():
+            verify_bundle(archive)
+        else:
+            from spark_llm_summarization.experiments.raw_cache import RawResultCache
+
+            with RawResultCache(study, campaign).materialize_campaign():
+                description = transport.request(
+                    "checkpoint" if stage_deferred else "bundle",
+                    campaign,
+                    stage=stage,
+                    campaign_id=selected["campaign_id"],
+                    **continuation_options,
+                )
+                archive = fetch_archive(study, transport, description)
+                verify_bundle(archive, directory=study / campaign)
 
     complete = not stage_deferred
+    if backup is not None:
+        _save_cloud_backup(study, backup.stage, campaign, label, complete)
+
     message = (
         "STAGE_COMPLETE_SAVED_AND_VERIFIED"
         if complete
@@ -692,6 +890,43 @@ def _run_stage(
     return complete
 
 
+def _save_cloud_backup(study, save, *arguments):
+    """Publish upload progress and keep a failed backup distinct from GPU failure."""
+    publish_status(study, phase="uploading_backup", backup_state="uploading")
+    try:
+        saved = save(*arguments)
+    except BackupError as error:
+        publish_status(study, backup_state="failed", backup_error=str(error))
+        raise
+
+    publish_status(
+        study,
+        backup_state="queued" if saved.get("queued") else "verified",
+        backup_error=None,
+        backup_destination=saved["destination"],
+    )
+    return saved
+
+
+def _backup_checkpoint(study, backup, campaign, run, proof):
+    """Record verified uploads or durable pending requests without confusing them."""
+    saved = _save_cloud_backup(study, backup.checkpoint, campaign, run, proof)
+    if saved.get("queued"):
+        publish_status(study, last_queued_run=run["run_id"], upload_queue=backup.status())
+        print("BACKUP_QUEUED", campaign, run["run_id"], flush=True)
+        return
+
+    publish_status(study, last_uploaded_run=run["run_id"])
+    cleanup = getattr(backup, "last_cleanup", None)
+    if cleanup is not None:
+        publish_status(study, last_archive_cleanup=cleanup)
+
+    raw_cleanup = getattr(backup, "last_raw_cleanup", None)
+    if raw_cleanup is not None:
+        publish_status(study, last_raw_cleanup=raw_cleanup)
+    print("BACKUP_VERIFIED", campaign, run["run_id"], flush=True)
+
+
 def run_study(
     study,
     transport,
@@ -700,6 +935,7 @@ def run_study(
     retry_runs=(),
     deferrals=None,
     max_hours=None,
+    backup=None,
 ):
     """Continue the frozen sequence, optionally bounding new matched-block starts."""
     if max_hours is not None and (
@@ -741,7 +977,10 @@ def run_study(
 
     control = study / "control"
     control.mkdir(exist_ok=True)
-    with (control / "controller.lock").open("a") as lock:
+    with (
+        (control / "controller.lock").open("a") as lock,
+        _mirror_server_status(transport),
+    ):
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
@@ -765,6 +1004,9 @@ def run_study(
             deferred_run_ids=[],
         )
         try:
+            if backup is not None and hasattr(backup, "start"):
+                backup.start()
+
             continuation = None
             if review is not None:
                 continuation = transport.prepare_continuation(
@@ -776,6 +1018,11 @@ def run_study(
                     )
 
             for selected in stages:
+                if backup is not None:
+                    _save_cloud_backup(
+                        study, backup.frozen_inputs, selected["campaign"]
+                    )
+
                 complete = _run_stage(
                     study,
                     transport,
@@ -783,6 +1030,7 @@ def run_study(
                     retry_runs,
                     continuation,
                     deadline=deadline,
+                    backup=backup,
                 )
                 if complete is None:
                     return
@@ -810,3 +1058,7 @@ def run_study(
                 study, state="stopped_error", error=str(error), current_run=None
             )
             raise
+        finally:
+            if backup is not None and hasattr(backup, "close"):
+                backup.close()
+                publish_status(study, upload_queue=backup.status())

@@ -21,6 +21,7 @@ from spark_llm_summarization.experiments.catalog import (
     load_catalog,
     load_personal_settings,
     resolve_study,
+    study_settings,
 )
 from spark_llm_summarization.experiments import workflows
 from spark_llm_summarization.experiments.preparation import (
@@ -29,6 +30,7 @@ from spark_llm_summarization.experiments.preparation import (
     prepare_study,
     register_instance,
 )
+from spark_llm_summarization.experiments.study import seed_local_campaigns
 from spark_llm_summarization.experiments.study_session import (
     launch_session,
     session_active,
@@ -70,6 +72,11 @@ def parser() -> argparse.ArgumentParser:
     resume.add_argument("--max-hours", type=positive_number)
     resume.add_argument("--retry-run", action="append", default=[])
     resume.add_argument("--analyze", action="store_true")
+    resume.add_argument(
+        "--on-server",
+        action="store_true",
+        help="Launch on the Spark driver host so this computer need not stay connected",
+    )
     mode = resume.add_mutually_exclusive_group()
     mode.add_argument(
         "--foreground", action="store_true", help="Follow execution in this terminal"
@@ -80,8 +87,11 @@ def parser() -> argparse.ArgumentParser:
         "prepare", help="Freeze fresh measurements from the selected preset"
     )
     prepare.add_argument("study")
+    prepare.add_argument(
+        "--local-only", action="store_true", help="Freeze and register locally without SSH"
+    )
 
-    for action in ("connect", "deploy", "remote-setup", "smoke"):
+    for action in ("connect", "deploy", "remote-setup", "smoke", "admit"):
         operation = commands.add_parser(
             action, help=f"Use the configured server: {action}"
         )
@@ -151,6 +161,12 @@ def run_local(root: Path, arguments: list[str], *, capture=False):
 
 def project_command(root, action, profile, env_file, *, campaign=None, spec=""):
     """Use the existing guarded server operations with explicit shared settings."""
+    if profile.execution_backend == "gpu_submit":
+        from spark_llm_summarization.experiments import nebula
+
+        settings = study_settings(profile, load_personal_settings(root, env_file))
+        return nebula.project_command(root, action, profile, settings, spec=spec)
+
     return run_local(
         root,
         [
@@ -190,6 +206,9 @@ def controller_arguments(root, resolved, settings):
     ]
     if settings.get("SSH_KEY"):
         arguments.extend(["--ssh-key", settings["SSH_KEY"]])
+
+    if resolved.profile.execution_backend != "spark_standalone":
+        arguments.extend(["--execution-backend", resolved.profile.execution_backend])
 
     if resolved.deferrals:
         arguments.extend(["--deferrals", str(resolved.deferrals)])
@@ -401,10 +420,68 @@ def require_remote_settings(settings):
 
 def resume_study(root, resolved, settings, env_file, args):
     require_remote_settings(settings)
+    if resolved.profile.execution_backend == "gpu_submit":
+        if not getattr(args, "on_server", False):
+            from spark_llm_summarization.experiments.nebula import launch
+
+            return launch(resolved, settings, args)
+
+        from spark_llm_summarization.experiments.nebula_admission import require_admission
+
+        require_admission(Path(resolved.remote_study))
+
+        from spark_llm_summarization.experiments.queue_controller import (
+            prepare_queue_controller,
+        )
+
+        if session_active(resolved.local_study):
+            raise ValueError("Leave the active study workflow in control")
+
+        prepare_queue_controller(Path(resolved.remote_study), Path(root))
+
     if session_active(resolved.local_study):
         raise ValueError(
             "This study already has an active execution or analysis workflow"
         )
+
+    on_server = getattr(args, "on_server", False)
+    if on_server:
+        driver_results = Path(resolved.remote_study).resolve()
+        checkpoints = resolved.local_study.resolve()
+        if checkpoints.is_relative_to(driver_results) or driver_results.is_relative_to(
+            checkpoints
+        ):
+            raise ValueError(
+                "Controller checkpoints and driver results need separate directories"
+            )
+
+        if not driver_results.is_dir():
+            raise ValueError(
+                "--on-server must run on the driver holding this frozen study"
+            )
+
+        checkpoints.mkdir(parents=True, exist_ok=True)
+        seed_local_campaigns(
+            checkpoints,
+            driver_results,
+            inputs=resolved.profile.requirements.values(),
+        )
+        if resolved.profile.execution_backend == "gpu_submit":
+            if not (checkpoints / "admission").exists():
+                shutil.copytree(driver_results / "admission", checkpoints / "admission")
+
+            pointer = driver_results / "control/queue-controller.json"
+            if pointer.is_file():
+                selection = json.loads(pointer.read_text())
+                directory = selection["directory"]
+                copied = checkpoints / "control" / directory
+                copied.parent.mkdir(exist_ok=True)
+                if not copied.exists():
+                    shutil.copytree(driver_results / "control" / directory, copied)
+
+                shutil.copyfile(pointer, checkpoints / "control/queue-controller.json")
+
+            require_admission(checkpoints)
 
     status = saved_status(resolved)
     if status["state"] == "running":
@@ -430,9 +507,12 @@ def resume_study(root, resolved, settings, env_file, args):
     print(f"New-block admission window: {window}", flush=True)
     requirements = quality_requirements(root, resolved, []) if args.analyze else {}
 
-    print(
-        "The local computer must stay awake and connected during execution.", flush=True
+    message = (
+        "The controller runs on this server; the client computer may disconnect."
+        if on_server
+        else "The local computer must stay awake and connected during execution."
     )
+    print(message, flush=True)
     result = launch_session(
         root,
         resolved,
@@ -441,6 +521,7 @@ def resume_study(root, resolved, settings, env_file, args):
         max_hours=args.max_hours,
         retry_runs=args.retry_run,
         analyze=args.analyze,
+        on_server=on_server,
     )
     if result or not args.foreground:
         return result
@@ -500,7 +581,7 @@ def check_setup(root, profile, env_file, workflow):
         if profile is None or not profile.prepare_enabled:
             raise ValueError("Choose a study with a fresh-measurement preset")
 
-        settings = load_personal_settings(root, env_file)
+        settings = study_settings(profile, load_personal_settings(root, env_file))
         worker = settings.get("WORKER_PYTHON", "")
         checks.append(
             (
@@ -535,7 +616,7 @@ def check_setup(root, profile, env_file, workflow):
             quality_requirements(root, resolved, [])
 
     if workflow == "analysis" and profile is not None:
-        settings = load_personal_settings(root, env_file)
+        settings = study_settings(profile, load_personal_settings(root, env_file))
         resolved = resolve_study(root, profile, settings)
         evidence = resolved.local_study / "evidence"
         source = evidence if evidence.is_dir() else resolved.local_study
@@ -546,7 +627,7 @@ def check_setup(root, profile, env_file, workflow):
         quality_requirements(root, resolved, [])
 
     if workflow == "run":
-        settings = load_personal_settings(root, env_file)
+        settings = study_settings(profile, load_personal_settings(root, env_file))
         require_remote_settings(settings)
         checks.append(
             (str(root / ".venv/bin/python"), (root / ".venv/bin/python").is_file())
@@ -721,15 +802,19 @@ def execute(args, catalog):
         output = args.output or new_output(root, "reproductions", name)
         return workflows.reproduce(root, profile, output)
 
-    settings = load_personal_settings(root, env_file)
+    settings = study_settings(profile, load_personal_settings(root, env_file))
     resolved = resolve_study(root, profile, settings)
     if args.command == "prepare":
-        require_remote_settings(settings)
+        if not args.local_only:
+            require_remote_settings(settings)
+
         declarations = (
             {} if profile.preparation_specs else quality_requirements(root, resolved, [])
         )
         instance, archive = prepare_study(root, resolved, settings, declarations)
-        project_command(root, "install", instance, env_file, spec=str(archive))
+        if not args.local_only:
+            project_command(root, "install", instance, env_file, spec=str(archive))
+
         register_instance(root, profile.id, instance.id, instance.requirements)
         print(f"Prepared fresh study: {instance.id}")
 
@@ -740,11 +825,16 @@ def execute(args, catalog):
             )
 
         print(f"./scripts/study plan {instance.id}")
-        print(f"./scripts/study resume {instance.id} --analyze")
+        if profile.execution_backend == "spark_standalone":
+            print(f"./scripts/study resume {instance.id} --analyze")
+        else:
+            print("Before resume, pass queued capacity and actual-manifest admission checks.")
         return 0
 
-    if args.command in {"connect", "deploy", "remote-setup", "smoke"}:
+    if args.command in {"connect", "deploy", "remote-setup", "smoke", "admit"}:
         require_remote_settings(settings)
+        if args.command == "admit" and profile.execution_backend != "gpu_submit":
+            raise ValueError("Admission commands apply to the queued Nebula study")
         if args.command != "connect" and session_active(resolved.local_study):
             raise ValueError("Leave the active study workflow in control")
 

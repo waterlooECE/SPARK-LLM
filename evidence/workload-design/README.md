@@ -18,10 +18,12 @@ previous benchmark sources. Also excluding those 285 benchmark sources leaves
 the 17,195-source fresh pool used for AF01–AF03. Each AF manifest selects 1,000
 documents; their union contains 2,808 distinct sources.
 
-The operative selections are the tracked [AF manifests](../../configs/workloads/af/),
+The tracked [AF manifests](../../configs/workloads/af/) retain those selections.
+The remaining studies use the [reduced inputs](../../configs/workloads/reduced-500/README.md),
 with settings in the [experiment plan](../../docs/proposal/experiment-plan.md).
-Use the [source-selection replay procedure](../../docs/guides/data-preparation.md#fresh-natural-workloads)
-to reproduce membership, order, statistics and exclusions from the pinned index.
+Use the [AF source-selection replay procedure](../../docs/guides/data-preparation.md#fresh-natural-workloads)
+to reproduce those original selections from the pinned index. Reduced inputs
+have their own reduction replay in the linked workload description.
 The retained records are CPU evidence, not GPU timings or proof that a larger
 workload improves performance or timing stability.
 
@@ -30,6 +32,7 @@ They do not make the ignored review directory a runtime dependency. The
 maintained replay tool derives exclusions from tracked original experiment
 records and validates the tracked AF selections independently.
 
-The [larger high-workload compute-cost screen](compute-cost-high-1000/README.md)
-records the separate policy-C eligibility check against the new 1,000-document
-target. The fitted model and original calibration observations are unchanged.
+The [500-report compute-cost screen](compute-cost-high-500/README.md) checks
+policy-C eligibility for the reduced high-profile target. The earlier
+[1,000-report screen](compute-cost-high-1000/README.md) retains its original target.
+Both use the unchanged fitted model and original calibration observations.

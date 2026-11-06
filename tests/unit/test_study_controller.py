@@ -3,6 +3,8 @@
 import io
 import json
 import shutil
+import subprocess
+import threading
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -31,6 +33,7 @@ from spark_llm_summarization.experiments.study_remote import (
     verified_controller,
 )
 from tests.fixtures.campaigns import CampaignFixture
+from tests.fixtures.cloud_backup import LocalCloud
 
 
 class LocalTransport:
@@ -94,8 +97,12 @@ class LocalTransport:
 
         run = next(run for run in plan["order"] if run["run_id"] == fields["run_id"])
         require_prior_runs(plan, summarize_campaign(directory), run, deferred)
+        real_subprocess_run = subprocess.run
 
         def execute(arguments, **kwargs):
+            if arguments[0] == "rclone":
+                return real_subprocess_run(arguments, **kwargs)
+
             stage = fields.get("stage")
             run = next(
                 run for run in plan["order"] if run["run_id"] == fields["run_id"]
@@ -204,9 +211,14 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
         self.transport = LocalTransport(self.remote, self.successful_executor)
 
     def execute_batch(
-        self, *, campaigns=("principal", "natural"), retry_runs=(), max_hours=None
+        self,
+        *,
+        campaigns=("principal", "natural"),
+        retry_runs=(),
+        max_hours=None,
+        backup=None,
     ):
-        def report(study, campaign):
+        def report(study, campaign, *, full_audit=False):
             directory = Path(study) / campaign
             return dict(
                 plan=load_campaign(directory), report=summarize_campaign(directory)
@@ -223,7 +235,209 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
                     campaigns=campaigns,
                     retry_runs=retry_runs,
                     max_hours=max_hours,
+                    backup=backup,
                 )
+
+    def test_failed_backup_blocks_next_job_and_resume_does_not_repeat_gpu_work(self):
+        from spark_llm_summarization.experiments.result_backup import BackupError
+
+        uploaded = []
+
+        def checkpoint(campaign, run, proof):
+            self.assertTrue(proof.is_file())
+            uploaded.append(run["run_id"])
+            if len(uploaded) == 1:
+                raise BackupError("upload interrupted")
+
+            return dict(destination="cloud:study/" + run["run_id"])
+
+        backup = SimpleNamespace(
+            frozen_inputs=lambda campaign: dict(destination="cloud:study/frozen"),
+            checkpoint=checkpoint,
+            stage=lambda *args: dict(destination="cloud:study/stage"),
+        )
+        with self.assertRaisesRegex(BackupError, "upload interrupted"):
+            self.execute_batch(backup=backup)
+
+        self.assertEqual(len(self.transport.submissions), 1)
+        self.assertEqual(
+            read_json(self.local / "status.json")["backup_state"], "failed"
+        )
+
+        self.execute_batch(backup=backup)
+
+        self.assertEqual(uploaded[0], uploaded[1])
+        self.assertEqual(len(self.transport.submissions), 9)
+        self.assertEqual(
+            len(list((self.remote / "principal/attempts").glob("*/attempt-*"))), 6
+        )
+        self.assertEqual(
+            read_json(self.local / "status.json")["state"], "study_complete"
+        )
+
+    def test_cloud_checkpoints_retain_frozen_inputs_attempt_archives_and_audits(self):
+        from spark_llm_summarization.experiments.result_backup import ResultBackup
+
+        with patch(
+            "spark_llm_summarization.experiments.result_backup.shutil.which",
+            return_value="/tools/rclone",
+        ):
+            backup = ResultBackup(self.local, "uwaterloo:results")
+
+        with patch.object(backup, "_rclone"):
+            self.execute_batch(backup=backup)
+
+        receipts = [read_json(path) for path in backup.control.glob("*.json")]
+        runs = [record for record in receipts if record["kind"] == "run_checkpoint"]
+        frozen = [record for record in receipts if record["kind"] == "frozen_campaign"]
+        stages = [record for record in receipts if record["kind"] == "stage_checkpoint"]
+        self.assertEqual(len(runs), 9)
+        self.assertEqual(len(frozen), 2)
+        self.assertEqual(len(stages), 3)
+        maps = [record for record in receipts if record["kind"] == "experiment_run_map"]
+        self.assertEqual(len(maps), 2)
+        for record in runs:
+            self.assertTrue(
+                any(name.endswith("-verified.json") for name in record["files"])
+            )
+            self.assertTrue(
+                any(name.endswith("-reports.tar.gz") for name in record["files"])
+            )
+            self.assertIn(
+                record["frozen_inputs"], [item["destination"] for item in frozen]
+            )
+
+        for record in stages:
+            self.assertTrue(record["complete"])
+            self.assertTrue(any("-audit-" in name for name in record["files"]))
+
+        restored = self.root / "restored cloud campaign"
+        inputs = next(record for record in frozen if record["campaign"] == "principal")
+        frozen_archive = next(
+            name for name in inputs["files"] if name.endswith(".tar.gz")
+        )
+        extract_bundle(self.local / frozen_archive, restored)
+        for record in runs:
+            if record["campaign"] != "principal":
+                continue
+
+            proof_path = next(
+                name for name in record["files"] if name.endswith("-verified.json")
+            )
+            proof = read_json(self.local / proof_path)
+            output = (
+                restored / "principal/attempts" / record["run_id"] / "attempt-0001"
+            )
+            extract_bundle(self.local / proof["attempt_archive"], output)
+
+        self.assertEqual(
+            summarize_campaign(restored / "principal"),
+            summarize_campaign(self.local / "principal"),
+        )
+
+    def test_mapping_upload_failure_prevents_the_first_gpu_submission(self):
+        from spark_llm_summarization.experiments.result_backup import BackupError
+
+        backup = SimpleNamespace(frozen_inputs=lambda campaign: None)
+        with patch.object(
+            backup, "frozen_inputs", side_effect=BackupError("mapping verification failed")
+        ):
+            with self.assertRaisesRegex(BackupError, "mapping verification failed"):
+                self.execute_batch(backup=backup)
+
+        self.assertEqual(self.transport.submissions, [])
+
+    def test_archive_cleanup_preserves_continuation_raw_evidence_and_final_checks(self):
+        from spark_llm_summarization.experiments.result_backup import ResultBackup
+        from spark_llm_summarization.experiments.study_session import _verified_checkpoints
+
+        cloud = LocalCloud(self.root / "cloud")
+        backup = ResultBackup(self.local, "fixture:results", cleanup_archives=True)
+        with patch.object(backup, "_rclone", side_effect=cloud):
+            self.execute_batch(backup=backup)
+
+        self.assertEqual(len(self.transport.submissions), 9)
+        archives = list((self.local / "bundles").glob("*-attempt*.tar.gz"))
+        self.assertEqual(archives, [])
+        self.assertEqual(len(list((self.local / "control/archive-cache").glob("*.json"))), 18)
+        self.assertEqual(len(list((self.local / "principal/attempts").glob("*/attempt-0001"))), 6)
+        self.assertTrue(list((self.remote / "bundles").glob("*-attempt.tar.gz")))
+
+        reports = _verified_checkpoints(self.local, ("principal", "natural"), complete=True)
+        self.assertEqual(reports["principal"]["checkpoint_receipts"], 6)
+        self.assertEqual(reports["natural"]["checkpoint_receipts"], 3)
+
+        resumed = ResultBackup(self.local, "fixture:results", cleanup_archives=True)
+        with patch.object(resumed, "_rclone", side_effect=cloud):
+            self.execute_batch(backup=resumed)
+
+        self.assertEqual(len(self.transport.submissions), 9)
+        self.assertEqual(read_json(self.local / "status.json")["state"], "study_complete")
+
+    def test_background_upload_allows_next_job_and_drains_before_stage_completion(self):
+        from spark_llm_summarization.experiments.result_backup import ResultBackup
+        from spark_llm_summarization.experiments.upload_queue import UploadQueue
+
+        cloud = LocalCloud(self.root / "cloud")
+        started = threading.Event()
+        release = threading.Event()
+        admitted = []
+
+        def transfer(operation, source, destination, *flags):
+            if operation == "copy" and "/runs/" in str(destination) and not started.is_set():
+                started.set()
+                if not release.wait(5):
+                    raise AssertionError("Next job did not proceed during the upload")
+            return cloud(operation, source, destination, *flags)
+
+        original_idle = self.transport.require_idle
+        def require_idle(config):
+            if len(self.transport.submissions) == 1:
+                self.assertTrue(started.wait(3))
+                admitted.append("second job admitted while first upload was pending")
+                release.set()
+            return original_idle(config)
+
+        backup = ResultBackup(self.local, "fixture:background", cleanup_archives=True)
+        queue = UploadQueue(backup, reserve_bytes=1, max_pending_bytes=1024**3, source_directory=self.remote)
+        with patch.object(backup, "_rclone", side_effect=transfer), patch.object(self.transport, "require_idle", side_effect=require_idle):
+            self.execute_batch(backup=queue)
+
+        self.assertEqual(len(admitted), 1)
+        self.assertEqual(len(self.transport.submissions), 9)
+        status = read_json(self.local / "status.json")
+        self.assertEqual(status["state"], "study_complete")
+        self.assertEqual(status["upload_queue"]["pending_runs"], 0)
+        self.assertEqual(status["upload_queue"]["completed_runs"], 9)
+
+    def test_failed_background_upload_retains_jobs_and_resume_does_not_repeat_inference(self):
+        from spark_llm_summarization.experiments.result_backup import ResultBackup, BackupError, BackupTransferError
+        from spark_llm_summarization.experiments.upload_queue import UploadQueue
+
+        cloud = LocalCloud(self.root / "cloud")
+        failed = []
+        def transfer(operation, source, destination, *flags):
+            if operation == "copy" and "/runs/" in str(destination) and not failed:
+                failed.append(str(destination))
+                raise BackupTransferError("temporary upload outage")
+            return cloud(operation, source, destination, *flags)
+
+        backup = ResultBackup(self.local, "fixture:retry-background")
+        queue = UploadQueue(backup, reserve_bytes=1, max_pending_bytes=1024**3,
+                            source_directory=self.remote, retry_seconds=100)
+        with patch.object(backup, "_rclone", side_effect=transfer):
+            with self.assertRaisesRegex(BackupError, "remain unverified"):
+                self.execute_batch(backup=queue)
+        self.assertEqual(len(self.transport.submissions), 3)
+        self.assertGreater(queue.status()["pending_runs"], 0)
+
+        resumed_backup = ResultBackup(self.local, "fixture:retry-background")
+        resumed = UploadQueue(resumed_backup, reserve_bytes=1, max_pending_bytes=1024**3,
+                              source_directory=self.remote)
+        with patch.object(resumed_backup, "_rclone", side_effect=cloud):
+            self.execute_batch(backup=resumed)
+        self.assertEqual(len(self.transport.submissions), 9)
+        self.assertEqual(resumed.status()["pending_runs"], 0)
 
     def prepare_budget_campaign(self):
         conditions = [
@@ -490,6 +704,47 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
 
         self.assertEqual(result["plan"], load_campaign(self.local / "principal"))
         self.assertEqual(result["report"]["run_states"], dict(pending=6))
+
+    def test_completion_requires_matching_uncached_local_and_server_audits(self):
+        original_request = self.transport.request
+        audited_campaigns = []
+
+        def checked_request(operation, campaign, **fields):
+            if fields.get("full_audit"):
+                self.assertEqual(operation, "report")
+                audited_campaigns.append(campaign)
+
+            return original_request(operation, campaign, **fields)
+
+        with patch.object(self.transport, "request", side_effect=checked_request):
+            self.execute_batch()
+
+        self.assertEqual(audited_campaigns, ["principal", "principal", "natural"])
+        receipts = list((self.local / "control").glob("*-audit-*.json"))
+        self.assertEqual(len(receipts), 3)
+        for path in receipts:
+            receipt = read_json(path)
+            self.assertTrue(receipt["full_validation"])
+            self.assertTrue(receipt["local_and_server_reports_identical"])
+
+    def test_audit_failure_prevents_completion_and_next_stage(self):
+        original_request = self.transport.request
+
+        def mismatched_audit(operation, campaign, **fields):
+            result = original_request(operation, campaign, **fields)
+            if fields.get("full_audit"):
+                result["report"]["interpretation"].append("audit differs")
+
+            return result
+
+        with patch.object(self.transport, "request", side_effect=mismatched_audit):
+            with self.assertRaisesRegex(ValueError, "Full campaign audit differs"):
+                self.execute_batch()
+
+        self.assertEqual(read_json(self.local / "status.json")["state"], "stopped_error")
+        self.assertFalse((self.remote / "natural/attempts").exists())
+        self.assertFalse(list((self.local / "control").glob("*-audit-*.json")))
+        self.assertFalse(list((self.local / "bundles").glob("*-complete.tar.gz")))
 
     def test_mismatched_remote_plan_stops_before_submitting_work(self):
         from copy import deepcopy

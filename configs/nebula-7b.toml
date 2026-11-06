@@ -1,0 +1,90 @@
+[runtime]
+python = "3.12.14"
+java_major = 21
+cuda = "12.8"
+gpu_name = "RTX PRO 6000 Blackwell"
+
+[runtime.packages]
+pyspark = "4.0.1"
+torch = "2.7.1+cu128"
+transformers = "4.51.3"
+huggingface-hub = "0.30.2"
+tokenizers = "0.21.1"
+safetensors = "0.5.3"
+numpy = "2.1.3"
+jinja2 = "3.1.6"
+
+[spark]
+master = "spark://127.0.0.1:17677"
+master_ui = "http://127.0.0.1:17680"
+driver_host = "ece-nebula20"
+driver_port = 17679
+application_ui_port = 17684
+java_home = "/usr/lib/jvm/java-21-openjdk-amd64"
+worker_python = "/absolute/path/to/worker-venv/bin/python"
+expected_hosts = ["ece-nebula20"]
+
+[execution]
+scheduling_mode = "document_owned"
+gpu_workers = 1
+partitions = 12
+partition_policy = "token_balanced"
+seed = 42
+cpu_threads = 1
+
+[batching]
+chunk_width = 1
+merge_width = 1
+ready_order = "fifo"
+max_inflight_documents = 2
+formation_wait_ms = 0
+
+[cache]
+model_dir = ""
+local_files_only = true
+reuse_model = true
+reuse_completed_summaries = false
+use_kv_cache = true
+
+[startup]
+mode = "warm"
+warmup_calls = 1
+
+[instrumentation]
+gpu_sample_interval_seconds = 1.0
+
+[quality]
+review_sample_size = 5
+review_seed = 42
+
+[dataset]
+name = "launch/gov_report"
+config = "plain_text"
+split = "train"
+revision = "32feeaede49fed993aef070bc4da09263fd0429a"
+
+[model]
+name = "Qwen/Qwen2.5-7B-Instruct"
+revision = "a09a35458c702b33eeacc393d103063234e8bc28"
+precision = "float16"
+weight_format = "fp16"
+attention_implementation = "sdpa"
+context_window = 32768
+
+[chunking]
+max_source_tokens = 2048
+
+[generation]
+max_new_tokens = 256
+do_sample = false
+stop_at_eos = true
+
+[merge]
+max_source_tokens = 32000
+strategy = "fixed_recursive"
+separator = "\n\n"
+singleton_policy = "carry"
+
+[prompts]
+chunk = "Summarize the following report excerpt. Preserve the main findings and key facts. Return only the summary."
+merge = "Combine the following ordered summaries into one concise report summary. Preserve the main findings and key facts, and remove repetition. Return only the summary."

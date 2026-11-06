@@ -1,0 +1,72 @@
+format_version = 1
+kind = "shared_run_programme"
+repetitions = 3
+run_order_seed = 845110
+
+[sources]
+principal = "principal.toml"
+execution-policy = "execution-policy.toml"
+workload-scaling = "workload-scaling.toml"
+estimated-compute = "estimated-compute.toml"
+
+[[experiments]]
+number = 1
+id = "length-scaling"
+title = "Length variability and strong scaling"
+source = "principal"
+conditions = [
+    "low-a-p1-b1", "low-b-p1-b1", "low-a-p2-b1", "low-b-p2-b1",
+    "low-a-p3-b1", "low-b-p3-b1", "moderate-a-p1-b1", "moderate-b-p1-b1",
+    "moderate-a-p2-b1", "moderate-b-p2-b1", "moderate-a-p3-b1", "moderate-b-p3-b1",
+    "high-a-p1-b1", "high-b-p1-b1", "high-a-p2-b1", "high-b-p2-b1",
+    "high-a-p3-b1", "high-b-p3-b1",
+]
+
+[[experiments]]
+number = 2
+id = "placement-batching"
+title = "Placement and tensor batching"
+source = "principal"
+comparisons = ["low-batching", "high-batching"]
+
+[[experiments]]
+number = 3
+id = "partition-control"
+title = "Spark partition-count control"
+source = "principal"
+comparisons = ["high-partitions"]
+
+[[experiments]]
+number = 4
+id = "natural-batching"
+title = "Natural-workload batching check"
+source = "principal"
+comparisons = ["natural-batching"]
+
+[[experiments]]
+number = 5
+id = "execution-policy"
+title = "Document-owned versus independent chunks"
+source = "execution-policy"
+comparisons = ["execution-policy"]
+
+[[experiments]]
+number = 6
+id = "workload-size"
+title = "Workload size and balancing overhead"
+source = "workload-scaling"
+comparisons = ["workload-size"]
+
+[[experiments]]
+number = 7
+id = "weak-scaling"
+title = "Reduced weak scaling"
+source = "workload-scaling"
+comparisons = ["weak-scaling"]
+
+[[experiments]]
+number = 8
+id = "estimated-compute"
+title = "Estimated-compute placement"
+source = "estimated-compute"
+conditions = ["equal-count", "token-balanced", "estimated-compute"]

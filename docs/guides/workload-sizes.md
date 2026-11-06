@@ -16,13 +16,14 @@ Do not import timings from a separate campaign merely because its counts match.
 
 ## Verify the inputs
 
-Use the exact ordered [nested family](../../configs/workloads/large/README.md#weak-scaling-family).
+Use the exact ordered [nested family](../../configs/workloads/reduced-500/README.md#workload-size-and-weak-scaling).
 Replay its source records with cached pinned assets:
 
 ```bash
 .venv/bin/python scripts/prepare_data.py verify --config configs/local.toml \
-  --manifests configs/workloads/large/weak-1000.json \
-  configs/workloads/large/weak-2000.json configs/workloads/large/weak-3000.json
+  --manifests configs/workloads/reduced-500/weak-500.json \
+  configs/workloads/reduced-500/weak-1000.json \
+  configs/workloads/reduced-500/weak-1500.json
 ```
 
 Verification checks source/reference hashes, token counts, membership and family

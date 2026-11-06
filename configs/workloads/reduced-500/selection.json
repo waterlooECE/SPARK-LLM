@@ -1,0 +1,220 @@
+{
+  "files": {
+    "high-500.json": {
+      "sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "size_bytes": 170412,
+      "statistics": {
+        "document_count": 500,
+        "length_cv": 0.9785936159540999,
+        "max_source_tokens": 98155,
+        "mean_source_tokens": 10171.3,
+        "median_source_tokens": 7199.0,
+        "min_source_tokens": 178,
+        "source_counts": {
+          "CRS": 186,
+          "GAO": 314
+        },
+        "total_source_tokens": 5085650
+      }
+    },
+    "low-500.json": {
+      "sha256": "3c0290111e2398a2b613d6ecf9abae2cf9009206a621bc6155eb58e7c15d31e4",
+      "size_bytes": 170380,
+      "statistics": {
+        "document_count": 500,
+        "length_cv": 0.10020669909121793,
+        "max_source_tokens": 13856,
+        "mean_source_tokens": 10163.808,
+        "median_source_tokens": 10115.0,
+        "min_source_tokens": 7381,
+        "source_counts": {
+          "CRS": 186,
+          "GAO": 314
+        },
+        "total_source_tokens": 5081904
+      }
+    },
+    "moderate-500.json": {
+      "sha256": "bfec1faba117d7b620e56e7250c8425bf14aec4ccd264a53af7147366c1a8cd2",
+      "size_bytes": 170414,
+      "statistics": {
+        "document_count": 500,
+        "length_cv": 0.49321783984947976,
+        "max_source_tokens": 34475,
+        "mean_source_tokens": 10158.858,
+        "median_source_tokens": 9086.0,
+        "min_source_tokens": 2106,
+        "source_counts": {
+          "CRS": 186,
+          "GAO": 314
+        },
+        "total_source_tokens": 5079429
+      }
+    },
+    "natural-500.json": {
+      "sha256": "96e0140d2d0cfb947ce0f554de46853e188be54de002b9bce9d113e402acf583",
+      "size_bytes": 170060,
+      "statistics": {
+        "document_count": 500,
+        "length_cv": 0.7751521843252616,
+        "max_source_tokens": 64246,
+        "mean_source_tokens": 10553.434,
+        "median_source_tokens": 8017.0,
+        "min_source_tokens": 1079,
+        "source_counts": {
+          "CRS": 201,
+          "GAO": 299
+        },
+        "total_source_tokens": 5276717
+      }
+    },
+    "weak-1000.json": {
+      "sha256": "f21449e0a9bfba92678432f876f19789859887a765096f7180637835bce6f8a5",
+      "size_bytes": 340839,
+      "statistics": {
+        "document_count": 1000,
+        "length_cv": 0.9820448297158645,
+        "max_source_tokens": 98155,
+        "mean_source_tokens": 10167.99,
+        "median_source_tokens": 7199.0,
+        "min_source_tokens": 178,
+        "source_counts": {
+          "CRS": 372,
+          "GAO": 628
+        },
+        "total_source_tokens": 10167990
+      }
+    },
+    "weak-1500.json": {
+      "sha256": "a16c3eee25c7405dcfddff655dc5b7de99d193cc3aa8bc52e1e1293a7c146336",
+      "size_bytes": 485979,
+      "statistics": {
+        "document_count": 1500,
+        "length_cv": 0.9793035681157877,
+        "max_source_tokens": 107750,
+        "mean_source_tokens": 10155.017333333333,
+        "median_source_tokens": 7199.0,
+        "min_source_tokens": 32,
+        "source_counts": {
+          "CRS": 558,
+          "GAO": 942
+        },
+        "total_source_tokens": 15232526
+      }
+    },
+    "weak-500.json": {
+      "sha256": "ebb6b9c12f271e97572d7dc60be80b6409123b0563b26099a8a98149914e2e0c",
+      "size_bytes": 195722,
+      "statistics": {
+        "document_count": 500,
+        "length_cv": 0.9785936159540999,
+        "max_source_tokens": 98155,
+        "mean_source_tokens": 10171.3,
+        "median_source_tokens": 7199.0,
+        "min_source_tokens": 178,
+        "source_counts": {
+          "CRS": 186,
+          "GAO": 314
+        },
+        "total_source_tokens": 5085650
+      }
+    }
+  },
+  "format_version": 1,
+  "implementation_sha256": {
+    ".python-version": "f50159fad3f4319868eb38717b91d55843c41e9803014c8de05e116a6d0bcfdc",
+    "scripts/reduce_workloads.py": "c03ad1d9777f45632cbb120ecdbd22f61ead2b0c953102bdf73a9bf7ab4d6a40",
+    "src/spark_llm_summarization/data/reduced_workloads.py": "6dbf3d756950884ab6416b101a03e6e23a99aa84ad4a501d1bf09541cfbcbb7c",
+    "src/spark_llm_summarization/data/workload_manifest.py": "e9e610a7af858f27856e4e86ad10b0a157ef40ee988a7a2d5e8e214e352201c1",
+    "src/spark_llm_summarization/summarization/merge.py": "1e39068cd98c759fe71001e17ca8abdf97ac03a97581ef0d58aeeb60ed5511e2"
+  },
+  "inputs": {
+    "configs/workloads/af/af01.json": "89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd",
+    "configs/workloads/large/high-1000.json": "4936ef52dad0b66d38241cfb0dbd3c0b4211c19528e29da798593fc2233332d8",
+    "configs/workloads/large/low-1000.json": "86b37bb5ac91f26e7c684e972540023bdcb33febf5580a95f8f01741ddc1f744",
+    "configs/workloads/large/moderate-1000.json": "533640f2058dd41dfd813fbca25998453657b712aee6eee13f149449b3182a6b",
+    "configs/workloads/large/weak-3000.json": "bf5b1d8289a9c5afd9686126645cd8f182229b5a71cd64d82b15e97d3d303f49"
+  },
+  "kind": "half_size_source_workloads",
+  "measured_timings_used": false,
+  "parent_sha256": {
+    "high": "4936ef52dad0b66d38241cfb0dbd3c0b4211c19528e29da798593fc2233332d8",
+    "low": "86b37bb5ac91f26e7c684e972540023bdcb33febf5580a95f8f01741ddc1f744",
+    "moderate": "533640f2058dd41dfd813fbca25998453657b712aee6eee13f149449b3182a6b",
+    "natural": "89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd",
+    "weak": "bf5b1d8289a9c5afd9686126645cd8f182229b5a71cd64d82b15e97d3d303f49"
+  },
+  "profile_bounds": {
+    "cv_absolute": 0.05,
+    "pairwise_tokens_relative": 0.02,
+    "tokens_relative": 0.01
+  },
+  "profile_checks": {
+    "high": {
+      "cv_absolute_error": 0.021406384045900118,
+      "tokens_relative_error": 0.0007320053601682641
+    },
+    "low": {
+      "cv_absolute_error": 0.00020669909121792673,
+      "tokens_relative_error": 5.116166495788832e-06
+    },
+    "moderate": {
+      "cv_absolute_error": 0.0067821601505202445,
+      "tokens_relative_error": 0.0004921358617691052
+    }
+  },
+  "seeds": {
+    "natural": 852501,
+    "natural_order": 852601,
+    "profiles": 845501,
+    "weak": 856501
+  },
+  "unchanged_source_records": true,
+  "weak_bounds": {
+    "chunks_relative": 0.02,
+    "merges_relative": 0.01,
+    "pairwise_cdf_absolute": 0.05,
+    "tokens_relative": 0.01
+  },
+  "weak_checks": {
+    "accepted": true,
+    "demands": [
+      {
+        "chunks": 2742,
+        "merges": 481,
+        "tokens": 5085650
+      },
+      {
+        "chunks": 2741,
+        "merges": 481,
+        "tokens": 5082340
+      },
+      {
+        "chunks": 2727,
+        "merges": 482,
+        "tokens": 5064536
+      }
+    ],
+    "maximum_pairwise_cdf_distance": 0.024000000000000007,
+    "relative_errors": {
+      "chunks": 0.003532277710109555,
+      "merges": 0.0013850415512466352,
+      "tokens": 0.0025549275281067096
+    },
+    "source_counts": [
+      {
+        "CRS": 186,
+        "GAO": 314
+      },
+      {
+        "CRS": 186,
+        "GAO": 314
+      },
+      {
+        "CRS": 186,
+        "GAO": 314
+      }
+    ],
+    "unique_sources": 1500
+  }
+}

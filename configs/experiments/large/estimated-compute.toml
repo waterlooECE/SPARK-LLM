@@ -6,14 +6,14 @@ repetitions = 3
 calibration_manifest = "../../workloads/af/calibration-source-guard.json"
 run_order_seed = 845104
 compute_cost_model = "../../../evidence/compute-cost-calibration/model.json"
-compute_cost_screen = "../../../evidence/workload-design/compute-cost-high-1000/screen.json"
+compute_cost_screen = "../../../evidence/workload-design/compute-cost-high-500/screen.json"
 
 [exclusion_rules]
 external_workload = "Documented unrelated resource activity; retain its evidence and exclusion reason."
 
 [[conditions]]
 id = "equal-count"
-manifest = "../../workloads/large/high-1000.json"
+manifest = "../../workloads/reduced-500/high-500.json"
 partition_policy = "equal_count"
 gpu_workers = 3
 partitions = 12
@@ -24,7 +24,7 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "token-balanced"
-manifest = "../../workloads/large/high-1000.json"
+manifest = "../../workloads/reduced-500/high-500.json"
 partition_policy = "token_balanced"
 gpu_workers = 3
 partitions = 12
@@ -35,7 +35,7 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "estimated-compute"
-manifest = "../../workloads/large/high-1000.json"
+manifest = "../../workloads/reduced-500/high-500.json"
 partition_policy = "estimated_compute"
 gpu_workers = 3
 partitions = 12

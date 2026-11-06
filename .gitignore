@@ -21,6 +21,7 @@ dist/
 /configs/experiments/*.local.toml
 
 # Local dataset caches and prepared inputs
+/data/huggingface/
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
@@ -72,6 +73,8 @@ derby.log
 !.env.example
 *.key
 *.pem
+rclone.conf
+.rclone.conf
 
 # OS / editor
 .DS_Store

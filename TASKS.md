@@ -10,6 +10,10 @@ This table follows the current GitHub issue groups. Each experiment issue includ
 its report section and presentation material. Descriptions are in the
 [experiment list](docs/experiments.md).
 
+The [experiment-to-run map](docs/experiment-runs.md) identifies shared controls,
+the separate AF campaign and Study 9 on Nebula. Its
+[run-name table](docs/experiment-runs.csv) lists the measurements for each study.
+
 | Experiment group | Task |
 |---|---|
 | Study 1: variability and strong scaling | [#74](https://github.com/waterlooECE/SPARK-LLM/issues/74) |

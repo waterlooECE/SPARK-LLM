@@ -249,6 +249,32 @@ class StudyCLITests(unittest.TestCase):
         )
         run.assert_not_called()
 
+    def test_server_resume_uses_local_driver_results_and_retains_detached_mode(self):
+        driver_root = self.root / "driver results"
+        driver_study = driver_root / "fixture-study"
+        driver_study.mkdir(parents=True)
+        with self.settings.open("a") as stream:
+            stream.write(f'REMOTE_STUDIES_ROOT="{driver_root}"\n')
+
+        def seed(study, snapshot, *, inputs):
+            self.assertEqual(snapshot, driver_study)
+            self.assertEqual(list(inputs), ["checks/required-pairs.json"])
+            (study / "paired").mkdir()
+            (study / "paired/plan.json").write_text("{}\n")
+
+        with (
+            patch.object(cli, "seed_local_campaigns", side_effect=seed),
+            patch.object(cli, "show_plan"),
+            patch.object(cli, "project_command") as remote,
+            patch.object(cli, "launch_session", return_value=0) as launch,
+        ):
+            result = self.invoke("resume", "fixture", "--on-server")
+
+        self.assertEqual(result, 0)
+        self.assertTrue(launch.call_args.kwargs["on_server"])
+        remote.assert_not_called()
+        self.assertIn("client computer may disconnect", self.output.getvalue())
+
     def test_active_final_processing_blocks_resume_and_collection(self):
         (self.study / "status.json").write_text('{"state":"study_complete"}')
         with (

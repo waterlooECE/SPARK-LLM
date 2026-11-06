@@ -155,6 +155,27 @@ def write_tables(data, report, output):
         columns=("condition_id",),
     )
 
+    if "experiments" in report:
+        runs = {run["run_id"]: run for run in report["runs"]}
+        memberships = [
+            dict(
+                experiment_id=experiment["id"],
+                experiment_number=experiment["number"],
+                run_id=run_id,
+                condition_id=runs[run_id]["condition_id"],
+                repetition=runs[run_id]["repetition"],
+                shared=run_id in experiment["shared_run_ids"],
+            )
+            for experiment in report["experiments"]
+            for run_id in experiment["run_ids"]
+        ]
+        _write_csv(
+            output / "experiment-runs.csv",
+            memberships,
+            scope=scope,
+            columns=("experiment_number", "experiment_id", "run_id"),
+        )
+
     for filename, rows, columns in (
         (
             "runs",

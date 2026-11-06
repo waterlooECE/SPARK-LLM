@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from pathlib import Path
 import json
 import re
@@ -10,6 +11,51 @@ from urllib.parse import urlsplit
 
 
 QUANTIZATION_PACKAGES = {"accelerate": "1.6.0", "bitsandbytes": "0.45.5"}
+CONDITION_FIELDS = {
+    "id",
+    "manifest",
+    "stage",
+    "gpu_workers",
+    "partitions",
+    "partition_policy",
+    "scheduling_mode",
+    "chunk_width",
+    "chunk_source_tokens",
+    "weight_format",
+}
+
+
+def condition_config(base: dict, condition: dict, *, evidence=None) -> dict:
+    """Resolve the configuration measured by one declared experiment condition."""
+    config = deepcopy(base)
+    for key in ("gpu_workers", "partitions", "partition_policy", "scheduling_mode"):
+        if key in condition:
+            config["execution"][key] = condition[key]
+
+    for field, section, key in (
+        ("chunk_width", "batching", "chunk_width"),
+        ("chunk_source_tokens", "chunking", "max_source_tokens"),
+        ("weight_format", "model", "weight_format"),
+    ):
+        if field in condition:
+            config[section][key] = condition[field]
+
+    if config["execution"]["partition_policy"] == "estimated_compute":
+        if evidence is not None:
+            config["compute_cost"] = deepcopy(evidence)
+    else:
+        config.pop("compute_cost", None)
+
+    return validate_config(config)
+
+
+def scientific_controls(config: dict) -> dict:
+    """Compare controls while allowing the existing personal deployment bindings."""
+    controls = deepcopy(config)
+    controls["spark"].pop("worker_python")
+    controls["cache"].pop("model_dir")
+    controls["model"].setdefault("weight_format", "fp16")
+    return controls
 
 
 def weight_format(config):
@@ -56,6 +102,10 @@ def validate_config(config: dict) -> dict:
     )
     require("runtime", "java_major", int, lambda x: x == 21)
     require("runtime", "cuda", str, bool)
+
+    if "gpu_name" in config["runtime"]:
+        require("runtime", "gpu_name", str, lambda value: bool(value.strip()))
+
     packages = config["runtime"].get("packages", {})
 
     if not isinstance(packages, dict):

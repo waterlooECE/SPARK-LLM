@@ -94,11 +94,17 @@ def check_environment(config: dict, *, gpu: bool = False) -> dict:
             )
             report["nvidia_smi"] = process.stdout.strip()
             rows = process.stdout.strip().splitlines()
+            expected_gpu = config["runtime"].get("gpu_name", "RTX 3070")
+            fields = []
+            if len(rows) == 1:
+                fields = [field.strip() for field in rows[0].split(",")]
 
-            if len(rows) != 1 or "RTX 3070" not in rows[0]:
-                errors.append("Expected exactly one physical RTX 3070")
+            if len(fields) != 4 or expected_gpu not in fields[0] or not fields[1]:
+                errors.append(
+                    f"Expected exactly one physical {expected_gpu} with a GPU UUID"
+                )
             else:
-                report["gpu_uuid"] = rows[0].split(",")[1].strip()
+                report["gpu_uuid"] = fields[1]
         except (OSError, subprocess.SubprocessError) as exc:
             errors.append(f"NVIDIA driver check failed: {exc}")
 

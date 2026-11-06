@@ -24,7 +24,11 @@ from spark_llm_summarization.artifacts import (
     read_json,
     write_new,
 )
-from spark_llm_summarization.config import load_config, validate_config
+from spark_llm_summarization.config import (
+    CONDITION_FIELDS,
+    condition_config,
+    load_config,
+)
 from spark_llm_summarization.data.workloads import validate_workload_manifest
 from spark_llm_summarization.partitioning.planning import plan_assignments
 from spark_llm_summarization.measurement.metrics import build_metrics
@@ -124,6 +128,7 @@ def freeze_campaign(spec_path, output):
         "compute_cost_screen",
         "stage_order",
         "analysis_plan",
+        "run_programme",
     }
 
     if set(spec) - allowed or spec.get("format_version") != 1:
@@ -242,18 +247,7 @@ def freeze_campaign(spec_path, output):
     conditions, identities, names = [], set(), set()
 
     for row in spec.get("conditions", []):
-        if set(row) - {
-            "id",
-            "manifest",
-            "gpu_workers",
-            "partitions",
-            "partition_policy",
-            "chunk_width",
-            "scheduling_mode",
-            "chunk_source_tokens",
-            "stage",
-            "weight_format",
-        }:
+        if set(row) - CONDITION_FIELDS:
             raise ValueError("Unknown condition controls")
 
         identifier = row.get("id", "")
@@ -273,29 +267,7 @@ def freeze_campaign(spec_path, output):
         if stage_order is None and "stage" in row:
             raise ValueError("Condition stages require stage_order")
 
-        config = deepcopy(base)
-        for key in ("gpu_workers", "partitions", "partition_policy", "scheduling_mode"):
-            if key in row:
-                config["execution"][key] = row[key]
-
-        if "chunk_width" in row:
-            config["batching"]["chunk_width"] = row["chunk_width"]
-
-        if "chunk_source_tokens" in row:
-            config["chunking"]["max_source_tokens"] = row["chunk_source_tokens"]
-
-        if "weight_format" in row:
-            config["model"]["weight_format"] = row["weight_format"]
-
-        if (
-            config["execution"]["partition_policy"] == "estimated_compute"
-            and evidence is not None
-        ):
-            config["compute_cost"] = deepcopy(evidence)
-        elif config["execution"]["partition_policy"] != "estimated_compute":
-            config.pop("compute_cost", None)
-
-        validate_config(config)
+        config = condition_config(base, row, evidence=evidence)
 
         if config["batching"]["formation_wait_ms"] != 0:
             raise ValueError("Adaptive batch-formation waits are not implemented")
@@ -383,6 +355,22 @@ def freeze_campaign(spec_path, output):
         spec.get("comparisons", []), conditions, lambda path: json.loads(payloads[path])
     )
 
+    programme = None
+    if "run_programme" in spec:
+        from spark_llm_summarization.experiments.run_programme import validate_programme
+
+        data = (spec_path.parent / spec["run_programme"]).read_bytes()
+        record = json.loads(data)
+        validate_programme(
+            record,
+            conditions,
+            comparisons,
+            lambda path: json.loads(payloads[path]),
+            repetitions=repetitions,
+            seed=seed,
+        )
+        programme = dict(zip(("path", "sha256"), retain("programme", data)))
+
     for directory in ("src/spark_llm_summarization", "scripts"):
         for path in sorted((ROOT / directory).rglob("*.py")):
             if "__pycache__" not in path.parts:
@@ -424,6 +412,9 @@ def freeze_campaign(spec_path, output):
 
     if analysis_plan is not None:
         plan["analysis_plan"] = analysis_plan
+
+    if programme is not None:
+        plan["run_programme"] = programme
 
     plan["campaign_id"] = fingerprint(
         {key: value for key, value in plan.items() if key != "created_utc"}

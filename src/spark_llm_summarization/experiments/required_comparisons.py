@@ -25,6 +25,47 @@ _SUPPORTED_KINDS = {
 }
 
 
+def _programme_comparisons(plan, read):
+    """Validate each experiment's own partners, then reference shared pairs once."""
+    programme = read(plan["run_programme"]["path"])
+    declared_conditions = {
+        condition for experiment in programme["experiments"]
+        for condition in experiment["conditions"]
+    }
+    if declared_conditions != {condition["id"] for condition in plan["conditions"]}:
+        raise ValueError("Shared experiments must cover exactly the scheduled conditions")
+
+    pairs = {}
+    for experiment in programme["experiments"]:
+        identifiers = set(experiment["conditions"])
+        scope = dict(plan)
+        scope.pop("run_programme")
+        scope["conditions"] = [
+            condition
+            for condition in plan["conditions"]
+            if condition["id"] in identifiers
+        ]
+        scope["order"] = [
+            run for run in plan["order"] if run["condition_id"] in identifiers
+        ]
+        scope["comparisons"] = [
+            group
+            for group in plan["comparisons"]
+            if group["id"] in experiment["comparisons"]
+        ]
+        declared = required_comparisons(scope, read)
+        for pair in declared["comparisons"]:
+            pairs.setdefault(frozenset(pair), pair)
+
+    return dict(
+        format_version=1,
+        name="shared-experiment-output-comparisons",
+        campaign_id=plan["campaign_id"],
+        policy="identical_summary_text",
+        comparisons=list(pairs.values()),
+    )
+
+
 def required_comparisons(plan: dict, read: Callable[[str], dict]) -> dict:
     """Name all planned same-workload partners without consulting run results.
 
@@ -33,6 +74,9 @@ def required_comparisons(plan: dict, read: Callable[[str], dict]) -> dict:
     validators/helpers. Different workload sizes cannot be paired for identical
     per-document text; their same-manifest A/B comparisons remain required.
     """
+    if "run_programme" in plan:
+        return _programme_comparisons(plan, read)
+
     conditions = {condition["id"]: condition for condition in plan["conditions"]}
     order = {run["run_id"]: run for run in plan["order"]}
     repetitions = plan["repetitions"]

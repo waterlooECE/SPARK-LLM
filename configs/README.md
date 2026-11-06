@@ -8,13 +8,17 @@ separate instance. The files here have different roles:
 | Files | Role | When to use them |
 |---|---|---|
 | [studies.toml](studies.toml) | Registry of preset names, campaign directories and saved reproduction recipes | Select a named workflow, or register a separate design |
-| [experiments/large/](experiments/large/README.md) | Current specifications for the larger workloads | Prepare `af` or the `large-*` presets |
+| [experiments/large/](experiments/large/README.md) | Current experiment definitions and their shared run programme | Prepare `large-shared` for the remaining programme, or continue `af` |
+| [experiments/nebula/](experiments/nebula/README.md) | Study 9's separate one-GPU definition and analysis | Prepare `nebula-input-shape --local-only` for local validation |
 | [experiments/natural-partition.example.toml](experiments/natural-partition.example.toml) | Original design corresponding to the separate AF natural-placement study | Inspect its retained settings; fresh `af` preparation uses [large/natural-partition.toml](experiments/large/natural-partition.toml) |
 | [default.toml](default.toml) | Complete shared runtime and inference configuration | Supply the base controls used by the large specifications |
+| [nebula.toml](nebula.toml) | Nebula runtime and single-host Spark controls | Supply the base for the queued Nebula study |
+| [nebula-7b.toml](nebula-7b.toml) | Pinned 7B model with the same Nebula execution controls | Prepare the optional `nebula-input-shape-7b` comparison |
 | [development-two-gpu.toml](development-two-gpu.toml) | Two-worker development configuration | Use the host and integration checks that explicitly select it |
 | Ignored `local*.toml` and `local*.json` | Personal development configurations | Make direct development checks or supply an explicitly selected base configuration |
 | Other `experiments/*.example.toml` | Earlier designs or specialist templates | Follow the procedure that names that file; do not treat all examples as current presets |
-| [workloads/af/](workloads/af/) and [workloads/large/](workloads/large/README.md) | Ordered source selections and construction records | Use the exact manifest named by the selected specification |
+| [workloads/af/](workloads/af/) and [workloads/reduced-500/](workloads/reduced-500/README.md) | AF inputs and the reduced inputs for remaining studies | Use the exact manifest named by the selected specification |
+| [workloads/qwen-7b/](workloads/qwen-7b/README.md) | The same natural and calibration sources recounted with the 7B tokenizer | Use with the optional 7B preset |
 | [quality/study-fp16-20261031/](quality/study-fp16-20261031/) | Output-pair declarations for the historical principal/natural campaigns | Reproduce those campaigns only |
 
 The [selection instructions](../docs/guides/reproducing-experiments.md#select-a-prepared-or-existing-study)
@@ -28,6 +32,12 @@ Preparation rebinds only `WORKER_PYTHON` and `MODEL_CACHE` from personal setting
 These fields do not override scientific choices. Policy C requires compatible
 calibration and screening evidence, so changing its cache path can require
 separately validated evidence.
+
+The Nebula registry entry supplies a complete shared `connection` table. Those
+server paths and its SSH alias override the Ecetesla connection for that preset
+without editing `.env`; local storage settings remain personal. Its empty
+`SSH_KEY` selects the identity configured for `course-group6`. Prepared instances
+retain their preset's connection and execution backend.
 
 A specification selects its `base_config`, manifests, repetition count and
 run-order seed. Each condition supplies the settings varied in that experiment,
@@ -51,11 +61,11 @@ options such as `--max-hours` limit execution without changing those inputs.
 
 ## Keep historical and construction records
 
-The large workload specification uses the strict `weak-*` manifests for both
-workload-size and weak-scaling comparisons. The `size-*` manifests retain an
-earlier, separate construction and its failed strict weak-scaling gate. See the
-[workload records](workloads/large/README.md#workload-size-family) before choosing
-inputs with similar names.
+Current specifications use the [reduced strict family](workloads/reduced-500/README.md#workload-size-and-weak-scaling)
+for both workload-size and weak-scaling comparisons. The
+[larger parent selections](workloads/large/README.md) retain the inputs needed to
+replay that reduction. Their earlier `size-*` family remains separate from the
+strict `weak-*` family. Do not substitute manifests based on document count alone.
 
 The 32,000-token input-shape example remains linked from its
 [historical capacity evidence](../evidence/input-shape-32000-capacity/README.md).

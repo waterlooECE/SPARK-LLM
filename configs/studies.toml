@@ -1,8 +1,59 @@
 format_version = 1
 
+[studies.nebula-input-shape]
+experiment_number = 9
+prepare_enabled = true
+description = "Study 9 on Nebula: 500 reports, one GPU, matched input shapes"
+directory = "nebula-input-shape"
+campaigns = ["input-shape"]
+execution_backend = "gpu_submit"
+
+[studies.nebula-input-shape.preparation_specs]
+input-shape = "configs/experiments/nebula/input-shape.toml"
+
+[studies.nebula-input-shape.connection]
+SERVER = "course-group6"
+SSH_KEY = ""
+REMOTE_CODE = "/home/group6/spark-llm/tools"
+REMOTE_STUDIES_ROOT = "/home/group6/spark-llm/runs"
+REMOTE_PYTHON = "/home/group6/spark-llm/tools/.venv/bin/python"
+STUDY_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+WORKER_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+MODEL_CACHE = "/home/group6/spark-llm/assets/huggingface"
+
+[studies.nebula-input-shape-7b]
+experiment_number = 9
+prepare_enabled = true
+description = "Optional 7B input-shape follow-up: 500 reports, one Nebula GPU"
+directory = "nebula-input-shape-7b"
+campaigns = ["input-shape"]
+execution_backend = "gpu_submit"
+
+[studies.nebula-input-shape-7b.preparation_specs]
+input-shape = "configs/experiments/nebula/input-shape-7b.toml"
+
+[studies.nebula-input-shape-7b.connection]
+SERVER = "course-group6"
+SSH_KEY = ""
+REMOTE_CODE = "/home/group6/spark-llm/tools"
+REMOTE_STUDIES_ROOT = "/home/group6/spark-llm/runs"
+REMOTE_PYTHON = "/home/group6/spark-llm/tools/.venv/bin/python"
+STUDY_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+WORKER_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+MODEL_CACHE = "/home/group6/spark-llm/assets/huggingface"
+
+[studies.large-shared]
+prepare_enabled = true
+description = "Shared Ecetesla runs for Studies 1–8 on the reduced workloads"
+directory = "large-shared"
+campaigns = ["shared"]
+
+[studies.large-shared.preparation_specs]
+shared = "configs/experiments/large/run-programme.toml"
+
 [studies.large-principal]
 prepare_enabled = true
-description = "Principal study on 1,000-report profiles"
+description = "Principal study on 500-report profiles"
 directory = "large-principal"
 campaigns = ["principal"]
 
@@ -11,7 +62,7 @@ principal = "configs/experiments/large/principal.toml"
 
 [studies.large-execution-policy]
 prepare_enabled = true
-description = "1,000 high-profile reports: document-owned versus independent chunks"
+description = "500 high-profile reports: document-owned versus independent chunks"
 directory = "large-execution-policy"
 campaigns = ["execution-policy"]
 
@@ -20,7 +71,7 @@ execution-policy = "configs/experiments/large/execution-policy.toml"
 
 [studies.large-workload-scaling]
 prepare_enabled = true
-description = "1,000/2,000/3,000 reports: workload size and reduced weak scaling"
+description = "500/1,000/1,500 reports: workload size and reduced weak scaling"
 directory = "large-workload-scaling"
 campaigns = ["workload-scaling"]
 
@@ -29,21 +80,12 @@ workload-scaling = "configs/experiments/large/workload-scaling.toml"
 
 [studies.large-estimated-compute]
 prepare_enabled = true
-description = "1,000 high-profile reports: A/B/C with the declared calibration screen"
+description = "500 high-profile reports: A/B/C with the declared calibration screen"
 directory = "large-estimated-compute"
 campaigns = ["estimated-compute"]
 
 [studies.large-estimated-compute.preparation_specs]
 estimated-compute = "configs/experiments/large/estimated-compute.toml"
-
-[studies.large-input-shape]
-prepare_enabled = true
-description = "1,000 AF01 reports: short batches versus scalar inputs up to 30,720 tokens"
-directory = "large-input-shape"
-campaigns = ["input-shape"]
-
-[studies.large-input-shape.preparation_specs]
-input-shape = "configs/experiments/large/input-shape.toml"
 
 [studies.principal]
 prepare_enabled = true
@@ -65,6 +107,7 @@ archive = "evidence/full-study/natural.tar.gz"
 requirements = "configs/quality/study-fp16-20261031/natural.json"
 
 [studies.af]
+experiment_number = 4
 prepare_enabled = true
 description = "Fresh natural workloads with paired placement and partition counts"
 directory = "af-natural-20261103"

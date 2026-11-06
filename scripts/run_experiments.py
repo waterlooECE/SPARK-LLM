@@ -29,6 +29,11 @@ def main():
         child.add_argument("campaign", type=Path)
 
         if command == "run":
+            child.add_argument(
+                "--execution-backend",
+                choices=("spark_standalone", "gpu_submit"),
+                default="spark_standalone",
+            )
             child.add_argument("--retry-incomplete", action="store_true")
             child.add_argument("--run-id", help="One run in a reviewed continuation")
             child.add_argument(
@@ -92,8 +97,23 @@ def main():
             parser.error("--max-runs must be positive")
 
         try:
+            executor = None
+            if args.execution_backend == "gpu_submit":
+                from spark_llm_summarization.experiments.gpu_queue import (
+                    queued_executor,
+                    require_clean_attempts,
+                )
+                from spark_llm_summarization.experiments.nebula_admission import (
+                    require_admission,
+                )
+
+                require_admission(args.campaign.resolve().parent)
+                require_clean_attempts(args.campaign)
+                executor = queued_executor
+
             run_campaign(
                 args.campaign,
+                executor=executor,
                 retry_incomplete=args.retry_incomplete,
                 max_runs=args.max_runs,
                 through_stage=args.through_stage,

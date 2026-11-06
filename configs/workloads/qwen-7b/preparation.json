@@ -1,0 +1,129 @@
+{
+  "configuration_sha256": "4efee43ba359b12301e9466f244320f8edfda58f8ace82b8a7c7ad96de5b5a79",
+  "files": {
+    "calibration.json": "65eb0fd009e63f344841b9956efdc3644067a9e3f31e339df3f9b6970f3cfaa8",
+    "natural-500.json": "80557491ddf09a8349e16ded54abcef6ce257d36cf90be1041eae17e3b30270e"
+  },
+  "format_version": 1,
+  "gpu_readiness": false,
+  "inputs": {
+    "configs/workloads/af/calibration-source-guard.json": "0b9fd43659912f08a58125c4f44a21dc08953d1f4f95caaace5ec0dd425c5e3c",
+    "configs/workloads/reduced-500/natural-500.json": "96e0140d2d0cfb947ce0f554de46853e188be54de002b9bce9d113e402acf583"
+  },
+  "model": {
+    "attention_implementation": "sdpa",
+    "context_window": 32768,
+    "name": "Qwen/Qwen2.5-7B-Instruct",
+    "precision": "float16",
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+    "weight_format": "fp16"
+  },
+  "request_budgets": {
+    "16384": {
+      "context_window": 32768,
+      "max_new_tokens": 256,
+      "merge_fan_in": 124,
+      "payload_encoding": "direct_token_ids",
+      "separator_tokens": 1,
+      "source_limits": {
+        "chunk": 16384,
+        "merge": 32000
+      },
+      "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "wrapper_tokens": {
+        "chunk": 50,
+        "merge": 57
+      }
+    },
+    "2048": {
+      "context_window": 32768,
+      "max_new_tokens": 256,
+      "merge_fan_in": 124,
+      "payload_encoding": "direct_token_ids",
+      "separator_tokens": 1,
+      "source_limits": {
+        "chunk": 2048,
+        "merge": 32000
+      },
+      "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "wrapper_tokens": {
+        "chunk": 50,
+        "merge": 57
+      }
+    },
+    "24576": {
+      "context_window": 32768,
+      "max_new_tokens": 256,
+      "merge_fan_in": 124,
+      "payload_encoding": "direct_token_ids",
+      "separator_tokens": 1,
+      "source_limits": {
+        "chunk": 24576,
+        "merge": 32000
+      },
+      "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "wrapper_tokens": {
+        "chunk": 50,
+        "merge": 57
+      }
+    },
+    "30720": {
+      "context_window": 32768,
+      "max_new_tokens": 256,
+      "merge_fan_in": 124,
+      "payload_encoding": "direct_token_ids",
+      "separator_tokens": 1,
+      "source_limits": {
+        "chunk": 30720,
+        "merge": 32000
+      },
+      "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "wrapper_tokens": {
+        "chunk": 50,
+        "merge": 57
+      }
+    },
+    "4096": {
+      "context_window": 32768,
+      "max_new_tokens": 256,
+      "merge_fan_in": 124,
+      "payload_encoding": "direct_token_ids",
+      "separator_tokens": 1,
+      "source_limits": {
+        "chunk": 4096,
+        "merge": 32000
+      },
+      "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "wrapper_tokens": {
+        "chunk": 50,
+        "merge": 57
+      }
+    },
+    "8192": {
+      "context_window": 32768,
+      "max_new_tokens": 256,
+      "merge_fan_in": 124,
+      "payload_encoding": "direct_token_ids",
+      "separator_tokens": 1,
+      "source_limits": {
+        "chunk": 8192,
+        "merge": 32000
+      },
+      "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "wrapper_tokens": {
+        "chunk": 50,
+        "merge": 57
+      }
+    }
+  },
+  "specification_sha256": "bfeb043d4cbf5edaaa33ed2cf35a5cf76402f8fb461dcb5150aad04e651a11c7",
+  "tokenizer": {
+    "add_special_tokens": false,
+    "name": "Qwen/Qwen2.5-7B-Instruct",
+    "packages": {
+      "tokenizers": "0.21.1",
+      "transformers": "4.51.3"
+    },
+    "revision": "a09a35458c702b33eeacc393d103063234e8bc28"
+  }
+}

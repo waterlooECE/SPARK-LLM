@@ -85,6 +85,27 @@ for archive backups and the
 [retention procedure](../guides/result-exports.md#keep-the-results-used-by-a-publication)
 for selecting compact publication records.
 
+## Checkpoint validation
+
+The controller validates new attempts with the campaign's frozen package. For
+earlier successful attempts, it hashes every retained attempt file before reusing
+a validation receipt. The receipt binds that inventory to the frozen plan,
+condition and validator environment. Changed, missing or added files require
+full validation again. Frozen source and input checks remain in place.
+
+Receipts live outside the campaign under
+`control/validation-cache/<campaign>/`. They contain no replacement measurements.
+Deleting them causes full validation on the next check. `last-operation.json`
+records cache hits, full-validation counts and time spent hashing or validating.
+The controller carries the adapter separately, so older frozen packages can use
+it without changing their source files. No additional setting is needed.
+
+Before a stage is declared complete or saved as a reviewed incomplete selection,
+the controller performs an uncached campaign audit on both machines. Their
+reports must agree with each other and the collected summary. Its audit receipt
+is saved under `control/`. Per-run transfer checksums and archive verification
+are unchanged. Standalone exports and quality analysis retain full validation.
+
 ## Source records
 
 The adapter implements the [pinned GovReport loader's](https://huggingface.co/datasets/launch/gov_report/blob/32feeaede49fed993aef070bc4da09263fd0429a/gov_report.py)
@@ -139,6 +160,12 @@ not GPU ownership. Empty partitions still return records and require no document
 inference.
 
 The worker pool first verifies exactly `p` distinct configured GPU allocations.
+GPU preflight matches the device name against `runtime.gpu_name` when set, for
+example `"RTX PRO 6000 Blackwell"`. Configurations without that setting retain
+the RTX 3070 expectation. Every worker must still report one physical GPU and
+its UUID; changing the expected name does not establish runtime or capacity
+compatibility.
+
 Ordinary Python tasks then initialize one process-owned model per GPU and apply
 the configured warm-up rule. Warm mode uses a fixed short synthetic input for
 `startup.warmup_calls`; cold mode skips those calls. Warm-up measurements are
@@ -291,6 +318,27 @@ becomes ready. An observed change supplies a mechanism to investigate, not a
 GPU speedup, capacity proof or quality-preservation result.
 Different batch membership can change padding and decoding, so fewer physical
 calls alone do not establish higher throughput.
+
+## Shared run programmes
+
+`large-shared` prepares a `shared_run_programme` composition from the
+[tracked experiment definitions](../../configs/experiments/large/run-programme.toml).
+Conditions merge only when their resolved configurations and manifest bytes
+match. The compiler retains each source definition and its condition-to-run
+bindings under a hashed `inputs/programme/` record. Existing attempts are never
+imported into this new measurement family.
+
+Each numbered experiment references the canonical condition and run IDs.
+`plan` shows the unique execution count and each experiment's scope. Analysis
+exports one `runs.csv` of physical measurements and an `experiment-runs.csv`
+mapping comparisons to those measurements. Reuse does not create additional
+timing repetitions or independent workload samples. Frozen campaign validation
+checks the programme record as part of its input hashes.
+
+Use `prepare large-shared` through the normal study workflow. Its component
+files remain ordinary campaign specifications for explicitly selected standalone
+studies. The shared programme has its own randomized order; source-specification
+seeds apply only to standalone preparation.
 
 ## Campaign specifications
 

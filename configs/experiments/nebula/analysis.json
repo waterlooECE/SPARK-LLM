@@ -1,0 +1,27 @@
+{
+  "analysis": {
+    "contrasts": "Report wider-batch, longer-input and equal-nominal-source-token comparisons within each repetition.",
+    "limits": "Three repetitions are descriptive. This is a one-GPU study; do not infer distributed scaling or RTX 3070 memory limits from it.",
+    "summary": "Retain all accepted timings and report descriptive medians and observed ranges.",
+    "work": "Report source-token throughput with generated tokens, actual widths, padding, inference-call counts and peak memory. Equal nominal source tokens do not establish equal computation."
+  },
+  "design": {
+    "repetitions": 3,
+    "shared_controls": "Measure the scalar baseline on this GPU and runtime. Each repetition shares that baseline within this campaign only.",
+    "workloads_and_conditions": "Use the same ordered 500-report natural manifest and all eleven declared shapes. Freeze the seeded order before execution."
+  },
+  "execution": {
+    "admission": "Require actual-input preparation and exact padded capacity checks on the declared GPU and runtime.",
+    "failures": "Retain failed, interrupted and excluded attempts. Retry only through an explicit recorded decision.",
+    "timing": "Exclude scheduler queue waiting. Preserve the complete-job measurement boundary and retain the queue task identity separately."
+  },
+  "format_version": 1,
+  "primary_endpoint": "complete_job_seconds",
+  "quality": {
+    "changed_text": "Changed text remains inconclusive for preservation. Retain ROUGE-1/2/L as reference-overlap measurements.",
+    "identical_text": "Identical per-document text passes relative output preservation without establishing factual accuracy.",
+    "requirements": "Assess every one of the 45 declared output pairs, including missing partners."
+  },
+  "study": "Input shape and batching on Nebula",
+  "timing_unit": "complete_job"
+}

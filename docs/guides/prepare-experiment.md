@@ -31,6 +31,13 @@ Use one `.env` for all studies.
 | `LOCAL_STUDIES_ROOT` | Your local directory for prepared and collected studies |
 | `WORKER_PYTHON` | Absolute host-local worker Python path for fresh measurements |
 | `MODEL_CACHE` | Optional model Hub cache directory; leave empty to use the default cache location |
+| `RESULTS_REMOTE` | Optional authorized rclone destination for per-run backups, such as `mega:SPARK-LLM`; leave empty to disable uploads |
+| `RESULTS_CLEANUP` | Empty disables cleanup. `archives` removes verified controller gzip copies. Server-hosted `raw` also removes covered raw files and original per-run driver archives, with automatic restoration for audits and analysis. See the [cleanup guide](server-controller.md#reclaim-raw-results-after-verified-backup). |
+| `RESULTS_UPLOAD_MODE` | Empty or `sync` waits for uploads; opt-in `background` uses a durable worker with server-hosted control. Validate resource contention before measured use. |
+| `RESULTS_UPLOAD_RESERVE_GIB` | Minimum filesystem free-space reserve before a new job in background mode; default 2 GiB. |
+| `RESULTS_UPLOAD_MAX_PENDING_GIB` | Pending compressed-archive threshold before another job in background mode; default 1 GiB. |
+| `RESULTS_RAW_RESTORE_MAX_GIB` | Estimated temporary restoration-space limit for raw cleanup; default 4 GiB. |
+| `RCLONE_CONFIG` | Optional private rclone configuration path on the controller host; leave empty for normal discovery. Credentials stay outside the repository and bundles. |
 
 Keep experiment choices in tracked specifications and the
 [registry](../../configs/studies.toml); see the [configuration inventory](../../configs/README.md).
@@ -39,10 +46,10 @@ the study directories. Do not point fresh work at another person's instance.
 
 ### 2. Check the connection
 
-Select a preset, for example `large-input-shape`, and connect:
+Select a preset, for example `large-shared`, and connect:
 
 ```bash
-./scripts/study connect large-input-shape
+./scripts/study connect large-shared
 ```
 
 While connected, check that uv 0.12.16 is available. The first step in
@@ -56,8 +63,8 @@ then type `exit` to return locally.
 With your tooling environment idle, run:
 
 ```bash
-./scripts/study deploy large-input-shape
-./scripts/study remote-setup large-input-shape
+./scripts/study deploy large-shared
+./scripts/study remote-setup large-shared
 ```
 
 Deployment uses `rsync` to copy your local tools to `REMOTE_CODE` on `ecetesla1`.
@@ -73,7 +80,7 @@ submission ships its frozen Python source to workers automatically.
 ### 1. Select a preset
 
 Choose a current preset from the [study catalog](reproducing-experiments.md#choose-an-experiment).
-The commands below use `large-input-shape`. The
+The commands below use `large-shared`. The
 [configuration matrix](../proposal/experiment-plan.md#experiment-configurations)
 defines its workloads, controls and counts.
 
@@ -82,7 +89,7 @@ defines its workloads, controls and counts.
 Run the local doctor check for your selected preset:
 
 ```bash
-./scripts/study doctor large-input-shape --workflow prepare
+./scripts/study doctor large-shared --workflow prepare
 ```
 
 This checks files and personal worker paths. It does not establish server,
@@ -91,7 +98,7 @@ model-cache or GPU readiness.
 ### 3. Freeze and install the study
 
 ```bash
-./scripts/study prepare large-input-shape
+./scripts/study prepare large-shared
 ```
 
 Use [study selection](reproducing-experiments.md#select-a-prepared-or-existing-study)
