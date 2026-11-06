@@ -29,8 +29,9 @@ class RequiredComparisonsTests(unittest.TestCase):
             "input-shape",
         ):
             campaign = Path(cls.temporary.name) / name
+            platform = "nebula" if name == "input-shape" else "large"
             plan = freeze_campaign(
-                ROOT / "configs/experiments/large" / (name + ".toml"), campaign
+                ROOT / "configs/experiments" / platform / (name + ".toml"), campaign
             )
             cls.frozen[name] = campaign, plan
 
@@ -142,7 +143,9 @@ class RequiredComparisonsTests(unittest.TestCase):
         for left, right in pairs:
             self.assertEqual(left.replace("-a-", "-b-"), right)
 
-        self.assertEqual(sum("n3000" in left for left, _ in pairs), 3)
+        self.assertEqual(sum("n500-" in left for left, _ in pairs), 6)
+        self.assertEqual(sum("n1000-" in left for left, _ in pairs), 6)
+        self.assertEqual(sum("n1500-" in left for left, _ in pairs), 3)
 
     def test_input_shape_reuses_the_existing_declared_contrasts(self):
         campaign, plan = self.frozen["input-shape"]

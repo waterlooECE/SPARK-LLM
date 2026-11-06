@@ -16,7 +16,7 @@ For an individual command's options, run, for example,
 
 | Value in examples | What to supply | Example |
 |---|---|---|
-| `PRESET` | A shared experiment name for fresh preparation | `large-input-shape` |
+| `PRESET` | A shared experiment name for fresh preparation | `large-shared` |
 | `INSTANCE` or `INSTANCE_ID` | The name chosen through [study selection](../guides/reproducing-experiments.md#select-a-prepared-or-existing-study) | `af` for the existing AF study |
 | `RECIPE` | A name marked `saved recipe` by `studies`, for optional historical raw analysis | `principal` |
 | `RUN_ID` | An exact planned run ID from the selected campaign's plan or failure status | `r001-af01-b-k3-b4` |
@@ -29,8 +29,10 @@ For an individual command's options, run, for example,
 | `studies` | List presets, saved recipes and registered instances with their available actions | Local; no personal settings |
 | `doctor [STUDY] --workflow WORKFLOW` | Check local prerequisites for `analysis`, `reproduce`, `publication`, `prepare` or `run` | Local checks only |
 | `prepare PRESET` | Freeze a separate instance and install its inputs on the server | Local CPU freeze and server transfer |
+| `prepare PRESET --local-only` | Freeze and register a separate instance without installation | Local CPU only; no SSH |
 | `plan INSTANCE` | Preview locally available frozen plans | Local; no SSH |
-| `resume INSTANCE` | Start a detached execution controller | Local controller submits server/GPU work |
+| `admit INSTANCE` | Run Nebula admission diagnostics | Server CPU preparation and queued GPU checks |
+| `resume INSTANCE` | Start a detached execution controller | Local by default; Nebula uses its server controller |
 | `status INSTANCE` | Read saved progress | Local unless `--remote` is selected |
 | `collect INSTANCE` | Bundle and verify a stopped study | Server snapshot and local transfer/verification |
 | `analyze INSTANCE` | Export local evidence and assess declared output pairs | Local CPU analysis |
@@ -38,6 +40,12 @@ For an individual command's options, run, for example,
 | `reproduce RECIPE` | Optionally verify historical archives and repeat raw analysis | Local CPU analysis; no personal settings |
 
 ## Execution controls
+
+The `nebula-input-shape` preset uses `gpu_submit` and its own shared connection.
+Host operations use that binding rather than the Ecetesla shell launcher.
+`resume` starts the detached controller on Nebula and requires recorded GPU
+admission. The Make compatibility adapter supplies no direct-server defaults
+for queued presets. Follow the [Nebula procedure](../guides/reproducing-experiments.md#run-study-9-on-nebula).
 
 `resume INSTANCE --analyze` runs analysis after verifying the controller's saved
 checkpoints. Without `--analyze`, execution and collection still occur.
@@ -47,16 +55,77 @@ checkpoints. Without `--analyze`, execution and collection still occur.
 | `--max-hours HOURS` | Stop admitting new matched blocks after this window; finish and collect an active block |
 | `--retry-run RUN_ID` | Retry a reviewed incomplete run; repeat for another reviewed run |
 | `--foreground` | Follow the detached workflow in the terminal and return its final exit status |
+| `--on-server` | Run the controller on the driver host, using separate server-local checkpoints; see [server execution](../guides/server-controller.md) |
 
-Without a time limit, the queue runs until completion or an error. Finishing an
+By default, the queue runs until completion or an error. Finishing an
 active block can exceed the admission window. Ordinary resume does not retry
 incomplete attempts. Explicit retries retain earlier attempts and are marked
 outside the original randomized position. See the
 [runner procedure](../guides/experiment-runner.md#continue-after-a-reviewed-capacity-failure)
 for reviewed deferrals.
 
-The local computer must stay awake and connected. Closing the terminal or
+The controller host must stay awake and connected. Closing the terminal or
 pressing Ctrl-C while following progress leaves the detached workflow running.
+With `--on-server`, the laptop may disconnect. Optional `RESULTS_REMOTE` uploads
+verified checkpoints before another job starts; an upload error stops the queue.
+With opt-in `RESULTS_UPLOAD_MODE="background"`, server-hosted jobs instead wait
+for durable enqueue and the configured disk/backlog budget. Transfer failures
+retry independently; stage completion still requires verified uploads. See
+[background upload behavior](../guides/server-controller.md#upload-between-sequential-experiments-in-the-background).
+`RCLONE_CONFIG` optionally selects a private rclone configuration file on the
+controller host. Only its path is captured. Each campaign also uploads an
+`experiment-runs.csv` generated from its frozen plan; see
+[cloud configuration and recovery](../guides/server-controller.md).
+`RESULTS_CLEANUP="archives"` optionally removes redundant controller gzip copies
+after cloud restoration checks. It retains raw evidence and durable references
+for resume; see [cleanup scope](../guides/server-controller.md#reclaim-compressed-checkpoint-copies).
+Server-hosted `RESULTS_CLEANUP="raw"` additionally compacts covered raw files and
+original per-run archives. Full audits and the analysis workflow restore them
+within a disk budget; see [raw cleanup and restoration](../guides/server-controller.md#reclaim-raw-results-after-verified-backup).
+
+### Nebula queue records
+
+`admit INSTANCE` runs the queued model smoke, exact-shape capacity checks and
+actual-manifest CPU preparation. It also runs the 24 disjoint calibration reports
+at each condition to verify complete outputs. Failed checks block admission.
+
+The server runs admission detached. `status INSTANCE --remote` shows its phase.
+Evidence is under the server study's `admission/` directory;
+`admission/decision.json` binds a successful decision to the frozen campaign,
+comparison declarations and evidence checksums. `resume` checks that binding.
+After admission stops, `collect INSTANCE` also works before benchmarks begin.
+After correcting a source or runtime failure, prepare a fresh instance and run
+admission there. Retain the failed instance's records.
+
+The execution controller is captured under `control/queue-controller-*` and
+selected through `control/queue-controller.json`. It uses the campaign's frozen
+implementation for preparation and inference. Normal admission and resume
+capture the queue adapter automatically.
+
+Each attempt retains a `queue/` directory with its request, supervisor source,
+submission receipt, application and service logs, and start/finish records.
+Jobs run until completion, cancellation or an error. Each request records the
+actual adapter source. These records are bundled
+with the attempt; the scheduler's expiring result is not the evidence store.
+
+On Nebula, inspect an allocation by passing its queue directory:
+
+```bash
+cd /home/group6/spark-llm/tools
+./.venv/bin/python scripts/queue_job.py status /absolute/path/to/attempt/queue
+```
+
+If a stopped controller leaves an unfinished allocation, review its logs and
+cancel that allocation before requesting an explicit retry:
+
+```bash
+./.venv/bin/python scripts/queue_job.py cancel /absolute/path/to/attempt/queue
+```
+
+Cancellation records a stop request, revokes queued work and cleans up only
+processes owned by that allocation. Unknown cleanup blocks new submissions.
+It preserves the failed attempt; use the existing `--retry-run` control for
+a reviewed retry. Do not use `gpu-cancel` alone to stop a running application.
 
 ## Continue and inspect an existing experiment
 

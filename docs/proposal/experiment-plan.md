@@ -3,6 +3,10 @@
 Use the nine study groups in [the experiment list](../experiments.md).
 Use FP16 and three timing repetitions per condition. A means equal count,
 B means source-token balancing, and C means estimated-compute balancing.
+Prepare `large-shared` for the remaining measurements. Its
+[run programme](../../configs/experiments/large/run-programme.toml) references the
+experiment definitions and schedules each exact configuration/manifest once per
+repetition. Continue the existing `af` campaign separately.
 Study names identify the configurations below; the proposal retains its original
 numbering. Proposal items 1–3 correspond to Studies 1–3, and proposal items 4–7
 to Studies 5–8. Natural-workload checks and input-shape sensitivity were
@@ -13,59 +17,68 @@ worker-pull, are outside this run matrix.
 
 | Input | Documents per run | Manifest |
 |---|---:|---|
-| Low variability | 1,000 | [Low](../../configs/workloads/large/low-1000.json) |
-| Moderate variability | 1,000 | [Moderate](../../configs/workloads/large/moderate-1000.json) |
-| High variability | 1,000 | [High](../../configs/workloads/large/high-1000.json) |
-| Natural selections | 1,000 each | [AF01](../../configs/workloads/af/af01.json), [AF02](../../configs/workloads/af/af02.json), [AF03](../../configs/workloads/af/af03.json) |
-| Workload-size and weak-scaling family | 1,000 / 2,000 / 3,000 | [Matched family](../../configs/workloads/large/README.md#weak-scaling-family) |
+| Low variability | 500 | [Low](../../configs/workloads/reduced-500/low-500.json) |
+| Moderate variability | 500 | [Moderate](../../configs/workloads/reduced-500/moderate-500.json) |
+| High variability | 500 | [High](../../configs/workloads/reduced-500/high-500.json) |
+| AF placement selections | 1,000 each | [AF01](../../configs/workloads/af/af01.json), [AF02](../../configs/workloads/af/af02.json), [AF03](../../configs/workloads/af/af03.json) |
+| New natural batching and input shapes | 500 | [Uniform AF01 subset](../../configs/workloads/reduced-500/natural-500.json) |
+| Workload-size and weak-scaling family | 500 / 1,000 / 1,500 | [Matched family](../../configs/workloads/reduced-500/README.md#workload-size-and-weak-scaling) |
 
-The low/moderate/high selections have identical GAO/CRS counts (628/372),
-10,163,860 source tokens each and distinct source content across profiles.
+The low/moderate/high selections have identical GAO/CRS counts (314/186) and
+distinct source content across profiles. Their source-token totals are
+5,081,904 / 5,079,429 / 5,085,650 respectively.
 Their CV targets are 0.10/0.50/1.00, with absolute tolerance 0.05 and source-token
 matching within 2%. Keep their exact ordered IDs and hashes. The
-[selection record](../../configs/workloads/large/selection.json) binds the inputs.
+[reduction record](../../configs/workloads/reduced-500/selection.json) binds the
+parents, sampling seeds and achieved checks. The new natural input is a uniform
+500-report subset of AF01, shared by the batching and input-shape comparisons.
+It is not an independent AF workload draw. The frozen AF inputs stay unchanged.
 These profiles contain different content and inference graphs. They are one
 constructed profile family, so comparisons do not isolate CV and selector seeds
 do not establish independent profile-family replications.
 
 All inputs exclude the 24 calibration and 285 earlier benchmark sources from
 the pinned index. The fresh pool contains 17,195 sources. AF selections retain
-2,808 distinct sources in total, with pairwise overlaps 64/68/62. Use the
-[source replay](../guides/data-preparation.md#fresh-natural-workloads) and retained
-[source-pool records](../../evidence/workload-design/README.md) for verification.
+2,808 distinct sources in total, with pairwise overlaps 64/68/62. The
+[reduction procedure](../../configs/workloads/reduced-500/README.md#reproduce-the-selection)
+replays the new inputs from their parents. AF retains its
+[source replay](../guides/data-preparation.md#fresh-natural-workloads) and
+[source-pool records](../../evidence/workload-design/README.md).
 
 For weak scaling, preserve equal document demand and K per GPU. Use nested
 blocks with source-token totals within 1% of their block mean, chunk counts
 within 2%, merge counts within 1%, and maximum pairwise length-CDF distance
-0.05. The [selection record](../../configs/workloads/large/weak-selection.json)
-validates these bounds for the shared family, with a maximum CDF distance 0.025.
+0.05. The [reduction record](../../configs/workloads/reduced-500/selection.json)
+validates these bounds for the 500-report blocks, with a maximum CDF distance 0.024.
 
 ## Experiment configurations
 
 `p` is GPU count, `K` is partition count, `S` is source tokens per chunk and
 `W` is chunk batch width. Ordered merge width stays one.
 
-| No. | Input | Changed settings | Other settings | Preset | Specification |
+| No. | Input | Changed settings | Other settings | Run plan | Source definition |
 |---:|---|---|---|---|---|
-| 1 | Low/moderate/high, 1,000 each | A/B; p=1/2/3 | K=12, S=2048, W=1 | `large-principal` | [Principal](../../configs/experiments/large/principal.toml) |
-| 2 | Low/high, 1,000 each | A/B; W=1/4 | p=3, K=12, S=2048 | `large-principal` | Principal |
-| 3 | High, 1,000 | A/B; K=3/12 | p=3, S=2048, W=1 | `large-principal` | Principal |
+| 1 | Low/moderate/high, 500 each | A/B; p=1/2/3 | K=12, S=2048, W=1 | `large-shared` | [Principal](../../configs/experiments/large/principal.toml) |
+| 2 | Low/high, 500 each | A/B; W=1/4 | p=3, K=12, S=2048 | `large-shared` | Principal |
+| 3 | High, 500 | A/B; K=3/12 | p=3, S=2048, W=1 | `large-shared` | Principal |
 | 4, natural placement | AF01–AF03, 1,000 each | A/B; K=3/12/48 | p=3, S=2048, W=4 | `af` | [AF specification](../../configs/experiments/large/natural-partition.toml) |
-| 4, batching check | AF01, 1,000 | A/B; W=1/4 | p=3, K=12, S=2048 | `large-principal` | Principal |
-| 5 | High, 1,000 | Document-owned / independent chunks | B, p=3, K=12, S=2048, W=1 | `large-execution-policy` | [Execution policy](../../configs/experiments/large/execution-policy.toml) |
-| 6 | Matched family, 1,000/2,000/3,000 | N; A/B | p=3, K=12, S=2048, W=1 | `large-workload-scaling` | [Combined workload scaling](../../configs/experiments/large/workload-scaling.toml) |
-| 7 | Same matched family | (N,p,K)=(1000,1,4)/(2000,2,8)/(3000,3,12); A/B | S=2048, W=1 | `large-workload-scaling` | Combined workload scaling |
-| 8 | High, 1,000 | A/B/C | p=3, K=12, S=2048, W=1 | `large-estimated-compute` | [Estimated compute](../../configs/experiments/large/estimated-compute.toml) |
-| 9 | AF01, 1,000 | Matched input-shape ladder below | B, p=3, K=12 | `large-input-shape` | [Input shapes](../../configs/experiments/large/input-shape.toml) |
+| 4, batching check | Natural subset, 500 | A/B; W=1/4 | p=3, K=12, S=2048 | `large-shared` | Principal |
+| 5 | High, 500 | Document-owned / independent chunks | B, p=3, K=12, S=2048, W=1 | `large-shared` | [Execution policy](../../configs/experiments/large/execution-policy.toml) |
+| 6 | Matched family, 500/1,000/1,500 | N; A/B | p=3, K=12, S=2048, W=1 | `large-shared` | [Combined workload scaling](../../configs/experiments/large/workload-scaling.toml) |
+| 7 | Same matched family | (N,p,K)=(500,1,4)/(1000,2,8)/(1500,3,12); A/B | S=2048, W=1 | `large-shared` | Combined workload scaling |
+| 8 | High, 500 | A/B/C | p=3, K=12, S=2048, W=1 | `large-shared` | [Estimated compute](../../configs/experiments/large/estimated-compute.toml) |
+| 9 | Natural subset, 500 | Matched input-shape ladder below | B, p=1, K=12 | `nebula-input-shape` | [Input shapes](../../configs/experiments/nebula/input-shape.toml) |
 
-The principal specification covers Studies 1–3 and Study 4's AF01 batching check.
-It includes contemporary width-one/four controls for AF01 rather than importing
-timings from the separate AF campaign.
+The principal specification covers Studies 1–3 and Study 4's 500-report natural
+batching check. It includes contemporary width-one/four controls for that subset
+rather than importing timings from the separate AF campaign.
+The shared programme uses the high-profile A/B controls for estimated-compute
+placement, and its B control for the document-owned comparison. Study 9 uses its own one-GPU Nebula controls.
 
 Preparing `af` freezes this natural-placement design as a separate instance from
 tracked inputs. It does not replace or restart the existing frozen AF campaign.
 
-Studies 6–7 share their 3,000-report, three-GPU A/B conditions within one combined
+Studies 6–7 share their 1,500-report, three-GPU A/B conditions within one combined
 specification: ten unique conditions, thirty runs and fifteen output pairs.
 Those pairs compare A/B on the same manifest; comparisons across workload sizes
 concern timing rather than per-document text equality. Other cross-study reuse
@@ -73,7 +86,7 @@ requires the same frozen controls, manifests and declared comparison design;
 matching document count alone is insufficient.
 
 Policy C requires a compatible positive screen for the actual target manifest
-and K. The [new high-1,000 screen](../../evidence/workload-design/compute-cost-high-1000/README.md)
+and K. The [new high-500 screen](../../evidence/workload-design/compute-cost-high-500/README.md)
 uses the unchanged calibrated model without evaluation timings or refitting.
 The [configuration inventory](../../configs/README.md) distinguishes these presets
 from historical recipes and personal development configurations.
@@ -91,33 +104,36 @@ Required output pairs identify two planned runs whose summaries must be checked.
 Their count is separate from runs and attempts. Missing partners remain required;
 changed text stays inconclusive under the declared preservation rule.
 
-| Preset / campaign scope | Conditions within campaign | Timing repetitions | Planned runs | Required output pairs |
+| Execution cohort | Unique conditions | Timing repetitions | Planned runs | Required output pairs |
 |---|---:|---:|---:|---:|
-| `large-principal`, Studies 1–3 and AF01 batching | 28 | 3 | 84 | 102 |
+| `large-shared`, Studies 1–8 | 40 | 3 | 120 | 126 |
 | Existing `af`, natural placement | 18 | 3 | 54 | 63 |
-| `large-execution-policy` | 2 | 3 | 6 | 3 |
-| `large-workload-scaling`, Studies 6–7 | 10 | 3 | 30 | 15 |
-| `large-estimated-compute` | 3 | 3 | 9 | 9 |
-| `large-input-shape` | 11 | 3 | 33 | 45 |
+| `nebula-input-shape`, Study 9 | 11 | 3 | 33 | 45 |
+| **Total across all cohorts** | **69** | **3** | **207** | **234** |
 
 For AF, **54 = 3 workloads × 3 partition counts × 2 policies × 3 repetitions**.
 Its 27 same-K A/B output pairs and 36 same-policy partition-count pairs give 63.
 The [AF matrix](#primary-configuration-matrix) shows the individual cells.
 
-Principal has 18 scalar scaling conditions, four additional width-four
-conditions, two additional K=3 conditions and four AF01 batching conditions:
-**18 + 4 + 2 + 4 = 28**. The width-one and K=12 controls already present in the
-scaling group are counted once. Studies 6–7 have **6 + 6 − 2 = 10** conditions,
-sharing the two 3,000-report, three-GPU A/B conditions. The input-shape arms have
-**6 + 6 − 1 = 11**, sharing their 2,048-token width-one baseline.
+The four Ecetesla source definitions contain 43 condition slots. Exact configuration
+and manifest matches reduce these to **40 conditions**, saving **nine runs** at three
+repetitions. Every source condition and numbered experiment maps to its actual
+run IDs in the frozen programme. Shared observations do not add repetitions or
+independent workload samples. The exported `experiment-runs.csv` supplies those
+references; measured values remain in `runs.csv`.
 
-The five `large-*` presets total 162 planned runs. Adding the existing AF plan
-gives 216 campaign-scoped run slots and 237 required output pairs. This is not
-the number of runs remaining, or a count of globally distinct settings. Controls
-repeated in separate campaigns remain separate measurements unless the frozen
-design explicitly declares reuse. Historical accepted-run totals in the
-[evidence index](../../evidence/README.md) describe different cohorts and do not
-add new runs to this plan.
+The high-profile and weak-family 500-report manifests have identical ordered
+documents but different manifest metadata. They remain separate measured inputs.
+AF's frozen cohort also retains its own controls. Sharing requires exact inputs
+within the new common source/runtime snapshot.
+
+Use run-order seed **845110** for the shared programme. Randomize matched policy
+blocks within each repetition and randomize policy order inside each block.
+Every unique condition occurs once in each of the three repetitions. Comparisons
+across blocks match repetitions and report their start-time gaps. Original
+component seeds describe standalone campaigns and do not control this schedule.
+Individual `large-*` presets remain available for separately selected fresh
+studies; their jobs are not additional submissions in the shared programme.
 
 ## Primary configuration matrix
 
@@ -156,8 +172,9 @@ Do not restart accepted, conforming AF runs to implement the other studies.
 
 Study 9 has eleven unique conditions, sharing the 2,048-token width-one baseline:
 **33 runs** and **45 required output comparisons** at three timings. The endpoint
-is the last row of the same study, on the same AF01 reports. Randomize all eleven
-conditions within each timing block and freeze the order.
+is the last row of the same study, on the same 500-report natural subset. Use
+Nebula's own frozen order with seed 845107. Its baseline and comparisons are
+separate from the Ecetesla and AF campaigns.
 
 Wider short-input batches and a long-chunk width-one/two grid are conditional
 subcomparisons, not additional scheduled campaigns. A wider batch need not have
@@ -173,13 +190,13 @@ Unless a matrix changes them, use these fixed controls:
 |---|---|
 | Dataset | GovReport `plain_text`, training revision `32feeaede49fed993aef070bc4da09263fd0429a` |
 | Model and tokenizer | Qwen2.5-1.5B-Instruct, revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`; FP16, SDPA |
-| GPU execution | Three RTX 3070 GPUs; one task slot and one persistent complete replica per GPU within each application |
+| GPU execution | Ecetesla uses RTX 3070 workers; Study 9 uses one RTX PRO 6000 Blackwell worker on Nebula. One task slot and one persistent replica per GPU within each application |
 | Document execution | Document-owned; source chunks and ordered merges stay in the document's partition task |
 | Batch formation | Left padding, FIFO, at most two admitted reports, zero intentional wait; maximum width from the experiment matrix |
 | Generation | Fixed prompts/template, greedy natural EOS, maximum 256 generated tokens per request |
 | Merging | Width one, fixed source-derived recursion, fan-in 124, 32,000-token payload limit |
 | Cache and startup | Pinned local assets, fresh model initialization per application with one declared scalar warmup; no completed-summary reuse |
-| CPU and runtime | One task core and one PyTorch thread per replica; pinned versions and lockfile from the proposal |
+| CPU and runtime | One task core and one PyTorch thread per replica; pinned versions from the selected platform configuration |
 | Timing | Configuration/raw preparation through written accepted summaries and trace checks; shutdown and offline scoring follow |
 
 The [pinned model card](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/README.md)

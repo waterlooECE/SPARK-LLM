@@ -302,9 +302,9 @@ config:
 block-beta
     columns 12
     H0["Workload size"]:3 H1["Equal document-count grouping"]:4 space H2["Source-token-balanced grouping"]:4
-    SMALL["Small workload<br/>e.g. 1,000 documents"]:3 S1["Measure complete-job time"]:4 SV["vs"] S2["Measure complete-job time"]:4
-    MEDIUM["Medium workload<br/>e.g. 5,000 documents"]:3 M1["Measure complete-job time"]:4 MV["vs"] M2["Measure complete-job time"]:4
-    LARGE["Large workload<br/>e.g. 10,000 documents"]:3 L1["Measure complete-job time"]:4 LV["vs"] L2["Measure complete-job time"]:4
+    SMALL["Small workload<br/>500 documents"]:3 S1["Measure complete-job time"]:4 SV["vs"] S2["Measure complete-job time"]:4
+    MEDIUM["Medium workload<br/>1,000 documents"]:3 M1["Measure complete-job time"]:4 MV["vs"] M2["Measure complete-job time"]:4
+    LARGE["Large workload<br/>1,500 documents"]:3 L1["Measure complete-job time"]:4 LV["vs"] L2["Measure complete-job time"]:4
 
     classDef heading fill:#FFFFFF,stroke:#FFFFFF,color:#111111;
     classDef workload fill:#DFDFDF,stroke:#FFFFFF,color:#111111;

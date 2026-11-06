@@ -1,5 +1,10 @@
 # Save and copy result bundles
 
+For automatic per-run uploads, use the
+[server controller and cloud-backup procedure](server-controller.md). It reuses
+these gzip archives and preserves their SHA-256 companions.
+It also uploads a separate `experiment-runs.csv` generated from each frozen plan.
+
 Use `scripts/bundle_results.py` to preserve a stopped campaign or study directory.
 A study directory can include several campaigns, calibration/capacity evidence
 and analysis outputs. The tool uses the Python standard library and needs no GPU,

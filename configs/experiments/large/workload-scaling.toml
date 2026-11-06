@@ -10,8 +10,30 @@ run_order_seed = 845103
 external_workload = "Documented unrelated resource activity; retain its evidence and exclusion reason."
 
 [[conditions]]
+id = "n500-a-p3-b1"
+manifest = "../../workloads/reduced-500/weak-500.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "n500-b-p3-b1"
+manifest = "../../workloads/reduced-500/weak-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
 id = "n1000-a-p3-b1"
-manifest = "../../workloads/large/weak-1000.json"
+manifest = "../../workloads/reduced-500/weak-1000.json"
 partition_policy = "equal_count"
 gpu_workers = 3
 partitions = 12
@@ -22,7 +44,7 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "n1000-b-p3-b1"
-manifest = "../../workloads/large/weak-1000.json"
+manifest = "../../workloads/reduced-500/weak-1000.json"
 partition_policy = "token_balanced"
 gpu_workers = 3
 partitions = 12
@@ -32,8 +54,8 @@ scheduling_mode = "document_owned"
 weight_format = "fp16"
 
 [[conditions]]
-id = "n2000-a-p3-b1"
-manifest = "../../workloads/large/weak-2000.json"
+id = "n1500-a-p3-b1"
+manifest = "../../workloads/reduced-500/weak-1500.json"
 partition_policy = "equal_count"
 gpu_workers = 3
 partitions = 12
@@ -43,8 +65,8 @@ scheduling_mode = "document_owned"
 weight_format = "fp16"
 
 [[conditions]]
-id = "n2000-b-p3-b1"
-manifest = "../../workloads/large/weak-2000.json"
+id = "n1500-b-p3-b1"
+manifest = "../../workloads/reduced-500/weak-1500.json"
 partition_policy = "token_balanced"
 gpu_workers = 3
 partitions = 12
@@ -54,30 +76,8 @@ scheduling_mode = "document_owned"
 weight_format = "fp16"
 
 [[conditions]]
-id = "n3000-a-p3-b1"
-manifest = "../../workloads/large/weak-3000.json"
-partition_policy = "equal_count"
-gpu_workers = 3
-partitions = 12
-chunk_source_tokens = 2048
-chunk_width = 1
-scheduling_mode = "document_owned"
-weight_format = "fp16"
-
-[[conditions]]
-id = "n3000-b-p3-b1"
-manifest = "../../workloads/large/weak-3000.json"
-partition_policy = "token_balanced"
-gpu_workers = 3
-partitions = 12
-chunk_source_tokens = 2048
-chunk_width = 1
-scheduling_mode = "document_owned"
-weight_format = "fp16"
-
-[[conditions]]
-id = "n1000-a-p1-b1"
-manifest = "../../workloads/large/weak-1000.json"
+id = "n500-a-p1-b1"
+manifest = "../../workloads/reduced-500/weak-500.json"
 partition_policy = "equal_count"
 gpu_workers = 1
 partitions = 4
@@ -87,8 +87,8 @@ scheduling_mode = "document_owned"
 weight_format = "fp16"
 
 [[conditions]]
-id = "n1000-b-p1-b1"
-manifest = "../../workloads/large/weak-1000.json"
+id = "n500-b-p1-b1"
+manifest = "../../workloads/reduced-500/weak-500.json"
 partition_policy = "token_balanced"
 gpu_workers = 1
 partitions = 4
@@ -98,8 +98,8 @@ scheduling_mode = "document_owned"
 weight_format = "fp16"
 
 [[conditions]]
-id = "n2000-a-p2-b1"
-manifest = "../../workloads/large/weak-2000.json"
+id = "n1000-a-p2-b1"
+manifest = "../../workloads/reduced-500/weak-1000.json"
 partition_policy = "equal_count"
 gpu_workers = 2
 partitions = 8
@@ -109,8 +109,8 @@ scheduling_mode = "document_owned"
 weight_format = "fp16"
 
 [[conditions]]
-id = "n2000-b-p2-b1"
-manifest = "../../workloads/large/weak-2000.json"
+id = "n1000-b-p2-b1"
+manifest = "../../workloads/reduced-500/weak-1000.json"
 partition_policy = "token_balanced"
 gpu_workers = 2
 partitions = 8
@@ -123,16 +123,16 @@ weight_format = "fp16"
 id = "workload-size"
 kind = "workload_size"
 conditions = [
+    "n500-a-p3-b1", "n500-b-p3-b1",
     "n1000-a-p3-b1", "n1000-b-p3-b1",
-    "n2000-a-p3-b1", "n2000-b-p3-b1",
-    "n3000-a-p3-b1", "n3000-b-p3-b1",
+    "n1500-a-p3-b1", "n1500-b-p3-b1",
 ]
 
 [[comparisons]]
 id = "weak-scaling"
 kind = "weak_scaling"
 conditions = [
-    "n1000-a-p1-b1", "n1000-b-p1-b1",
-    "n2000-a-p2-b1", "n2000-b-p2-b1",
-    "n3000-a-p3-b1", "n3000-b-p3-b1",
+    "n500-a-p1-b1", "n500-b-p1-b1",
+    "n1000-a-p2-b1", "n1000-b-p2-b1",
+    "n1500-a-p3-b1", "n1500-b-p3-b1",
 ]

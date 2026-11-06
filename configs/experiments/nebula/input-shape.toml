@@ -1,5 +1,5 @@
 format_version = 1
-base_config = "../../default.toml"
+base_config = "../../nebula.toml"
 purpose = "benchmark"
 analysis_plan = "analysis.json"
 repetitions = 3
@@ -11,9 +11,9 @@ external_workload = "Documented unrelated resource activity; retain its evidence
 
 [[conditions]]
 id = "s2048-b1"
-manifest = "../../workloads/af/af01.json"
+manifest = "../../workloads/reduced-500/natural-500.json"
 partition_policy = "token_balanced"
-gpu_workers = 3
+gpu_workers = 1
 partitions = 12
 chunk_source_tokens = 2048
 chunk_width = 1
@@ -22,9 +22,9 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "s2048-b2"
-manifest = "../../workloads/af/af01.json"
+manifest = "../../workloads/reduced-500/natural-500.json"
 partition_policy = "token_balanced"
-gpu_workers = 3
+gpu_workers = 1
 partitions = 12
 chunk_source_tokens = 2048
 chunk_width = 2
@@ -33,9 +33,9 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "s2048-b4"
-manifest = "../../workloads/af/af01.json"
+manifest = "../../workloads/reduced-500/natural-500.json"
 partition_policy = "token_balanced"
-gpu_workers = 3
+gpu_workers = 1
 partitions = 12
 chunk_source_tokens = 2048
 chunk_width = 4
@@ -44,9 +44,9 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "s2048-b8"
-manifest = "../../workloads/af/af01.json"
+manifest = "../../workloads/reduced-500/natural-500.json"
 partition_policy = "token_balanced"
-gpu_workers = 3
+gpu_workers = 1
 partitions = 12
 chunk_source_tokens = 2048
 chunk_width = 8
@@ -55,9 +55,9 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "s2048-b12"
-manifest = "../../workloads/af/af01.json"
+manifest = "../../workloads/reduced-500/natural-500.json"
 partition_policy = "token_balanced"
-gpu_workers = 3
+gpu_workers = 1
 partitions = 12
 chunk_source_tokens = 2048
 chunk_width = 12
@@ -66,9 +66,9 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "s2048-b15"
-manifest = "../../workloads/af/af01.json"
+manifest = "../../workloads/reduced-500/natural-500.json"
 partition_policy = "token_balanced"
-gpu_workers = 3
+gpu_workers = 1
 partitions = 12
 chunk_source_tokens = 2048
 chunk_width = 15
@@ -77,9 +77,9 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "s4096-b1"
-manifest = "../../workloads/af/af01.json"
+manifest = "../../workloads/reduced-500/natural-500.json"
 partition_policy = "token_balanced"
-gpu_workers = 3
+gpu_workers = 1
 partitions = 12
 chunk_source_tokens = 4096
 chunk_width = 1
@@ -88,9 +88,9 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "s8192-b1"
-manifest = "../../workloads/af/af01.json"
+manifest = "../../workloads/reduced-500/natural-500.json"
 partition_policy = "token_balanced"
-gpu_workers = 3
+gpu_workers = 1
 partitions = 12
 chunk_source_tokens = 8192
 chunk_width = 1
@@ -99,9 +99,9 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "s16384-b1"
-manifest = "../../workloads/af/af01.json"
+manifest = "../../workloads/reduced-500/natural-500.json"
 partition_policy = "token_balanced"
-gpu_workers = 3
+gpu_workers = 1
 partitions = 12
 chunk_source_tokens = 16384
 chunk_width = 1
@@ -110,9 +110,9 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "s24576-b1"
-manifest = "../../workloads/af/af01.json"
+manifest = "../../workloads/reduced-500/natural-500.json"
 partition_policy = "token_balanced"
-gpu_workers = 3
+gpu_workers = 1
 partitions = 12
 chunk_source_tokens = 24576
 chunk_width = 1
@@ -121,9 +121,9 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "s30720-b1"
-manifest = "../../workloads/af/af01.json"
+manifest = "../../workloads/reduced-500/natural-500.json"
 partition_policy = "token_balanced"
-gpu_workers = 3
+gpu_workers = 1
 partitions = 12
 chunk_source_tokens = 30720
 chunk_width = 1

@@ -1,6 +1,5 @@
 """Freeze fresh measurements from shared specifications or retained controls."""
 
-from copy import deepcopy
 from dataclasses import replace
 from datetime import datetime, timezone
 import json
@@ -16,7 +15,17 @@ from spark_llm_summarization.artifacts import (
     read_json,
     write_new,
 )
-from spark_llm_summarization.config import load_config, validate_config
+from spark_llm_summarization.config import (
+    load_config,
+    scientific_controls,
+    validate_config,
+)
+from spark_llm_summarization.experiments.catalog import study_settings
+from spark_llm_summarization.experiments.run_programme import (
+    KIND as RUN_PROGRAMME_KIND,
+    compile_programme,
+    specification_inputs,
+)
 from spark_llm_summarization.experiments.bundles import (
     PREFIX,
     create_bundle,
@@ -160,14 +169,6 @@ def _write_spec(path, specification):
     path.write_text("\n".join([*scalars, "", *sections]) + "\n")
 
 
-def _scientific_controls(config):
-    controls = deepcopy(config)
-    controls["spark"].pop("worker_python")
-    controls["cache"].pop("model_dir")
-    controls["model"].setdefault("weight_format", "fp16")
-    return controls
-
-
 def _personal_config(config, settings):
     """Rebind deployment paths without exposing scientific controls as overrides."""
     config["spark"]["worker_python"] = settings["WORKER_PYTHON"]
@@ -183,25 +184,7 @@ def preparation_inputs(root: Path, profile) -> tuple[Path, ...]:
     paths = set()
 
     for relative in profile.preparation_specs.values():
-        source = (Path(root) / relative).resolve()
-        paths.add(source)
-
-        if not source.is_file():
-            continue
-
-        specification = tomllib.loads(source.read_text())
-        for field in (
-            "base_config",
-            "calibration_manifest",
-            "analysis_plan",
-            "compute_cost_model",
-            "compute_cost_screen",
-        ):
-            if field in specification:
-                paths.add((source.parent / specification[field]).resolve())
-
-        for condition in specification.get("conditions", []):
-            paths.add((source.parent / condition["manifest"]).resolve())
+        paths.update(specification_inputs(Path(root) / relative))
 
     return tuple(sorted(paths))
 
@@ -210,6 +193,13 @@ def _prepare_specification(source, destination, staging, settings):
     """Freeze a shared TOML with its original inputs and personal runtime paths."""
     original_bytes = source.read_bytes()
     specification = tomllib.loads(original_bytes.decode())
+    staging.mkdir(parents=True)
+    if specification.get("kind") == RUN_PROGRAMME_KIND:
+        specification, programme = compile_programme(source)
+        programme_path = staging / "run-programme.json"
+        programme_path.write_bytes(json_bytes(programme))
+        specification["run_programme"] = str(programme_path.resolve())
+
     base = _personal_config(
         load_config(source.parent / specification["base_config"]), settings
     )
@@ -223,7 +213,6 @@ def _prepare_specification(source, destination, staging, settings):
                 "needs separately validated compute-cost evidence"
             )
 
-    staging.mkdir(parents=True)
     (staging / "source-spec.toml").write_bytes(original_bytes)
     base_path = staging / "base.json"
     base_path.write_bytes(json_bytes(base))
@@ -234,6 +223,7 @@ def _prepare_specification(source, destination, staging, settings):
         "analysis_plan",
         "compute_cost_model",
         "compute_cost_screen",
+        "run_programme",
     ):
         if field in specification:
             specification[field] = str((source.parent / specification[field]).resolve())
@@ -284,6 +274,9 @@ def _prepare_campaign(source, destination, staging, settings):
     if original.get("analysis_plan"):
         specification["analysis_plan"] = str(source / original["analysis_plan"]["path"])
 
+    if original.get("run_programme"):
+        specification["run_programme"] = str(source / original["run_programme"]["path"])
+
     if "compute_cost_model" in specification:
         estimated = next(
             row
@@ -302,7 +295,7 @@ def _prepare_campaign(source, destination, staging, settings):
     for condition in prepared["conditions"]:
         previous = read_json(source / conditions[condition["id"]]["config"])
         current = read_json(destination / condition["config"])
-        if _scientific_controls(previous) != _scientific_controls(current):
+        if scientific_controls(previous) != scientific_controls(current):
             raise ValueError(
                 f"Fresh preparation changed scientific controls: {condition['id']}"
             )
@@ -320,6 +313,7 @@ def prepare_study(root, resolved, settings, requirements=None):
     """
     root = Path(root).resolve()
     profile = resolved.profile
+    settings = study_settings(profile, settings)
     if not profile.prepare_enabled or profile.deferrals:
         raise ValueError(
             "This study has no ready fresh-measurement preset; use a reviewed new specification"

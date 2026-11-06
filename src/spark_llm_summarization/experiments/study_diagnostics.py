@@ -1,6 +1,6 @@
 """Offline diagnostics joining completed campaign exports with quality evidence."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 import csv
 import hashlib
 import json
@@ -14,11 +14,132 @@ from spark_llm_summarization.artifacts import (
     save_source_snapshot,
     write_new,
 )
+from spark_llm_summarization.experiments.bundles import result_file_signatures
 from spark_llm_summarization.experiments.performance import work_aware_metrics
+from spark_llm_summarization.experiments.runner import attempt_state, attempts_for
 from spark_llm_summarization.measurement.metrics import describe
 
 
 EXECUTION_PHASE = "spark_repartition_and_document_execution"
+
+
+def _checked_retry_history(campaign, report, quality, inputs) -> list[dict]:
+    """Bind selected results and retry disclosures to every original attempt."""
+    plan = read_json(campaign / "plan.json")
+    planned = {run["run_id"]: run for run in plan["order"]}
+    runs = {run["run_id"]: run for run in report["runs"]}
+    scores = {run["run_id"]: run for run in quality["runs"]}
+    if (
+        plan["campaign_id"] != report["campaign_id"]
+        or len(planned) != len(plan["order"])
+        or len(runs) != len(report["runs"])
+        or len(scores) != len(quality["runs"])
+        or planned.keys() != runs.keys()
+        or planned.keys() != scores.keys()
+        or report["run_states"] != {"success": len(planned)}
+    ):
+        raise ValueError("Retry review must cover exactly the distinct planned runs")
+
+    if (
+        report["attempts"] != quality["attempts"]
+        or dict(Counter(row.get("state") for row in report["attempts"]))
+        != report["attempt_states"]
+    ):
+        raise ValueError("Performance and quality attempt histories differ")
+
+    raw_names = {
+        name
+        for name in result_file_signatures(campaign)
+        if Path(name).parts[0] != "reports"
+    }
+    if raw_names != inputs.keys():
+        raise ValueError(
+            "Retry provenance must retain the complete raw input inventory"
+        )
+
+    by_run = defaultdict(list)
+    for record in report["attempts"]:
+        by_run[record["run_id"]].append(record)
+
+    raw_runs = {path.name for path in (campaign / "attempts").iterdir()}
+    if by_run.keys() != planned.keys() or raw_runs != planned.keys():
+        raise ValueError("Retry history includes missing or unknown planned runs")
+
+    disclosures = []
+    for identifier, planned_run in planned.items():
+        run = runs[identifier]
+        records = by_run[identifier]
+        paths = attempts_for(campaign, identifier)
+        if (
+            len(records) != len(paths)
+            or type(run["attempt_count"]) is not int
+            or run["attempt_count"] != len(paths)
+            or run["state"] != "success"
+            or records[-1]["state"] != "success"
+            or run["result"] != records[-1]["path"] + "/result"
+            or scores[identifier]["result"] != run["result"]
+            or any(run.get(key) != value for key, value in planned_run.items())
+        ):
+            raise ValueError(
+                f"Review must select the final successful attempt: {identifier}"
+            )
+
+        for number, (record, attempt) in enumerate(zip(records, paths), 1):
+            expected = f"attempts/{identifier}/attempt-{number:04d}"
+            if (
+                attempt.relative_to(campaign).as_posix() != expected
+                or record["path"] != expected
+                or record["attempt"] != attempt.name
+                or record["state"] != attempt_state(attempt)
+            ):
+                raise ValueError(f"Altered or incomplete attempt history: {identifier}")
+
+            for filename, key in (
+                ("status.json", "status"),
+                ("exclusion.json", "exclusion"),
+            ):
+                path = attempt / filename
+                original = read_json(path) if path.is_file() else None
+                if record.get(key) != original:
+                    raise ValueError(
+                        f"Attempt disclosure differs from raw evidence: {identifier}"
+                    )
+
+            request = read_json(attempt / "request.json")
+            if (
+                request["campaign_id"] != plan["campaign_id"]
+                or request["run"] != planned_run
+                or type(request["attempt_number"]) is not int
+                or request["attempt_number"] != number
+                or request.get("retried_outside_original_order", False)
+                is not (number > 1)
+            ):
+                raise ValueError(
+                    f"Missing or inconsistent explicit retry request: {identifier}"
+                )
+
+            if number > 1:
+                failure = request.get("previous_attempt_revalidation_failure")
+                if records[number - 2]["state"] == "success" and (
+                    not isinstance(failure, dict)
+                    or failure.get("attempt") != records[number - 2]["attempt"]
+                    or not isinstance(failure.get("error"), str)
+                ):
+                    raise ValueError(
+                        f"Successful attempt was repeated without a revalidation failure: {identifier}"
+                    )
+
+                disclosure = dict(
+                    run_id=identifier,
+                    attempt=attempt.name,
+                    retried_outside_original_order=True,
+                )
+                if failure is not None:
+                    disclosure["previous_attempt_revalidation_failure"] = failure
+
+                disclosures.append(disclosure)
+
+    return disclosures
 
 
 def checked_inputs(
@@ -29,12 +150,15 @@ def checked_inputs(
     campaign_directory: Path | None = None,
     export_directory: Path | None = None,
     quality_directory: Path | None = None,
+    allow_retries: bool = False,
 ) -> tuple[dict, dict, dict]:
     """Check a complete export and its quality assessment against the raw inputs.
 
     Explicit directory paths support exports outside the named analysis layout.
     Inconclusive output preservation remains valid diagnostic input when every
     required comparison passed structural validation.
+    Retry-aware consumers also bind both reports to the final successful attempt
+    and retain every earlier attempt and explicit retry request.
     """
     if purpose not in {"benchmark", "calibration"}:
         raise ValueError("Diagnostics require benchmark or calibration evidence")
@@ -52,7 +176,7 @@ def checked_inputs(
         or provenance["complete"] is not True
         or report["complete"] is not True
         or set(report["run_states"]) != {"success"}
-        or set(report["attempt_states"]) != {"success"}
+        or (not allow_retries and set(report["attempt_states"]) != {"success"})
         or report["campaign_id"] != quality["campaign_id"]
         or provenance["campaign_id"] != report["campaign_id"]
         or quality["acceptance"]["structural_validation"] != "pass"
@@ -82,6 +206,11 @@ def checked_inputs(
     for name, expected in provenance["input_files"].items():
         if file_sha256(raw_directory / name) != expected:
             raise ValueError(f"Altered raw input: {campaign}/{name}")
+
+    if allow_retries:
+        report["retry_disclosures"] = _checked_retry_history(
+            raw_directory, report, quality, provenance["input_files"]
+        )
 
     return report, quality, provenance
 

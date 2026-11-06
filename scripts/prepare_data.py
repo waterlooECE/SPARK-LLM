@@ -2,13 +2,13 @@
 
 import argparse
 import hashlib
-from importlib import metadata
 import json
 from pathlib import Path
 import sys
 
 from spark_llm_summarization.config import load_config
 from spark_llm_summarization.data.govreport import iter_raw_files, resolve_raw_files
+from spark_llm_summarization.data.identity import dataset_identity, tokenizer_identity
 from spark_llm_summarization.data.workloads import (
     build_corpus_index,
     build_natural_workload,
@@ -39,28 +39,6 @@ def source_options(config, *, download=False):
         "revision": dataset["revision"],
         "cache_dir": dataset.get("cache_dir") or None,
         "local_files_only": not download,
-    }
-
-
-def dataset_identity(config):
-    return {
-        key: config["dataset"][key] for key in ("name", "config", "split", "revision")
-    }
-
-
-def tokenizer_identity(config):
-    versions = {name: metadata.version(name) for name in ("transformers", "tokenizers")}
-    for name, version in versions.items():
-        if version != config["runtime"]["packages"][name]:
-            raise ValueError(
-                f"Expected {name} {config['runtime']['packages'][name]}, found {version}"
-            )
-
-    return {
-        "name": config["model"]["name"],
-        "revision": config["model"]["revision"],
-        "add_special_tokens": False,
-        "packages": versions,
     }
 
 

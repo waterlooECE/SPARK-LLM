@@ -1,5 +1,10 @@
 # Larger matched workloads
 
+These 1,000-report inputs are retained parents for the
+[current reduced workloads](../reduced-500/README.md). Current non-AF presets use
+those 500-report profiles and their 500/1,000/1,500-report nested family. Keep the
+parent bytes unchanged so the reduction can be replayed.
+
 Each manifest contains 1,000 complete, unchanged GovReport reports. The three
 profiles have identical GAO/CRS counts (628/372) and 10,163,860 source tokens.
 Their achieved length CVs are 0.099874, 0.497192 and 0.974319.

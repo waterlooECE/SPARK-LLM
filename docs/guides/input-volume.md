@@ -1,25 +1,19 @@
 # Run the input-shape comparison
 
-Use `large-input-shape` for the agreed comparison of wider short-chunk batches
-with longer scalar chunks. Settings are defined in the
-[experiment plan](../proposal/experiment-plan.md#input-shape-configuration-matrix)
-and [tracked specification](../../configs/experiments/large/input-shape.toml).
+For Study 9 on Nebula, use the
+[separate preset and queue procedure](reproducing-experiments.md#run-study-9-on-nebula).
+Its one-GPU controls are in the
+[Nebula specification](../../configs/experiments/nebula/README.md).
 
 ## Matched 2,048-token ladder
 
-Select `large-input-shape` in
-[experiment preparation](prepare-experiment.md#prepare-an-existing-preset).
-Keep the exact source manifests and settings supplied by the preset. Its matched
-rows and shared baseline are defined in the experiment plan above.
-
-Use the printed instance name with the
-[run procedure](run-experiments.md). Validate each declared size/width through
-[capacity validation](calibration.md#maximum-inputoutput-capacity) and run the
-[actual-input preflight](experiment-runner.md#cpu-preparation-preflight).
-
-Capacity checks use new output directories and stop on failure. Do not lower a
-width, truncate inputs or reduce the output allowance inside a frozen condition.
-A proof at 2,000 source tokens does not certify a 2,048-token request.
+Select `nebula-input-shape` in the
+[experiment preparation](reproducing-experiments.md#run-study-9-on-nebula)
+procedure. Keep the exact source manifest and settings supplied by the preset.
+The matched rows and shared baseline are in the
+[experiment plan](../proposal/experiment-plan.md#input-shape-configuration-matrix).
+Admission checks cover the declared padded shapes and actual input preparation.
+Do not change a frozen condition to make a failed diagnostic pass.
 
 ## Analyze the collected results
 
@@ -31,11 +25,19 @@ run and comparison counts in the
 to pass structural validation. Changed text can still leave output preservation
 inconclusive.
 
-The reviewer also requires exactly one successful attempt per planned run.
-It rejects a campaign with failed, interrupted, excluded or extra attempts,
-even when a later retry completed every run. Keep those attempts unchanged;
-use the general export and quality assessment to inspect that campaign rather
-than removing attempt history to pass this specialist check.
+Use `--benchmark-scope nebula-ladder` for Study 9. It checks the 500-report
+ladder at K=12, with 33 runs and 45 output pairs. Supply that campaign's own
+exports and quality assessment.
+
+For each planned run, both the performance export and quality assessment must
+use the final successful, nonexcluded attempt. The reviewer checks those
+selections against the raw records. Earlier
+failed, interrupted or excluded attempts remain in the history; an earlier
+unfinished attempt may also remain after an explicit successful retry. Every
+retry needs its original request and complete attempt history. Repeating an
+apparently successful attempt also needs the recorded revalidation failure.
+Retries remain outside their original randomized position and are disclosed
+separately; they do not add repetitions or replace valid slow timings.
 
 1. Select the exact campaign copy used by the export. Set `campaign` to that
    directory and `analysis` to the output printed by `study analyze`:
@@ -56,7 +58,7 @@ than removing attempt history to pass this specialist check.
      --campaign "$campaign" \
      --export "$analysis/input-shape-export" \
      --quality "$analysis/input-shape-quality" \
-     --purpose benchmark --benchmark-scope large-ladder \
+     --purpose benchmark --benchmark-scope nebula-ladder \
      --output results/input-shape-review
    ```
 
@@ -70,6 +72,8 @@ than removing attempt history to pass this specialist check.
    acceptance decision. Keep actual widths, padding and generated work with the
    timing contrasts. Requested batch width is a maximum, and equal nominal
    source-token totals do not imply equal computation or summary quality.
+   `analysis.json` retains all attempts and retry disclosures; `runs.csv` names
+   each selected result directory and its attempt count.
 
 The [measurement reference](../reference/measurements.md) defines throughput and
 memory fields. Use the [figure procedure](result-exports.md) for publication
@@ -77,8 +81,8 @@ assets; completing this review does not select its results for the paper or deck
 The older `--analysis-root` form remains available for retained recipes. For
 `--purpose benchmark`, it expects `evidence/benchmark/`, `benchmark-export/` and
 `benchmark-quality/` below that root. Calibration uses the corresponding
-`calibration` names. Without `--benchmark-scope large-ladder`, benchmark review
-checks the historical design below.
+`calibration` names. The default `--benchmark-scope retained` checks the
+historical design below.
 
 ## Sixteen short requests versus one 32,000-token request
 

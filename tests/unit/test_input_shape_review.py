@@ -1,6 +1,8 @@
 """Keep input-shape review bounded and preserve calibration and benchmark schemas."""
 
 import csv
+from collections import Counter
+from copy import deepcopy
 from contextlib import redirect_stdout
 import io
 import json
@@ -15,180 +17,11 @@ from spark_llm_summarization.experiments.input_volume_review import (
     analyze_input_volume,
     analyze_input_volume_calibration,
 )
+from spark_llm_summarization.experiments.study_diagnostics import checked_inputs
+from tests.fixtures.input_shapes import add_retry, review_fixture, write_fixture
 
 
 MODULE = "spark_llm_summarization.experiments.input_volume_review"
-
-
-def review_fixture(
-    purpose="benchmark", kind="input_volume", *, benchmark_scope="retained"
-):
-    """Build small receipts while leaving physical run diagnostics to their own tests."""
-    short_size, widths, repetitions, documents = 2000, (1, 16), 3, 48
-    if purpose == "calibration":
-        short_size, widths, repetitions, documents = 2048, (1, 2, 4, 6, 8), 1, 16
-    elif benchmark_scope == "large-ladder":
-        short_size, widths, documents = 2048, (1, 2, 4, 8, 12, 15), 1000
-
-    shapes = {(short_size, width) for width in widths}
-    shapes.update((short_size * width, 1) for width in widths)
-    if kind == "scalar_chunk_size":
-        shapes = {(size, 1) for size in (16384, 18000, 20000, 24000)}
-
-    campaign_id = "fixture-input-shapes"
-    runs, observations, configs = [], {}, {}
-    for repetition in range(1, repetitions + 1):
-        for size, width in sorted(shapes):
-            identifier = f"r{repetition:03}-s{size}-b{width}"
-            result = f"attempts/{identifier}/result"
-            runs.append(
-                dict(
-                    run_id=identifier,
-                    result=result,
-                    worker_memory_peaks={
-                        "worker-a": dict(
-                            pytorch_peak_allocated_bytes=100,
-                            pytorch_peak_reserved_bytes=200,
-                        ),
-                        "worker-b": dict(
-                            pytorch_peak_allocated_bytes=150,
-                            pytorch_peak_reserved_bytes=300,
-                        ),
-                    },
-                )
-            )
-            observations[identifier] = dict(
-                run_id=identifier,
-                document_count=documents,
-                gpu_workers=3,
-                partitions=12,
-                policy="token_balanced",
-                repetition=repetition,
-                chunk_width=width,
-            )
-            configs[f"{result}/resolved-config.json"] = dict(
-                chunking=dict(max_source_tokens=size)
-            )
-
-    declarations = []
-    for width in widths[1:]:
-        declarations.extend(
-            [
-                (
-                    "longer_input",
-                    short_size * width,
-                    (short_size, 1),
-                    (short_size * width, 1),
-                ),
-                ("wider_batch", width, (short_size, 1), (short_size, width)),
-                (
-                    "equal_source_tokens",
-                    short_size * width,
-                    (short_size * width, 1),
-                    (short_size, width),
-                ),
-            ]
-        )
-
-    if kind == "scalar_chunk_size":
-        declarations = [
-            ("longer_scalar_input", size, (16384, 1), (size, 1))
-            for size in (18000, 20000, 24000)
-        ]
-
-    groups, comparisons = [], []
-    for contrast_kind, level, baseline_shape, candidate_shape in declarations:
-        pairs = []
-        for repetition in range(1, repetitions + 1):
-            baseline = f"r{repetition:03}-s{baseline_shape[0]}-b{baseline_shape[1]}"
-            candidate = f"r{repetition:03}-s{candidate_shape[0]}-b{candidate_shape[1]}"
-            pairs.append(
-                dict(
-                    repetition=repetition,
-                    baseline=dict(run_id=baseline),
-                    candidate=dict(run_id=candidate),
-                    seconds_saved=10,
-                    speedup=1.5,
-                    processing_graph_equal=baseline_shape[0] == candidate_shape[0],
-                )
-            )
-            comparisons.append(
-                dict(
-                    baseline_run=baseline,
-                    candidate_run=candidate,
-                    per_document=[dict(document_id="fixture-document")],
-                )
-            )
-
-        group = dict(complete=True, repetitions=pairs)
-        if kind == "scalar_chunk_size":
-            group["source_tokens"] = level
-        else:
-            group.update(kind=contrast_kind, level=level)
-        groups.append(group)
-
-    report = dict(
-        campaign_id=campaign_id,
-        purpose=purpose,
-        complete=True,
-        run_states={"success": len(runs)},
-        attempt_states={"success": len(runs)},
-        runs=runs,
-        attempts=[dict(run_id=run["run_id"]) for run in runs],
-        **{kind: [dict(contrasts=groups)]},
-    )
-    quality = dict(
-        campaign_id=campaign_id,
-        purpose=purpose,
-        runs=[dict(run_id=run["run_id"]) for run in runs],
-        comparisons=comparisons,
-        acceptance=dict(
-            status="inconclusive",
-            structural_validation="pass",
-            required_comparisons=len(comparisons),
-            assessed_comparisons=len(comparisons),
-            comparisons=[
-                {key: value for key, value in pair.items() if key != "per_document"}
-                for pair in comparisons
-            ],
-        ),
-    )
-    plan = dict(campaign_id=campaign_id, purpose=purpose, repetitions=repetitions)
-    if purpose == "benchmark" and benchmark_scope != "retained":
-        plan["comparisons"] = [dict(kind="input_volume")]
-        report["input_volume"][0].update(
-            short_source_tokens=short_size,
-            chunk_widths=list(widths),
-        )
-
-    return report, quality, plan, configs, observations
-
-
-def write_fixture(root, fixture, directory="benchmark"):
-    report, quality, plan, configs, _ = fixture
-    campaign = root / "evidence" / directory
-    raw_inputs = dict(configs, **{"plan.json": plan})
-    for name, data in raw_inputs.items():
-        path = campaign / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(data))
-
-    inputs = {name: file_sha256(campaign / name) for name in raw_inputs}
-    for suffix, name, data in (
-        ("export", "campaign-summary.json", report),
-        ("quality", "quality-report.json", quality),
-    ):
-        output = root / f"{directory}-{suffix}"
-        output.mkdir(exist_ok=True)
-        (output / name).write_text(json.dumps(data))
-        provenance = dict(
-            purpose=report["purpose"],
-            campaign_id=report["campaign_id"],
-            complete=True,
-            input_files=inputs,
-            output_files={name: file_sha256(output / name)},
-        )
-        (output / "provenance.json").write_text(json.dumps(provenance))
 
 
 class InputShapeReviewTests(unittest.TestCase):
@@ -212,6 +45,237 @@ class InputShapeReviewTests(unittest.TestCase):
                 purpose=purpose,
                 benchmark_scope=benchmark_scope,
             )
+
+    def test_retries_preserve_history_and_select_only_the_final_successful_result(self):
+        cases = [
+            ("benchmark", "input_volume", "retained", state)
+            for state in ("failed", "interrupted", "excluded", "unfinished")
+        ]
+        cases.extend(
+            [
+                ("benchmark", "input_volume", "large-ladder", "failed"),
+                ("calibration", "input_volume", "retained", "interrupted"),
+                ("calibration", "scalar_chunk_size", "retained", "unfinished"),
+            ]
+        )
+        for purpose, kind, scope, state in cases:
+            with self.subTest(purpose=purpose, scope=scope, state=state):
+                fixture = review_fixture(purpose, kind, benchmark_scope=scope)
+                selected = add_retry(fixture, state)
+                with tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary)
+                    write_fixture(root, fixture, purpose)
+                    campaign = root / "evidence" / purpose
+                    before = {
+                        path: file_sha256(path)
+                        for path in campaign.rglob("*")
+                        if path.is_file()
+                    }
+
+                    with self.assertRaises(ValueError):
+                        checked_inputs(root, purpose, purpose=purpose)
+
+                    data = self.review(
+                        root, fixture, purpose=purpose, benchmark_scope=scope
+                    )
+
+                    observation = next(
+                        run
+                        for run in data["observations"]
+                        if run["run_id"] == selected["run_id"]
+                    )
+                    self.assertEqual(observation["attempt_count"], 2)
+                    self.assertEqual(observation["selected_result"], selected["result"])
+                    self.assertEqual(data["accepted_runs"], len(fixture[0]["runs"]))
+                    self.assertEqual(data["attempts"], fixture[0]["attempts"])
+                    self.assertEqual(data["acceptance"], fixture[1]["acceptance"])
+                    self.assertEqual(data["acceptance"]["status"], "inconclusive")
+                    self.assertEqual(
+                        data["retry_disclosures"],
+                        [
+                            dict(
+                                run_id=selected["run_id"],
+                                attempt="attempt-0002",
+                                retried_outside_original_order=True,
+                            )
+                        ],
+                    )
+                    self.assertIn(
+                        "outside the original randomized position",
+                        data["interpretation"],
+                    )
+                    self.assertEqual(
+                        {path: file_sha256(path) for path in before}, before
+                    )
+                    with (root / "review/runs.csv").open() as stream:
+                        rows = list(csv.DictReader(stream))
+                    row = next(
+                        row for row in rows if row["run_id"] == selected["run_id"]
+                    )
+                    self.assertEqual(row["selected_result"], selected["result"])
+                    self.assertEqual(row["attempt_count"], "2")
+
+    def test_multiple_retries_keep_each_explicit_request_and_earlier_attempt(self):
+        fixture = review_fixture()
+        add_retry(fixture, "unfinished")
+        selected = add_retry(fixture, "failed")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_fixture(root, fixture)
+
+            data = self.review(root, fixture)
+
+            self.assertEqual(data["attempts"], fixture[0]["attempts"])
+            self.assertEqual(
+                [row["attempt"] for row in data["retry_disclosures"]],
+                ["attempt-0002", "attempt-0003"],
+            )
+            self.assertEqual(
+                data["observations"][0]["selected_result"], selected["result"]
+            )
+
+    def test_retry_of_an_invalid_success_retains_the_revalidation_failure(self):
+        fixture = review_fixture()
+        selected = add_retry(fixture, "success")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_fixture(root, fixture)
+
+            data = self.review(root, fixture)
+
+            self.assertEqual(
+                data["observations"][0]["selected_result"], selected["result"]
+            )
+            self.assertEqual(
+                data["retry_disclosures"][0]["previous_attempt_revalidation_failure"],
+                dict(
+                    attempt="attempt-0001",
+                    error="Previously accepted artifact was invalid",
+                ),
+            )
+
+    def test_retry_review_rejects_hidden_history_and_mismatched_selections(self):
+        for fault in (
+            "not_explicit",
+            "wrong_quality_result",
+            "different_history",
+            "missing_earlier_record",
+            "missing_earlier_files",
+            "unfinished_latest",
+            "excluded_latest",
+            "unexplained_success",
+            "wrong_request",
+            "duplicate_record",
+        ):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temporary:
+                fixture = review_fixture()
+                selected = add_retry(
+                    fixture, "success" if fault == "unexplained_success" else "failed"
+                )
+                report, quality, _, raw_inputs, _ = fixture
+                latest = str(Path(selected["result"]).parent)
+                request = raw_inputs[latest + "/request.json"]
+                if fault == "not_explicit":
+                    request["retried_outside_original_order"] = False
+                elif fault == "wrong_quality_result":
+                    quality["runs"][0]["result"] = (
+                        report["attempts"][0]["path"] + "/result"
+                    )
+                elif fault == "different_history":
+                    quality["attempts"].pop(0)
+                elif fault in {"missing_earlier_record", "missing_earlier_files"}:
+                    earlier = report["attempts"].pop(0)
+                    quality["attempts"] = deepcopy(report["attempts"])
+                    report["attempt_states"] = dict(
+                        Counter(row["state"] for row in report["attempts"])
+                    )
+                    selected["attempt_count"] = 1
+                    if fault == "missing_earlier_files":
+                        for name in list(raw_inputs):
+                            if name.startswith(earlier["path"] + "/"):
+                                del raw_inputs[name]
+                elif fault == "unfinished_latest":
+                    del raw_inputs[latest + "/status.json"]
+                elif fault == "excluded_latest":
+                    raw_inputs[latest + "/exclusion.json"] = dict(reason="Excluded")
+                elif fault == "unexplained_success":
+                    del request["previous_attempt_revalidation_failure"]
+                elif fault == "wrong_request":
+                    request["campaign_id"] = "another-campaign"
+                else:
+                    report["attempts"].insert(0, deepcopy(report["attempts"][0]))
+                    quality["attempts"] = deepcopy(report["attempts"])
+                    report["attempt_states"] = dict(
+                        Counter(row["state"] for row in report["attempts"])
+                    )
+                root = Path(temporary)
+                write_fixture(root, fixture)
+
+                with self.assertRaises(ValueError):
+                    self.review(root, fixture)
+
+                self.assertFalse((root / "review").exists())
+
+    def test_a_new_attempt_during_review_invalidates_the_output(self):
+        fixture = review_fixture()
+        selected = add_retry(fixture)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_fixture(root, fixture)
+            campaign = root / "evidence/benchmark"
+
+            def add_unreported_attempt(_, run, __):
+                path = (
+                    campaign
+                    / "attempts"
+                    / selected["run_id"]
+                    / "attempt-0003/request.json"
+                )
+                path.parent.mkdir(exist_ok=True)
+                path.write_text("{}")
+                return dict(fixture[-1][run["run_id"]])
+
+            with (
+                mock.patch(
+                    f"{MODULE}.run_observation", side_effect=add_unreported_attempt
+                ),
+                self.assertRaisesRegex(ValueError, "Input changed during"),
+            ):
+                analyze_input_volume(root, root / "review", purpose="benchmark")
+
+            self.assertFalse((root / "review/provenance.json").exists())
+
+    def test_retry_inputs_cannot_be_altered_or_omitted_from_provenance(self):
+        for fault in ("altered", "unreported_attempt", "omitted_history"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temporary:
+                fixture = review_fixture()
+                add_retry(fixture)
+                root = Path(temporary)
+                write_fixture(root, fixture)
+                campaign = root / "evidence/benchmark"
+                earlier = fixture[0]["attempts"][0]["path"]
+                if fault == "altered":
+                    path = campaign / earlier / "status.json"
+                    path.write_text(path.read_text() + "\n")
+                elif fault == "unreported_attempt":
+                    path = (
+                        campaign
+                        / earlier.replace("attempt-0001", "attempt-0003")
+                        / "request.json"
+                    )
+                    path.parent.mkdir()
+                    path.write_text("{}")
+                else:
+                    for directory in ("benchmark-export", "benchmark-quality"):
+                        path = root / directory / "provenance.json"
+                        data = json.loads(path.read_text())
+                        del data["input_files"][earlier + "/status.json"]
+                        path.write_text(json.dumps(data))
+
+                with self.assertRaises(ValueError):
+                    self.review(root, fixture)
+
+                self.assertFalse((root / "review").exists())
 
     def test_benchmark_keeps_groups_repetitions_quality_and_memory_maxima(self):
         fixture = review_fixture()
@@ -297,7 +361,7 @@ class InputShapeReviewTests(unittest.TestCase):
             data = self.review(root, fixture, benchmark_scope="large-ladder")
 
             self.assertEqual(data["benchmark_scope"], "large-ladder")
-            self.assertEqual(data["document_count"], 1000)
+            self.assertEqual(data["document_count"], 500)
             self.assertEqual(data["accepted_runs"], 33)
             self.assertEqual(len(data["quality_comparisons"]), 45)
             self.assertEqual(data["acceptance"]["status"], "inconclusive")
@@ -310,6 +374,33 @@ class InputShapeReviewTests(unittest.TestCase):
                     for contrast in data["contrasts"]
                 )
             )
+
+    def test_nebula_ladder_requires_one_gpu_and_keeps_the_full_comparison_design(self):
+        fixture = review_fixture(benchmark_scope="nebula-ladder")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            write_fixture(root, fixture)
+            with self.assertRaises(ValueError):
+                self.review(root, fixture, benchmark_scope="large-ladder")
+
+            data = self.review(root, fixture, benchmark_scope="nebula-ladder")
+            self.assertEqual(data["benchmark_scope"], "nebula-ladder")
+            self.assertEqual(data["document_count"], 500)
+            self.assertEqual(data["accepted_runs"], 33)
+            self.assertEqual(len(data["quality_comparisons"]), 45)
+            self.assertTrue(
+                all(row["gpu_workers"] == 1 for row in data["observations"])
+            )
+            self.assertEqual(data["acceptance"]["status"], "inconclusive")
+
+            next(iter(fixture[-1].values()))["gpu_workers"] = 3
+            with self.assertRaisesRegex(ValueError, "fixed execution controls"):
+                self.review(
+                    root,
+                    fixture,
+                    output=root / "mixed",
+                    benchmark_scope="nebula-ladder",
+                )
 
     def test_main_ladder_rejects_unmatched_widths_and_wrong_shape_declarations(self):
         for fault in (
@@ -363,6 +454,7 @@ class InputShapeReviewTests(unittest.TestCase):
         for fault in (
             "graph",
             "documents",
+            "old_document_count",
             "run",
             "fake_scalar_contrast",
             "width_sixteen",
@@ -378,6 +470,8 @@ class InputShapeReviewTests(unittest.TestCase):
                     extra["repetitions"][0]["processing_graph_equal"] = False
                 elif fault == "documents":
                     next(iter(fixture[-1].values()))["document_count"] = 48
+                elif fault == "old_document_count":
+                    next(iter(fixture[-1].values()))["document_count"] = 1000
                 elif fault == "fake_scalar_contrast":
                     extra = next(
                         contrast
@@ -605,7 +699,7 @@ class InputShapeReviewTests(unittest.TestCase):
         ):
             with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temporary:
                 fixture = review_fixture()
-                report, quality, plan, configs, _ = fixture
+                report, quality, plan, raw_inputs, _ = fixture
                 if fault == "plan_purpose":
                     plan["purpose"] = "calibration"
                 elif fault == "report_purpose":
@@ -617,7 +711,9 @@ class InputShapeReviewTests(unittest.TestCase):
                 elif fault == "scalar":
                     report["scalar_chunk_size"] = report.pop("input_volume")
                 else:
-                    next(iter(configs.values()))["chunking"]["max_source_tokens"] = 2048
+                    next(iter(raw_inputs.values()))["chunking"]["max_source_tokens"] = (
+                        2048
+                    )
 
                 root = Path(temporary)
                 write_fixture(root, fixture)

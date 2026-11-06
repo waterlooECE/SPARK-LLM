@@ -5,6 +5,8 @@ frozen study that you are responsible for continuing. You need its identifier,
 your personal connection settings and enough server and local storage for the
 planned work. Run `./scripts/study` commands from your local repository root;
 the controller submits the frozen commands on the configured server driver.
+For a controller hosted on that driver with automatic cloud backups, use
+[server execution](server-controller.md) instead of keeping a laptop connected.
 
 ## Validate before a session
 
@@ -93,6 +95,8 @@ The second command explicitly connects to inspect the server. A missing local
 status file or a free local lock does not prove that a Spark application stopped.
 Check unfinished attempts and remote execution before recovery. Leave an active
 controller in control of collection and final analysis.
+The [checkpoint validation reference](../reference/execution.md#checkpoint-validation)
+explains reused validation receipts and the full audit at stage completion.
 
 | Observation | Action |
 |---|---|

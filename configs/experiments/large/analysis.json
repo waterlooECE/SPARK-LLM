@@ -6,13 +6,13 @@
   "design": {
     "repetitions": 3,
     "workloads_and_conditions": "Use the exact manifests, controls and seeded order in the frozen campaign plan.",
-    "shared_controls": "Submit identical conditions once within a campaign; do not silently import timings from another campaign."
+    "shared_controls": "Submit identical conditions once within a campaign; do not silently import timings from another campaign.",
+    "shared_run_programme": "When using the shared programme, numbered experiments reference canonical run IDs from one fresh source/runtime snapshot. Reuse does not add repetitions or independent workload samples. Randomize policy blocks within each repetition using the programme seed; retain start-time gaps for comparisons across blocks."
   },
   "analysis": {
     "summary": "Retain every accepted timing. Report descriptive medians and observed ranges within each workload and condition.",
     "policy_comparison": "Report T_A - T_B and ln(T_A / T_B) within matched workload, K, GPU count and repetition. Positive values mean B completed sooner.",
     "scaling": "Use each policy's own matched one-GPU baseline. Weak scaling preserves workload and K per GPU.",
-    "input_shapes": "Compare exact matched source-token totals through 30,720 tokens on the same AF01 reports. The endpoint belongs to the full ladder; wider unmatched batches are outside this matrix.",
     "limits": "Three timing repetitions are descriptive. Do not infer confidence, practical equivalence or population-wide performance from these summaries.",
     "profile_attribution": "Constructed profiles use different source content and inference graphs. Their differences do not isolate CV, and changing selector tie seeds does not establish independent profile-family replications."
   },
@@ -25,7 +25,7 @@
   },
   "execution": {
     "admission": "Require compatible capacity and actual-manifest preparation evidence before GPU execution.",
-    "stopping": "Follow the frozen order. Admission windows stop independently of measured outcomes; retain incomplete planned conditions.",
+    "stopping": "Follow the frozen order. Retain incomplete planned conditions if execution stops.",
     "failures": "Retain failed and interrupted attempts. Retries need an explicit recorded decision; valid slow timings are not excluded."
   }
 }

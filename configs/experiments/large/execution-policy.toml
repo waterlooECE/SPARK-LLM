@@ -11,7 +11,7 @@ external_workload = "Documented unrelated resource activity; retain its evidence
 
 [[conditions]]
 id = "document-owned"
-manifest = "../../workloads/large/high-1000.json"
+manifest = "../../workloads/reduced-500/high-500.json"
 partition_policy = "token_balanced"
 gpu_workers = 3
 partitions = 12
@@ -22,7 +22,7 @@ weight_format = "fp16"
 
 [[conditions]]
 id = "independent-chunks"
-manifest = "../../workloads/large/high-1000.json"
+manifest = "../../workloads/reduced-500/high-500.json"
 partition_policy = "token_balanced"
 gpu_workers = 3
 partitions = 12

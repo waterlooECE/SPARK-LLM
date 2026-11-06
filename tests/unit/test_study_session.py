@@ -1,6 +1,7 @@
 """Check detached execution and final processing with local fixture programs."""
 
 from contextlib import redirect_stdout
+from dataclasses import replace
 import fcntl
 import io
 import json
@@ -128,7 +129,7 @@ class StudySessionTests(unittest.TestCase):
         )
         (self.root / "scripts/validate_summaries.py").write_text(quality)
 
-    def capture_only(self, *, analyze=False):
+    def capture_only(self, *, analyze=False, on_server=False):
         with (
             patch.object(
                 study_session.subprocess,
@@ -145,11 +146,89 @@ class StudySessionTests(unittest.TestCase):
                 max_hours=16,
                 retry_runs=["reviewed-run"],
                 analyze=analyze,
+                on_server=on_server,
             )
 
         self.assertEqual(result, 0)
         pointer = read_json(self.study / "control/workflow-current.json")
         return Path(pointer["session"])
+
+    def test_server_mode_and_cloud_destination_survive_detached_capture(self):
+        self.settings["RESULTS_REMOTE"] = "uwaterloo:research/results"
+        self.settings["RESULTS_CLEANUP"] = "archives"
+        config = self.directory / "private rclone.conf"
+        config.write_text("private-cloud-password")
+        self.settings["RCLONE_CONFIG"] = str(config)
+        self.resolved = replace(
+            self.resolved, profile=replace(self.resolved.profile, experiment_number=4)
+        )
+        batch = self.capture_only(on_server=True)
+        request = read_json(batch / "request.json")
+
+        command = study_session._controller_command(batch / "source", request)
+
+        self.assertIn("--on-server", command)
+        self.assertIn("--cleanup-archives", command)
+        self.assertEqual(
+            command[command.index("--backup-remote") + 1], "uwaterloo:research/results"
+        )
+        self.assertNotIn("private-value-not-to-copy", str(request))
+        self.assertEqual(command[command.index("--rclone-config") + 1], str(config))
+        self.assertEqual(command[command.index("--experiment-number") + 1], "4")
+        self.assertNotIn("private-cloud-password", str(request))
+        self.assertFalse(list((batch / "source").rglob("*.conf")))
+
+    def test_cleanup_rejects_unknown_modes_and_requires_cloud_uploads(self):
+        for value in ("raw", "archives"):
+            self.settings["RESULTS_CLEANUP"] = value
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "RESULTS_CLEANUP"):
+                self.capture_only(on_server=True)
+
+        self.assertFalse((self.study / "control/workflow-current.json").exists())
+
+    def test_background_upload_mode_and_disk_budgets_survive_capture(self):
+        self.settings.update(
+            RESULTS_REMOTE="mega:SPARK-LLM", RESULTS_UPLOAD_MODE="background",
+            RESULTS_UPLOAD_RESERVE_GIB="3", RESULTS_UPLOAD_MAX_PENDING_GIB="0.5",
+        )
+        batch = self.capture_only(on_server=True)
+        request = read_json(batch / "request.json")
+        command = study_session._controller_command(batch / "source", request)
+        self.assertEqual(command[command.index("--upload-mode") + 1], "background")
+        self.assertEqual(command[command.index("--upload-reserve-gib") + 1], "3.0")
+        self.assertEqual(command[command.index("--upload-max-pending-gib") + 1], "0.5")
+
+    def test_cleanup_restoration_budget_and_sync_reserve_survive_capture(self):
+        for mode in ("raw", "archives"):
+            with self.subTest(mode=mode):
+                self.settings.update(
+                    RESULTS_REMOTE="mega:SPARK-LLM", RESULTS_CLEANUP=mode,
+                    RESULTS_RAW_RESTORE_MAX_GIB="8", RESULTS_UPLOAD_RESERVE_GIB="3",
+                )
+                batch = self.capture_only(on_server=True)
+                request = read_json(batch / "request.json")
+                command = study_session._controller_command(batch / "source", request)
+
+                self.assertEqual(request["cleanup_raw"], mode == "raw")
+                option = "--cleanup-raw" if mode == "raw" else "--cleanup-archives"
+                self.assertIn(option, command)
+                self.assertEqual(command[command.index("--raw-restore-max-gib") + 1], "8.0")
+                self.assertEqual(command[command.index("--upload-reserve-gib") + 1], "3.0")
+
+    def test_raw_cleanup_requires_server_hosted_control(self):
+        self.settings.update(RESULTS_REMOTE="mega:SPARK-LLM", RESULTS_CLEANUP="raw")
+        with self.assertRaisesRegex(ValueError, "server-hosted"):
+            self.capture_only()
+
+        self.assertFalse((self.study / "control/workflow-current.json").exists())
+
+    def test_background_upload_requires_server_mode_and_positive_budgets(self):
+        self.settings.update(RESULTS_REMOTE="mega:SPARK-LLM", RESULTS_UPLOAD_MODE="background")
+        with self.assertRaisesRegex(ValueError, "server-hosted"):
+            self.capture_only()
+        self.settings["RESULTS_UPLOAD_RESERVE_GIB"] = "nan"
+        with self.assertRaisesRegex(ValueError, "disk budgets"):
+            self.capture_only(on_server=True)
 
     def test_capture_retains_known_paths_and_declarations_without_secret_contents(self):
         batch = self.capture_only(analyze=True)

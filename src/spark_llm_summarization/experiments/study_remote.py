@@ -174,6 +174,62 @@ def probe(options):
     return record
 
 
+def _validation_source():
+    """Read the separately captured adapter, including for older frozen packages."""
+    if "VALIDATION_SOURCE" in globals():
+        return globals()["VALIDATION_SOURCE"]
+
+    return Path(__file__).with_name("validation_cache.py").read_text()
+
+
+def validation_context(root, campaign, *, full_audit=False):
+    """Load validation reuse without installing files into the frozen package."""
+    source = _validation_source()
+    namespace = {"__name__": "study_checkpoint_validation"}
+    namespace["RAW_CACHE_SOURCE"] = _raw_cache_source()
+    exec(compile(source, "<checkpoint validation>", "exec"), namespace)
+    return namespace["cached_validation"](
+        campaign,
+        root / "control/validation-cache" / campaign.name,
+        implementation_sha256=hashlib.sha256((source + _raw_cache_source()).encode()).hexdigest(),
+        full_audit=full_audit,
+    )
+
+
+def _raw_cache_source():
+    if "RAW_CACHE_SOURCE" in globals():
+        return globals()["RAW_CACHE_SOURCE"]
+
+    return Path(__file__).with_name("raw_cache.py").read_text()
+
+
+def _raw_cache(root, campaign):
+    """Load recovery support beside an unchanged frozen campaign package."""
+    namespace = {"__name__": "checkpoint_raw_cache"}
+    exec(_raw_cache_source(), namespace)
+    return namespace["RawResultCache"](root, campaign.name)
+
+
+def validation_command(arguments, root, campaign):
+    """Run the original CLI with checksum-bound reuse in its isolated interpreter."""
+    source = _validation_source()
+    program = (
+        "import runpy, sys\n"
+        "namespace = {'__name__': 'study_checkpoint_validation'}\n"
+        f"namespace['RAW_CACHE_SOURCE'] = {_raw_cache_source()!r}\n"
+        f"exec({source!r}, namespace)\n"
+        "sys.argv = sys.argv[1:]\n"
+        "with namespace['cached_validation'](\n"
+        f"    {str(campaign)!r},\n"
+        f"    {str(root / 'control/validation-cache' / campaign.name)!r},\n"
+        "    implementation_sha256="
+        f"{hashlib.sha256((source + _raw_cache_source()).encode()).hexdigest()!r},\n"
+        "):\n"
+        "    runpy.run_path(sys.argv[0], run_name='__main__')\n"
+    )
+    return [arguments[0], "-c", program, *arguments[1:]]
+
+
 def run_attempt(root, campaign, plan, options):
     """Run at most one frozen condition and bundle its retained outcome."""
     from spark_llm_summarization.artifacts import file_sha256, read_json
@@ -213,6 +269,53 @@ def run_attempt(root, campaign, plan, options):
             "--max-runs",
             "1",
         ]
+        if options.get("execution_backend") == "gpu_submit":
+            queue_checksum = options.get("queue_controller_sha256")
+            if queue_checksum:
+                if continuation:
+                    raise ValueError(
+                        "Captured queue control and deferred continuation cannot be combined"
+                    )
+
+                control = (root / "control").resolve()
+                pointer_path = control / "queue-controller.json"
+                if file_sha256(pointer_path) != queue_checksum:
+                    raise ValueError("Queue-controller selection changed after capture")
+
+                pointer = read_json(pointer_path)
+                controller = (control / pointer["directory"]).resolve()
+                if controller.parent != control:
+                    raise ValueError("Queue controller escapes its control directory")
+
+                manifest = controller / "manifest.json"
+                if file_sha256(manifest) != pointer["manifest_sha256"]:
+                    raise ValueError("Queue controller manifest changed")
+
+                metadata = read_json(manifest)
+                required_files = {
+                    "run_queue_campaign.py", "queue_controller.py", "gpu_queue.py",
+                    "queued_job.py",
+                }
+                if (
+                    set(metadata["files"]) != required_files
+                    or metadata["identity"]["campaign_id"] != plan["campaign_id"]
+                ):
+                    raise ValueError("Queue controller belongs to different inputs")
+
+                for name, expected in metadata["files"].items():
+                    if file_sha256(controller / name) != expected:
+                        raise ValueError(f"Queue-controller source changed: {name}")
+
+                arguments[1] = str(controller / "run_queue_campaign.py")
+
+            adapter = source / "src/spark_llm_summarization/experiments/gpu_queue.py"
+            if not adapter.is_file():
+                raise ValueError(
+                    "Frozen source lacks the queue adapter; prepare a new study"
+                )
+
+            arguments.extend(["--execution-backend", "gpu_submit"])
+
         if continuation:
             arguments.extend(
                 ["--run-id", run["run_id"], "--deferrals", str(payload / "review.json")]
@@ -235,7 +338,7 @@ def run_attempt(root, campaign, plan, options):
         log.parent.mkdir(exist_ok=True)
         with log.open("x") as stream:
             subprocess.run(
-                arguments,
+                validation_command(arguments, root, campaign),
                 cwd=campaign / "source",
                 env=environment,
                 stdout=stream,
@@ -258,14 +361,19 @@ def run_attempt(root, campaign, plan, options):
         report = report_campaign(campaign)
         selected = next(row for row in report["runs"] if row["run_id"] == run["run_id"])
         bundles = {}
+        raw_cache = _raw_cache(root, campaign)
         retained = ("attempt", attempt) if number == 1 else ("attempts", attempt.parent)
         for kind, source in (retained, ("reports", campaign / "reports")):
             archive = root / "bundles" / (prefix + "-" + kind + ".tar.gz")
             archive.parent.mkdir(exist_ok=True)
-            if archive.exists():
-                verify_bundle(archive, directory=source)
-            else:
-                create_bundle(source, archive)
+            with raw_cache.materialize_run(run["run_id"]):
+                if not archive.exists():
+                    raw_cache.restore_original_archive(archive)
+
+                if archive.exists():
+                    verify_bundle(archive, directory=source)
+                else:
+                    create_bundle(source, archive)
 
             bundles[kind] = dict(path=str(archive), sha256=file_sha256(archive))
 
@@ -287,48 +395,12 @@ def run_attempt(root, campaign, plan, options):
         return receipt
 
 
-def main():
-    options = json.loads(sys.argv[1])
-    if options["operation"] == "probe":
-        print(json.dumps(probe(options)))
-        return
-
-    root = Path(options["study"])
-    campaign = root / options["campaign"]
-    sys.path.insert(0, str(campaign / "source/src"))
+def _checkpoint_operation(root, campaign, plan, options):
     from spark_llm_summarization.artifacts import file_sha256
     from spark_llm_summarization.experiments.analysis import summarize_campaign
     from spark_llm_summarization.experiments.bundles import create_bundle, verify_bundle
-    from spark_llm_summarization.experiments.runner import load_campaign
-
-    plan = load_campaign(campaign)
-    if options.get("campaign_id", plan["campaign_id"]) != plan["campaign_id"]:
-        raise ValueError("Server campaign differs from the expected frozen identity")
 
     checksum = options.get("controller_sha256")
-    if options["operation"] == "prepare_controller":
-        directory = controller_directory(root, checksum)
-        directory.mkdir(parents=True, exist_ok=True)
-        installed = (directory / "payload").exists()
-        if installed:
-            verified_controller(root, checksum)
-
-        print(json.dumps(dict(directory=str(directory), installed=installed)))
-        return
-
-    if options["operation"] == "install_controller":
-        from spark_llm_summarization.experiments.bundles import extract_bundle
-
-        directory = controller_directory(root, checksum)
-        archive = directory / "controller.tar.gz"
-        if file_sha256(archive) != checksum:
-            raise ValueError("Continuation upload checksum differs")
-
-        extract_bundle(archive, directory / "payload")
-        verified_controller(root, checksum)
-        print(json.dumps(dict(controller_sha256=checksum)))
-        return
-
     report = summarize_campaign(campaign)
     deferred = set()
     if checksum:
@@ -360,14 +432,61 @@ def main():
         label = "checkpoint-" + checksum[:16] if checkpoint else "complete"
         archive = root / "bundles" / f"{options['campaign']}-{stage}-{label}.tar.gz"
         archive.parent.mkdir(exist_ok=True)
-        if archive.exists():
-            verify_bundle(archive, directory=campaign)
-        else:
-            create_bundle(campaign, archive)
+        with _raw_cache(root, campaign).materialize_campaign():
+            if archive.exists():
+                verify_bundle(archive, directory=campaign)
+            else:
+                create_bundle(campaign, archive)
 
         result = dict(path=str(archive), sha256=file_sha256(archive))
     else:
         raise ValueError("Unknown study checkpoint operation")
+
+    return result
+
+
+def main():
+    options = json.loads(sys.argv[1])
+    if options["operation"] == "probe":
+        print(json.dumps(probe(options)))
+        return
+
+    root = Path(options["study"])
+    campaign = root / options["campaign"]
+    sys.path.insert(0, str(campaign / "source/src"))
+    from spark_llm_summarization.artifacts import file_sha256
+    from spark_llm_summarization.experiments.runner import load_campaign
+
+    plan = load_campaign(campaign)
+    if options.get("campaign_id", plan["campaign_id"]) != plan["campaign_id"]:
+        raise ValueError("Server campaign differs from the expected frozen identity")
+
+    checksum = options.get("controller_sha256")
+    if options["operation"] == "prepare_controller":
+        directory = controller_directory(root, checksum)
+        directory.mkdir(parents=True, exist_ok=True)
+        installed = (directory / "payload").exists()
+        if installed:
+            verified_controller(root, checksum)
+
+        print(json.dumps(dict(directory=str(directory), installed=installed)))
+        return
+
+    if options["operation"] == "install_controller":
+        from spark_llm_summarization.experiments.bundles import extract_bundle
+
+        directory = controller_directory(root, checksum)
+        archive = directory / "controller.tar.gz"
+        if file_sha256(archive) != checksum:
+            raise ValueError("Continuation upload checksum differs")
+
+        extract_bundle(archive, directory / "payload")
+        verified_controller(root, checksum)
+        print(json.dumps(dict(controller_sha256=checksum)))
+        return
+
+    with validation_context(root, campaign, full_audit=options.get("full_audit", False)):
+        result = _checkpoint_operation(root, campaign, plan, options)
 
     print(json.dumps(result))
 

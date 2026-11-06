@@ -49,7 +49,7 @@ class StudyDeferralTests(CampaignFixture, unittest.TestCase):
         self.transport = LocalTransport(self.remote, self.successful_executor)
 
     def execute_study(self, deferrals=None, retry_runs=()):
-        def report(study, campaign):
+        def report(study, campaign, *, full_audit=False):
             directory = Path(study) / campaign
             return dict(
                 plan=load_campaign(directory), report=summarize_campaign(directory)

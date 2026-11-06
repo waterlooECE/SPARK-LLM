@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from spark_llm_summarization.artifacts import file_sha256, json_bytes, read_json
 from spark_llm_summarization.experiments.bundles import extract_bundle, verify_bundle
+from spark_llm_summarization.experiments.raw_cache import RawResultCache
 
 if TYPE_CHECKING:
     from spark_llm_summarization.experiments.catalog import StudyProfile
@@ -526,16 +527,18 @@ def analyze(
     receipt = _start(output, "analyze")
     try:
         for name, campaign in resolved.items():
-            _export_and_score(
-                root,
-                root,
-                campaign,
-                name,
-                output,
-                receipt,
-                resolved_requirements.get(name),
-                python,
-            )
+            cache = RawResultCache(campaign.parent, campaign.name)
+            with cache.materialize_campaign():
+                _export_and_score(
+                    root,
+                    root,
+                    campaign,
+                    name,
+                    output,
+                    receipt,
+                    resolved_requirements.get(name),
+                    python,
+                )
     except Exception as error:
         _failed(output, receipt, error)
         raise

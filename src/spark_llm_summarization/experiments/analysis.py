@@ -612,6 +612,26 @@ def summarize_campaign(directory):
     if execution_policies:
         result["execution_policy_comparisons"] = execution_policies
 
+    if "run_programme" in plan:
+        from spark_llm_summarization.experiments.run_programme import (
+            experiment_summaries,
+        )
+
+        programme = read_json(directory / plan["run_programme"]["path"])
+        result["experiments"] = experiment_summaries(programme, run_records)
+        result["run_reuse"] = {
+            key: programme[key]
+            for key in (
+                "source_conditions",
+                "unique_conditions",
+                "planned_runs",
+                "reused_runs",
+            )
+        }
+        result["interpretation"].append(
+            "Experiments reference shared run IDs. Reuse adds neither timing repetitions nor independent workload samples."
+        )
+
     return result
 
 

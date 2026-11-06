@@ -12,10 +12,11 @@ from spark_llm_summarization.artifacts import (
     save_source_snapshot,
     write_new,
 )
+from .bundles import result_file_signatures
 from .study_diagnostics import checked_inputs, run_observation
 
 
-BENCHMARK_SCOPES = ("retained", "large-ladder")
+BENCHMARK_SCOPES = ("retained", "large-ladder", "nebula-ladder")
 
 
 def _benchmark_design(scope: str) -> dict:
@@ -24,8 +25,8 @@ def _benchmark_design(scope: str) -> dict:
         raise ValueError("Choose a supported input-shape benchmark scope")
 
     short_size, widths, documents = 2000, (1, 16), 48
-    if scope == "large-ladder":
-        short_size, widths, documents = 2048, (1, 2, 4, 8, 12, 15), 1000
+    if scope != "retained":
+        short_size, widths, documents = 2048, (1, 2, 4, 8, 12, 15), 500
 
     shapes = {(short_size, width) for width in widths}
     shapes.update((short_size * width, 1) for width in widths)
@@ -41,6 +42,7 @@ def _benchmark_design(scope: str) -> dict:
         short_size=short_size,
         widths=widths,
         document_count=documents,
+        gpu_workers=1 if scope == "nebula-ladder" else 3,
         shapes=shapes,
         declarations=declarations,
     )
@@ -79,7 +81,6 @@ def _review_scope(
         or plan["campaign_id"] != report["campaign_id"]
         or plan["repetitions"] != repetitions
         or len(report["runs"]) != expected_runs
-        or len(report["attempts"]) != expected_runs
         or quality["acceptance"]["required_comparisons"] != expected_pairs
         or len(report[kind]) != 1
     ):
@@ -133,6 +134,8 @@ def _run_observations(campaign: Path, report: dict, quality: dict) -> list[dict]
     for run in report["runs"]:
         score = dict(scores[run["run_id"]], campaign_id=report["campaign_id"])
         observation = run_observation(campaign, run, score)
+        observation["selected_result"] = run["result"]
+        observation["attempt_count"] = run["attempt_count"]
         config = read_json(campaign / run["result"] / "resolved-config.json")
         observation["chunk_source_tokens"] = config["chunking"]["max_source_tokens"]
         for field in ("pytorch_peak_allocated_bytes", "pytorch_peak_reserved_bytes"):
@@ -149,8 +152,10 @@ def _validate_observations(
     shapes: set[tuple[int, int]],
     document_count: int,
     repetitions: int,
+    *,
+    gpu_workers: int = 3,
 ) -> None:
-    """Require every shape once in every repetition with the declared B/p3/K12 controls."""
+    """Require every shape and repetition with the declared GPU count and B/K12 controls."""
     expected = Counter(
         (size, width, repetition)
         for size, width in shapes
@@ -162,7 +167,7 @@ def _validate_observations(
     )
     if observed != expected or any(
         run["document_count"] != document_count
-        or run["gpu_workers"] != 3
+        or run["gpu_workers"] != gpu_workers
         or run["partitions"] != 12
         or run["policy"] != "token_balanced"
         for run in observations
@@ -327,6 +332,7 @@ def analyze_input_volume(
     if output.exists() or any(output.is_relative_to(path) for path in protected):
         raise ValueError("Use a new review directory outside retained evidence")
 
+    signatures = result_file_signatures(campaign)
     report, quality_report, provenance = checked_inputs(
         root,
         purpose,
@@ -334,13 +340,20 @@ def analyze_input_volume(
         campaign_directory=campaign,
         export_directory=export,
         quality_directory=quality_directory,
+        allow_retries=True,
     )
     plan = read_json(campaign / "plan.json")
     kind, shapes, document_count, repetitions, expected_pairs = _review_scope(
         report, quality_report, plan, purpose, benchmark_scope=benchmark_scope
     )
     observations = _run_observations(campaign, report, quality_report)
-    _validate_observations(observations, shapes, document_count, repetitions)
+    gpu_workers = 3
+    if purpose == "benchmark":
+        gpu_workers = _benchmark_design(benchmark_scope)["gpu_workers"]
+
+    _validate_observations(
+        observations, shapes, document_count, repetitions, gpu_workers=gpu_workers
+    )
     contrasts = _review_contrasts(
         report,
         quality_report,
@@ -356,7 +369,19 @@ def analyze_input_volume(
     if purpose == "benchmark":
         interpretation = "Three matched repetitions on forty-eight benchmark reports. Equal nominal source tokens per full call do not imply equal generated work, padding, memory or summary quality. Timing ratios retain their named baseline and candidate. Changed text does not establish quality preservation. All accepted runs are retained."
         if benchmark_scope != "retained":
-            interpretation = "Three matched repetitions on 1,000 benchmark reports. Equal nominal source tokens per full call do not imply equal generated work, padding, memory or summary quality. Timing ratios retain their named baseline and candidate. Changed text does not establish quality preservation. All accepted runs are retained."
+            interpretation = (
+                f"Three matched repetitions on {document_count:,} benchmark reports. "
+                "Equal nominal source tokens per full call do not imply equal "
+                "generated work, padding, memory or summary quality. Timing ratios "
+                "retain their named baseline and candidate. Changed text does not "
+                "establish quality preservation. All accepted runs are retained."
+            )
+
+    if report["retry_disclosures"]:
+        interpretation += (
+            " Retried runs use their final accepted attempt outside the original "
+            "randomized position; every earlier attempt remains disclosed."
+        )
 
     data = dict(
         format_version=1,
@@ -366,6 +391,8 @@ def analyze_input_volume(
         document_count=document_count,
         repetitions_per_condition=repetitions,
         observations=observations,
+        attempts=report["attempts"],
+        retry_disclosures=report["retry_disclosures"],
         contrasts=contrasts,
         acceptance=quality_report["acceptance"],
         quality_comparisons=[
@@ -400,6 +427,9 @@ def analyze_input_volume(
     for name, expected_hash in provenance["input_files"].items():
         if file_sha256(campaign / name) != expected_hash:
             raise ValueError(f"Input changed during {purpose} analysis: {name}")
+
+    if result_file_signatures(campaign) != signatures:
+        raise ValueError(f"Input changed during {purpose} analysis")
 
     write_new(
         output / "provenance.json",

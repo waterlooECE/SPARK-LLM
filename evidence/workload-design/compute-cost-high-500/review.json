@@ -1,0 +1,24 @@
+{
+  "calibration_archive_sha256": "e680cf2fca2617985c9079b8065a3fcaab2b716eaccf6c98315ce3c11d18cf44",
+  "format_version": 1,
+  "held_out_distinct_documents": 4,
+  "held_out_observations": 12,
+  "inputs": {
+    "configs/workloads/reduced-500/high-500.json": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+    "evidence/compute-cost-calibration/model.json": "052b04d23c16a90a4afcba5c66ff80aad892a5de883372a3def7f11fd3b43e8b"
+  },
+  "interpretation": "The same held-out calibration supports admission screening only. It does not establish speedup on the reduced target or current GPU compatibility.",
+  "kind": "reduced_target_compute_cost_review",
+  "model_refitted": false,
+  "new_gpu_runs": 0,
+  "partition_count": 12,
+  "placement_seed": 42,
+  "screen_sha256": "edcb32b4b5de07122abcb4c887d806bb4c8dd41087ad2a8e10e9c5d7e61c2d6a",
+  "strict_target_evidence_check": "passed",
+  "target_manifest_fingerprint": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+  "validation_run_ids": [
+    "03e471eda1564c4a89b0cb4491e44d61",
+    "20b08f5b8648495b8ab6324117af19de",
+    "f88fd99b48e246558bca82263026b8fa"
+  ]
+}

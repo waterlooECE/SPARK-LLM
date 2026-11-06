@@ -17,6 +17,13 @@ PERSONAL_SETTINGS = (
     "MODEL_CACHE",
     "REMOTE_STUDIES_ROOT",
     "LOCAL_STUDIES_ROOT",
+    "RESULTS_REMOTE",
+    "RESULTS_CLEANUP",
+    "RESULTS_UPLOAD_MODE",
+    "RESULTS_UPLOAD_RESERVE_GIB",
+    "RESULTS_UPLOAD_MAX_PENDING_GIB",
+    "RESULTS_RAW_RESTORE_MAX_GIB",
+    "RCLONE_CONFIG",
     "REMOTE_STUDY",
     "LOCAL_STUDY",
     "STUDY_CAMPAIGNS",
@@ -25,6 +32,16 @@ PERSONAL_SETTINGS = (
 )
 IDENTIFIER = re.compile(r"[a-zA-Z0-9_-]+")
 DIRECTORY_NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*")
+CONNECTION_FIELDS = {
+    "SERVER",
+    "SSH_KEY",
+    "REMOTE_CODE",
+    "REMOTE_PYTHON",
+    "STUDY_PYTHON",
+    "WORKER_PYTHON",
+    "MODEL_CACHE",
+    "REMOTE_STUDIES_ROOT",
+}
 
 
 @dataclass(frozen=True)
@@ -41,6 +58,9 @@ class StudyProfile:
     requirements: dict[str, str] = field(default_factory=dict)
     prepare_enabled: bool = False
     preparation_specs: dict[str, str] = field(default_factory=dict)
+    execution_backend: str = "spark_standalone"
+    connection: dict[str, str] = field(default_factory=dict)
+    experiment_number: int | None = None
 
 
 @dataclass(frozen=True)
@@ -137,6 +157,42 @@ def _reproduction(value: object, campaigns: tuple[str, ...], label: str) -> dict
     return result
 
 
+def _connection(value: object, label: str) -> dict[str, str]:
+    """Require a complete shared server binding without personal identity paths."""
+    if value == {}:
+        return {}
+
+    if not isinstance(value, dict) or set(value) != CONNECTION_FIELDS:
+        raise ValueError(f"{label} must declare every shared connection field")
+
+    if any(not isinstance(item, str) for item in value.values()):
+        raise ValueError(f"{label} values must be strings")
+
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", value["SERVER"]):
+        raise ValueError(f"{label}.SERVER must be an SSH alias")
+
+    if value["SSH_KEY"]:
+        raise ValueError(f"{label} uses the SSH alias's identity, not a shared key path")
+
+    for name in CONNECTION_FIELDS - {"SERVER", "SSH_KEY"}:
+        path = PurePosixPath(value[name])
+        if not path.is_absolute() or ".." in path.parts:
+            raise ValueError(f"{label}.{name} must be an absolute server path")
+
+    return dict(value)
+
+
+def study_settings(
+    profile: StudyProfile | None, settings: dict[str, str]
+) -> dict[str, str]:
+    """Apply one study's shared server binding without editing personal settings."""
+    result = dict(settings)
+    if profile is not None:
+        result.update(profile.connection)
+
+    return result
+
+
 def load_catalog(root: str | Path) -> dict[str, StudyProfile]:
     """Load and validate the shared registry from ``configs/studies.toml``."""
     path = Path(root) / "configs/studies.toml"
@@ -221,6 +277,31 @@ def load_catalog(root: str | Path) -> dict[str, StudyProfile]:
                 f"{identifier}.preparation_specs requires prepare_enabled = true"
             )
 
+        backend = values.get("execution_backend", "spark_standalone")
+        if not isinstance(backend, str) or backend not in {
+            "spark_standalone", "gpu_submit"
+        }:
+            raise ValueError(f"{identifier}.execution_backend is unsupported")
+
+        connection = _connection(
+            values.get("connection", {}), f"{identifier}.connection"
+        )
+        if backend == "gpu_submit" and not connection:
+            raise ValueError(f"{identifier} requires its own shared connection")
+
+        if backend == "spark_standalone" and connection:
+            raise ValueError(f"{identifier} shared connections require gpu_submit")
+
+        experiment_number = values.get("experiment_number")
+        if experiment_number is not None and (
+            type(experiment_number) is not int
+            or experiment_number < 1
+            or len(campaigns) != 1
+        ):
+            raise ValueError(
+                f"{identifier}.experiment_number needs a positive integer and one campaign"
+            )
+
         profiles[identifier] = StudyProfile(
             identifier,
             description,
@@ -232,6 +313,9 @@ def load_catalog(root: str | Path) -> dict[str, StudyProfile]:
             requirements,
             prepare_enabled,
             preparation_specs,
+            backend,
+            connection,
+            experiment_number,
         )
 
     return profiles
@@ -294,6 +378,7 @@ def resolve_study(
 ) -> ResolvedStudy:
     """Resolve storage roots, accepting the parents of legacy per-study paths."""
     root = Path(root).resolve()
+    settings = study_settings(profile, settings)
     remote_root = settings.get("REMOTE_STUDIES_ROOT")
     local_root = settings.get("LOCAL_STUDIES_ROOT")
 
@@ -322,7 +407,7 @@ def resolve_study(
 def make_fields(root: str | Path, identifier: str) -> str:
     """Return whitespace-delimited Make defaults, with ``-`` for absent fields."""
     profile = load_catalog(root).get(identifier)
-    if profile is None:
+    if profile is None or profile.execution_backend != "spark_standalone":
         return "- - - -"
 
     local_directory = "-"
