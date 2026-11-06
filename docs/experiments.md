@@ -39,6 +39,11 @@ Task: [#75](https://github.com/waterlooECE/SPARK-LLM/issues/75).
 - **Change:** A/B and `W=1/4`.
 - **Keep:** `p=3`, `K=12`, `S=2048` and the same reports per profile.
 
+An optional [width-four versus width-eight pilot](proposal/experiment-plan.md#optional-width-four-versus-width-eight-pilot)
+can check whether wider batching reduces complete-job time under both placement
+policies before freezing a new cohort. It does not replace the planned width-one/four
+comparison or change the frozen AF campaign.
+
 ### 3. Spark partition-count control
 
 Task: [#75](https://github.com/waterlooECE/SPARK-LLM/issues/75).

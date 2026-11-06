@@ -5,6 +5,10 @@ Use this table to find the measurements for an experiment. The
 experiment that uses it. Shared measurements have several experiment numbers
 in the same row; they are not additional repetitions.
 
+Runs are handled as a common step. Once the results are uploaded, experiment
+tasks can analyse their mapped results independently and in parallel. A run can
+support several studies without belonging to another teammate's task.
+
 This is a planning map checked against local files on 6 November 2026. It does
 not report live progress or certify completed measurements. AF's run IDs come
 from its retained frozen plan. Shared-programme and Nebula run names are planned
@@ -26,14 +30,14 @@ is the source-token limit. Each condition has three timing repetitions.
 | Study | Task | Campaign and workload | Condition names used in the run-name table | Runs referenced | Shared measurements |
 |---|---|---|---|---:|---|
 | 1. Variability and strong scaling | [#74](https://github.com/waterlooECE/SPARK-LLM/issues/74) | Shared, 500 reports per profile | `principal-{low,moderate,high}-{a,b}-p{1,2,3}-b1` | 54 | Low/high three-GPU controls also serve other studies below. |
-| 2. Placement and batching | [#75](https://github.com/waterlooECE/SPARK-LLM/issues/75) | Shared, 500 low/high reports | `principal-{low,high}-{a,b}-p3-b{1,4}` | 24 | Width-one controls come from Study 1. |
-| 3. Partition-count control | [#75](https://github.com/waterlooECE/SPARK-LLM/issues/75) | Shared, 500 high-profile reports | `principal-high-{a,b}-p3-b1` and `principal-high-{a,b}-p3-k3` | 12 | K=12 controls come from Study 1. The `k3` conditions use width one. |
+| 2. Placement and batching | [#75](https://github.com/waterlooECE/SPARK-LLM/issues/75) | Shared, 500 low/high reports | `principal-{low,high}-{a,b}-p3-b{1,4}` | 24 | The same width-one runs support Studies 1 and 2. |
+| 3. Partition-count control | [#75](https://github.com/waterlooECE/SPARK-LLM/issues/75) | Shared, 500 high-profile reports | `principal-high-{a,b}-p3-b1` and `principal-high-{a,b}-p3-k3` | 12 | The same K=12 runs support Studies 1 and 3. The `k3` conditions use width one. |
 | 4. Natural-workload placement | [#76](https://github.com/waterlooECE/SPARK-LLM/issues/76) | Frozen AF, 1,000 reports per AF selection | `af{01,02,03}-{a,b}-k{3,12,48}-b4` | 54 | Separate AF campaign; no controls borrowed from the 500-report studies. |
 | 4. Natural-workload batching check | [#76](https://github.com/waterlooECE/SPARK-LLM/issues/76) | Shared, 500 natural reports | `principal-natural-{a,b}-p3-b{1,4}` | 12 | All four conditions remain in Ecetesla after Study 9 moves. |
-| 5. Execution policy | [#77](https://github.com/waterlooECE/SPARK-LLM/issues/77) | Shared, 500 high-profile reports | `principal-high-b-p3-b1` and `execution-policy-independent-chunks` | 6 | The document-owned control is Study 1's B control. |
+| 5. Execution policy | [#77](https://github.com/waterlooECE/SPARK-LLM/issues/77) | Shared, 500 high-profile reports | `principal-high-b-p3-b1` and `execution-policy-independent-chunks` | 6 | The same document-owned B runs support Studies 1 and 5. |
 | 6. Workload size | [#78](https://github.com/waterlooECE/SPARK-LLM/issues/78) | Shared, nested 500/1,000/1,500 reports | `workload-scaling-n{500,1000,1500}-{a,b}-p3-b1` | 18 | The 1,500-report conditions also serve Study 7. |
-| 7. Weak scaling | [#78](https://github.com/waterlooECE/SPARK-LLM/issues/78) | Shared, nested 500/1,000/1,500 reports | `workload-scaling-n500-{a,b}-p1-b1`, `workload-scaling-n1000-{a,b}-p2-b1`, `workload-scaling-n1500-{a,b}-p3-b1` | 18 | Reuses Study 6's 1,500-report, three-GPU conditions. |
-| 8. Estimated-compute placement | [#77](https://github.com/waterlooECE/SPARK-LLM/issues/77) | Shared, 500 high-profile reports | `principal-high-{a,b}-p3-b1` and `estimated-compute-estimated-compute` | 9 | A/B controls come from Study 1; only C is an additional condition. |
+| 7. Weak scaling | [#78](https://github.com/waterlooECE/SPARK-LLM/issues/78) | Shared, nested 500/1,000/1,500 reports | `workload-scaling-n500-{a,b}-p1-b1`, `workload-scaling-n1000-{a,b}-p2-b1`, `workload-scaling-n1500-{a,b}-p3-b1` | 18 | The same 1,500-report, three-GPU runs support Studies 6 and 7. |
+| 8. Estimated-compute placement | [#77](https://github.com/waterlooECE/SPARK-LLM/issues/77) | Shared, 500 high-profile reports | `principal-high-{a,b}-p3-b1` and `estimated-compute-estimated-compute` | 9 | The same A/B runs support Studies 1 and 8; C is an additional condition. |
 | 9. Input shape and batching | [#79](https://github.com/waterlooECE/SPARK-LLM/issues/79) | Separate Nebula campaign, 500 natural reports, one GPU | `s2048-b{1,2,4,8,12,15}` and `s{4096,8192,16384,24576,30720}-b1` | 33 | Uses its own Nebula baselines. No sharing with Ecetesla or AF. |
 
 Braces abbreviate alternatives; each row in the CSV gives a complete name.
@@ -41,6 +45,10 @@ The split has **120 shared-programme runs + 54 AF runs + 33 Nebula
 runs = 207 physical runs**. Adding the table's references gives 240 because
 some shared-programme runs support several experiments. These are design
 counts, not remaining-run estimates.
+
+The optional [width-four versus width-eight pilot](proposal/experiment-plan.md#optional-width-four-versus-width-eight-pilot)
+is not scheduled in this table or CSV. If selected, freeze its own run identities
+and mapping; do not interpret existing width-four rows as width-eight evidence.
 
 ## Controls measured once within the shared programme
 
@@ -90,6 +98,10 @@ cross-campaign reuse. Any additional reuse needs a declared, reviewed comparison
 before execution; this map does not authorize it.
 
 ## Find a run after upload
+
+Open the [shared cloud results folder](https://mega.nz/folder/mzAWjZrS#-0BKORau-lckxccsFy6Yqw)
+and use the mapping table to select the results for your experiment. The folder
+link does not establish that every planned run has been uploaded or accepted.
 
 With `RESULTS_REMOTE="mega:SPARK-LLM"`, the uploader's run directories follow:
 
