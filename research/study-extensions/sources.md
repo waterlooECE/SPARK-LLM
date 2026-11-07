@@ -329,7 +329,7 @@ when cited together. Inspected: abstracts and method summaries.
   barrier/regroup behavior, a necessary comparator for hybrid designs.
 - [Cluster description](../../docs/cluster.md): documented three-device pool;
   no claim about present availability, current topology, or software health.
-- [Root TODO](../../TODO.md): records the deferred multi-method quantization work
+- Local root `TODO.md`: records the deferred multi-method quantization work
   and existing optional-extension gates; nothing was restored by this review.
 
 These documents were read locally. Historical capacity evidence and the first

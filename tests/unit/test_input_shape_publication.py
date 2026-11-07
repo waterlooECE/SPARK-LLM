@@ -432,7 +432,9 @@ class InputShapePublicationTests(unittest.TestCase):
             table = (output / "tables/input-shape-comparison.tex").read_text()
             self.assertIn("340.00 & 330.00 & 350.00", table)
             self.assertIn("80,001/80,002/80,003", table)
-            throughput_table = (output / "tables/input-shape-throughput.tex").read_text()
+            throughput_table = (
+                output / "tables/input-shape-throughput.tex"
+            ).read_text()
             self.assertIn("169.4", throughput_table)
             self.assertIn("\\shortstack[r]", throughput_table)
         plt.close(figures[0])
@@ -500,7 +502,7 @@ class InputShapePublicationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "shared chart coordinates differ"):
                 _input_shape_slide_assets(root)
 
-    def test_slide_refresh_preserves_all_43_existing_charts_and_adds_shared_assets(
+    def test_slide_refresh_preserves_existing_charts_and_adds_shared_assets(
         self,
     ):
         with tempfile.TemporaryDirectory() as temporary:
@@ -514,15 +516,21 @@ class InputShapePublicationTests(unittest.TestCase):
                 for name, chart in previous["charts"].items()
                 if name not in {"I01", "I02"}
             }
+            shutil.copytree(ROOT / "evidence/af-natural", root / "evidence/af-natural")
             data = dict(charts=preserved, tables={}, source_sha256={})
             directory = root / "docs/presentation/data"
             _write_json(directory / "chart-data.json", data)
             for name in (
                 "docs/report/data/calibration_data.json",
+                "docs/report/data/af_data.json",
                 "docs/report/data/chunk_size_data.json",
+                "scripts/af_presentation.mjs",
+                "scripts/preserve_chart_sources.py",
+                "src/spark_llm_summarization/publication/chart_sources.py",
                 "scripts/update_calibration_presentation.mjs",
                 "docs/presentation/data/style.json",
                 "src/spark_llm_summarization/publication/validation.py",
+                "src/spark_llm_summarization/publication/workbooks.py",
             ):
                 destination = root / name
                 destination.parent.mkdir(parents=True, exist_ok=True)
@@ -538,17 +546,17 @@ class InputShapePublicationTests(unittest.TestCase):
             refresh_calibration_slide_data(root)
 
             actual = json.loads((directory / "chart-data.json").read_text())
-            self.assertEqual(len(preserved), 43)
-            self.assertEqual(len(actual["charts"]), 45)
+            self.assertEqual(len(preserved), 50)
+            self.assertEqual(len(actual["charts"]), 52)
             self.assertEqual(
                 {name: actual["charts"][name] for name in preserved}, preserved
             )
             self.assertEqual(actual["tables"]["I03"], shared["table"])
             self.assertEqual(
                 actual["tables"]["H03"],
-                json.loads((ROOT / "docs/report/data/chunk_size_data.json").read_text())[
-                    "table"
-                ],
+                json.loads(
+                    (ROOT / "docs/report/data/chunk_size_data.json").read_text()
+                )["table"],
             )
             provenance = json.loads((directory / "provenance.json").read_text())
             self.assertEqual(

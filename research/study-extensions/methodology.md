@@ -224,5 +224,5 @@ accounting, even when greedy decoding is used.
 The theory identifies plausible mechanisms and comparisons. It establishes no
 installed-library compatibility, actual memory fit, present server condition,
 distributed correctness, or measured benefit. Future development decisions
-belong in [root TODO.md](../../TODO.md); the existing proposal and active
+belong in the local root `TODO.md`; the existing proposal and active
 campaigns remain authoritative for their current scope.

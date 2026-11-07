@@ -16,6 +16,7 @@ to run an experiment. For individual tasks, choose a procedure below.
 | Run a preset as my own experiment | [Prepare a separate experiment](docs/guides/prepare-experiment.md) | A current preset, personal storage roots and installed server tools |
 | Start, monitor or continue GPU work | [Run and monitor experiments](docs/guides/run-experiments.md) | A frozen instance, booked pool and the required preflight evidence |
 | Copy and inspect a stopped study | [Collect and verify results](docs/guides/collect-results.md) | Its instance identifier, connection settings and storage space |
+| Find the team's cloud results | [Find experiment results](docs/guides/find-results.md) | The experiment number and access to the shared results folder |
 | Analyze my results | [Generate figures and tables](docs/guides/result-exports.md) | My verified campaign results and required comparisons |
 | Regenerate the selected publication figures | [Rebuild figures from saved results](docs/guides/reproduce-results.md) | The compact measurements and inputs already in the checkout |
 | Build the existing report | [Build the report](docs/report/how-to.md) | Local setup, checked publication assets and TeX tools |

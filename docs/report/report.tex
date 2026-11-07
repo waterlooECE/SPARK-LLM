@@ -7,6 +7,7 @@
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{array}
+\usepackage{longtable}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \pdftrailerid{}
@@ -50,7 +51,9 @@ independent-chunk execution. A further 30-run study varies workload size and
 measures reduced weak scaling. Its placement effects are not monotonic with
 size; three-GPU weak time efficiency ranges from 95.6\% to 98.5\% at fixed
 source tokens per GPU. A nine-run compute-placement comparison improves task balance without a
-consistent runtime gain over token balancing. The evidence supports evaluating placement,
+consistent runtime gain over token balancing. A further 54-run study on three 1,000-report natural workloads finds small
+paired placement effects, from $-0.88\%$ to $+2.04\%$, with changed summary
+text in every declared output comparison. The evidence supports evaluating placement,
 partition granularity and batching jointly, while distinguishing execution
 correctness from summary-quality equivalence. Source checks identify factual
 errors and unfinished outputs in accepted summaries.
@@ -132,14 +135,173 @@ generated work and batch behavior. Our system uses fixed Transformers tensor
 batches and a complete replica on each GPU. It evaluates offline document jobs,
 without continuous batching, model parallelism or an online request-latency
 objective. Its measurements are not a comparison against those serving systems.
+Parrot exposes dependencies between LLM requests for application-level
+scheduling~\cite{lin2024parrot}. Its evaluation includes LangChain applications
+using FastChat, and its map--reduce experiment changes the batching objective
+for related requests. This provides quantitative workflow-level evidence,
+with a different control boundary from our document-placement comparison.
 
 \paragraph{Long-document summarization.}
 Huang et al. introduce GovReport and examine attention mechanisms for long
-inputs~\cite{huang2021govreport}. Summ$^N$ uses multiple summarization stages
-to accommodate long documents and dialogues~\cite{zhang2022summn}. Our system
-uses chunk summaries followed by ordered merges, with a pinned pretrained Qwen
-model~\cite{qwen2025technical}. The study changes execution controls rather
-than training a summarizer or establishing a new summarization-quality result.
+inputs~\cite{huang2021govreport}. Summ$^N$ evaluates separately trained
+summarization stages on GovReport and dialogue
+datasets~\cite{zhang2022summn}. Our system uses a pinned pretrained Qwen
+model for both chunk summaries and ordered merges~\cite{qwen2025technical}.
+The shared split-and-summarize structure is established prior work; our
+placement comparisons change execution controls while retaining the source
+chunks and merge dependencies.
+
+\paragraph{Experiments, results and comparison scope.}
+Table~\ref{tab:related-experiments} compares the experiments and implementation
+examples most directly related to our workflow. The LangChain Classic
+summarization loader and the Spark NLP Workshop notebook document existing implementation
+patterns~\cite{langchainSummarization,sparkNlpWorkshop}. John Snow Labs also
+publishes a separate Healthcare NLP speed benchmark~\cite{jslGgufBenchmark};
+its results are not measurements from that workshop notebook. The table keeps
+example outputs, reference-overlap scores, document latency and complete-job
+time distinct. Unreported details refer to the inspected file or experimental
+section, rather than to a framework's capabilities.
+
+The two main-study rows share 48 unchanged reports per workload, FP16
+Qwen2.5-1.5B-Instruct, 2,048-token chunks and greedy generation capped at
+256 tokens per call. Each RTX 3070 has 8 GiB memory. Two-report FIFO windows
+and scalar ordered merges are fixed, with three timings per condition.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTcapwidth}{\linewidth}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.19\linewidth}
+                    >{\raggedright\arraybackslash}p{0.28\linewidth}
+                    >{\raggedright\arraybackslash}p{0.24\linewidth}
+                    >{\raggedright\arraybackslash}p{0.23\linewidth}@{}}
+\caption{Selected experiments and examples, with their own baselines and
+measurement units. External results were not reproduced on our hardware and
+do not rank these systems against ours. The final two rows describe the original
+84-run main study; supporting cohorts are reported separately.}
+\label{tab:related-experiments}\\
+\toprule
+Source and experiment & Workload and controls & Reported result & Limits of comparison \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\tablename\ \thetable\ continued}\\
+\toprule
+Source and experiment & Workload and controls & Reported result & Limits of comparison \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r@{}}{Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+\textbf{LangChain Classic: map--reduce loader}\newline
+Source implementation~\cite{langchainSummarization}
+& Configurable model and map/reduce prompts; default reduction token budget
+3,000; optional collapse prompt and model.
+& Maps input documents to summaries, then reduces them; supports collapsing
+intermediate summaries to a token budget.
+& The loader reports no evaluation corpus, hardware, timing, quality scores or
+repetitions. It establishes a workflow implementation, not a measured speedup.
+\\ \addlinespace[6pt]
+
+\textbf{Spark NLP Workshop: T5 example}\newline
+News-text demonstration~\cite{sparkNlpWorkshop}
+& Pretrained T5-base; Spark ML pipeline with document assembly and T5
+generation; \texttt{maxOutputLength}=400.
+& Saved example output has 352 characters from 1,284 input characters.
+& Character counts do not assess quality or runtime. The notebook supplies no
+timed partition/batch sweep, reference-summary metric or repeated benchmark.
+\\ \addlinespace[6pt]
+
+\textbf{Healthcare NLP: CPU/GPU and quantization}\newline
+Small-GGUF benchmark subsection~\cite{jslGgufBenchmark}
+& 100 clinical rows; 4B \texttt{jsl\_meds} GGUF model at q16/q8/q4.
+CPU: i3.4xlarge, 16 cores/122 GB RAM. GPU: g4dn.xlarge with T4,
+4 cores/16 GB RAM.
+& GPU runtimes at q16/q8/q4: 591/371/394 s. At q8, CPU runtime is
+2,468 s versus 371 s on the GPU configuration.
+& Vendor-reported configuration comparison; CPU resources also change.
+Input/output lengths, batch width, partitions, repetitions and quality scores
+are not stated in this subsection.
+\\ \addlinespace[6pt]
+
+\textbf{Summ$^N$: GovReport quality}\newline
+Sections 4.1--4.4; Table 4~\cite{zhang2022summn}
+& Three stages with separately trained BART-large-cnn models; 1,024-token
+source segments; coarse stages stop below 2,048 average input tokens.
+Beam widths 2/10 for coarse/final stages. One 48 GiB RTX A6000;
+sentence-split ROUGE via pyrouge.
+& ROUGE-1/2/L F1 (0--100): 56.77/23.25/53.90. The HEPOS Sinkhorn (10,240-token)
+baseline reports 56.86/22.62/53.82.
+& GovReport baseline scores are taken from earlier work. Training, decoding
+and scoring differ from ours. This evaluates summarization quality, not
+source-token placement under Spark scheduling.
+\\ \addlinespace[6pt]
+
+\textbf{Parrot: map--reduce latency}\newline
+Sections 8.1--8.2; Figure 14~\cite{lin2024parrot}
+& Ten Arxiv-March documents, each over 20,000 tokens; LLaMA 13B on one
+80 GB A100. Chunk sweep: 512--2,048 tokens; output sweep: 25--100 tokens.
+Both systems dispatch maps concurrently; vLLM baseline capacity is 4,096
+active tokens. Setup emulates 200--300 ms network delay.
+& Mean document-latency speedups over vLLM: 1.70--2.37$\times$ in the
+output-length sweep; 1.96--2.16$\times$ in the chunk-size sweep.
+& Parrot changes task-group batching objectives relative to a request-latency
+baseline. This is not our complete-job timing boundary; Section 8.2 reports
+neither timing repetition counts nor summary-quality comparisons.
+\\ \addlinespace[6pt]
+
+\textbf{This study: placement and granularity}\newline
+Sections~\ref{sec:placement-results}--\ref{sec:granularity-results}
+& Low/moderate/high GovReport profiles; equal-count versus token-balanced
+placement. Scalar scaling uses one to three GPUs at 12 partitions. The
+three-partition control uses the high profile and three GPUs.
+& High-variability scalar placement saves
+\HighSavingMin--\HighSavingMax\% at three GPUs/12 partitions.
+Equal-count placement at three partitions takes a median 392.8 s, versus
+\HighTimeB\ s for token balancing at 12.
+& Partition controls occur in separate stages. Scalar placement and partition
+controls preserve text. Small training-split selections and one small model
+limit generalization; timings do not establish statistical significance.
+\\ \addlinespace[6pt]
+
+\textbf{This study: placement by batching}\newline
+Sections~\ref{sec:batch-results}--\ref{sec:quality-results}
+& Low/high/natural GovReport profiles; both placement policies at three GPUs
+and 12 partitions; requested chunk widths one/four. The admitted-document
+bound and merge graph stay fixed.
+& Width-four complete-job speedups span
+\BatchSpeedMin--\BatchSpeedMax$\times$. Mean physical chunk width is
+3.32--3.64, below the requested four.
+& All 102 main-study comparisons pass structural checks; 27 involve changed
+text and remain inconclusive for preservation. Generated work also differs.
+Shared earlier controls leave time confounding.
+\\
+\end{longtable}
+\endgroup
+
+The experimental distinction is which part of the workload or execution is
+changed. Our placement study holds the model, prompts, generation allowance and
+source-derived call graph fixed within a comparison, then changes document
+membership and partition granularity. It therefore asks whether token-aware
+placement helps after native Spark dispatch, rather than whether GPUs beat
+CPUs or a trained summarizer improves reference overlap. The competitive
+equal-count three-partition result bounds the fixed-twelve-partition benefit.
+
+Chunk-size changes need a different interpretation. In our separate input-shape
+cohort (Section~\ref{sec:input-shape}), moving from 2,000-token scalar chunks
+to 32,000-token scalar chunks reduces median job time from 384.57 to 160.01 s,
+but also changes chunk/merge calls from 267/45 to 50/2 and generated tokens
+from 63,580 to 12,019. Such a result changes summarization work as well as
+execution. Our ROUGE evaluation uses document-macro F1 on a 0--1 scale,
+\texttt{rouge-score} and \texttt{rougeL}, whereas Summ$^N$ uses pyrouge with
+sentence-split outputs.
+Different data splits, training, decoding budgets and scoring protocols prevent
+a direct quality ranking. The external comparisons explain mechanisms and
+experimental scope; no framework-to-framework performance or quality result
+is established by our measurements.
 
 \paragraph{Empirical performance evaluation.}
 Ousterhout et al. show why task-level measurements must be related to
@@ -369,7 +531,18 @@ chunk-size condition remains outside this accepted set.
 
 Separate supporting calibrations use sixteen disjoint reports to compare input
 shapes and larger scalar lengths (Appendix~\ref{sec:input-calibration}). Their
-single timings are outside the 165 accepted benchmark runs.
+single timings are outside the accepted benchmark inventory.
+
+A larger natural-workload campaign adds eighteen conditions and 54 jobs:
+three 1,000-report draws (AF01--AF03), policies A/B and $K=3,12,48$, each timed
+three times. It fixes $p=3$, 2,048-token chunks, width-four chunk batches,
+the two-report FIFO window, scalar merges and the same FP16 model and output
+allowance. Each draw contains unchanged reports in its frozen order. AF01,
+AF02 and AF03 contain 10,341,720, 10,452,540 and 10,138,606 source tokens,
+with source-length CVs 0.786, 0.739 and 0.665, respectively. The draws share
+62--68 reports pairwise, giving 2,808 unique reports in total. They are not
+disjoint workload replications. These jobs bring the eight-cohort accepted
+benchmark inventory to 219 runs; earlier cohort counts retain their own scope.
 
 These repetitions are timing runs of fixed layouts. Each main-study profile has
 one selected manifest, and A uses one assignment seed, 42. Repeating a condition
@@ -1140,6 +1313,80 @@ No run has failed/retried Spark tasks or GPU-sample errors. Within-condition
 job-time ranges are 0.59--2.51\% of their medians. All accepted timings remain
 included.
 
+\subsection{Placement on larger natural workloads}
+\label{sec:af-results}
+
+The larger natural-workload campaign tests whether placement effects persist
+on 1,000-report jobs with width-four chunk batching. All 54 planned jobs pass
+the final execution audit. Two interrupted attempts have successful retries;
+all accepted timings remain included. Figure~\ref{fig:af-placement} retains all
+27 same-$K$ A/B pairs. B saves between $-0.88\%$ and $+2.04\%$ of complete-job
+time, with 21 pairs favoring B. Seven of the nine draw-by-$K$ cells have positive
+median savings. These effects are small, and their direction is not uniform.
+They do not reproduce the magnitude of the earlier high-profile scalar result,
+which uses a different workload, report count and batch width.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/af-placement.pdf}
+  \caption{Placement on three natural draws of 1,000 reports. Positive values
+  favor B: $100(T_A-T_B)/T_A$, paired within repetition at the same $K$.
+  Colors and shapes identify timing repetitions; black marks show paired
+  medians. Every job uses three GPUs and maximum chunk width four.}
+  \label{fig:af-placement}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/af-results}
+  \caption{Larger natural-workload results. Times and allocated-GPU throughput
+  $G=3600N/(pT)$ are condition medians; savings are the median [minimum, maximum]
+  of paired percentages, not a ratio of separate median times. $N=1000$ and
+  $p=3$ in every row. $G$ is reports per allocated GPU-hour.}
+  \label{tab:af-results}
+\end{table}
+
+Increasing $K$ does not consistently improve either policy
+(Figure~\ref{fig:af-throughput}). Condition-median throughput spans
+254.82--262.24 reports per allocated GPU-hour, or 2,173--2,235 source tokens/s
+across draws. These are complete-job rates, including startup and preparation,
+not GPU-kernel throughput. Resource count is fixed, so this campaign supplies
+no new strong-scaling speedup or scaling-efficiency measurement.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/af-throughput.pdf}
+  \caption{Useful throughput versus partition count on the larger natural
+  workloads. Every repetition is visible; solid blue/orange lines join A/B
+  medians. Circles identify A and triangles B. The vertical axis is restricted
+  to show small differences and does not start at zero. No single $K$
+  consistently gives the highest throughput.}
+  \label{fig:af-throughput}
+\end{figure}
+
+The Spark repartition/document-execution stage accounts for 98.77--98.86\%
+of complete-job time. The remaining measured phases total 53.71--57.21~s
+per job, including preparation and startup. Controller validation, collection
+and offline scoring are outside this job clock.
+
+Native completion tails help describe individual differences, but do not
+establish their cause (Appendix~\ref{sec:af-diagnostics}). For AF03 at $K=3$,
+A's median final-worker-only interval is 147.48~s versus 3.22~s for B. Tail
+reduction is not uniform across other cells and is not a counterfactual
+job-time saving. Within-condition timing ranges are 0.10--2.59\% of the median.
+A/B job starts are separated by 1.31--1.92 hours; small paired effects remain
+subject to environmental time variation. No timing is excluded or designated
+for replacement on the basis of these observed ranges alone.
+
+All 63 declared output comparisons pass structural checks: 27 same-$K$ A/B
+pairs and 36 within-policy $K=3$ versus $K=12$ or $K=48$ pairs. Each comparison
+changes 164--197 of the 1,000 final summaries. Paired mean ROUGE-L changes range
+from $-0.000809$ to $+0.000374$. Within each condition, all three timing
+repetitions produce identical summary hashes and scores; they are not separate
+quality samples. Small mean overlap changes do not establish semantic
+equivalence. The declared output-preservation decision remains inconclusive,
+and no factual-consistency estimate is available for these draws.
+
 \section{Discussion and threats to validity}
 \label{sec:discussion}
 
@@ -1151,6 +1398,12 @@ with identical final text. It does not help uniformly across the tested worker
 counts or dominate the observed equal-count $K=3$ configuration. A closer
 source-token balance is consequently useful explanatory evidence, not a
 sufficient optimization objective.
+
+The larger natural-workload study also limits a general placement claim:
+with width-four batching and 1,000 reports, the paired effects remain within
+$-0.88\%$ to $+2.04\%$. More reports do not by themselves establish a larger
+placement benefit. This comparison changes several controls relative to the
+48-report scalar study, so it does not isolate the effect of workload size.
 
 The compute-placement comparison strengthens that qualification. A better
 calibrated demand estimate produces more even partition-task durations, but its
@@ -1221,12 +1474,14 @@ summed inference durations must retain their original measurement boundaries.
 \subsection{External validity and scope}
 
 Evidence is limited to one small model, GovReport inputs, short generated
-summaries, the fixed tensor backend, 16--48-report workloads and at most three
+summaries, the fixed tensor backend, workloads of 16--48 reports plus three 1,000-report
+natural draws, and at most three
 matching GPUs. There is no measured comparison with continuous-batching serving
-engines, model parallelism or heterogeneous GPUs. The one natural sample has
-different volume and composition and is not independent replication of all
-targeted profiles. Driver-side corpus preparation and collection also limit
-what can be inferred about much larger datasets.
+engines, model parallelism or heterogeneous GPUs. The earlier natural sample
+has different volume and composition from the targeted profiles. The larger
+natural draws overlap and test only three-GPU width-four execution. Neither
+provides independent replication of every earlier comparison. Driver-side
+corpus preparation and collection also limit conclusions about larger datasets.
 
 The retained benchmark set does not establish a workload-size break-even point,
 weak scaling beyond three GPUs, a general compute-aware placement advantage, quantization performance or
@@ -1246,7 +1501,8 @@ Execution policy & \texttt{2cae44c5ac95a36f61c0} \\
 Workload size & \texttt{146fc453b9c1518ee06b} \\
 Compute placement & \texttt{227ec603ab2b17f4d49c} \\
 Chunk size & \texttt{e5d3e6fdb0cab112e29d} \\
-Input shape & \texttt{a29b08707fe3b39580df}
+Input shape & \texttt{a29b08707fe3b39580df} \\
+Larger natural workloads & \texttt{f072c4787eaccd04933e}
 \end{tabular}
 \end{center}
 Retained bundles bind frozen configurations,
@@ -1271,6 +1527,10 @@ time for high-variability scalar summarization on three GPUs at a fixed
 twelve-partition layout. The benefit is conditional: other worker counts give
 mixed effects, and equal-count execution with three partitions is competitive.
 Scalar strong scaling improves throughput but remains sublinear.
+On three larger natural draws with width-four batching, same-$K$ placement
+effects are small ($-0.88\%$ to $+2.04\%$), and increasing partition count
+does not consistently improve throughput. Changed summaries leave output
+preservation inconclusive for all 63 declared comparisons.
 In a separate 30-run size family, three-GPU weak time efficiency is
 95.6--98.5\%, while placement effects do not grow monotonically with workload
 size. No general size threshold for a policy benefit is established.
@@ -1441,7 +1701,7 @@ totaling 204,312 source tokens, disjoint from evaluation. Both fix three GPUs,
 twelve partitions, policy B and FP16. The two-report FIFO window, scalar merges
 and maximum 256 generated tokens per request remain fixed. Each condition has
 one timing; the thirteen observations are supporting calibration evidence,
-outside the 165 accepted benchmark runs.
+outside the accepted benchmark inventory.
 
 The first cohort compares five scalar source limits with 2,048-token chunks
 at widths two, four, six and eight, sharing the scalar 2,048-token baseline.
@@ -1521,14 +1781,41 @@ timing. Every listed invocation succeeds on all three GPUs.}
 \end{table}
 
 Calibration and memory capacity do not establish throughput on a larger corpus.
-The benchmark workload-size evidence remains limited to sixteen through
-forty-eight reports. The supporting observations retain their original
+The controlled workload-size family remains limited to sixteen through
+forty-eight reports; the larger natural draws vary placement and partition count. The supporting observations retain their original
 source/configuration identities and remain separate from repeated measurements.
 
+\section{Larger natural-workload diagnostics}
+\label{sec:af-diagnostics}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/af-tails.pdf}
+  \caption{All 54 larger-workload native completion tails. The interval spans
+  the final worker's completion after the second-latest worker finishes.
+  It is an observed native-task interval, not measured physical GPU idle time
+  or a predicted speedup. All three repetitions remain visible for each policy.}
+  \label{fig:af-tails}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/af-quality.pdf}
+  \caption{All 63 declared larger-workload output comparisons, grouped by
+  treatment family. Colors identify draws. Repetition offsets separate identical
+  within-condition quality values; they do not add independent quality samples.
+  The lower panel is candidate-minus-baseline mean ROUGE-L F1. Every pair
+  changes text; small overlap differences do not establish equivalence or
+  factual consistency.}
+  \label{fig:af-quality}
+\end{figure}
+
+\clearpage
 \bibliographystyle{unsrt}
 \begingroup
 \small
 \interlinepenalty=10000
 \bibliography{references}
 \endgroup
+
 \end{document}

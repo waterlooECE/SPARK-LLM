@@ -182,6 +182,40 @@ a scalar partner: context limits apply to each sequence, while GPU memory must
 accommodate the complete batch. Any selected extension needs its exact capacity,
 comparison and analysis declarations before freezing.
 
+## Optional width-four versus width-eight pilot
+
+If selected, include this pilot in the common execution step before freezing a
+new placement cohort. Its analysis belongs in
+[#75](https://github.com/waterlooECE/SPARK-LLM/issues/75). The question is whether
+width eight gives a useful reduction in complete-job time compared with width
+four under both A and B. Width four remains a valid comparison point; this pilot
+does not assume that it is optimal or that width eight will be faster.
+
+- Use the same ordered 500-report high-variability manifest in all four
+  conditions: A/B at W=4/8. Keep p=3, K=12 and S=2048, with the shared model,
+  generation and two-report FIFO controls. Ordered merges stay at width one.
+- Before timing, declare the minimum useful gain and the decision rule. Verify
+  exact padded capacity and actual-input preparation for the selected runtime
+  on every participating GPU, following the [capacity procedure](../guides/calibration.md).
+- Freeze three randomized matched blocks, each containing all four conditions:
+  **12 pilot jobs**. Declare the six within-policy W=4 versus W=8 output pairs.
+  Retain all attempts and use the shared timing and output-preservation rules.
+- Report T4/T8 for each policy and repetition, alongside complete-job times and
+  observed variation. Use actual batch widths, padding, generated work and peak
+  memory to interpret the result, following the
+  [measurement reference](../reference/measurements.md).
+
+Use the result to decide whether a width-eight extension is worth including in
+a fresh design. Keep the declared width-one/four comparisons and use the same
+widths under both policies. A high-profile pilot alone does not establish the
+preferred width for the low or natural profiles, or for Nebula Study 9.
+
+These optional jobs are outside the scheduled matrix and its run counts. Keep
+pilot evidence separate from the main comparisons. Any extension needs updated
+specifications, output pairs and run mapping before freezing; do not add it to an
+existing frozen plan or replace accepted controls. AF retains its original
+1,000-report, width-four campaign and order.
+
 ## Shared controls and execution requirements
 
 Unless a matrix changes them, use these fixed controls:

@@ -248,9 +248,6 @@ def preserve_chart_sources(
                     raise ValueError(
                         f"Chart values changed on candidate slide {destination}"
                     )
-                if posixpath.dirname(old) != posixpath.dirname(new):
-                    raise ValueError("Original chart relationship directory changed")
-
                 relationships = _relationships_path(old)
                 relationship_bytes = original.read(relationships)
                 if destination in style_slides:
@@ -260,8 +257,8 @@ def preserve_chart_sources(
                     styled_charts += 1
                 else:
                     replacements[new] = old_bytes
-                replacements[_relationships_path(new)] = relationship_bytes
-                for relationship in ET.fromstring(relationship_bytes):
+                relationship_document = ET.fromstring(relationship_bytes)
+                for relationship in relationship_document:
                     target = relationship.get("Target", "")
                     member = posixpath.normpath(
                         posixpath.join(posixpath.dirname(old), target)
@@ -273,6 +270,19 @@ def preserve_chart_sources(
                     ):
                         raise ValueError("Unsupported original chart dependency")
                     replacements[member] = original.read(member)
+                    if posixpath.dirname(old) != posixpath.dirname(new):
+                        relationship.set(
+                            "Target", posixpath.relpath(member, posixpath.dirname(new))
+                        )
+
+                if posixpath.dirname(old) != posixpath.dirname(new):
+                    ET.register_namespace(
+                        "",
+                        "http://schemas.openxmlformats.org/package/2006/relationships",
+                    )
+                    relationship_bytes = ET.tostring(relationship_document)
+
+                replacements[_relationships_path(new)] = relationship_bytes
                 restored_charts += 1
 
         types_member = "[Content_Types].xml"
@@ -307,3 +317,50 @@ def preserve_chart_sources(
     if style_slides:
         result["styled_charts"] = styled_charts
     return result
+
+
+def prepare_excel_chart_caches(source: Path, output: Path) -> int:
+    """Write 15-digit numeric caches while preserving source workbooks and formulas.
+
+    Excel worksheets retain 15 significant digits. Imported PowerPoint caches can
+    contain binary floating-point tails beyond that precision. This operation
+    changes only numeric cache text; publication checks still compare the result
+    with the full-precision evidence and referenced worksheet cells.
+    """
+    if output.exists():
+        raise FileExistsError("Excel-compatible chart output must be a new file")
+
+    changes = 0
+    buffer = io.BytesIO()
+    with ZipFile(source) as archive, ZipFile(buffer, "w") as saved:
+        for member in archive.infolist():
+            content = archive.read(member)
+            if "/charts/" in member.filename and member.filename.endswith(".xml"):
+                nodes = _xml_nodes(content)
+                replacements = []
+                for node in nodes:
+                    if node.tag != f"{CHART}|v" or node.parent is None:
+                        continue
+
+                    point = nodes[node.parent]
+                    if point.parent is None or nodes[point.parent].tag not in {
+                        f"{CHART}|numCache",
+                        f"{CHART}|numLit",
+                    }:
+                        continue
+
+                    end = content.index(b"<", node.opening_end, node.end)
+                    original = content[node.opening_end : end]
+                    encoded = f"{float(original):.15g}".encode("ascii")
+                    if encoded != original:
+                        replacements.append((node.opening_end, end, encoded))
+
+                for start, end, encoded in reversed(replacements):
+                    content = content[:start] + encoded + content[end:]
+                changes += len(replacements)
+
+            saved.writestr(member, content)
+
+    with output.open("xb") as stream:
+        stream.write(buffer.getvalue())
+    return changes

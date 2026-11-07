@@ -1,13 +1,17 @@
 """Check exact chart preservation and refusal to overwrite changed measurements."""
 
 from pathlib import Path
+import posixpath
 import re
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
-from spark_llm_summarization.publication.chart_sources import preserve_chart_sources
+from spark_llm_summarization.publication.chart_sources import (
+    preserve_chart_sources,
+    prepare_excel_chart_caches,
+)
 
 
 SOURCE = Path(__file__).resolve().parents[2] / "docs/presentation/presentation.pptx"
@@ -82,6 +86,34 @@ class ChartSourceTests(unittest.TestCase):
                 source.read("ppt/slides/slide7.xml"),
             )
 
+    def test_excel_cache_precision_preserves_embedded_workbooks_and_formulas(self):
+        prepare_excel_chart_caches(SOURCE, self.output)
+
+        with ZipFile(SOURCE) as source, ZipFile(self.output) as output:
+            for name in source.namelist():
+                if name.endswith(".xlsx"):
+                    self.assertEqual(output.read(name), source.read(name))
+
+                if re.search(r"/charts/chart\d+\.xml$", name):
+                    before = ET.fromstring(source.read(name))
+                    after = ET.fromstring(output.read(name))
+                    self.assertEqual(
+                        [node.text for node in before.findall(f".//{{{CHART}}}f")],
+                        [node.text for node in after.findall(f".//{{{CHART}}}f")],
+                    )
+                    for original, saved in zip(
+                        before.findall(
+                            f".//{{{CHART}}}numCache/{{{CHART}}}pt/{{{CHART}}}v"
+                        ),
+                        after.findall(
+                            f".//{{{CHART}}}numCache/{{{CHART}}}pt/{{{CHART}}}v"
+                        ),
+                        strict=True,
+                    ):
+                        self.assertEqual(
+                            float(saved.text), float(f"{float(original.text):.15g}")
+                        )
+
     def test_changed_measurement_is_rejected_before_any_output_is_written(self):
         damaged = self.directory / "changed.pptx"
         with ZipFile(self.candidate) as source, ZipFile(damaged, "w") as changed:
@@ -98,6 +130,39 @@ class ChartSourceTests(unittest.TestCase):
             preserve_chart_sources(SOURCE, damaged, self.output, self.slide_order)
 
         self.assertFalse(self.output.exists())
+
+    def test_relocated_chart_keeps_original_workbook_and_valid_relative_target(self):
+        with ZipFile(self.candidate) as archive:
+            payload = {name: archive.read(name) for name in archive.namelist()}
+        relocated = f"ppt/relocated/charts/{Path(self.chart_member).name}"
+        payload[relocated] = payload.pop(self.chart_member)
+        relationship_name = f"ppt/slides/_rels/slide{self.style_owner}.xml.rels"
+        relationships = ET.fromstring(payload[relationship_name])
+        for relationship in relationships:
+            target = posixpath.normpath(
+                posixpath.join("ppt/slides", relationship.get("Target", ""))
+            ).lstrip("/")
+            if target == self.chart_member:
+                relationship.set("Target", posixpath.relpath(relocated, "ppt/slides"))
+        payload[relationship_name] = ET.tostring(relationships)
+        moved = self.directory / "moved.pptx"
+        with ZipFile(moved, "w") as archive:
+            for name, content in payload.items():
+                archive.writestr(name, content)
+
+        preserve_chart_sources(SOURCE, moved, self.output, self.slide_order)
+
+        with ZipFile(SOURCE) as original, ZipFile(self.output) as saved:
+            self.assertEqual(saved.read(relocated), original.read(self.chart_member))
+            directory, filename = posixpath.split(relocated)
+            content = saved.read(f"{directory}/_rels/{filename}.rels")
+            self.assertNotIn(b"ns0:", content)
+            for relationship in ET.fromstring(content):
+                member = posixpath.normpath(
+                    posixpath.join(directory, relationship.get("Target"))
+                )
+                self.assertTrue(member.startswith("ppt/embeddings/"))
+                self.assertEqual(saved.read(member), original.read(member))
 
     def test_opted_in_styles_keep_original_data_formulas_and_workbooks(self):
         def restyle(document):

@@ -1,0 +1,59 @@
+{
+  "start_monotonic_ns": 290406023938596,
+  "finish_monotonic_ns": 295060572814591,
+  "start_wall_time_ns": 1793675190233227185,
+  "finish_wall_time_ns": 1793679844782108880,
+  "complete_job_seconds": 4654.548875995,
+  "includes_configuration_loading": true,
+  "phases": {
+    "configuration_loading": {
+      "start_monotonic_ns": 290406023938596,
+      "finish_monotonic_ns": 290406024238672,
+      "seconds": 0.000300076
+    },
+    "corpus_preparation": {
+      "start_monotonic_ns": 290406110702154,
+      "finish_monotonic_ns": 290431526094726,
+      "seconds": 25.415392572,
+      "components_seconds": {
+        "raw_resolution_and_checksums_seconds": 0.627703158,
+        "tokenizer_initialization_seconds": 0.938472498,
+        "source_tokenization_seconds": 14.549942635999997,
+        "raw_read_and_canonicalization_seconds": 9.209023804999989,
+        "selection_and_verification_other_seconds": 0.06559013400001312,
+        "chunk_and_merge_planning_seconds": 0.024182401
+      }
+    },
+    "partition_assignment": {
+      "start_monotonic_ns": 290431526703495,
+      "finish_monotonic_ns": 290431530423141,
+      "seconds": 0.003719646,
+      "components_seconds": {}
+    },
+    "spark_context_startup": {
+      "start_monotonic_ns": 290431787983382,
+      "finish_monotonic_ns": 290432524453391,
+      "seconds": 0.736470009
+    },
+    "allocation_model_initialization_and_warmup": {
+      "start_monotonic_ns": 290432524856231,
+      "finish_monotonic_ns": 290457096807117,
+      "seconds": 24.571950886
+    },
+    "spark_repartition_and_document_execution": {
+      "start_monotonic_ns": 290457098066182,
+      "finish_monotonic_ns": 295057505946423,
+      "seconds": 4600.407880241
+    },
+    "write_outputs": {
+      "start_monotonic_ns": 295057506825423,
+      "finish_monotonic_ns": 295058060435045,
+      "seconds": 0.553609622
+    },
+    "flush_and_verify_traces": {
+      "start_monotonic_ns": 295058060696719,
+      "finish_monotonic_ns": 295060568841979,
+      "seconds": 2.50814526
+    }
+  }
+}

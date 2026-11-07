@@ -1,0 +1,920 @@
+{
+  "analysis_plan": {
+    "path": "inputs/analysis/0313f04105037a78c562ca36bf9650be3069a30224abb3b77b508b13374d579b.json",
+    "sha256": "0313f04105037a78c562ca36bf9650be3069a30224abb3b77b508b13374d579b"
+  },
+  "calibration": {
+    "path": "inputs/workloads/0b9fd43659912f08a58125c4f44a21dc08953d1f4f95caaace5ec0dd425c5e3c.json",
+    "sha256": "0b9fd43659912f08a58125c4f44a21dc08953d1f4f95caaace5ec0dd425c5e3c"
+  },
+  "campaign_id": "f072c4787eaccd04933e",
+  "comparisons": [
+    {
+      "conditions": [
+        "af01-a-k3-b4",
+        "af01-b-k3-b4",
+        "af01-a-k12-b4",
+        "af01-b-k12-b4"
+      ],
+      "id": "af01-k3-k12",
+      "kind": "partition_count"
+    },
+    {
+      "conditions": [
+        "af01-a-k3-b4",
+        "af01-b-k3-b4",
+        "af01-a-k48-b4",
+        "af01-b-k48-b4"
+      ],
+      "id": "af01-k3-k48",
+      "kind": "partition_count"
+    },
+    {
+      "conditions": [
+        "af02-a-k3-b4",
+        "af02-b-k3-b4",
+        "af02-a-k12-b4",
+        "af02-b-k12-b4"
+      ],
+      "id": "af02-k3-k12",
+      "kind": "partition_count"
+    },
+    {
+      "conditions": [
+        "af02-a-k3-b4",
+        "af02-b-k3-b4",
+        "af02-a-k48-b4",
+        "af02-b-k48-b4"
+      ],
+      "id": "af02-k3-k48",
+      "kind": "partition_count"
+    },
+    {
+      "conditions": [
+        "af03-a-k3-b4",
+        "af03-b-k3-b4",
+        "af03-a-k12-b4",
+        "af03-b-k12-b4"
+      ],
+      "id": "af03-k3-k12",
+      "kind": "partition_count"
+    },
+    {
+      "conditions": [
+        "af03-a-k3-b4",
+        "af03-b-k3-b4",
+        "af03-a-k48-b4",
+        "af03-b-k48-b4"
+      ],
+      "id": "af03-k3-k48",
+      "kind": "partition_count"
+    }
+  ],
+  "conditions": [
+    {
+      "assignments": "inputs/assignments/8704156d7e70c3c66bcbeb6237b02e32c87237ed39d9967c0c10d7ba1e65572c.json",
+      "assignments_sha256": "8704156d7e70c3c66bcbeb6237b02e32c87237ed39d9967c0c10d7ba1e65572c",
+      "config": "inputs/configs/566395b806963e867c88209b9fc44062e7f1f37bfa89bf63cb2d883add5e88cc.json",
+      "config_sha256": "566395b806963e867c88209b9fc44062e7f1f37bfa89bf63cb2d883add5e88cc",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af01-a-k3-b4",
+      "manifest": "inputs/workloads/89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd.json",
+      "manifest_sha256": "89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd",
+      "pair_key": "d0eb7933bc4953daed2b",
+      "partitions": 3,
+      "policy": "equal_count",
+      "profile": "natural",
+      "scaling_key": "12d5dedd78e319e7a1c6",
+      "source_tokens": 10341720
+    },
+    {
+      "assignments": "inputs/assignments/35067db8213915d5747f05fa0f8ba853de6936cbba7c4f68fdeb07f1027e7ab7.json",
+      "assignments_sha256": "35067db8213915d5747f05fa0f8ba853de6936cbba7c4f68fdeb07f1027e7ab7",
+      "config": "inputs/configs/706113b353feac5395b98c82b45f6021d41bbb91c6114ebada779e30b93db06b.json",
+      "config_sha256": "706113b353feac5395b98c82b45f6021d41bbb91c6114ebada779e30b93db06b",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af01-b-k3-b4",
+      "manifest": "inputs/workloads/89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd.json",
+      "manifest_sha256": "89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd",
+      "pair_key": "d0eb7933bc4953daed2b",
+      "partitions": 3,
+      "policy": "token_balanced",
+      "profile": "natural",
+      "scaling_key": "f59f8d96485f11fc289b",
+      "source_tokens": 10341720
+    },
+    {
+      "assignments": "inputs/assignments/b3ce9d95c5c32f9561549f2aafab11696b94b765da40a2e2f7f3c506ce49aa0f.json",
+      "assignments_sha256": "b3ce9d95c5c32f9561549f2aafab11696b94b765da40a2e2f7f3c506ce49aa0f",
+      "config": "inputs/configs/2a993216ead6e3b8ef6255dbcc21e9b2030770d5201ca8cdb3701d48493c337b.json",
+      "config_sha256": "2a993216ead6e3b8ef6255dbcc21e9b2030770d5201ca8cdb3701d48493c337b",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af01-a-k12-b4",
+      "manifest": "inputs/workloads/89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd.json",
+      "manifest_sha256": "89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd",
+      "pair_key": "6fd9cc45fa4d46e45437",
+      "partitions": 12,
+      "policy": "equal_count",
+      "profile": "natural",
+      "scaling_key": "d5fd11fae9c859f86bdf",
+      "source_tokens": 10341720
+    },
+    {
+      "assignments": "inputs/assignments/cd862bc8897c9ae0ea8cae86cf62a7385272838937d800908cfee389bc4f72f1.json",
+      "assignments_sha256": "cd862bc8897c9ae0ea8cae86cf62a7385272838937d800908cfee389bc4f72f1",
+      "config": "inputs/configs/0209d5e51e5a60f4ddda6339c75824032248c2cfdb73eea78f3bff3add2be221.json",
+      "config_sha256": "0209d5e51e5a60f4ddda6339c75824032248c2cfdb73eea78f3bff3add2be221",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af01-b-k12-b4",
+      "manifest": "inputs/workloads/89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd.json",
+      "manifest_sha256": "89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd",
+      "pair_key": "6fd9cc45fa4d46e45437",
+      "partitions": 12,
+      "policy": "token_balanced",
+      "profile": "natural",
+      "scaling_key": "29d2c8cac156ac77e575",
+      "source_tokens": 10341720
+    },
+    {
+      "assignments": "inputs/assignments/7cc7e9a988a9916c952b962e567972cd91d62fc388b2859b72f84b05bc3dfbe0.json",
+      "assignments_sha256": "7cc7e9a988a9916c952b962e567972cd91d62fc388b2859b72f84b05bc3dfbe0",
+      "config": "inputs/configs/c368a1e00f9fdb1d861451ea2bc0c55c5cd5c6b9f49f360f9753bea33c505cde.json",
+      "config_sha256": "c368a1e00f9fdb1d861451ea2bc0c55c5cd5c6b9f49f360f9753bea33c505cde",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af01-a-k48-b4",
+      "manifest": "inputs/workloads/89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd.json",
+      "manifest_sha256": "89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd",
+      "pair_key": "2ba2101a61ee6a9db472",
+      "partitions": 48,
+      "policy": "equal_count",
+      "profile": "natural",
+      "scaling_key": "3788c0d88d278634cf30",
+      "source_tokens": 10341720
+    },
+    {
+      "assignments": "inputs/assignments/fcaccf1aa18474a6a18e1a605ea0942028c0f3d0ec1331741e8638b546b24de2.json",
+      "assignments_sha256": "fcaccf1aa18474a6a18e1a605ea0942028c0f3d0ec1331741e8638b546b24de2",
+      "config": "inputs/configs/7b042123d18f3ee8f1b462f63109402ec9d37284050748e8545831fb6e5367bc.json",
+      "config_sha256": "7b042123d18f3ee8f1b462f63109402ec9d37284050748e8545831fb6e5367bc",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af01-b-k48-b4",
+      "manifest": "inputs/workloads/89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd.json",
+      "manifest_sha256": "89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd",
+      "pair_key": "2ba2101a61ee6a9db472",
+      "partitions": 48,
+      "policy": "token_balanced",
+      "profile": "natural",
+      "scaling_key": "19595f78ecbbf6ff504c",
+      "source_tokens": 10341720
+    },
+    {
+      "assignments": "inputs/assignments/559fd623b7f1e8484e3a6a33e77d6a34acf862266a9346ec25d1f22cc758cc17.json",
+      "assignments_sha256": "559fd623b7f1e8484e3a6a33e77d6a34acf862266a9346ec25d1f22cc758cc17",
+      "config": "inputs/configs/566395b806963e867c88209b9fc44062e7f1f37bfa89bf63cb2d883add5e88cc.json",
+      "config_sha256": "566395b806963e867c88209b9fc44062e7f1f37bfa89bf63cb2d883add5e88cc",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af02-a-k3-b4",
+      "manifest": "inputs/workloads/9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a.json",
+      "manifest_sha256": "9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a",
+      "pair_key": "0c13022377efe0d5ad2b",
+      "partitions": 3,
+      "policy": "equal_count",
+      "profile": "natural",
+      "scaling_key": "b9eaefda873e50d22080",
+      "source_tokens": 10452540
+    },
+    {
+      "assignments": "inputs/assignments/9d651e2eb1711dc01d5f28ff88a460ff979ea049342f4a85b1a6a47c837b9f79.json",
+      "assignments_sha256": "9d651e2eb1711dc01d5f28ff88a460ff979ea049342f4a85b1a6a47c837b9f79",
+      "config": "inputs/configs/706113b353feac5395b98c82b45f6021d41bbb91c6114ebada779e30b93db06b.json",
+      "config_sha256": "706113b353feac5395b98c82b45f6021d41bbb91c6114ebada779e30b93db06b",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af02-b-k3-b4",
+      "manifest": "inputs/workloads/9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a.json",
+      "manifest_sha256": "9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a",
+      "pair_key": "0c13022377efe0d5ad2b",
+      "partitions": 3,
+      "policy": "token_balanced",
+      "profile": "natural",
+      "scaling_key": "370ea61fcc57eaabf398",
+      "source_tokens": 10452540
+    },
+    {
+      "assignments": "inputs/assignments/f649cd0965b04f8a5f3f083daf3e913dc87482ee2ee9b5b641b35712d827c02f.json",
+      "assignments_sha256": "f649cd0965b04f8a5f3f083daf3e913dc87482ee2ee9b5b641b35712d827c02f",
+      "config": "inputs/configs/2a993216ead6e3b8ef6255dbcc21e9b2030770d5201ca8cdb3701d48493c337b.json",
+      "config_sha256": "2a993216ead6e3b8ef6255dbcc21e9b2030770d5201ca8cdb3701d48493c337b",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af02-a-k12-b4",
+      "manifest": "inputs/workloads/9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a.json",
+      "manifest_sha256": "9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a",
+      "pair_key": "3429dba5d177521960a9",
+      "partitions": 12,
+      "policy": "equal_count",
+      "profile": "natural",
+      "scaling_key": "a8b786d25c05d3b5f286",
+      "source_tokens": 10452540
+    },
+    {
+      "assignments": "inputs/assignments/56c1c943b70daa7d0ae07113ae953b0e96f94c9a3f20c80a96d4f1c6d1dcc091.json",
+      "assignments_sha256": "56c1c943b70daa7d0ae07113ae953b0e96f94c9a3f20c80a96d4f1c6d1dcc091",
+      "config": "inputs/configs/0209d5e51e5a60f4ddda6339c75824032248c2cfdb73eea78f3bff3add2be221.json",
+      "config_sha256": "0209d5e51e5a60f4ddda6339c75824032248c2cfdb73eea78f3bff3add2be221",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af02-b-k12-b4",
+      "manifest": "inputs/workloads/9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a.json",
+      "manifest_sha256": "9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a",
+      "pair_key": "3429dba5d177521960a9",
+      "partitions": 12,
+      "policy": "token_balanced",
+      "profile": "natural",
+      "scaling_key": "5b5fc766e1292d9441e4",
+      "source_tokens": 10452540
+    },
+    {
+      "assignments": "inputs/assignments/17a6a833eb0fa0bd17186f862eadc0cf653bf510edef0e5bb3f83b08acfbf072.json",
+      "assignments_sha256": "17a6a833eb0fa0bd17186f862eadc0cf653bf510edef0e5bb3f83b08acfbf072",
+      "config": "inputs/configs/c368a1e00f9fdb1d861451ea2bc0c55c5cd5c6b9f49f360f9753bea33c505cde.json",
+      "config_sha256": "c368a1e00f9fdb1d861451ea2bc0c55c5cd5c6b9f49f360f9753bea33c505cde",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af02-a-k48-b4",
+      "manifest": "inputs/workloads/9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a.json",
+      "manifest_sha256": "9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a",
+      "pair_key": "db3400bcea9b05e434f4",
+      "partitions": 48,
+      "policy": "equal_count",
+      "profile": "natural",
+      "scaling_key": "582b1c099c002013c98c",
+      "source_tokens": 10452540
+    },
+    {
+      "assignments": "inputs/assignments/692c172b23024a3d900b290e9035be155548dcc94c8272fb537f36339f1983e4.json",
+      "assignments_sha256": "692c172b23024a3d900b290e9035be155548dcc94c8272fb537f36339f1983e4",
+      "config": "inputs/configs/7b042123d18f3ee8f1b462f63109402ec9d37284050748e8545831fb6e5367bc.json",
+      "config_sha256": "7b042123d18f3ee8f1b462f63109402ec9d37284050748e8545831fb6e5367bc",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af02-b-k48-b4",
+      "manifest": "inputs/workloads/9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a.json",
+      "manifest_sha256": "9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a",
+      "pair_key": "db3400bcea9b05e434f4",
+      "partitions": 48,
+      "policy": "token_balanced",
+      "profile": "natural",
+      "scaling_key": "27e9042cc1023b6f96ae",
+      "source_tokens": 10452540
+    },
+    {
+      "assignments": "inputs/assignments/3a2d99f44d454e34cec696a3c400b9550b897a9a8fc311936ccf27e6f5eb146f.json",
+      "assignments_sha256": "3a2d99f44d454e34cec696a3c400b9550b897a9a8fc311936ccf27e6f5eb146f",
+      "config": "inputs/configs/566395b806963e867c88209b9fc44062e7f1f37bfa89bf63cb2d883add5e88cc.json",
+      "config_sha256": "566395b806963e867c88209b9fc44062e7f1f37bfa89bf63cb2d883add5e88cc",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af03-a-k3-b4",
+      "manifest": "inputs/workloads/6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b.json",
+      "manifest_sha256": "6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b",
+      "pair_key": "dbcc30468c1cb73cac2b",
+      "partitions": 3,
+      "policy": "equal_count",
+      "profile": "natural",
+      "scaling_key": "fa7280043d80c4d1fcd0",
+      "source_tokens": 10138606
+    },
+    {
+      "assignments": "inputs/assignments/ef98d63990ee2f85d9e3b2c98a78421516128fb50a7824559c5e18cfec69acbe.json",
+      "assignments_sha256": "ef98d63990ee2f85d9e3b2c98a78421516128fb50a7824559c5e18cfec69acbe",
+      "config": "inputs/configs/706113b353feac5395b98c82b45f6021d41bbb91c6114ebada779e30b93db06b.json",
+      "config_sha256": "706113b353feac5395b98c82b45f6021d41bbb91c6114ebada779e30b93db06b",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af03-b-k3-b4",
+      "manifest": "inputs/workloads/6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b.json",
+      "manifest_sha256": "6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b",
+      "pair_key": "dbcc30468c1cb73cac2b",
+      "partitions": 3,
+      "policy": "token_balanced",
+      "profile": "natural",
+      "scaling_key": "9b169d4f48d9e655c2fd",
+      "source_tokens": 10138606
+    },
+    {
+      "assignments": "inputs/assignments/d3ff0db8f308fa29cc1489856f7503c133ea7ec258fdb1afb8347c60e620fa0f.json",
+      "assignments_sha256": "d3ff0db8f308fa29cc1489856f7503c133ea7ec258fdb1afb8347c60e620fa0f",
+      "config": "inputs/configs/2a993216ead6e3b8ef6255dbcc21e9b2030770d5201ca8cdb3701d48493c337b.json",
+      "config_sha256": "2a993216ead6e3b8ef6255dbcc21e9b2030770d5201ca8cdb3701d48493c337b",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af03-a-k12-b4",
+      "manifest": "inputs/workloads/6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b.json",
+      "manifest_sha256": "6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b",
+      "pair_key": "ebf893219a2c1517151a",
+      "partitions": 12,
+      "policy": "equal_count",
+      "profile": "natural",
+      "scaling_key": "a563d9044bd7937c203f",
+      "source_tokens": 10138606
+    },
+    {
+      "assignments": "inputs/assignments/6aa5206b7ce4797ee86ffb9d278d36f0491e363240acfeca0aeabc7ab50f8882.json",
+      "assignments_sha256": "6aa5206b7ce4797ee86ffb9d278d36f0491e363240acfeca0aeabc7ab50f8882",
+      "config": "inputs/configs/0209d5e51e5a60f4ddda6339c75824032248c2cfdb73eea78f3bff3add2be221.json",
+      "config_sha256": "0209d5e51e5a60f4ddda6339c75824032248c2cfdb73eea78f3bff3add2be221",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af03-b-k12-b4",
+      "manifest": "inputs/workloads/6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b.json",
+      "manifest_sha256": "6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b",
+      "pair_key": "ebf893219a2c1517151a",
+      "partitions": 12,
+      "policy": "token_balanced",
+      "profile": "natural",
+      "scaling_key": "fe554bd8e7fd5a4b2cc7",
+      "source_tokens": 10138606
+    },
+    {
+      "assignments": "inputs/assignments/730d96ac8d69cc22ff8eca662b860649f4565d2abebd553c2e9691da89c6d6de.json",
+      "assignments_sha256": "730d96ac8d69cc22ff8eca662b860649f4565d2abebd553c2e9691da89c6d6de",
+      "config": "inputs/configs/c368a1e00f9fdb1d861451ea2bc0c55c5cd5c6b9f49f360f9753bea33c505cde.json",
+      "config_sha256": "c368a1e00f9fdb1d861451ea2bc0c55c5cd5c6b9f49f360f9753bea33c505cde",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af03-a-k48-b4",
+      "manifest": "inputs/workloads/6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b.json",
+      "manifest_sha256": "6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b",
+      "pair_key": "bcc37d9e87781f49d9be",
+      "partitions": 48,
+      "policy": "equal_count",
+      "profile": "natural",
+      "scaling_key": "3605b18bb95660edb2b6",
+      "source_tokens": 10138606
+    },
+    {
+      "assignments": "inputs/assignments/099b33a5c1e923435aff36fd511d25d1b646a6cc91729a399741b12ee4247361.json",
+      "assignments_sha256": "099b33a5c1e923435aff36fd511d25d1b646a6cc91729a399741b12ee4247361",
+      "config": "inputs/configs/7b042123d18f3ee8f1b462f63109402ec9d37284050748e8545831fb6e5367bc.json",
+      "config_sha256": "7b042123d18f3ee8f1b462f63109402ec9d37284050748e8545831fb6e5367bc",
+      "document_count": 1000,
+      "gpu_workers": 3,
+      "id": "af03-b-k48-b4",
+      "manifest": "inputs/workloads/6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b.json",
+      "manifest_sha256": "6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b",
+      "pair_key": "bcc37d9e87781f49d9be",
+      "partitions": 48,
+      "policy": "token_balanced",
+      "profile": "natural",
+      "scaling_key": "890aa5d4aaf204d7ee08",
+      "source_tokens": 10138606
+    }
+  ],
+  "created_utc": "2026-11-03T01:45:12.260982+00:00",
+  "exclusion_rules": {
+    "external_workload": "Documented unrelated GPU/CPU work during the attempt; retain the evidence and exclusion reason."
+  },
+  "files": {
+    "campaign-spec.toml": "4f5b382c6f662f39e68aee62d90b907c2a7e89431696ed238ff1d8cb96132316",
+    "inputs/analysis/0313f04105037a78c562ca36bf9650be3069a30224abb3b77b508b13374d579b.json": "0313f04105037a78c562ca36bf9650be3069a30224abb3b77b508b13374d579b",
+    "inputs/assignments/099b33a5c1e923435aff36fd511d25d1b646a6cc91729a399741b12ee4247361.json": "099b33a5c1e923435aff36fd511d25d1b646a6cc91729a399741b12ee4247361",
+    "inputs/assignments/17a6a833eb0fa0bd17186f862eadc0cf653bf510edef0e5bb3f83b08acfbf072.json": "17a6a833eb0fa0bd17186f862eadc0cf653bf510edef0e5bb3f83b08acfbf072",
+    "inputs/assignments/35067db8213915d5747f05fa0f8ba853de6936cbba7c4f68fdeb07f1027e7ab7.json": "35067db8213915d5747f05fa0f8ba853de6936cbba7c4f68fdeb07f1027e7ab7",
+    "inputs/assignments/3a2d99f44d454e34cec696a3c400b9550b897a9a8fc311936ccf27e6f5eb146f.json": "3a2d99f44d454e34cec696a3c400b9550b897a9a8fc311936ccf27e6f5eb146f",
+    "inputs/assignments/559fd623b7f1e8484e3a6a33e77d6a34acf862266a9346ec25d1f22cc758cc17.json": "559fd623b7f1e8484e3a6a33e77d6a34acf862266a9346ec25d1f22cc758cc17",
+    "inputs/assignments/56c1c943b70daa7d0ae07113ae953b0e96f94c9a3f20c80a96d4f1c6d1dcc091.json": "56c1c943b70daa7d0ae07113ae953b0e96f94c9a3f20c80a96d4f1c6d1dcc091",
+    "inputs/assignments/692c172b23024a3d900b290e9035be155548dcc94c8272fb537f36339f1983e4.json": "692c172b23024a3d900b290e9035be155548dcc94c8272fb537f36339f1983e4",
+    "inputs/assignments/6aa5206b7ce4797ee86ffb9d278d36f0491e363240acfeca0aeabc7ab50f8882.json": "6aa5206b7ce4797ee86ffb9d278d36f0491e363240acfeca0aeabc7ab50f8882",
+    "inputs/assignments/730d96ac8d69cc22ff8eca662b860649f4565d2abebd553c2e9691da89c6d6de.json": "730d96ac8d69cc22ff8eca662b860649f4565d2abebd553c2e9691da89c6d6de",
+    "inputs/assignments/7cc7e9a988a9916c952b962e567972cd91d62fc388b2859b72f84b05bc3dfbe0.json": "7cc7e9a988a9916c952b962e567972cd91d62fc388b2859b72f84b05bc3dfbe0",
+    "inputs/assignments/8704156d7e70c3c66bcbeb6237b02e32c87237ed39d9967c0c10d7ba1e65572c.json": "8704156d7e70c3c66bcbeb6237b02e32c87237ed39d9967c0c10d7ba1e65572c",
+    "inputs/assignments/9d651e2eb1711dc01d5f28ff88a460ff979ea049342f4a85b1a6a47c837b9f79.json": "9d651e2eb1711dc01d5f28ff88a460ff979ea049342f4a85b1a6a47c837b9f79",
+    "inputs/assignments/b3ce9d95c5c32f9561549f2aafab11696b94b765da40a2e2f7f3c506ce49aa0f.json": "b3ce9d95c5c32f9561549f2aafab11696b94b765da40a2e2f7f3c506ce49aa0f",
+    "inputs/assignments/cd862bc8897c9ae0ea8cae86cf62a7385272838937d800908cfee389bc4f72f1.json": "cd862bc8897c9ae0ea8cae86cf62a7385272838937d800908cfee389bc4f72f1",
+    "inputs/assignments/d3ff0db8f308fa29cc1489856f7503c133ea7ec258fdb1afb8347c60e620fa0f.json": "d3ff0db8f308fa29cc1489856f7503c133ea7ec258fdb1afb8347c60e620fa0f",
+    "inputs/assignments/ef98d63990ee2f85d9e3b2c98a78421516128fb50a7824559c5e18cfec69acbe.json": "ef98d63990ee2f85d9e3b2c98a78421516128fb50a7824559c5e18cfec69acbe",
+    "inputs/assignments/f649cd0965b04f8a5f3f083daf3e913dc87482ee2ee9b5b641b35712d827c02f.json": "f649cd0965b04f8a5f3f083daf3e913dc87482ee2ee9b5b641b35712d827c02f",
+    "inputs/assignments/fcaccf1aa18474a6a18e1a605ea0942028c0f3d0ec1331741e8638b546b24de2.json": "fcaccf1aa18474a6a18e1a605ea0942028c0f3d0ec1331741e8638b546b24de2",
+    "inputs/configs/0209d5e51e5a60f4ddda6339c75824032248c2cfdb73eea78f3bff3add2be221.json": "0209d5e51e5a60f4ddda6339c75824032248c2cfdb73eea78f3bff3add2be221",
+    "inputs/configs/2a993216ead6e3b8ef6255dbcc21e9b2030770d5201ca8cdb3701d48493c337b.json": "2a993216ead6e3b8ef6255dbcc21e9b2030770d5201ca8cdb3701d48493c337b",
+    "inputs/configs/566395b806963e867c88209b9fc44062e7f1f37bfa89bf63cb2d883add5e88cc.json": "566395b806963e867c88209b9fc44062e7f1f37bfa89bf63cb2d883add5e88cc",
+    "inputs/configs/706113b353feac5395b98c82b45f6021d41bbb91c6114ebada779e30b93db06b.json": "706113b353feac5395b98c82b45f6021d41bbb91c6114ebada779e30b93db06b",
+    "inputs/configs/7b042123d18f3ee8f1b462f63109402ec9d37284050748e8545831fb6e5367bc.json": "7b042123d18f3ee8f1b462f63109402ec9d37284050748e8545831fb6e5367bc",
+    "inputs/configs/c368a1e00f9fdb1d861451ea2bc0c55c5cd5c6b9f49f360f9753bea33c505cde.json": "c368a1e00f9fdb1d861451ea2bc0c55c5cd5c6b9f49f360f9753bea33c505cde",
+    "inputs/workloads/0b9fd43659912f08a58125c4f44a21dc08953d1f4f95caaace5ec0dd425c5e3c.json": "0b9fd43659912f08a58125c4f44a21dc08953d1f4f95caaace5ec0dd425c5e3c",
+    "inputs/workloads/6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b.json": "6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b",
+    "inputs/workloads/89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd.json": "89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd",
+    "inputs/workloads/9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a.json": "9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a",
+    "source/.python-version": "f50159fad3f4319868eb38717b91d55843c41e9803014c8de05e116a6d0bcfdc",
+    "source/pyproject.toml": "8b299fd0eda3aa324eb7901edcf3d1c535f03f84f54be65b331f23f05db4ea07",
+    "source/scripts/analyze_chunk_sizes.py": "cfb81d14b5eeb81eff3cbd89a7dfbe78baa5f012b2ad82679ea45d3b9b08b9ca",
+    "source/scripts/analyze_compute_policy.py": "ae59b5342d29f5a10f887815adf941efa4429c18a15a91b78d508c4ce3abcf2b",
+    "source/scripts/analyze_input_volume.py": "9d3785c5df5fcae3af9c70985fcd67023d3abf92c08d481e396097fb2d161200",
+    "source/scripts/analyze_run.py": "766df1111fc4be4bc031a3ecb701e19b629c1fe0c458b1c0fc1fa48ab2c0b007",
+    "source/scripts/analyze_study.py": "5c3a5863445674fa8cab67377eda737c0a457b09c5d82b514b66842f4b591c5d",
+    "source/scripts/build_report.py": "48f6530ff4276a5e33699ebbd1db0f1884344f056dba90617c8911a3532ef280",
+    "source/scripts/bundle_results.py": "42d99638dfa33df71920aa71eea245c68757e73d9fb59c8871f68077fa8b7166",
+    "source/scripts/calibration_report.py": "2e40a2c52a71063895a1f0f3a82da776fe6cfeffbd1afd9b018ffe840f111c4b",
+    "source/scripts/check_admission.py": "512d0338fbf8536c58fc5bcffbd11f5e883495955fe9c3de098b29ee26619537",
+    "source/scripts/check_batch_capacity.py": "df7dc8a5581cb4f58244e59e6088fbd195930522de2da392607306cdb92f50e0",
+    "source/scripts/check_publication.py": "927dbb5d0a7ad607cf98af54b756f330231cb7dfd12237e096f6374dfb2061d0",
+    "source/scripts/cluster_smoke.py": "eaf7d5c79b2d463bfa522a7c98478832c8cdd70cd7ceb227f3da801f5b1c2e70",
+    "source/scripts/declare_input_volume_pairs.py": "92b88842d9f8198fe9ff35052b67779492b75274fbcd9436c592b87f57ca61e3",
+    "source/scripts/declare_partition_pairs.py": "8380d03ae00a011bfc21a71e3be2eb33585b1dd6ee6da7da8392478a30f41d11",
+    "source/scripts/export_results.py": "1b336c661d6d280d08beeefaba44d7702eb36e2e3183ec009f73bdf095f3d6cc",
+    "source/scripts/package_submission.py": "2ad8c2117577fd129c00f4b23507f1f57a20930114cca1320f7291971f06d3cb",
+    "source/scripts/plan_workloads.py": "c56cfcc4d7a907aeface5a7dc8def3b41deab7e869488166148124290232c4ea",
+    "source/scripts/preflight_preparation.py": "bcaec3e28e4844ed0923d1a589e39c923bdce1b83d62debcaa77e7ec6b9a62b3",
+    "source/scripts/prepare_data.py": "538aaa8ed33524f87717dd3a2044baab5cd8eb279c4721c24572a25cf922a473",
+    "source/scripts/prepare_model.py": "3c5f10cc11fd47b2f7fb68ceed598fbb2a466432640677185a4a12ebb85b3a6d",
+    "source/scripts/prepare_publication_inputs.py": "5c105b84c6d4ee625294f017e56850244903f7cba5f6c1b06d4c615cdad86c32",
+    "source/scripts/preserve_chart_sources.py": "1d72c400fab4221533398a14faa3e0f97085a8f956703430522ab8452d99db69",
+    "source/scripts/publish_report_data.py": "5c76b30b0f6928d6187a182e5bf1e36c45463a2499af87e2df92985382b0a05d",
+    "source/scripts/render_report_figures.py": "a838f5b8360dc4845b6fed3836346312575ad8b3eef88dcd03cc704389417199",
+    "source/scripts/replay_source_selection.py": "78fcdb96d240c55c81d14b00e06d4677af90498adc94f22d6b0c0612b2c78380",
+    "source/scripts/run_experiments.py": "a2027892f0ff58a04eebbb8cc202f60634b008a03382b3f8a35a14b0ee15a9cb",
+    "source/scripts/run_pipeline.py": "e0e0d69bb2901ceed5e0a85797d0cb833d55dce7a44f1fd8b9ea45a752995f75",
+    "source/scripts/run_study.py": "8580e9774871249e6e34ccd8e8b433d14ff5666d2bbafadb96c9e52218b0b367",
+    "source/scripts/screen_compute_cost.py": "e814cd6d99dddaa9defbc70081696550da7caeda97d02df265286347cb9b5915",
+    "source/scripts/submit_cluster.py": "fd9a907c404756a90ce38ac60e44d842ea8e634f7530ff592013ef34af29f35d",
+    "source/scripts/validate_summaries.py": "b0b917dac9e44169a29e86b29bd1ad11d28710ba1d9efcb003066c0a56c0ce61",
+    "source/src/spark_llm_summarization/__init__.py": "3e4076a52e6069f526a3b5248c062fbeda4bb79c5b903d1d40fd6c261adda585",
+    "source/src/spark_llm_summarization/artifacts.py": "785c2025a5b7fda1b1ab0f7f4b0745600bc20a27a633861e3ade4417844f9a99",
+    "source/src/spark_llm_summarization/config.py": "cd8c794849766246c56f9e6a2cf27db3434a8700d01966c7aadb233ef67ba132",
+    "source/src/spark_llm_summarization/data/__init__.py": "abb408becc26abe319f68fb12c9ea85a90f7eafedddaee168544cfad39b744e6",
+    "source/src/spark_llm_summarization/data/govreport.py": "a10faf9b4189bfb4d3f10ab93f3884948314d444ea49b061a0aae97bd97a053f",
+    "source/src/spark_llm_summarization/data/size_workloads.py": "fe676d3774f63ab1a6d1a02fbd6a13b96b9c7e7d48d817b41ed416addf29cae6",
+    "source/src/spark_llm_summarization/data/source_selection.py": "f847856ee6c0920f2d47cff22c9c6d6e0f8119cce74aa014211da0703084fa23",
+    "source/src/spark_llm_summarization/data/tokenization.py": "302ad0ff11d01de066116aab1de61be40c55496631e5dfdf5fe31e9464bd3809",
+    "source/src/spark_llm_summarization/data/workload_manifest.py": "e9e610a7af858f27856e4e86ad10b0a157ef40ee988a7a2d5e8e214e352201c1",
+    "source/src/spark_llm_summarization/data/workloads.py": "5714750f80fc158ad20e020031a1bc7e9edb965e6e432d05761b5b736cd2bfe5",
+    "source/src/spark_llm_summarization/execution/__init__.py": "79b59cfcda087858fb96d96a00dac75ccbbfa566601c83cf94941e66bd049096",
+    "source/src/spark_llm_summarization/execution/chunks.py": "f7f7101134ee50d9b901b90470954317dc6577abf2dc4b974ac613211d80882d",
+    "source/src/spark_llm_summarization/execution/documents.py": "7d5751c6f814b3939d4d4959aa18d06e6d90a778645419b71d60ad84015a5602",
+    "source/src/spark_llm_summarization/execution/environment.py": "f96cadf1c21c3c3b8ea86b0fe6ddc587e63767ad476f67872b822e5e644aff13",
+    "source/src/spark_llm_summarization/execution/pipeline.py": "d82d945ce3a3c981fd3cdef89d75e85cfcaa1a6eb784aadce9038fd2a066d076",
+    "source/src/spark_llm_summarization/execution/spark.py": "dbb04d3a41ad1a56df89e8aed6f571c2ae32b4c51ca4ebc3e20c5deafcfabf28",
+    "source/src/spark_llm_summarization/experiments/__init__.py": "df66f39f1da6e239b72da052588e42c6303656f1bfea1bf6a2706d95541379fc",
+    "source/src/spark_llm_summarization/experiments/admission.py": "561df51850232cba876d96c11edf756cc15fefd47f6730d646a27872665eaceb",
+    "source/src/spark_llm_summarization/experiments/analysis.py": "8e2ffb46dab2d1276ef4e437f9add5a3b5768800548771955d15d813438b94bc",
+    "source/src/spark_llm_summarization/experiments/bundles.py": "1a4441c4404cf0ba67968e6fc44902c0e78ea2756f59790bd63b7bd647c051f9",
+    "source/src/spark_llm_summarization/experiments/calibration.py": "5cf8272e1b8a13828b10278142b97aef7be3e1e5eed8c9b36a255bc64afeba62",
+    "source/src/spark_llm_summarization/experiments/capacity.py": "3f2aca14090838862787e18f1800861900780995bc4bf617032b2d531107955e",
+    "source/src/spark_llm_summarization/experiments/chart_style.py": "6d7da9672164938d94677a1e0bc6e4fe713efd1c5026f3c659ccb664d0cd95a1",
+    "source/src/spark_llm_summarization/experiments/chunk_size_review.py": "4c1f36cbba981fc856850256efeadc37e3eb3f55a62a31c9b7bfe78b9ea42118",
+    "source/src/spark_llm_summarization/experiments/chunk_sizes.py": "c537462c4f1e062fd5ed929d2326f05cd53c0a2d1f19a441a226f47183d0d4d4",
+    "source/src/spark_llm_summarization/experiments/comparisons.py": "d0ba9399d9683693ca2e8c545abfbe7d93a4f8846079227fc1fe621aceb85bb5",
+    "source/src/spark_llm_summarization/experiments/compute_cost.py": "42755d98a78aaeacf6512d1f78edc44741be8db98e41a64640e760c56643e886",
+    "source/src/spark_llm_summarization/experiments/compute_review.py": "cffba6cd48de44836b80d26967c1cce4183f6a495f895090a602179ccfff228b",
+    "source/src/spark_llm_summarization/experiments/execution_policy.py": "ef38895b188f6c9241b79c8409293a5bb854aca87d5152d74ddedd66a94d88db",
+    "source/src/spark_llm_summarization/experiments/export_data.py": "3782e27626f94d8623f7faa028c535ae195f1619aeaee128f0618b60c9f63ebd",
+    "source/src/spark_llm_summarization/experiments/exports.py": "5cbea2cfe8537fb972e4ff63c9e927d219a86056c103ee2b38214daebcda1224",
+    "source/src/spark_llm_summarization/experiments/figures.py": "b0dd30c617389e74685b10c97f476917c485ddc3181d89dc384f716150b77fb9",
+    "source/src/spark_llm_summarization/experiments/input_volume_review.py": "f7e893f172ab229e51011b4ab355d4fc6085174f0da2ae3891f7b3f58aa5db0b",
+    "source/src/spark_llm_summarization/experiments/preparation_preflight.py": "43b8b36e5edbb24e6b084165f0cc05063016653bb2e1828e34b62edcfa7ff030",
+    "source/src/spark_llm_summarization/experiments/quantization.py": "74ed96e8b48e1ca46be00067e82a855fe7975b779c3f6fb7d1e49c2dac0b76fd",
+    "source/src/spark_llm_summarization/experiments/runner.py": "b25e0e4badc3bc7d257005862ff92e068be8b9c2ee625f679317780be890db54",
+    "source/src/spark_llm_summarization/experiments/sensitivity.py": "2a0a6228a62c25e3bcdd5ff651edb02e7b13d8e9a0b00689218f99cc758e3ea1",
+    "source/src/spark_llm_summarization/experiments/study.py": "37d7b3180de4fc0aaa6066bb54222ffa210767e3ebae591b6c318e32ddebe719",
+    "source/src/spark_llm_summarization/experiments/study_diagnostics.py": "8a081e12d2f996ded37b57dfe0c31f0d990cd6462f04dba3b826ac366164bb7c",
+    "source/src/spark_llm_summarization/experiments/study_remote.py": "83cfed3f60bff175f4fb44b29abe5782b6204c142f5129c6ff79cb2a69cbcbe4",
+    "source/src/spark_llm_summarization/measurement/__init__.py": "0abe4f3a015753b1a85ca9365da5025cf876fcb63ad6878e885188482154f918",
+    "source/src/spark_llm_summarization/measurement/gpu_sampler.py": "cc47b128eb675a6c8b9ba0c91497871088eca412bd55f80f3a16ddad7a0f961f",
+    "source/src/spark_llm_summarization/measurement/metrics.py": "d3725a51c1b85d12a679d3833f69b7bc049e0db07bb4c38c71895de3af63000d",
+    "source/src/spark_llm_summarization/measurement/quality.py": "6d056e58ecef9b62a7ac1cbaa1740ba177d9e2b9aa6a00138e8cc4dfc142a75e",
+    "source/src/spark_llm_summarization/measurement/summary_validation.py": "04068385bc09a4a89b4a2551bf659abfe819f4842972ad4da113cc45b60cd4b9",
+    "source/src/spark_llm_summarization/measurement/traces.py": "b21ff3982548e510e82d80b4e4c00b2d4ceaf23e5326cd938b1956a192ca93b5",
+    "source/src/spark_llm_summarization/models.py": "47e8dbcef9127e7c09ebf6e9bfa4da80a398e7e3462bf940792e5855b89bac9a",
+    "source/src/spark_llm_summarization/partitioning/__init__.py": "a3a7e2a5946319c107cd9709ec6037c14d5e00c2c9025415941c5a2e2e379f40",
+    "source/src/spark_llm_summarization/partitioning/cost_model.py": "b07a76ddb27a0a1836ca8355737ac7c5123a9b63db41c07bd64587137536aeb1",
+    "source/src/spark_llm_summarization/partitioning/equal_count.py": "0625feb6805198c57a243c12e30a0693390e400a782ace0a24d3d0cd5577c79d",
+    "source/src/spark_llm_summarization/partitioning/estimated_compute.py": "5e7129603502d660b8b5343064d678a3a659edbc948f98672310ab07cac6f8fe",
+    "source/src/spark_llm_summarization/partitioning/planning.py": "305c8f955c0c492a910f64cfe30b2cfbfa6bc7bedabc33704fbb7a584b77188e",
+    "source/src/spark_llm_summarization/partitioning/token_balanced.py": "1c655540dc51eb2ebcaf84563177cbbd8e6a1d763b70a2628eb8de2b8ed2ea7c",
+    "source/src/spark_llm_summarization/partitioning/totals.py": "09b513dfb45342a01529d4b10a94bc60c4d0d3b8b9efa0bd6f755e20291c122f",
+    "source/src/spark_llm_summarization/partitioning/validation.py": "dc32431c2b7847e86148a62256ed0a607810288a22562d13a1b8e13c84adccdd",
+    "source/src/spark_llm_summarization/publication/__init__.py": "ad73bdcc88c3efc05d814212084e35aee947c42f928d814289ea17cbc4613006",
+    "source/src/spark_llm_summarization/publication/calibration.py": "00ec9f9a29cf4461c90a99ccb164f9d76b99abd19fec6e6308e9f25048c73f3d",
+    "source/src/spark_llm_summarization/publication/chart_sources.py": "dcd9cca0f63e8b3a66745d62969af875e046a39942a4ad5c4f1dc75966060e1e",
+    "source/src/spark_llm_summarization/publication/chunk_sizes.py": "7877142532f88f6bc3a0062096f0997fd12eda6dce0fb414b97a4252ce379e94",
+    "source/src/spark_llm_summarization/publication/comparisons.py": "c1f2420fda0300b829f8e52768df55bbcccb2df5c6ce5eb5aa0e35ebb694d51f",
+    "source/src/spark_llm_summarization/publication/compute.py": "30123601fec9c221cd3a93dd06a85fff51f93a6bf97ab404cdb44525df1f0aba",
+    "source/src/spark_llm_summarization/publication/diagnostics.py": "5b3e62586414bacd11f75426ee833d00666a918cec0352416752602c3f8635f1",
+    "source/src/spark_llm_summarization/publication/input_shapes.py": "4600f7b2d47d456b15211fcbdd5e0725ccd18975ba75a31a698cb466392477d0",
+    "source/src/spark_llm_summarization/publication/inputs.py": "7d7f8051dd25849de209d16d0de0af4e25a5fe440f3a786e02959b799a0d3ce7",
+    "source/src/spark_llm_summarization/publication/slides.py": "718537f7e39475091de2433a6e048c424f37ee9a3d4a9102f619aa6045a69485",
+    "source/src/spark_llm_summarization/publication/study.py": "b339312beba95b3512e4f45c96323dc87e42204b522d607256e0519334161009",
+    "source/src/spark_llm_summarization/publication/style.py": "20dd940aba874e2c15dacad23f0e3d768b924aaac4ce1b58922ca8e4fbde62bc",
+    "source/src/spark_llm_summarization/publication/system.py": "f5eca7d2048e76fb614b3f4dfb0af1083a252bede605344ddbfdae702997eabe",
+    "source/src/spark_llm_summarization/publication/validation.py": "6743a3d184b9ec9096cd97ceb3d2b4b656e19cd0c5d9dc91bd7598f9f2d45526",
+    "source/src/spark_llm_summarization/publication/variation.py": "cfcdcc8f0f429726dfe4b3068c29971438203fc5e6b40887c001055fe8c7e17b",
+    "source/src/spark_llm_summarization/publication/workload.py": "e8382890873b14db1da52904cf68d3413e5a9601310799f0735ddecccfe47aca",
+    "source/src/spark_llm_summarization/report_data.py": "db99c796a0d67bb73bc59dfe03108a0b270175c662a56d339a5f682b24063c8f",
+    "source/src/spark_llm_summarization/report_figures.py": "946fc1bca04b86ed7db20b7377250ed2e372b7f50cdbe6cc9129bedd0c3c580c",
+    "source/src/spark_llm_summarization/reporting.py": "60b0711f9b2bf54be69f8076379cc028de8bcad6ffdb9a42d181f77953fc9ca9",
+    "source/src/spark_llm_summarization/submission.py": "9ed0faefb091c8b013b7894231593c8c23c897380d1c3dfdef9b90181558c072",
+    "source/src/spark_llm_summarization/summarization/__init__.py": "605adf567d5b0e070ee032f760aaad73b778e024c82dbcc4690daa940a982458",
+    "source/src/spark_llm_summarization/summarization/batching.py": "4f834dfa1bea06bfceee03611281ad630577d40d4d41c98572319d054f26256a",
+    "source/src/spark_llm_summarization/summarization/chunking.py": "acec133face191c1176e3faebcfccf98bf69567974d7f8b89c9943fafe3828fe",
+    "source/src/spark_llm_summarization/summarization/inference.py": "bf2b3edb2498ec2afc9992e9cf811fcb35321cc9b3505a50d4a44561cfc9e9ab",
+    "source/src/spark_llm_summarization/summarization/loading.py": "850e7c72c99ab394830f4b2ef53cc2cfe9c6517ad0c45fcaf75ec763bb0a61ea",
+    "source/src/spark_llm_summarization/summarization/merge.py": "1e39068cd98c759fe71001e17ca8abdf97ac03a97581ef0d58aeeb60ed5511e2",
+    "source/src/spark_llm_summarization/summarization/prompting.py": "86768293e96f07c5492800cc897f9bd61d4ec09a21f7078a4505b9609f615cea",
+    "source/src/spark_llm_summarization/summarization/workflow.py": "6741405d5e03b94964a952d4896ca0941fc0ec9bc79a660832dd465ba3613542",
+    "source/uv.lock": "1f27b8ad79a2f2fee6d5a98298262a32fb1d9dfb3fa3dd53edd87dc79a80bd20"
+  },
+  "format_version": 1,
+  "git_commit": null,
+  "git_dirty": null,
+  "order": [
+    {
+      "condition_id": "af03-b-k12-b4",
+      "order_index": 0,
+      "pair_key": "ebf893219a2c1517151a",
+      "repetition": 1,
+      "run_id": "r001-af03-b-k12-b4"
+    },
+    {
+      "condition_id": "af03-a-k12-b4",
+      "order_index": 1,
+      "pair_key": "ebf893219a2c1517151a",
+      "repetition": 1,
+      "run_id": "r001-af03-a-k12-b4"
+    },
+    {
+      "condition_id": "af03-b-k48-b4",
+      "order_index": 2,
+      "pair_key": "bcc37d9e87781f49d9be",
+      "repetition": 1,
+      "run_id": "r001-af03-b-k48-b4"
+    },
+    {
+      "condition_id": "af03-a-k48-b4",
+      "order_index": 3,
+      "pair_key": "bcc37d9e87781f49d9be",
+      "repetition": 1,
+      "run_id": "r001-af03-a-k48-b4"
+    },
+    {
+      "condition_id": "af01-b-k12-b4",
+      "order_index": 4,
+      "pair_key": "6fd9cc45fa4d46e45437",
+      "repetition": 1,
+      "run_id": "r001-af01-b-k12-b4"
+    },
+    {
+      "condition_id": "af01-a-k12-b4",
+      "order_index": 5,
+      "pair_key": "6fd9cc45fa4d46e45437",
+      "repetition": 1,
+      "run_id": "r001-af01-a-k12-b4"
+    },
+    {
+      "condition_id": "af02-b-k3-b4",
+      "order_index": 6,
+      "pair_key": "0c13022377efe0d5ad2b",
+      "repetition": 1,
+      "run_id": "r001-af02-b-k3-b4"
+    },
+    {
+      "condition_id": "af02-a-k3-b4",
+      "order_index": 7,
+      "pair_key": "0c13022377efe0d5ad2b",
+      "repetition": 1,
+      "run_id": "r001-af02-a-k3-b4"
+    },
+    {
+      "condition_id": "af01-b-k3-b4",
+      "order_index": 8,
+      "pair_key": "d0eb7933bc4953daed2b",
+      "repetition": 1,
+      "run_id": "r001-af01-b-k3-b4"
+    },
+    {
+      "condition_id": "af01-a-k3-b4",
+      "order_index": 9,
+      "pair_key": "d0eb7933bc4953daed2b",
+      "repetition": 1,
+      "run_id": "r001-af01-a-k3-b4"
+    },
+    {
+      "condition_id": "af02-b-k12-b4",
+      "order_index": 10,
+      "pair_key": "3429dba5d177521960a9",
+      "repetition": 1,
+      "run_id": "r001-af02-b-k12-b4"
+    },
+    {
+      "condition_id": "af02-a-k12-b4",
+      "order_index": 11,
+      "pair_key": "3429dba5d177521960a9",
+      "repetition": 1,
+      "run_id": "r001-af02-a-k12-b4"
+    },
+    {
+      "condition_id": "af02-b-k48-b4",
+      "order_index": 12,
+      "pair_key": "db3400bcea9b05e434f4",
+      "repetition": 1,
+      "run_id": "r001-af02-b-k48-b4"
+    },
+    {
+      "condition_id": "af02-a-k48-b4",
+      "order_index": 13,
+      "pair_key": "db3400bcea9b05e434f4",
+      "repetition": 1,
+      "run_id": "r001-af02-a-k48-b4"
+    },
+    {
+      "condition_id": "af01-a-k48-b4",
+      "order_index": 14,
+      "pair_key": "2ba2101a61ee6a9db472",
+      "repetition": 1,
+      "run_id": "r001-af01-a-k48-b4"
+    },
+    {
+      "condition_id": "af01-b-k48-b4",
+      "order_index": 15,
+      "pair_key": "2ba2101a61ee6a9db472",
+      "repetition": 1,
+      "run_id": "r001-af01-b-k48-b4"
+    },
+    {
+      "condition_id": "af03-a-k3-b4",
+      "order_index": 16,
+      "pair_key": "dbcc30468c1cb73cac2b",
+      "repetition": 1,
+      "run_id": "r001-af03-a-k3-b4"
+    },
+    {
+      "condition_id": "af03-b-k3-b4",
+      "order_index": 17,
+      "pair_key": "dbcc30468c1cb73cac2b",
+      "repetition": 1,
+      "run_id": "r001-af03-b-k3-b4"
+    },
+    {
+      "condition_id": "af03-a-k12-b4",
+      "order_index": 18,
+      "pair_key": "ebf893219a2c1517151a",
+      "repetition": 2,
+      "run_id": "r002-af03-a-k12-b4"
+    },
+    {
+      "condition_id": "af03-b-k12-b4",
+      "order_index": 19,
+      "pair_key": "ebf893219a2c1517151a",
+      "repetition": 2,
+      "run_id": "r002-af03-b-k12-b4"
+    },
+    {
+      "condition_id": "af02-b-k3-b4",
+      "order_index": 20,
+      "pair_key": "0c13022377efe0d5ad2b",
+      "repetition": 2,
+      "run_id": "r002-af02-b-k3-b4"
+    },
+    {
+      "condition_id": "af02-a-k3-b4",
+      "order_index": 21,
+      "pair_key": "0c13022377efe0d5ad2b",
+      "repetition": 2,
+      "run_id": "r002-af02-a-k3-b4"
+    },
+    {
+      "condition_id": "af01-b-k48-b4",
+      "order_index": 22,
+      "pair_key": "2ba2101a61ee6a9db472",
+      "repetition": 2,
+      "run_id": "r002-af01-b-k48-b4"
+    },
+    {
+      "condition_id": "af01-a-k48-b4",
+      "order_index": 23,
+      "pair_key": "2ba2101a61ee6a9db472",
+      "repetition": 2,
+      "run_id": "r002-af01-a-k48-b4"
+    },
+    {
+      "condition_id": "af03-b-k48-b4",
+      "order_index": 24,
+      "pair_key": "bcc37d9e87781f49d9be",
+      "repetition": 2,
+      "run_id": "r002-af03-b-k48-b4"
+    },
+    {
+      "condition_id": "af03-a-k48-b4",
+      "order_index": 25,
+      "pair_key": "bcc37d9e87781f49d9be",
+      "repetition": 2,
+      "run_id": "r002-af03-a-k48-b4"
+    },
+    {
+      "condition_id": "af01-a-k3-b4",
+      "order_index": 26,
+      "pair_key": "d0eb7933bc4953daed2b",
+      "repetition": 2,
+      "run_id": "r002-af01-a-k3-b4"
+    },
+    {
+      "condition_id": "af01-b-k3-b4",
+      "order_index": 27,
+      "pair_key": "d0eb7933bc4953daed2b",
+      "repetition": 2,
+      "run_id": "r002-af01-b-k3-b4"
+    },
+    {
+      "condition_id": "af03-b-k3-b4",
+      "order_index": 28,
+      "pair_key": "dbcc30468c1cb73cac2b",
+      "repetition": 2,
+      "run_id": "r002-af03-b-k3-b4"
+    },
+    {
+      "condition_id": "af03-a-k3-b4",
+      "order_index": 29,
+      "pair_key": "dbcc30468c1cb73cac2b",
+      "repetition": 2,
+      "run_id": "r002-af03-a-k3-b4"
+    },
+    {
+      "condition_id": "af02-b-k12-b4",
+      "order_index": 30,
+      "pair_key": "3429dba5d177521960a9",
+      "repetition": 2,
+      "run_id": "r002-af02-b-k12-b4"
+    },
+    {
+      "condition_id": "af02-a-k12-b4",
+      "order_index": 31,
+      "pair_key": "3429dba5d177521960a9",
+      "repetition": 2,
+      "run_id": "r002-af02-a-k12-b4"
+    },
+    {
+      "condition_id": "af01-a-k12-b4",
+      "order_index": 32,
+      "pair_key": "6fd9cc45fa4d46e45437",
+      "repetition": 2,
+      "run_id": "r002-af01-a-k12-b4"
+    },
+    {
+      "condition_id": "af01-b-k12-b4",
+      "order_index": 33,
+      "pair_key": "6fd9cc45fa4d46e45437",
+      "repetition": 2,
+      "run_id": "r002-af01-b-k12-b4"
+    },
+    {
+      "condition_id": "af02-a-k48-b4",
+      "order_index": 34,
+      "pair_key": "db3400bcea9b05e434f4",
+      "repetition": 2,
+      "run_id": "r002-af02-a-k48-b4"
+    },
+    {
+      "condition_id": "af02-b-k48-b4",
+      "order_index": 35,
+      "pair_key": "db3400bcea9b05e434f4",
+      "repetition": 2,
+      "run_id": "r002-af02-b-k48-b4"
+    },
+    {
+      "condition_id": "af01-a-k12-b4",
+      "order_index": 36,
+      "pair_key": "6fd9cc45fa4d46e45437",
+      "repetition": 3,
+      "run_id": "r003-af01-a-k12-b4"
+    },
+    {
+      "condition_id": "af01-b-k12-b4",
+      "order_index": 37,
+      "pair_key": "6fd9cc45fa4d46e45437",
+      "repetition": 3,
+      "run_id": "r003-af01-b-k12-b4"
+    },
+    {
+      "condition_id": "af02-b-k48-b4",
+      "order_index": 38,
+      "pair_key": "db3400bcea9b05e434f4",
+      "repetition": 3,
+      "run_id": "r003-af02-b-k48-b4"
+    },
+    {
+      "condition_id": "af02-a-k48-b4",
+      "order_index": 39,
+      "pair_key": "db3400bcea9b05e434f4",
+      "repetition": 3,
+      "run_id": "r003-af02-a-k48-b4"
+    },
+    {
+      "condition_id": "af02-b-k12-b4",
+      "order_index": 40,
+      "pair_key": "3429dba5d177521960a9",
+      "repetition": 3,
+      "run_id": "r003-af02-b-k12-b4"
+    },
+    {
+      "condition_id": "af02-a-k12-b4",
+      "order_index": 41,
+      "pair_key": "3429dba5d177521960a9",
+      "repetition": 3,
+      "run_id": "r003-af02-a-k12-b4"
+    },
+    {
+      "condition_id": "af01-a-k48-b4",
+      "order_index": 42,
+      "pair_key": "2ba2101a61ee6a9db472",
+      "repetition": 3,
+      "run_id": "r003-af01-a-k48-b4"
+    },
+    {
+      "condition_id": "af01-b-k48-b4",
+      "order_index": 43,
+      "pair_key": "2ba2101a61ee6a9db472",
+      "repetition": 3,
+      "run_id": "r003-af01-b-k48-b4"
+    },
+    {
+      "condition_id": "af01-b-k3-b4",
+      "order_index": 44,
+      "pair_key": "d0eb7933bc4953daed2b",
+      "repetition": 3,
+      "run_id": "r003-af01-b-k3-b4"
+    },
+    {
+      "condition_id": "af01-a-k3-b4",
+      "order_index": 45,
+      "pair_key": "d0eb7933bc4953daed2b",
+      "repetition": 3,
+      "run_id": "r003-af01-a-k3-b4"
+    },
+    {
+      "condition_id": "af03-a-k3-b4",
+      "order_index": 46,
+      "pair_key": "dbcc30468c1cb73cac2b",
+      "repetition": 3,
+      "run_id": "r003-af03-a-k3-b4"
+    },
+    {
+      "condition_id": "af03-b-k3-b4",
+      "order_index": 47,
+      "pair_key": "dbcc30468c1cb73cac2b",
+      "repetition": 3,
+      "run_id": "r003-af03-b-k3-b4"
+    },
+    {
+      "condition_id": "af03-b-k48-b4",
+      "order_index": 48,
+      "pair_key": "bcc37d9e87781f49d9be",
+      "repetition": 3,
+      "run_id": "r003-af03-b-k48-b4"
+    },
+    {
+      "condition_id": "af03-a-k48-b4",
+      "order_index": 49,
+      "pair_key": "bcc37d9e87781f49d9be",
+      "repetition": 3,
+      "run_id": "r003-af03-a-k48-b4"
+    },
+    {
+      "condition_id": "af02-a-k3-b4",
+      "order_index": 50,
+      "pair_key": "0c13022377efe0d5ad2b",
+      "repetition": 3,
+      "run_id": "r003-af02-a-k3-b4"
+    },
+    {
+      "condition_id": "af02-b-k3-b4",
+      "order_index": 51,
+      "pair_key": "0c13022377efe0d5ad2b",
+      "repetition": 3,
+      "run_id": "r003-af02-b-k3-b4"
+    },
+    {
+      "condition_id": "af03-a-k12-b4",
+      "order_index": 52,
+      "pair_key": "ebf893219a2c1517151a",
+      "repetition": 3,
+      "run_id": "r003-af03-a-k12-b4"
+    },
+    {
+      "condition_id": "af03-b-k12-b4",
+      "order_index": 53,
+      "pair_key": "ebf893219a2c1517151a",
+      "repetition": 3,
+      "run_id": "r003-af03-b-k12-b4"
+    }
+  ],
+  "purpose": "benchmark",
+  "repetitions": 3,
+  "run_order_seed": 852401
+}

@@ -341,10 +341,39 @@ class CalibrationTests(unittest.TestCase):
 
     def test_capacity_rejects_unknown_proof_version(self):
         proof = self.proof()
-        proof["format_version"] = 5
+        proof["format_version"] = 6
 
         with self.assertRaisesRegex(ValueError, "Unsupported capacity proof"):
             validate_capacity(proof, self.config)
+
+    def test_version_five_requires_full_padded_wider_batches_and_output_cap(self):
+        proof = self.padded_proof(
+            widths=(1, 2, 4, 6, 8, 12, 15, 16, 24, 32), version=5
+        )
+        self.assertTrue(validate_capacity(proof, self.config))
+
+        for width in (24, 32):
+            for fault in ("missing_case", "output"):
+                invalid = deepcopy(proof)
+                records = invalid["workers"][0]["records"]
+                padded = next(
+                    record for record in records
+                    if record["kind"] == "padded_chunk_batch"
+                    and record["width"] == width
+                )
+                if fault == "missing_case":
+                    records.remove(padded)
+                else:
+                    padded["measurements"][-1]["generated_tokens"] = 255
+
+                with self.subTest(width=width, fault=fault):
+                    with self.assertRaises(ValueError):
+                        validate_capacity(invalid, self.config)
+
+        invalid = deepcopy(proof)
+        invalid["format_version"] = 4
+        with self.assertRaisesRegex(ValueError, "must be a prefix"):
+            validate_capacity(invalid, self.config)
 
     def capacity_coverage(self, proof, *, width):
         """Compare a fixture proof with one frozen campaign's requested width."""
@@ -429,3 +458,17 @@ class CalibrationTests(unittest.TestCase):
         self.assertEqual(covered["capacity_proven_hosts"], ["worker"])
         self.assertEqual(covered["missing_padded_batch_hosts"], [])
         self.assertEqual(extra_width["capacity_proven_hosts"], ["worker"])
+
+    def test_width_sixteen_proof_does_not_admit_wider_campaigns(self):
+        retained = self.padded_proof(widths=(1, 2, 4, 6, 8, 12, 15, 16), version=4)
+        current = self.padded_proof(
+            widths=(1, 2, 4, 6, 8, 12, 15, 16, 24, 32), version=5
+        )
+
+        for width in (24, 32):
+            missing = self.capacity_coverage(retained, width=width)
+            covered = self.capacity_coverage(current, width=width)
+
+            with self.subTest(width=width):
+                self.assertEqual(missing["capacity_proven_hosts"], [])
+                self.assertEqual(covered["capacity_proven_hosts"], ["worker"])

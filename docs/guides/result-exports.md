@@ -94,9 +94,10 @@ For a new study, keep compact records with individual run values rather than
 only condition averages. Give each selected evidence set a separate name under
 `evidence/`; adopting it does not replace an earlier checkpoint.
 
-Retain the export's per-run and attempt tables, its paired comparisons and
-`plot-data.json`. Keep `campaign-summary.json`, metric definitions and provenance
-with them. The quality assessment supplies per-document scores and hashes,
+Retain the export's per-run and attempt tables with its paired comparisons.
+Keep full-precision plotted values, metric definitions and provenance. A checked
+compact representation can replace redundant repeated JSON arrays; the
+[AF checkpoint](../../evidence/af-natural/README.md) gives an example. The quality assessment supplies per-document scores and hashes,
 declared output pairs and their acceptance decisions. Include the frozen plan
 and resolved configurations, with the input manifests, analysis protocol and
 source/lockfile identity needed to interpret those measurements.

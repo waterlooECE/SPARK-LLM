@@ -1,4 +1,4 @@
-"""Restore original chart parts and workbooks in a reordered presentation copy."""
+"""Restore source workbooks and prepare portable 15-digit numeric chart caches."""
 
 import argparse
 import json
@@ -9,7 +9,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 
 def main():
-    from spark_llm_summarization.publication.chart_sources import preserve_chart_sources
+    from spark_llm_summarization.publication.chart_sources import (
+        preserve_chart_sources,
+        prepare_excel_chart_caches,
+    )
 
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "candidate", "output", "order"):
@@ -29,6 +32,11 @@ def main():
         json.loads(args.order.read_text()),
         candidate_style_slides=args.style_slide,
     )
+    portable = args.output.with_name(args.output.stem + "-excel.pptx")
+    result["normalized_numeric_caches"] = prepare_excel_chart_caches(
+        args.output, portable
+    )
+    portable.replace(args.output)
     print(json.dumps(result))
 
 

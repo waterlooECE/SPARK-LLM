@@ -9855,6 +9855,1984 @@
       "evidence_status": "Nine accepted runs; all output comparisons structurally pass, changed-text preservation remains inconclusive",
       "source": "docs/report/data/input_shape_data.json",
       "source_sha256": "8f15fd6b0475b29b33d15ab225e39c13c9f549fb8f22708a62d412affa76aca6"
+    },
+    "F01": {
+      "title": "AF paired placement effects",
+      "categories": [
+        "AF01\nK=3",
+        "AF01\nK=12",
+        "AF01\nK=48",
+        "AF02\nK=3",
+        "AF02\nK=12",
+        "AF02\nK=48",
+        "AF03\nK=3",
+        "AF03\nK=12",
+        "AF03\nK=48"
+      ],
+      "series": [
+        {
+          "name": "R1",
+          "values": [
+            2.035084604941894,
+            0.6870447664752686,
+            0.40666613344900826,
+            0.3036676211741656,
+            0.44286137216400756,
+            0.012643103347912087,
+            1.5535877540210288,
+            0.8828677736725979,
+            1.1377483789021499
+          ],
+          "xValues": [
+            -0.12,
+            0.88,
+            1.88,
+            2.88,
+            3.88,
+            4.88,
+            5.88,
+            6.88,
+            7.88
+          ]
+        },
+        {
+          "name": "R2",
+          "values": [
+            1.312323128372151,
+            1.0164807293309859,
+            0.05900015922932087,
+            -0.044072694815344496,
+            0.34249194927217946,
+            -0.23404639607402197,
+            1.4714957585841955,
+            -0.04947620476086032,
+            1.0705842831012906
+          ],
+          "xValues": [
+            0.0,
+            1.0,
+            2.0,
+            3.0,
+            4.0,
+            5.0,
+            6.0,
+            7.0,
+            8.0
+          ]
+        },
+        {
+          "name": "R3",
+          "values": [
+            1.568223618892289,
+            0.5270366876570929,
+            1.3830645635400178,
+            0.4240944690560902,
+            0.11030721399297246,
+            -0.15264368080675628,
+            0.10477108403965277,
+            -0.12644406327163704,
+            -0.8848532367527305
+          ],
+          "xValues": [
+            0.12,
+            1.12,
+            2.12,
+            3.12,
+            4.12,
+            5.12,
+            6.12,
+            7.12,
+            8.12
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k12-b4"
+        }
+      ],
+      "formula": "100 * (T_A - T_B) / T_A, within repetition",
+      "units": "percent",
+      "evidence_status": "execution complete; output preservation inconclusive"
+    },
+    "F02": {
+      "title": "AF01 useful throughput",
+      "categories": [
+        "3",
+        "12",
+        "48"
+      ],
+      "series": [
+        {
+          "name": "A R1",
+          "policy": "equal_count",
+          "values": [
+            253.67567330169365,
+            255.14786364355453,
+            257.0378451334797
+          ],
+          "xValues": [
+            -0.19,
+            0.8099999999999999,
+            1.81
+          ]
+        },
+        {
+          "name": "A R2",
+          "policy": "equal_count",
+          "values": [
+            255.0115282724875,
+            254.3774262056795,
+            258.53856678971965
+          ],
+          "xValues": [
+            -0.12,
+            0.88,
+            1.88
+          ]
+        },
+        {
+          "name": "A R3",
+          "policy": "equal_count",
+          "values": [
+            254.8160659981671,
+            255.94483534054595,
+            254.38275690294802
+          ],
+          "xValues": [
+            -0.04999999999999999,
+            0.9500000000000001,
+            1.9499999999999997
+          ]
+        },
+        {
+          "name": "B R1",
+          "policy": "token_balanced",
+          "values": [
+            258.94543192193726,
+            256.9129707635818,
+            258.08739918064674
+          ],
+          "xValues": [
+            0.04999999999999999,
+            1.0499999999999998,
+            2.05
+          ]
+        },
+        {
+          "name": "B R2",
+          "policy": "token_balanced",
+          "values": [
+            258.4026054278332,
+            256.9896767461744,
+            258.6911950066858
+          ],
+          "xValues": [
+            0.12,
+            1.12,
+            2.12
+          ]
+        },
+        {
+          "name": "B R3",
+          "policy": "token_balanced",
+          "values": [
+            258.87581771517705,
+            257.30090551025893,
+            257.9503771609793
+          ],
+          "xValues": [
+            0.19,
+            1.19,
+            2.19
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k3-b4"
+        }
+      ],
+      "formula": "3600 * 1000 / (3 * complete_job_seconds)",
+      "units": "reports per allocated GPU-hour",
+      "evidence_status": "execution complete; output preservation inconclusive"
+    },
+    "F03": {
+      "title": "AF02 useful throughput",
+      "categories": [
+        "3",
+        "12",
+        "48"
+      ],
+      "series": [
+        {
+          "name": "A R1",
+          "policy": "equal_count",
+          "values": [
+            254.87947003842584,
+            256.1369878128672,
+            256.63034959481024
+          ],
+          "xValues": [
+            -0.19,
+            0.8099999999999999,
+            1.81
+          ]
+        },
+        {
+          "name": "A R2",
+          "policy": "equal_count",
+          "values": [
+            256.4907155673256,
+            254.8829387710931,
+            256.55224105310924
+          ],
+          "xValues": [
+            -0.12,
+            0.88,
+            1.88
+          ]
+        },
+        {
+          "name": "A R3",
+          "policy": "equal_count",
+          "values": [
+            255.74097230456957,
+            256.08313160324485,
+            256.82000632026666
+          ],
+          "xValues": [
+            -0.04999999999999999,
+            0.9500000000000001,
+            1.9499999999999997
+          ]
+        },
+        {
+          "name": "B R1",
+          "policy": "token_balanced",
+          "values": [
+            255.65581396709317,
+            257.27636545517566,
+            256.6627997378368
+          ],
+          "xValues": [
+            0.04999999999999999,
+            1.0499999999999998,
+            2.05
+          ]
+        },
+        {
+          "name": "B R2",
+          "policy": "token_balanced",
+          "values": [
+            256.37772299589506,
+            255.7588923870665,
+            255.95319183199
+          ],
+          "xValues": [
+            0.12,
+            1.12,
+            2.12
+          ]
+        },
+        {
+          "name": "B R3",
+          "policy": "token_balanced",
+          "values": [
+            256.83017487106486,
+            256.3659217091096,
+            256.4285842905649
+          ],
+          "xValues": [
+            0.19,
+            1.19,
+            2.19
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k3-b4"
+        }
+      ],
+      "formula": "3600 * 1000 / (3 * complete_job_seconds)",
+      "units": "reports per allocated GPU-hour",
+      "evidence_status": "execution complete; output preservation inconclusive"
+    },
+    "F04": {
+      "title": "AF03 useful throughput",
+      "categories": [
+        "3",
+        "12",
+        "48"
+      ],
+      "series": [
+        {
+          "name": "A R1",
+          "policy": "equal_count",
+          "values": [
+            257.6613458679073,
+            257.8123104880871,
+            254.93770967730396
+          ],
+          "xValues": [
+            -0.19,
+            0.8099999999999999,
+            1.81
+          ]
+        },
+        {
+          "name": "A R2",
+          "policy": "equal_count",
+          "values": [
+            257.4009353260783,
+            262.8060278679195,
+            257.2361657542278
+          ],
+          "xValues": [
+            -0.12,
+            0.88,
+            1.88
+          ]
+        },
+        {
+          "name": "A R3",
+          "policy": "equal_count",
+          "values": [
+            261.6461058463462,
+            262.2380905660981,
+            261.65700913658276
+          ],
+          "xValues": [
+            -0.04999999999999999,
+            0.9500000000000001,
+            1.9499999999999997
+          ]
+        },
+        {
+          "name": "B R1",
+          "policy": "token_balanced",
+          "values": [
+            261.7275124502381,
+            260.10872661185334,
+            257.87164008198516
+          ],
+          "xValues": [
+            0.04999999999999999,
+            1.0499999999999998,
+            2.05
+          ]
+        },
+        {
+          "name": "B R2",
+          "policy": "token_balanced",
+          "values": [
+            261.2451465774729,
+            262.6760657197862,
+            260.0198979142336
+          ],
+          "xValues": [
+            0.12,
+            1.12,
+            2.12
+          ]
+        },
+        {
+          "name": "B R3",
+          "policy": "token_balanced",
+          "values": [
+            261.9205228174243,
+            261.9069248083806,
+            259.36203576818025
+          ],
+          "xValues": [
+            0.19,
+            1.19,
+            2.19
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k12-b4"
+        }
+      ],
+      "formula": "3600 * 1000 / (3 * complete_job_seconds)",
+      "units": "reports per allocated GPU-hour",
+      "evidence_status": "execution complete; output preservation inconclusive"
+    },
+    "F05": {
+      "title": "Changed final summaries",
+      "categories": [
+        "A \u2192 B",
+        "A: K3 \u2192 K12",
+        "A: K3 \u2192 K48",
+        "B: K3 \u2192 K12",
+        "B: K3 \u2192 K48"
+      ],
+      "series": [
+        {
+          "name": "AF01",
+          "values": [
+            195,
+            195,
+            195,
+            189,
+            189,
+            189,
+            188,
+            188,
+            188,
+            173,
+            173,
+            173,
+            183,
+            183,
+            183,
+            195,
+            195,
+            195,
+            183,
+            183,
+            183
+          ],
+          "xValues": [
+            -0.185,
+            -0.16,
+            -0.135,
+            -0.185,
+            -0.16,
+            -0.135,
+            -0.185,
+            -0.16,
+            -0.135,
+            0.815,
+            0.84,
+            0.865,
+            2.815,
+            2.84,
+            2.8649999999999998,
+            1.8150000000000002,
+            1.84,
+            1.865,
+            3.815,
+            3.84,
+            3.8649999999999998
+          ]
+        },
+        {
+          "name": "AF02",
+          "values": [
+            171,
+            171,
+            171,
+            177,
+            177,
+            177,
+            182,
+            182,
+            182,
+            179,
+            179,
+            179,
+            175,
+            175,
+            175,
+            164,
+            164,
+            164,
+            184,
+            184,
+            184
+          ],
+          "xValues": [
+            -0.025,
+            0.0,
+            0.025,
+            -0.025,
+            0.0,
+            0.025,
+            -0.025,
+            0.0,
+            0.025,
+            0.975,
+            1.0,
+            1.025,
+            2.975,
+            3.0,
+            3.025,
+            1.975,
+            2.0,
+            2.025,
+            3.975,
+            4.0,
+            4.025
+          ]
+        },
+        {
+          "name": "AF03",
+          "values": [
+            197,
+            197,
+            197,
+            179,
+            179,
+            179,
+            180,
+            180,
+            180,
+            168,
+            168,
+            168,
+            171,
+            171,
+            171,
+            197,
+            197,
+            197,
+            192,
+            192,
+            192
+          ],
+          "xValues": [
+            0.135,
+            0.16,
+            0.185,
+            0.135,
+            0.16,
+            0.185,
+            0.135,
+            0.16,
+            0.185,
+            1.135,
+            1.16,
+            1.1849999999999998,
+            3.1350000000000002,
+            3.16,
+            3.185,
+            2.1350000000000002,
+            2.16,
+            2.185,
+            4.135,
+            4.16,
+            4.1850000000000005
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k12-b4"
+        }
+      ],
+      "formula": "Candidate minus baseline, paired on the same 1000 documents",
+      "units": "documents per 1000",
+      "evidence_status": "execution complete; output preservation inconclusive"
+    },
+    "F06": {
+      "title": "Paired mean ROUGE-L change",
+      "categories": [
+        "A \u2192 B",
+        "A: K3 \u2192 K12",
+        "A: K3 \u2192 K48",
+        "B: K3 \u2192 K12",
+        "B: K3 \u2192 K48"
+      ],
+      "series": [
+        {
+          "name": "AF01",
+          "values": [
+            -0.00023184282947654795,
+            -0.00023184282947654795,
+            -0.00023184282947654795,
+            0.0003064873469380685,
+            0.0003064873469380685,
+            0.0003064873469380685,
+            -0.00011868096587931838,
+            -0.00011868096587931838,
+            -0.00011868096587931838,
+            -0.00021362222317081056,
+            -0.00021362222317081056,
+            -0.00021362222317081056,
+            0.00021154608964657628,
+            0.00021154608964657628,
+            0.00021154608964657628,
+            -0.0002995320269140912,
+            -0.0002995320269140912,
+            -0.0002995320269140912,
+            -0.0004126938905113208,
+            -0.0004126938905113208,
+            -0.0004126938905113208
+          ],
+          "xValues": [
+            -0.185,
+            -0.16,
+            -0.135,
+            -0.185,
+            -0.16,
+            -0.135,
+            -0.185,
+            -0.16,
+            -0.135,
+            0.815,
+            0.84,
+            0.865,
+            2.815,
+            2.84,
+            2.8649999999999998,
+            1.8150000000000002,
+            1.84,
+            1.865,
+            3.815,
+            3.84,
+            3.8649999999999998
+          ]
+        },
+        {
+          "name": "AF02",
+          "values": [
+            0.00037364963642014427,
+            0.00037364963642014427,
+            0.00037364963642014427,
+            -0.00021837012051287633,
+            -0.00021837012051287633,
+            -0.00021837012051287633,
+            -7.42758847542864e-06,
+            -7.42758847542864e-06,
+            -7.42758847542864e-06,
+            -0.0001938773557274422,
+            -0.0001938773557274422,
+            -0.0001938773557274422,
+            -0.0007858971126604628,
+            -0.0007858971126604628,
+            -0.0007858971126604628,
+            -0.000428030538292742,
+            -0.000428030538292742,
+            -0.000428030538292742,
+            -0.0008091077631883149,
+            -0.0008091077631883149,
+            -0.0008091077631883149
+          ],
+          "xValues": [
+            -0.025,
+            0.0,
+            0.025,
+            -0.025,
+            0.0,
+            0.025,
+            -0.025,
+            0.0,
+            0.025,
+            0.975,
+            1.0,
+            1.025,
+            2.975,
+            3.0,
+            3.025,
+            1.975,
+            2.0,
+            2.025,
+            3.975,
+            4.0,
+            4.025
+          ]
+        },
+        {
+          "name": "AF03",
+          "values": [
+            0.00017456446771409856,
+            0.00017456446771409856,
+            0.00017456446771409856,
+            -0.000546870215055544,
+            -0.000546870215055544,
+            -0.000546870215055544,
+            -0.0003319219791959256,
+            -0.0003319219791959256,
+            -0.0003319219791959256,
+            -0.0005369118096050168,
+            -0.0005369118096050168,
+            -0.0005369118096050168,
+            -0.00032196357374539845,
+            -0.00032196357374539845,
+            -0.00032196357374539845,
+            -0.0007361032476386916,
+            -0.0007361032476386916,
+            -0.0007361032476386916,
+            -1.466856486904903e-05,
+            -1.466856486904903e-05,
+            -1.466856486904903e-05
+          ],
+          "xValues": [
+            0.135,
+            0.16,
+            0.185,
+            0.135,
+            0.16,
+            0.185,
+            0.135,
+            0.16,
+            0.185,
+            1.135,
+            1.16,
+            1.1849999999999998,
+            3.1350000000000002,
+            3.16,
+            3.185,
+            2.1350000000000002,
+            2.16,
+            2.185,
+            4.135,
+            4.16,
+            4.1850000000000005
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k12-b4"
+        }
+      ],
+      "formula": "Candidate minus baseline, paired on the same 1000 documents",
+      "units": "F1 difference",
+      "evidence_status": "execution complete; output preservation inconclusive"
+    },
+    "F07": {
+      "title": "AF native completion tails",
+      "categories": [
+        "AF01\nK=3",
+        "AF01\nK=12",
+        "AF01\nK=48",
+        "AF02\nK=3",
+        "AF02\nK=12",
+        "AF02\nK=48",
+        "AF03\nK=3",
+        "AF03\nK=12",
+        "AF03\nK=48"
+      ],
+      "series": [
+        {
+          "name": "A R1",
+          "policy": "equal_count",
+          "values": [
+            52.739,
+            8.173,
+            17.573,
+            13.615,
+            22.592,
+            18.244,
+            147.475,
+            114.327,
+            171.699
+          ],
+          "xValues": [
+            -0.19,
+            0.8099999999999999,
+            1.81,
+            2.81,
+            3.81,
+            4.81,
+            5.81,
+            6.81,
+            7.81
+          ]
+        },
+        {
+          "name": "A R2",
+          "policy": "equal_count",
+          "values": [
+            39.277,
+            47.341,
+            18.397,
+            29.636,
+            34.331,
+            22.58,
+            166.389,
+            8.947,
+            144.722
+          ],
+          "xValues": [
+            -0.12,
+            0.88,
+            1.88,
+            2.88,
+            3.88,
+            4.88,
+            5.88,
+            6.88,
+            7.88
+          ]
+        },
+        {
+          "name": "A R3",
+          "policy": "equal_count",
+          "values": [
+            38.487,
+            35.74,
+            89.116,
+            73.409,
+            8.557,
+            9.779,
+            48.154,
+            44.896,
+            18.923
+          ],
+          "xValues": [
+            -0.04999999999999999,
+            0.9500000000000001,
+            1.9499999999999997,
+            2.9499999999999997,
+            3.95,
+            4.95,
+            5.95,
+            6.95,
+            7.95
+          ]
+        },
+        {
+          "name": "B R1",
+          "policy": "token_balanced",
+          "values": [
+            4.522,
+            6.362,
+            30.694,
+            18.882,
+            5.374,
+            26.17,
+            21.834,
+            16.866,
+            61.766
+          ],
+          "xValues": [
+            0.04999999999999999,
+            1.0499999999999998,
+            2.05,
+            3.0500000000000003,
+            4.05,
+            5.05,
+            6.05,
+            7.05,
+            8.049999999999999
+          ]
+        },
+        {
+          "name": "B R2",
+          "policy": "token_balanced",
+          "values": [
+            0.347,
+            20.254,
+            4.758,
+            14.699,
+            50.936,
+            36.311,
+            3.22,
+            18.669,
+            38.278
+          ],
+          "xValues": [
+            0.12,
+            1.12,
+            2.12,
+            3.12,
+            4.12,
+            5.12,
+            6.12,
+            7.12,
+            8.12
+          ]
+        },
+        {
+          "name": "B R3",
+          "policy": "token_balanced",
+          "values": [
+            36.76,
+            14.876,
+            3.333,
+            4.518,
+            31.353,
+            31.603,
+            0.115,
+            16.998,
+            55.297
+          ],
+          "xValues": [
+            0.19,
+            1.19,
+            2.19,
+            3.19,
+            4.19,
+            5.19,
+            6.19,
+            7.19,
+            8.19
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r001-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r002-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af01-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k48-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-a-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af02-b-k3-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-a-k12-b4"
+        },
+        {
+          "campaign_id": "f072c4787eaccd04933e",
+          "run_id": "r003-af03-b-k12-b4"
+        }
+      ],
+      "formula": "Latest native task finish minus second-latest worker finish",
+      "units": "seconds",
+      "evidence_status": "execution complete; output preservation inconclusive"
     }
   },
   "tables": {
@@ -10460,6 +12438,83 @@
     "evidence/input-shape-benchmark/required-pairs.json": "d2f1e00f80dc360786711c2899936ccbe0ec901e265e752140d9340be7f58593",
     "evidence/input-shape-benchmark/runs.csv": "a8e14483138ddaa0923693b1925e479f1d30af64112c4ba7fdbba85c3e02c327",
     "src/spark_llm_summarization/publication/input_shapes.py": "4600f7b2d47d456b15211fcbdd5e0725ccd18975ba75a31a698cb466392477d0",
-    "docs/report/data/input_shape_data.json": "8f15fd6b0475b29b33d15ab225e39c13c9f549fb8f22708a62d412affa76aca6"
+    "docs/report/data/input_shape_data.json": "8f15fd6b0475b29b33d15ab225e39c13c9f549fb8f22708a62d412affa76aca6",
+    "evidence/af-natural/analysis-source-hashes.json": "fbb7fd1c394ec1c8aa383136a8b90c63935d95fbd460a11c47f3e222830a387d",
+    "evidence/af-natural/attempts/r001-af01-a-k12-b4/attempt-0001/result/timing.json": "436eea7ede09478439d29ac58401ac82af3bbc37ccdf4571316fd2f64a9badb5",
+    "evidence/af-natural/attempts/r001-af01-a-k3-b4/attempt-0001/result/timing.json": "370abaa3f984a4b269f690b2feb5d42246a0b8c44cca83735b6b4bf6ef5525de",
+    "evidence/af-natural/attempts/r001-af01-a-k48-b4/attempt-0001/result/timing.json": "485e2f64572d19acdb5e804766c1eb53eb288e3977eb3fb24023be221c29bd7c",
+    "evidence/af-natural/attempts/r001-af01-b-k12-b4/attempt-0001/result/timing.json": "ee1b00007de43377e6b1809f30a832792a0ed57f24295fcdec7364657ac8cd04",
+    "evidence/af-natural/attempts/r001-af01-b-k3-b4/attempt-0002/result/timing.json": "68eefbc9efc8900121dd075e3b46b92cb29e7d2ac2190bfdec36ff9f679e9976",
+    "evidence/af-natural/attempts/r001-af01-b-k48-b4/attempt-0001/result/timing.json": "17e79b5fc32f7ef9a1f998236a10f0f20505ef4f9bffd9a3df44c54d71ef05b2",
+    "evidence/af-natural/attempts/r001-af02-a-k12-b4/attempt-0001/result/timing.json": "7266c0d517c0bd37891fe43f8ace6edb48db6d28b4a270fdbf506b1b36b5aa2f",
+    "evidence/af-natural/attempts/r001-af02-a-k3-b4/attempt-0001/result/timing.json": "08cb6c03f4eb3e6d8490a1a7cc3b2f8f1626dd3e177b0786b6037b514e69bca1",
+    "evidence/af-natural/attempts/r001-af02-a-k48-b4/attempt-0001/result/timing.json": "ec7ccf5d4946a62f00b0bc8e0f2550b2b70bf874fa444b3e637583a45abb90f3",
+    "evidence/af-natural/attempts/r001-af02-b-k12-b4/attempt-0001/result/timing.json": "d41720a8404467ad2164d26e19694f4533ea839795c90dfdb252120fd57ceb6a",
+    "evidence/af-natural/attempts/r001-af02-b-k3-b4/attempt-0001/result/timing.json": "55cf877c85cde3a9822140aff4feb5b87dfee25cdacd07cdd7520be3167597cc",
+    "evidence/af-natural/attempts/r001-af02-b-k48-b4/attempt-0001/result/timing.json": "83d0d16647aef6ebb14b7f2dd74fd344c41306f9b0e8a8c4bc0edf0cd40e7042",
+    "evidence/af-natural/attempts/r001-af03-a-k12-b4/attempt-0001/result/timing.json": "40e489feaf0316a2dd15ce23b747624c56cd49f156da5b6bed2ef4c38af163ab",
+    "evidence/af-natural/attempts/r001-af03-a-k3-b4/attempt-0001/result/timing.json": "3eb93f1f83a858b67254c46b62e1829ea4f3be4a50792ab8fc40ed1ca9d57eca",
+    "evidence/af-natural/attempts/r001-af03-a-k48-b4/attempt-0001/result/timing.json": "25e8b1272fcb652c020cf196ca02cc199044846e50d5d59d3548663d0125f6d6",
+    "evidence/af-natural/attempts/r001-af03-b-k12-b4/attempt-0001/result/timing.json": "1edf7c1a412e81daaec3edcb342f63ab52eacad4629f3b314bca1443688660c2",
+    "evidence/af-natural/attempts/r001-af03-b-k3-b4/attempt-0001/result/timing.json": "9805ecdbcbd5de3a11e8b3309723cc2d411a04f6f2e836c324bcdebe648d982e",
+    "evidence/af-natural/attempts/r001-af03-b-k48-b4/attempt-0001/result/timing.json": "b4c5eb675be28105c378a1f1f2bfc396909662ffc9065008621dbcdd09f7799f",
+    "evidence/af-natural/attempts/r002-af01-a-k12-b4/attempt-0001/result/timing.json": "12005e4305c2961a869e57ce16a3721d5b6443d04a37e8044649d5aafc945046",
+    "evidence/af-natural/attempts/r002-af01-a-k3-b4/attempt-0001/result/timing.json": "792f516e58e7899c3b7108850bd497a03361828f86487389aef236b9173fc0a7",
+    "evidence/af-natural/attempts/r002-af01-a-k48-b4/attempt-0001/result/timing.json": "b85d0792e556465cc81873ba97fde6a566f61a17a4ecd05d2e07e04f828ebb88",
+    "evidence/af-natural/attempts/r002-af01-b-k12-b4/attempt-0001/result/timing.json": "6b8855ab065e3523f2e173ddaf77fc6ce6129fe5edc913cc22dc6fbec072af20",
+    "evidence/af-natural/attempts/r002-af01-b-k3-b4/attempt-0001/result/timing.json": "16ac3b7e9780b8db7ee28df5ab4131689ca485b914c48105fe38f5ec6543e571",
+    "evidence/af-natural/attempts/r002-af01-b-k48-b4/attempt-0001/result/timing.json": "0c6b8451c03b4f779ef2d4dbe9051d32200e68c9f397b081c8fb4e67ac0c7d92",
+    "evidence/af-natural/attempts/r002-af02-a-k12-b4/attempt-0001/result/timing.json": "3b6a1ea26d3fde8311de379fcc1786baf0ccd01cc108539ec6097c22b78ac6f9",
+    "evidence/af-natural/attempts/r002-af02-a-k3-b4/attempt-0001/result/timing.json": "4ce9af089959a94d6d458712443f14c2c373b758a9bad76b0b9d5a32185b5a94",
+    "evidence/af-natural/attempts/r002-af02-a-k48-b4/attempt-0001/result/timing.json": "1d02006c2754a27effa65a10323d3e3bb46ff3f5bad7778ae0957ff442c9e594",
+    "evidence/af-natural/attempts/r002-af02-b-k12-b4/attempt-0001/result/timing.json": "eb2c0b746e9da3bb74c35e22957ea5b7cc88257995f436322c107c3adc2e4fc0",
+    "evidence/af-natural/attempts/r002-af02-b-k3-b4/attempt-0001/result/timing.json": "ad3aacbd34626006cdde80466de8c0fe768cdb7e8cf4369fbd9162327a2704c7",
+    "evidence/af-natural/attempts/r002-af02-b-k48-b4/attempt-0001/result/timing.json": "586c9389eb4eed1d18beff20ac88aa17077d93624d3f396c446d8ce078530b63",
+    "evidence/af-natural/attempts/r002-af03-a-k12-b4/attempt-0001/result/timing.json": "459bc961fed7fafbb4f4bdead872fa808614f95e60a174666710c99600492fbf",
+    "evidence/af-natural/attempts/r002-af03-a-k3-b4/attempt-0001/result/timing.json": "972a7267061a6d5920532d8b1b7b0fcae12298dd38fe5c6c3812910cfa87a482",
+    "evidence/af-natural/attempts/r002-af03-a-k48-b4/attempt-0001/result/timing.json": "79a75734330a93ef2a8aed0ed924264d281d997aa808fdba81603acd34281677",
+    "evidence/af-natural/attempts/r002-af03-b-k12-b4/attempt-0001/result/timing.json": "85428cc0fd175984c85c074c7d572529c544f73d754625aaf7bd6c66e700dda3",
+    "evidence/af-natural/attempts/r002-af03-b-k3-b4/attempt-0001/result/timing.json": "75ac1e41b2ffc845ce0ca9d7f8591f94fb3eb4c8b37738733f8dd719dfb794c3",
+    "evidence/af-natural/attempts/r002-af03-b-k48-b4/attempt-0001/result/timing.json": "9cbae01c09569465b5c39fff5b2e58b69212c57a51fbd105ba1bbbe66bbf3cbf",
+    "evidence/af-natural/attempts/r003-af01-a-k12-b4/attempt-0002/result/timing.json": "299c9d31bc5bda879053495ff5b51651458f5d23833cf7de9d46c7cf3c2e7a53",
+    "evidence/af-natural/attempts/r003-af01-a-k3-b4/attempt-0001/result/timing.json": "a9bfffb6ba161644dc24e1f3290d496f6f633158ec3e0020fc15a32293263e16",
+    "evidence/af-natural/attempts/r003-af01-a-k48-b4/attempt-0001/result/timing.json": "61e7d43b655b96bd106a8644d6a4b0902f9af4bea0ebedf9de05f3d627543a6c",
+    "evidence/af-natural/attempts/r003-af01-b-k12-b4/attempt-0001/result/timing.json": "7d0e9a73c63240cba5d9b2d183d10e4ec6490fc01d0739c38472a1938e93a599",
+    "evidence/af-natural/attempts/r003-af01-b-k3-b4/attempt-0001/result/timing.json": "cbf19eb7f370be68cbb21679b1c49b753602918534fdd7d4655910c250247808",
+    "evidence/af-natural/attempts/r003-af01-b-k48-b4/attempt-0001/result/timing.json": "12540ec35cfbb03cdde5fd8e08647ad34f849b2b92540afd919744fb8502372a",
+    "evidence/af-natural/attempts/r003-af02-a-k12-b4/attempt-0001/result/timing.json": "a1b27e7ee9903029250ac1b644910bf76c8bda5085ae7c5d979e082fa601dca1",
+    "evidence/af-natural/attempts/r003-af02-a-k3-b4/attempt-0001/result/timing.json": "1d1665615114c4a69669bb799103e38ce1a804dda46f688131ffa09ed31a46fc",
+    "evidence/af-natural/attempts/r003-af02-a-k48-b4/attempt-0001/result/timing.json": "cf250d5129a8eb12f1349002704026e7b035f701062dcb78df5bd5ed2ce47716",
+    "evidence/af-natural/attempts/r003-af02-b-k12-b4/attempt-0001/result/timing.json": "552eb8a624d1a8fb45a33b13cd146e431c1e7874644f6610e851c23f75cc1bd6",
+    "evidence/af-natural/attempts/r003-af02-b-k3-b4/attempt-0001/result/timing.json": "fc50ccfd51a6b6948b0026a646b6505592ba7c38e9cd8729b190b59efde3a084",
+    "evidence/af-natural/attempts/r003-af02-b-k48-b4/attempt-0001/result/timing.json": "f1f141a3128d6cba541aeb9de46a3d0dca3400886495f417babc2f60c91c6503",
+    "evidence/af-natural/attempts/r003-af03-a-k12-b4/attempt-0001/result/timing.json": "e0de9bdc2a6915d2ccbf8f1aacc5034e4b777f85245193eeceadb5cd921b3562",
+    "evidence/af-natural/attempts/r003-af03-a-k3-b4/attempt-0001/result/timing.json": "5dec21f481c2b9475d372832c0d10366e391780ba4450bc91525c1e418116556",
+    "evidence/af-natural/attempts/r003-af03-a-k48-b4/attempt-0001/result/timing.json": "d35198ef91eebae53f53f9b1a854e74d6a65335936c83868838cb41d8e25bca4",
+    "evidence/af-natural/attempts/r003-af03-b-k12-b4/attempt-0001/result/timing.json": "96aac1d49b6ad7682ddd77b05026ccb0bf4f01fc1707c8ed7e6e67d3bd19234f",
+    "evidence/af-natural/attempts/r003-af03-b-k3-b4/attempt-0001/result/timing.json": "9e2fa2e5e12418ed344ad3174d93e9efb837bf8ba7ddaedef8621d7325242bcb",
+    "evidence/af-natural/attempts/r003-af03-b-k48-b4/attempt-0001/result/timing.json": "90fb76a6c55dd1449a8c5c1b81b811619b60e57b70df958837c0dfbe572b1ada",
+    "evidence/af-natural/audit.json": "2d207f62e668de4ec1a9176060937c7d7c76c23ab50aac54407f0d64cea3fb1c",
+    "evidence/af-natural/document-scores.jsonl": "10335eb6a6c76dd65f2c055513a0e17a527eb7fe68d69cfbd466058e67341cb0",
+    "evidence/af-natural/inputs/analysis/0313f04105037a78c562ca36bf9650be3069a30224abb3b77b508b13374d579b.json": "0313f04105037a78c562ca36bf9650be3069a30224abb3b77b508b13374d579b",
+    "evidence/af-natural/inputs/configs/0209d5e51e5a60f4ddda6339c75824032248c2cfdb73eea78f3bff3add2be221.json": "0209d5e51e5a60f4ddda6339c75824032248c2cfdb73eea78f3bff3add2be221",
+    "evidence/af-natural/inputs/configs/2a993216ead6e3b8ef6255dbcc21e9b2030770d5201ca8cdb3701d48493c337b.json": "2a993216ead6e3b8ef6255dbcc21e9b2030770d5201ca8cdb3701d48493c337b",
+    "evidence/af-natural/inputs/configs/566395b806963e867c88209b9fc44062e7f1f37bfa89bf63cb2d883add5e88cc.json": "566395b806963e867c88209b9fc44062e7f1f37bfa89bf63cb2d883add5e88cc",
+    "evidence/af-natural/inputs/configs/706113b353feac5395b98c82b45f6021d41bbb91c6114ebada779e30b93db06b.json": "706113b353feac5395b98c82b45f6021d41bbb91c6114ebada779e30b93db06b",
+    "evidence/af-natural/inputs/configs/7b042123d18f3ee8f1b462f63109402ec9d37284050748e8545831fb6e5367bc.json": "7b042123d18f3ee8f1b462f63109402ec9d37284050748e8545831fb6e5367bc",
+    "evidence/af-natural/inputs/configs/c368a1e00f9fdb1d861451ea2bc0c55c5cd5c6b9f49f360f9753bea33c505cde.json": "c368a1e00f9fdb1d861451ea2bc0c55c5cd5c6b9f49f360f9753bea33c505cde",
+    "evidence/af-natural/inputs/workloads/6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b.json": "6c3855e68254ebf3ba2c847ac287bc6bf61248b27e563014cf129cd983b6b32b",
+    "evidence/af-natural/inputs/workloads/89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd.json": "89f9592832af3e235334d35671640c05c9adac636648cb09f407614b5d2d7acd",
+    "evidence/af-natural/inputs/workloads/9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a.json": "9e06073135fff56c06e738fdb162b2d70450018b26e00bf9b883991e5b71d09a",
+    "evidence/af-natural/plan.json": "95d679cac8c001cbc8a6e5cd67273cb2f96e296c1e4d0815d48ba31a8c7f350c",
+    "evidence/af-natural/quality.json": "ebde414701ed2aa31ff194b600f44246763d3c7b9820cdee16c1035b9fca3548",
+    "evidence/af-natural/requirements.json": "c7a0ecdbf0ebf577869e91744c23036b62ab96fc6cc5b5568509ef6dc804081d",
+    "evidence/af-natural/tables/attempts.csv": "d3ba230c445f445497a8c609d3f5ef40d9848fd6dc6e564dee8a827c85f51204",
+    "evidence/af-natural/tables/phases.csv": "345d0336109bd12674cf9561dd75873377968e9fc598fd94725120e2b5aecab1",
+    "evidence/af-natural/tables/policy-pairs.csv": "349c37f48a59560706e0d5321b171d061f9cd183d52f4ff578d4461da6e78827",
+    "evidence/af-natural/tables/runs.csv": "8d594098c792e429bed1fde09fe359a23bea8feeac515e95ea92bf5196366230",
+    "evidence/af-natural/tables/workers.csv": "d6a93f1d9180a65e23803e2e1b1eaf919267cf3a4875201519d823f33eb2a55b",
+    "evidence/af-natural/manifest.json": "31c4dcc5064fcaa5d1c9b49d5f0875c89caa645c52508456a96a58d3486e6130",
+    "docs/report/data/af_data.json": "d0d03d742e11cf0f6eccd4b5631bf8ddeecae91fdcf665a2b62eeade528018ca"
   }
 }

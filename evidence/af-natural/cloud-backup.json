@@ -1,0 +1,34 @@
+{
+  "format_version": 1,
+  "destination": "mega:SPARK-LLM/af-natural-20261103/f072c4787eaccd04933e/complete",
+  "files": {
+    "bundles/natural-partition-evaluation-complete.tar.gz": {
+      "sha256": "7fffc58cf0afdd314bc3eea3db87800d2793857bd1f3ad2c0cc73388ec91d7f1",
+      "size_bytes": 1342094507
+    },
+    "bundles/natural-partition-evaluation-complete.tar.gz.sha256": {
+      "sha256": "b885465881dc3d8d3a0ed2a578f9b5be7904f791fdd0fcb8dab53057f49fb20a",
+      "size_bytes": 65
+    },
+    "bundles/af-analysis-complete-20261107.tar.gz": {
+      "sha256": "ed6ba13d2793c800cc9e281dad1c60651205cbb6149fe85ccba1e977b69d24e0",
+      "size_bytes": 30611490
+    },
+    "bundles/af-analysis-complete-20261107.tar.gz.sha256": {
+      "sha256": "19362d42f42a38e5c916db0f190fb7997f23f25839b643eb7544356dfe0229a9",
+      "size_bytes": 65
+    },
+    "control/natural-partition-evaluation-audit-20261107T001124425270Z.json": {
+      "sha256": "2d207f62e668de4ec1a9176060937c7d7c76c23ab50aac54407f0d64cea3fb1c",
+      "size_bytes": 360
+    }
+  },
+  "verification": "rclone_check_download",
+  "kind": "completed_campaign",
+  "campaign": "natural-partition",
+  "campaign_id": "f072c4787eaccd04933e",
+  "accepted_runs": 54,
+  "required_output_pairs": 63,
+  "quality_decision": "inconclusive",
+  "verified_utc": "2026-11-07T12:12:08.556634+00:00"
+}

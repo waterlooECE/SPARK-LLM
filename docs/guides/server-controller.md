@@ -364,7 +364,10 @@ behavior.
 
 ## Find the saved evidence
 
-Under the configured folder, each study has campaign-ID directories containing:
+For the recorded study folders, AF's complete archives and which files to use
+for analysis, start with [Find experiment results](find-results.md).
+
+Automatic checkpoint uploads use campaign-ID directories containing:
 
 - `frozen/`: one verified bundle of the campaign's source, configurations and
   manifests, plus available quality declarations.

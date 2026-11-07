@@ -6,13 +6,16 @@ track progress. Assignments and status are maintained in GitHub.
 
 ## Experiments
 
-This table follows the current GitHub issue groups. Each experiment issue includes
-its report section and presentation material. Descriptions are in the
-[experiment list](docs/experiments.md).
+The experiment tasks cover analysis of the saved results, their report sections
+and presentation material. Runs are handled as a common step. Once the results
+are available, these tasks can proceed independently and in parallel.
+Descriptions are in the [experiment list](docs/experiments.md).
 
-The [experiment-to-run map](docs/experiment-runs.md) identifies shared controls,
-the separate AF campaign and Study 9 on Nebula. Its
-[run-name table](docs/experiment-runs.csv) lists the measurements for each study.
+Use the [cloud results folder](https://mega.nz/folder/mzAWjZrS#-0BKORau-lckxccsFy6Yqw)
+and [results guide](docs/guides/find-results.md) to find each study's archives and
+understand their contents. The [experiment-to-run map](docs/experiment-runs.md)
+identifies the runs for each experiment.
+The [run-name table](docs/experiment-runs.csv) lists the measurements to analyse.
 
 | Experiment group | Task |
 |---|---|
