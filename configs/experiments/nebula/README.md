@@ -42,3 +42,8 @@ The declared 32,768-token context matches its
 Local freezing does not establish GPU readiness. Validate exact padded capacity
 before selecting the measured matrix. Compare batching gains within each model;
 the model change does not isolate parameter count alone.
+
+The [CPU batch-supply screen](../../../docs/guides/calibration.md#check-batch-supply-on-cpu)
+can check wider candidate widths under the same FIFO policy without contacting
+the server. The matched eleven-condition specification remains unchanged;
+wider GPU probes require their own compatible capacity evidence.

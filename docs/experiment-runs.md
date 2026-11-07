@@ -1,5 +1,8 @@
 # Experiments and shared runs
 
+For actual cloud folders, archive names and their contents, start with
+[Find experiment results in the cloud](guides/find-results.md).
+
 Use this table to find the measurements for an experiment. The
 [run-name table](experiment-runs.csv) has one row per physical run, with every
 experiment that uses it. Shared measurements have several experiment numbers
@@ -109,9 +112,15 @@ With `RESULTS_REMOTE="mega:SPARK-LLM"`, the uploader's run directories follow:
 SPARK-LLM/<study-directory>/<campaign-id>/runs/<run-id>/attempt-0001/
 ```
 
+The completed AF upload is an exception: its raw and analysis archives are under
+`af-natural-20261103/f072c4787eaccd04933e/complete/bundles/`. The
+[results guide](guides/find-results.md#af-results-af-natural)
+explains which archive to download and how to locate individual runs inside it.
+
 Identify evidence by **campaign ID + run ID + attempt number**. A run name alone
-does not distinguish fresh campaigns. The CSV's `cloud_run_directory` is a path
-template, not a MEGA sharing link or a claim that an upload exists.
+does not distinguish fresh campaigns. The CSV's `cloud_run_directory` gives AF's
+recorded archive directory; other cohorts use path templates. These are not MEGA
+sharing links or claims that every planned run has an uploaded result.
 
 For example, AF's `r001-af03-b-k12-b4` is Study 4, repetition one, AF03,
 token-balanced placement, K=12 and width four. Its retained campaign ID is

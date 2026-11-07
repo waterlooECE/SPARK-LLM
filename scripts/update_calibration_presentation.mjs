@@ -3,6 +3,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { addAFResults } from "./af_presentation.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = path.join(root, "docs/presentation/presentation.pptx");
@@ -49,7 +50,7 @@ async function main() {
   const imported = await PresentationFile.importPptx(await FileBlob.load(source));
   const inspection = await imported.inspect({ kind: "shape,textbox", maxChars: 1000000 });
   const existing = inspection.ndjson.split("\n").filter(Boolean).map(JSON.parse);
-  const replaced = new Set(existing.filter(item => item.name?.startsWith("supporting-results-"))
+  const replaced = new Set(existing.filter(item => (item.name?.startsWith("supporting-results-") || item.name?.startsWith("af-results-")))
     .map(item => item.slideIndex));
   const proto = imported.toProto();
   const throughputTitle = existing.find(item => item.name === "slide-title"
@@ -72,7 +73,7 @@ async function main() {
     next.index = baseCount + index;
     proto.slides.push(next);
   }
-  const presentation = Presentation.load(proto);
+  let presentation = Presentation.load(proto);
   const shapes = (await presentation.inspect({ kind: "shape,textbox", maxChars: 1000000 }))
     .ndjson.split("\n").filter(Boolean).map(JSON.parse);
 
@@ -326,44 +327,6 @@ async function main() {
     && item.name === "scientific-caption");
   presentation.resolve(inventoryCaption.id).text = "Original cohorts: 129 accepted runs. Separate chunk-size (27) and input-shape (9) studies bring the total to 165. Size and weak scaling share six N48,p3 runs; calibration timings are excluded.";
 
-  await fs.mkdir(path.join(build, "output"), { recursive: true });
-  await fs.mkdir(path.join(build, "renders"));
-  await fs.writeFile(path.join(build, "original.pptx"), originalBytes);
-  const candidate = path.join(build, "candidate.pptx");
-  await (await PresentationFile.exportPptx(presentation)).save(candidate);
-  const order = [...keep.map(index => index + 1), ...Array(supportingCount).fill(0)];
-  await fs.writeFile(path.join(build, "order.json"), JSON.stringify(order));
-  const native = path.join(build, "native.pptx");
-  execFileSync(python, [path.join(root, "scripts/preserve_chart_sources.py"), "--source", source,
-    "--candidate", candidate, "--output", native, "--order", path.join(build, "order.json"),
-    ...[...styledSlides].flatMap(number => ["--style-slide", String(number)])], { stdio: "inherit" });
-  const chartOwners = [], tableOwners = [];
-  presentation.slides.items.forEach((current, index) => {
-    if (current.charts.items.length) chartOwners.push(index + 1);
-    if (current.tables.items.length) tableOwners.push(index + 1);
-  });
-  const final = path.join(build, "output/presentation.pptx");
-  await finalizePresentation({ workspaceDir: build, candidatePath: native, finalPath: final,
-    explicitTotalSlideCount: baseCount + supportingCount, pythonExecutable: python,
-    materializeLiteralChartWorkbooks: true,
-    nativeChartTargetApplication: "portable",
-    integrityValidatorPath: path.join(skill, "container_tools/inspect_presentation_package_integrity.py"),
-    layoutValidatorPath: path.join(skill, "container_tools/inspect_presentation_layout_geometry.py"),
-    layoutArgs: ["--expected-slide-size-emu", "12192000,6858000", "--validate-heading-fit",
-      ...tableOwners.flatMap(number => ["--require-native-table-slide", String(number)])],
-    requiredNativeTableOwnerSlides: tableOwners, requiredNativeChartOwnerSlides: chartOwners,
-    requiredEmbeddedWorkbookChartOwnerSlides: chartOwners.filter(number => number <= baseCount),
-    fontPolicy: { basis: "reference", families: [style.font_family],
-      referencePath: source, referenceSha256: digest(originalBytes) },
-    verifyArtifactToolImport: true, receiptPath: path.join(build, "validation.json") });
-  const completed = await PresentationFile.importPptx(await FileBlob.load(final));
-  for (let index = 0; index < completed.slides.items.length; index++) {
-    const image = await completed.export({ slide: completed.slides.items[index], format: "png", scale: 1 });
-    await fs.writeFile(path.join(build, "renders", `slide-${String(index + 1).padStart(2, "0")}.png`),
-      new Uint8Array(await image.arrayBuffer()));
-  }
-  if (digest(await fs.readFile(source)) !== digest(originalBytes)) throw new Error("Presentation changed during the update");
-  await fs.copyFile(final, source);
   const retainedManifest = keep.map((originalIndex, index) => ({
     ...manifest.slides[originalIndex], number: index + 1,
     section: index < mainCount ? "main" : "appendix",
@@ -391,6 +354,49 @@ async function main() {
   manifest.diagrams = manifest.diagrams.map(diagram => ({ ...diagram,
     slide: diagram.identifier === "D11" ? baseCount + 4 : keep.indexOf(diagram.slide - 1) + 1,
   }));
+  let order = [...keep.map(index => index + 1), ...Array(supportingCount).fill(0)];
+  const af = await addAFResults({ presentation, manifest, order, root, Presentation,
+    applyPresentationChartFont, style });
+  presentation = af.presentation;
+  order = af.order;
+
+  await fs.mkdir(path.join(build, "output"), { recursive: true });
+  await fs.mkdir(path.join(build, "renders"));
+  await fs.writeFile(path.join(build, "original.pptx"), originalBytes);
+  const candidate = path.join(build, "candidate.pptx");
+  await (await PresentationFile.exportPptx(presentation)).save(candidate);
+  await fs.writeFile(path.join(build, "order.json"), JSON.stringify(order));
+  const native = path.join(build, "native.pptx");
+  execFileSync(python, [path.join(root, "scripts/preserve_chart_sources.py"), "--source", source,
+    "--candidate", candidate, "--output", native, "--order", path.join(build, "order.json"),
+    ...[...styledSlides].flatMap(number => ["--style-slide", String(number > 18 ? number + 2 : number)])], { stdio: "inherit" });
+  const chartOwners = [], tableOwners = [];
+  presentation.slides.items.forEach((current, index) => {
+    if (current.charts.items.length) chartOwners.push(index + 1);
+    if (current.tables.items.length) tableOwners.push(index + 1);
+  });
+  const final = path.join(build, "output/presentation.pptx");
+  await finalizePresentation({ workspaceDir: build, candidatePath: native, finalPath: final,
+    explicitTotalSlideCount: presentation.slides.items.length, pythonExecutable: python,
+    materializeLiteralChartWorkbooks: true,
+    nativeChartTargetApplication: "portable",
+    integrityValidatorPath: path.join(skill, "container_tools/inspect_presentation_package_integrity.py"),
+    layoutValidatorPath: path.join(skill, "container_tools/inspect_presentation_layout_geometry.py"),
+    layoutArgs: ["--expected-slide-size-emu", "12192000,6858000", "--validate-heading-fit",
+      ...tableOwners.flatMap(number => ["--require-native-table-slide", String(number)])],
+    requiredNativeTableOwnerSlides: tableOwners, requiredNativeChartOwnerSlides: chartOwners,
+    requiredEmbeddedWorkbookChartOwnerSlides: chartOwners.filter(number => order[number - 1] !== 0),
+    fontPolicy: { basis: "reference", families: [style.font_family],
+      referencePath: source, referenceSha256: digest(originalBytes) },
+    verifyArtifactToolImport: true, receiptPath: path.join(build, "validation.json") });
+  const completed = await PresentationFile.importPptx(await FileBlob.load(final));
+  for (let index = 0; index < completed.slides.items.length; index++) {
+    const image = await completed.export({ slide: completed.slides.items[index], format: "png", scale: 1 });
+    await fs.writeFile(path.join(build, "renders", `slide-${String(index + 1).padStart(2, "0")}.png`),
+      new Uint8Array(await image.arrayBuffer()));
+  }
+  if (digest(await fs.readFile(source)) !== digest(originalBytes)) throw new Error("Presentation changed during the update");
+  await fs.copyFile(final, source);
   await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
   execFileSync(path.join(root, ".venv/bin/python"), [path.join(root, "scripts/check_publication.py"), "--write-register"], { stdio: "inherit" });
   console.log(JSON.stringify({ output: source, build, slides: completed.slides.items.length }));

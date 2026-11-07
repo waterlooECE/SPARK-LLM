@@ -26,14 +26,17 @@ findings and their original measurements.
 Run commands from your local repository root after
 [local installation](../guides/install.md). The checker uses the
 standard library and needs no presentation-authoring runtime. It verifies native
-chart values, supporting tables and source hashes; it does not render slides or
+chart values, embedded worksheet cells, supporting tables and source hashes;
+it does not render slides or
 rebuild the deck.
 
 ## Rebuild
 
-`make presentation` updates selected supporting results using
+`make presentation` updates AF result slides and selected supporting results using
 [update_calibration_presentation.mjs](../../scripts/update_calibration_presentation.mjs).
 It imports the maintained deck and preserves earlier native chart workbooks.
+Numeric chart caches use 15 significant digits for Excel compatibility; original
+full-precision measurements remain in the evidence records.
 It is not a generator for the complete talk; edit the remaining slides in the
 saved PowerPoint.
 

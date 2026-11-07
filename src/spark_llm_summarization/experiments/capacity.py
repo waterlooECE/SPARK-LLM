@@ -13,12 +13,13 @@ from spark_llm_summarization.execution.spark import (
 from spark_llm_summarization.models import Chunk
 
 
-CAPACITY_PROOF_VERSION = 4
-CAPACITY_WIDTHS = (1, 2, 4, 6, 8, 12, 15, 16)
+CAPACITY_PROOF_VERSION = 5
+CAPACITY_WIDTHS = (1, 2, 4, 6, 8, 12, 15, 16, 24, 32)
 _WIDTHS_BY_VERSION = {
     1: (1, 2, 4),
     2: (1, 2, 4, 6, 8, 16),
     3: (1, 2, 4, 6, 8, 12, 16),
+    4: (1, 2, 4, 6, 8, 12, 15, 16),
     CAPACITY_PROOF_VERSION: CAPACITY_WIDTHS,
 }
 

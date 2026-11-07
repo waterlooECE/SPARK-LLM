@@ -9,6 +9,7 @@ from spark_llm_summarization.artifacts import file_sha256, read_json
 from spark_llm_summarization.experiments.runner import load_campaign
 from spark_llm_summarization.models import (
     ChunkSummary,
+    MergePlan,
     SummaryPayload,
     TokenizedDocument,
 )
@@ -145,12 +146,19 @@ def fifo_schedule(plans, *, width, admission, rolling):
     )
 
 
-def compare_admission(plans, *, width=4, admission=2):
-    """Compare refill rules only when the FIFO window matches production ordering."""
-    window = fifo_schedule(plans, width=width, admission=admission, rolling=False)
-    rolling = fifo_schedule(plans, width=width, admission=admission, rolling=True)
+def production_schedule(
+    plans: list[MergePlan], *, width: int, admission: int
+) -> list[dict]:
+    """Replay the production batcher with placeholder tokens and ordered merge checks.
+
+    Only graph structure affects dispatch. This does not run inference or predict
+    padding, durations, memory use or summary quality.
+    """
     if len({plan.max_summary_tokens for plan in plans}) > 1:
         raise ValueError("Use one common output budget")
+
+    if len({plan.document_id for plan in plans}) != len(plans):
+        raise ValueError("Document IDs must be unique")
 
     recorder = _OrderRecorder(plans)
     documents = [
@@ -164,7 +172,26 @@ def compare_admission(plans, *, width=4, admission=2):
         admission=admission,
         max_source_tokens=1,
     )
-    matches = window["calls"] == recorder.calls
+    expected = Counter()
+    for plan in plans:
+        expected.update(
+            f"{plan.document_id}/chunk:{index}" for index in range(plan.chunk_count)
+        )
+        expected.update(f"{plan.document_id}/{node.node_id}" for node in plan.nodes)
+
+    observed = Counter(node for call in recorder.calls for node in call["nodes"])
+    if observed != expected or recorder.merges:
+        raise ValueError("The production replay changed logical call coverage")
+
+    return recorder.calls
+
+
+def compare_admission(plans, *, width=4, admission=2):
+    """Compare refill rules only when the FIFO window matches production ordering."""
+    window = fifo_schedule(plans, width=width, admission=admission, rolling=False)
+    rolling = fifo_schedule(plans, width=width, admission=admission, rolling=True)
+    production_calls = production_schedule(plans, width=width, admission=admission)
+    matches = window["calls"] == production_calls
 
     return dict(
         width=width,
@@ -177,7 +204,7 @@ def compare_admission(plans, *, width=4, admission=2):
         else None,
         window=window,
         rolling=rolling,
-        production_calls=recorder.calls,
+        production_calls=production_calls,
     )
 
 

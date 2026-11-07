@@ -9,7 +9,9 @@ import re
 import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
+from .workbooks import check_chart_workbook
 from .chunk_sizes import checked_chunk_sizes
+from .af import af_chart_data, summarize_af
 from .input_shapes import (
     CONTRASTS,
     REPETITIONS,
@@ -24,6 +26,13 @@ NS = {
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
 }
 CHART_FINDINGS = {
+    "F01": ["E20"],
+    "F02": ["E20"],
+    "F03": ["E20"],
+    "F04": ["E20"],
+    "F05": ["E21"],
+    "F06": ["E21"],
+    "F07": ["E20"],
     "C01": [],
     "C02": ["E02"],
     "C03": ["E02"],
@@ -107,6 +116,20 @@ def build_evidence_register(root: Path) -> dict:
 
     if len(indexed) != 165:
         raise ValueError("The evidence register must cover 165 distinct accepted runs")
+
+    af = summarize_af(root)
+    af_references = [
+        dict(campaign_id=af["campaign_id"], run_id=run["run_id"])
+        for run in af["observations"]
+    ]
+    claims.update(E20=af_references, E21=af_references)
+    for run in af["observations"]:
+        indexed[(af["campaign_id"], run["run_id"])] = dict(
+            run,
+            source_directory="evidence/af-natural",
+            timing_member=f"{run['result']}/timing.json",
+            config_member=run["config_member"],
+        )
 
     def expand(references):
         keys = dict.fromkeys((row["campaign_id"], row["run_id"]) for row in references)
@@ -326,6 +349,13 @@ def refresh_calibration_slide_data(root: Path) -> None:
     data["tables"].update(tables)
     data["source_sha256"].update(sources)
 
+    af_source = "docs/report/data/af_data.json"
+    data["charts"].update(af_chart_data(summarize_af(root)))
+    data["source_sha256"].update(load_json(root / af_source)["source_sha256"])
+    data["source_sha256"][af_source] = hashlib.sha256(
+        (root / af_source).read_bytes()
+    ).hexdigest()
+
     for name, expected in data["source_sha256"].items():
         if hashlib.sha256((root / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Presentation source changed: {name}")
@@ -335,8 +365,12 @@ def refresh_calibration_slide_data(root: Path) -> None:
     provenance["input_files"].update(data["source_sha256"])
     for name in (
         "scripts/update_calibration_presentation.mjs",
+        "scripts/af_presentation.mjs",
+        "scripts/preserve_chart_sources.py",
+        "src/spark_llm_summarization/publication/chart_sources.py",
         "docs/presentation/data/style.json",
         "src/spark_llm_summarization/publication/validation.py",
+        "src/spark_llm_summarization/publication/workbooks.py",
     ):
         provenance["input_files"][name] = hashlib.sha256(
             (root / name).read_bytes()
@@ -422,6 +456,9 @@ def verify_presentation(root: Path, register: dict) -> dict:
         raise ValueError("Chunk-size native table source differs: H03")
 
     charts, tables, sources = _input_shape_slide_assets(root)
+    for identifier, expected in af_chart_data(summarize_af(root)).items():
+        if data["charts"].get(identifier) != expected:
+            raise ValueError(f"AF native chart source differs: {identifier}")
     for identifier, expected in charts.items():
         if data["charts"].get(identifier) != expected:
             raise ValueError(f"Input-shape native chart source differs: {identifier}")
@@ -434,6 +471,7 @@ def verify_presentation(root: Path, register: dict) -> dict:
         raise ValueError("Presentation omits an input-shape source hash")
 
     checked = 0
+    workbook_cells = 0
     with ZipFile(directory / "presentation.pptx") as archive:
         for slide in manifest["slides"]:
             number = slide["number"]
@@ -529,6 +567,8 @@ def verify_presentation(root: Path, register: dict) -> dict:
                     ):
                         raise ValueError(f"Chart categories differ: {identifier}")
 
+                workbook_cells += check_chart_workbook(archive, member, chart)
+
         workbooks = [name for name in archive.namelist() if name.endswith(".xlsx")]
         slide_members = [
             name
@@ -555,4 +595,5 @@ def verify_presentation(root: Path, register: dict) -> dict:
         native_charts=len(register["charts"]),
         embedded_workbooks=len(workbooks),
         verified_numeric_points=checked,
+        verified_workbook_cells=workbook_cells,
     )

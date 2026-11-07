@@ -375,5 +375,5 @@ claim would require a broader related-work review.
 
 This document proposes research choices, not a new development backlog or a
 change to the promised principal matrix. Existing implementation and execution
-gates remain in [root TODO.md](../../TODO.md). No speedup forecast or GPU-hour
+gates remain in the local root `TODO.md`. No speedup forecast or GPU-hour
 estimate is justified by this theoretical review.

@@ -12,7 +12,9 @@ are available, these tasks can proceed independently and in parallel.
 Descriptions are in the [experiment list](docs/experiments.md).
 
 Use the [cloud results folder](https://mega.nz/folder/mzAWjZrS#-0BKORau-lckxccsFy6Yqw)
-and [experiment-to-run map](docs/experiment-runs.md) to find each study's results.
+and [results guide](docs/guides/find-results.md) to find each study's archives and
+understand their contents. The [experiment-to-run map](docs/experiment-runs.md)
+identifies the runs for each experiment.
 The [run-name table](docs/experiment-runs.csv) lists the measurements to analyse.
 
 | Experiment group | Task |

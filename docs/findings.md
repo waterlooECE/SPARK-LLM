@@ -8,7 +8,9 @@ reproduction commands. A separate six-run execution-policy comparison and
 30-run workload-size/weak-scaling study, followed by nine compute-placement
 runs, bring the first five cohorts to 129 accepted runs. The separate chunk-size
 and input-shape cohorts add 27 and nine accepted runs, respectively, for
-**165 accepted benchmark runs across seven cohorts**.
+**165 accepted benchmark runs across seven earlier cohorts**. The larger
+natural-workload campaign adds 54 runs, for **219 accepted benchmark runs
+across eight cohorts**. Earlier checkpoints retain their original scopes.
 
 [Per-run diagnostics](../evidence/full-study/runs.csv) and the
 [main-study ranked review](../evidence/full-study/rerun-review.csv) retain the
@@ -462,5 +464,51 @@ all three larger sizes on every GPU, including forced full output and the
 longest scalar merge. At 24,000, chunk reserved memory peaks at 5.648 GiB and
 merge reserved memory at 7.254 GiB. This does not reverse the separate width-two
 OOM or demonstrate a throughput benefit from filling memory. All thirteen
-calibration timings remain outside the 165-run benchmark evidence. The earlier
+calibration timings remain outside the accepted benchmark evidence. The earlier
 156-run scope predates the separate nine-run input-shape benchmark.
+
+
+## Placement on 1,000-report natural workloads
+
+The [AF checkpoint](../evidence/af-natural/README.md) retains all 54 accepted
+jobs from three natural draws, A/B placement and K=3/12/48. Each job processes
+1,000 unchanged reports on three GPUs with 2,048-token chunks and maximum
+width four. The draws overlap in 62–68 reports pairwise; their union has 2,808
+reports. This is a separate cohort from the earlier scalar scaling studies.
+
+Across the 27 same-K A/B pairs, B saves **−0.88% to +2.04%** of complete-job time.
+Twenty-one pairs favor B; seven of nine draw-by-K cells have positive paired
+medians. More partitions do not consistently improve throughput. Condition
+medians span **254.82–262.24 reports per allocated GPU-hour**, using
+`3600 * 1000 / (3 * complete_job_seconds)`. Source-token rates span 2,173–2,235/s
+at condition medians. These rates include preparation and startup, and do not
+measure GPU-kernel throughput. Fixed p=3 provides no new scaling efficiency.
+
+Within-condition timing ranges are **0.10–2.59%** of their medians. All accepted
+timings remain included; the two interrupted attempts have successful retries.
+No observation requires replacement on these ranges alone. Pair starts are
+1.31–1.92 hours apart, so small effects remain exposed to temporal confounding.
+The longer workload has narrower observed timing ranges than some earlier
+runs, but changed workloads and batching prevent attributing this to report
+count alone.
+
+The Spark repartition/document-execution stage occupies 98.77–98.86% of
+complete-job time. Other measured phases total 53.71–57.21 s per job, including
+preparation and startup. Controller validation, collection and offline scoring
+are outside that clock.
+
+Native tails describe some differences: at AF03/K3, A's median final-worker-only
+interval is 147.48 s versus 3.22 s for B. Other cells do not uniformly improve.
+This does not measure physical GPU idle time or establish a counterfactual
+runtime saving. [Placement](report/figures/af-placement.pdf),
+[throughput](report/figures/af-throughput.pdf) and
+[tail figures](report/figures/af-tails.pdf) preserve every timing repetition.
+
+All **63 declared output comparisons** pass structural checks and change
+**164–197 of 1,000 summaries**: 27 same-K A/B pairs plus 36 within-policy K3-to-K12
+or K3-to-K48 pairs. Paired mean ROUGE-L changes range from −0.000809 to +0.000374.
+Within each condition, the three timing repetitions have identical summary
+hashes and scores. They are not independent quality samples. Output preservation
+remains **inconclusive**; small mean overlap differences do not establish semantic
+equivalence, and factual consistency is unmeasured for these draws.
+The [quality figure](report/figures/af-quality.pdf) retains all declared pairs.

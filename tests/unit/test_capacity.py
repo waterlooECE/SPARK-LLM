@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class CapacityFailureTests(unittest.TestCase):
     def test_extended_widths_require_an_ordered_prefix_and_padded_cases(self):
+        validate_capacity_widths([1, 2, 4, 6, 8, 12, 15, 16, 24, 32])
         validate_capacity_widths([1, 2, 4, 6, 8, 12, 15, 16])
         validate_capacity_widths([1, 2, 4, 6, 8, 12, 15])
         validate_capacity_widths([1, 2, 4, 6, 8, 12])
@@ -49,6 +50,13 @@ class CapacityFailureTests(unittest.TestCase):
         validate_capacity_widths([1, 2, 4], format_version=1)
         validate_capacity_widths([1, 2, 4, 6, 8, 16], format_version=2)
         validate_capacity_widths([1, 2, 4, 6, 8, 12, 16], format_version=3)
+        validate_capacity_widths([1, 2, 4, 6, 8, 12, 15, 16], format_version=4)
+
+        for version in (1, 2, 3, 4):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                validate_capacity_widths(
+                    [1, 2, 4, 6, 8, 12, 15, 16, 24], format_version=version
+                )
 
         for version in (1, 2):
             for widths in ([1, 2, 4, 6, 8, 12], [1, 2, 4, 6, 8, 12, 16]):
@@ -80,11 +88,11 @@ class CapacityFailureTests(unittest.TestCase):
         )
         self.assertEqual(cases[-1], ("longest_merge", (32000,)))
 
-    def test_width_fifteen_and_sixteen_have_full_and_padded_cases(self):
+    def test_wider_batches_have_full_and_padded_cases(self):
         config = load_config(ROOT / "configs/default.toml")
 
-        cases = capacity_cases(config, [1, 2, 4, 6, 8, 12, 15, 16])
-        for width in (15, 16):
+        cases = capacity_cases(config, [1, 2, 4, 6, 8, 12, 15, 16, 24, 32])
+        for width in (15, 16, 24, 32):
             selected = {
                 kind: lengths for kind, lengths in cases if len(lengths) == width
             }

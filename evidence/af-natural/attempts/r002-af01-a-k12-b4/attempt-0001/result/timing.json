@@ -1,0 +1,59 @@
+{
+  "start_monotonic_ns": 481415144386159,
+  "finish_monotonic_ns": 486132544109473,
+  "start_wall_time_ns": 1793866199353674769,
+  "finish_wall_time_ns": 1793870916753403593,
+  "complete_job_seconds": 4717.399723314,
+  "includes_configuration_loading": true,
+  "phases": {
+    "configuration_loading": {
+      "start_monotonic_ns": 481415144386159,
+      "finish_monotonic_ns": 481415144699501,
+      "seconds": 0.000313342
+    },
+    "corpus_preparation": {
+      "start_monotonic_ns": 481415235621641,
+      "finish_monotonic_ns": 481442085543274,
+      "seconds": 26.849921633,
+      "components_seconds": {
+        "raw_resolution_and_checksums_seconds": 0.640534242,
+        "tokenizer_initialization_seconds": 0.979361798,
+        "source_tokenization_seconds": 15.666921013000009,
+        "raw_read_and_canonicalization_seconds": 9.468204174999999,
+        "selection_and_verification_other_seconds": 0.0702730889999934,
+        "chunk_and_merge_planning_seconds": 0.024127073
+      }
+    },
+    "partition_assignment": {
+      "start_monotonic_ns": 481442086050772,
+      "finish_monotonic_ns": 481442089431771,
+      "seconds": 0.003380999,
+      "components_seconds": {}
+    },
+    "spark_context_startup": {
+      "start_monotonic_ns": 481442344266416,
+      "finish_monotonic_ns": 481443098371952,
+      "seconds": 0.754105536
+    },
+    "allocation_model_initialization_and_warmup": {
+      "start_monotonic_ns": 481443098792656,
+      "finish_monotonic_ns": 481467620815162,
+      "seconds": 24.522022506
+    },
+    "spark_repartition_and_document_execution": {
+      "start_monotonic_ns": 481467621970462,
+      "finish_monotonic_ns": 486129352376955,
+      "seconds": 4661.730406493
+    },
+    "write_outputs": {
+      "start_monotonic_ns": 486129353142539,
+      "finish_monotonic_ns": 486129918012183,
+      "seconds": 0.564869644
+    },
+    "flush_and_verify_traces": {
+      "start_monotonic_ns": 486129918310596,
+      "finish_monotonic_ns": 486132540460226,
+      "seconds": 2.62214963
+    }
+  }
+}

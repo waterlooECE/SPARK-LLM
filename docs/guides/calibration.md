@@ -33,11 +33,14 @@ mask path, so equal-length rows alone do not establish padded-batch capacity.
 The diagnostic forces the full output cap in every case.
 
 Width four (`--widths 1 2 4`) can be tested after width-two evidence supports it.
-The ordered ladder also supports widths six, eight, twelve, fifteen and sixteen. For example,
+The ordered ladder continues through 6/8/12/15/16/24/32. For example,
 `--chunk-source-tokens 2048 --widths 1 2 4 6 8 12 15 16` checks up to sixteen
 2,048-token source requests per tensor call, including padded batches. This is
 32,768 nominal source tokens across the full batch; each row has its own prompt
 and output allowance.
+For a wider capacity probe, append `24 32` to that prefix. These are diagnostic
+widths, not additions to the matched Study 9 benchmark. Version 5 records the
+extended ladder; validation preserves the original ladders for versions 1–4.
 
 Use `--widths 1` when only scalar capacity is being checked. That proof covers
 width one and the longest merge; it does not establish width-two capacity.
@@ -59,6 +62,28 @@ Check the proof's recorded version and tested shapes before reuse. Older uniform
 proofs do not establish padded-batch capacity. All required GPUs need compatible
 proofs; a two-GPU check does not establish coverage of the three-GPU pool.
 Revalidate after runtime or hardware changes.
+
+## Check batch supply on CPU
+
+Use a prepared campaign's local directory. Replace `my-7b-study` with the
+instance directory printed by preparation:
+
+```bash
+.venv/bin/python scripts/check_batch_supply.py \
+  --campaign results/experiments/my-7b-study/input-shape \
+  --output results/7b-batch-supply.json
+```
+
+The default condition is `s2048-b1`; `--condition` selects another frozen
+condition ID. The default candidate widths are 15/16/24/32; `--widths` accepts
+an increasing list. The pinned tokenizer must already be cached in
+`data/huggingface`, or select its local cache with `--cache-dir`.
+
+The screen checks input hashes and replays production FIFO dispatch from saved
+source counts, preserving manifest order and partition boundaries. It writes
+batch-width histograms and mean occupancy without changing campaign files.
+It does not retokenize the source text or measure padding, GPU memory,
+throughput or quality. Use a new output path on each invocation.
 
 ## Check saved GPU identities
 

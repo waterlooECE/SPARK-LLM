@@ -5,9 +5,14 @@ import json
 from pathlib import Path
 
 from .publication.inputs import INPUT_FILES
+from .publication.af_evidence import INPUT_FILES as AF_INPUT_FILES
 
 FIGURE_DIRECTORY = "docs/report/figures"
 FIGURE_NAMES = (
+    "af-placement",
+    "af-throughput",
+    "af-quality",
+    "af-tails",
     "all-run-variation",
     "architecture",
     "batch-widths",
@@ -28,6 +33,7 @@ FIGURE_NAMES = (
     "workload-scaling",
 )
 FIGURE_INPUTS = (
+    *AF_INPUT_FILES,
     "evidence/input-shape-benchmark/analysis.json",
     "evidence/input-shape-benchmark/manifest.json",
     "evidence/input-volume-calibration/analysis.json",
@@ -67,6 +73,8 @@ FIGURE_INPUTS = (
             "chunk_sizes",
             "calibration",
             "input_shapes",
+            "af",
+            "af_evidence",
             "slides",
             "style",
         )
@@ -135,6 +143,7 @@ def render_report_figures(root: Path, output: Path) -> dict:
     from .publication.calibration import CalibrationAssets
     from .publication.input_shapes import InputShapeAssets
     from .publication.slides import SlideData
+    from .publication.af import AFAssets
     from .publication.style import (
         REPETITION_COLORS,
         BATCH_COLORS,
@@ -166,6 +175,7 @@ def render_report_figures(root: Path, output: Path) -> dict:
             ChunkSizeAssets,
             CalibrationAssets,
             InputShapeAssets,
+            AFAssets,
             SlideData,
         ):
             renderer(root, output).render()
