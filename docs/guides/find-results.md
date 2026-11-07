@@ -1,9 +1,17 @@
 # Find experiment results in the cloud
 
-Open the [shared results folder](https://mega.nz/folder/mzAWjZrS#-0BKORau-lckxccsFy6Yqw).
+Open the [Google Drive project folder](https://drive.google.com/drive/folders/1xZs7jxTpTjHfzB8Cs7va9jDOSG0MH63H),
+then `results/`.
 Use the [experiment-to-run map](../experiment-runs.md) to identify the runs for
 your experiment. Runs are handled as a common step; analysis tasks use the saved
 results and do not submit new GPU jobs.
+
+```text
+SPARK-LLM/
+  results/
+    large-shared-20261107T003032130815Z/
+    af-natural-20261103/
+```
 
 The paths below were checked against local upload receipts on 7 November 2026.
 They are recorded locations, not a live listing or a claim that every planned
@@ -12,7 +20,7 @@ finish.
 
 ## Choose the right folder
 
-| Experiment | Folder under `SPARK-LLM/` | Where to start |
+| Experiment | Folder under `SPARK-LLM/results/` | Where to start |
 |---|---|---|
 | Studies 1–8, including the new 500-report natural batching check | `large-shared-20261107T003032130815Z/` | Open campaign `0fb6d67b6c0f8f2fac30`, then `index/` and `runs/`. |
 | Study 4's separate 1,000-report AF placement comparison | `af-natural-20261103/` | Open campaign `f072c4787eaccd04933e`, then `complete/bundles/`. |
@@ -23,7 +31,7 @@ Keep results from different campaigns separate, even when their run names match.
 
 ## Shared runs: `large-shared...`
 
-Inside `large-shared-20261107T003032130815Z/0fb6d67b6c0f8f2fac30/`:
+Inside `results/large-shared-20261107T003032130815Z/0fb6d67b6c0f8f2fac30/`:
 
 1. Open `index/<mapping-hash>/experiment-runs.csv`. Filter `experiment_number`
    to your study number and note its `run_id` values. Use this generated map for
@@ -56,7 +64,7 @@ This completed campaign was uploaded as whole-campaign archives, so it has a
 different layout from the shared per-run uploads:
 
 ```text
-af-natural-20261103/f072c4787eaccd04933e/complete/
+results/af-natural-20261103/f072c4787eaccd04933e/complete/
   bundles/
     af-analysis-complete-20261107.tar.gz
     af-analysis-complete-20261107.tar.gz.sha256
@@ -86,7 +94,7 @@ separate cloud downloads.
 
 The repository also has [compact AF evidence](../../evidence/af-natural/README.md)
 for reproducing the selected publication figures without downloading the raw
-archive. The [AF upload receipt](../../evidence/af-natural/cloud-backup.json)
+archive. The [AF Drive receipt](../../evidence/af-natural/cloud-backup-google-drive.json)
 records the archive names, hashes and verification.
 
 ## Other folders and files

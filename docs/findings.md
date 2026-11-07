@@ -10,7 +10,9 @@ runs, bring the first five cohorts to 129 accepted runs. The separate chunk-size
 and input-shape cohorts add 27 and nine accepted runs, respectively, for
 **165 accepted benchmark runs across seven earlier cohorts**. The larger
 natural-workload campaign adds 54 runs, for **219 accepted benchmark runs
-across eight cohorts**. Earlier checkpoints retain their original scopes.
+across eight cohorts**. The separate single-GPU Nebula study adds 33 timings
+on 500 reports, bringing the inventory to **252 accepted runs across nine cohorts**.
+Earlier checkpoints retain their original scopes.
 
 [Per-run diagnostics](../evidence/full-study/runs.csv) and the
 [main-study ranked review](../evidence/full-study/rerun-review.csv) retain the
@@ -512,3 +514,53 @@ hashes and scores. They are not independent quality samples. Output preservation
 remains **inconclusive**; small mean overlap differences do not establish semantic
 equivalence, and factual consistency is unmeasured for these draws.
 The [quality figure](report/figures/af-quality.pdf) retains all declared pairs.
+
+## Nebula: input shape on 500 reports
+
+The [completed single-GPU study](../evidence/nebula-input-shape/README.md)
+contains all 33 planned runs: eleven conditions, three timings each. Every job
+uses the same 500 natural reports, totaling 5,276,717 source tokens. The model
+is Qwen2.5-1.5B-Instruct, FP16/SDPA, on one RTX PRO 6000 Blackwell Max-Q GPU.
+Placement B, K=12, the two-report FIFO window and scalar merges stay fixed.
+Short chunks use S=2,048 at widths 1/2/4/8/12/15; scalar limits are
+2,048/4,096/8,192/16,384/24,576/30,720. Both arms share S=2,048, width one.
+
+| Condition | Median job time (s) | Paired speedup | Source tokens/s | Generated tokens/s | Generated tokens |
+|---|---:|---:|---:|---:|---:|
+| 2,048 × 1 | 4,385.69 | 1.000 | 1,203.2 | 162.0 | 710,498 |
+| 2,048 × 15 | 1,935.85 | 2.264–2.285 | 2,725.8 | 368.2 | 712,863 |
+| 30,720 × 1 | 1,157.81 | 3.785–3.829 | 4,557.5 | 108.5 | 125,582 |
+
+Rates divide by complete-job time, including preparation and initialization.
+Speedups pair repetitions; other table values are medians. The
+[figure](report/figures/nebula-input-shape.pdf),
+[full condition table](report/tables/nebula-input-shape.tex) and
+[shared data](report/data/nebula_data.json) retain all eleven conditions.
+
+Batching retains 2,837 chunk calls and 494 merges. The longest scalar setting
+uses 515 chunk calls and fourteen merges, generating 82.3% fewer tokens than
+baseline. It completes reports faster while producing fewer generated tokens
+per complete-job second. This is a configuration effect with different chunk
+boundaries and output allowances, rather than equivalent inference work.
+
+At requested width fifteen, mean physical chunk width is 9.36 and only 20.1%
+of chunk batches are full. Padding accounts for 8.87% of input slots; 18.36%
+of generation slots are inactive after EOS. Width twelve to fifteen reduces
+paired runtime by only 2.18–2.77%. Peak reserved memory is 6.45 GiB at width
+fifteen and 7.56 GiB for the longest scalar input. These eleven configurations
+complete without OOM. Sampled mean GPU utilization is 92.7–93.1% at width
+fifteen; it does not measure useful token throughput or establish full batching.
+
+Within-condition job-time coefficients of variation are 0.11–0.53%. All runs
+succeed in their first attempt, and none is excluded. These timings are tightly
+grouped, but the changed hardware and workload prevent attributing stability
+relative to earlier 48-report measurements solely to document count.
+
+All 45 declared output pairs pass structural checks and change text. Batching
+changes 210–238 of 500 summaries; longer chunks change 494, and matched
+long-scalar/short-batch pairs change 495. Each condition repeats identical text
+and ROUGE scores across its three timings. Mean ROUGE-L is 0.18127 at baseline,
+0.18211 at width fifteen and 0.19437 at the long endpoint. Preservation remains
+inconclusive under the saved rule. Reference overlap does not establish factual
+accuracy or equivalence. One GPU throughout supplies no GPU-count scaling
+efficiency estimate or causal cross-hardware comparison.

@@ -31,7 +31,7 @@ Use one `.env` for all studies.
 | `LOCAL_STUDIES_ROOT` | Your local directory for prepared and collected studies |
 | `WORKER_PYTHON` | Absolute host-local worker Python path for fresh measurements |
 | `MODEL_CACHE` | Optional model Hub cache directory; leave empty to use the default cache location |
-| `RESULTS_REMOTE` | Optional authorized rclone destination for per-run backups, such as `mega:SPARK-LLM`; leave empty to disable uploads |
+| `RESULTS_REMOTE` | Optional authorized rclone destination for per-run backups; use `gdrive:results` for the project's Google Drive folder, or leave empty to disable uploads |
 | `RESULTS_CLEANUP` | Empty disables cleanup. `archives` removes verified controller gzip copies. Server-hosted `raw` also removes covered raw files and original per-run driver archives, with automatic restoration for audits and analysis. See the [cleanup guide](server-controller.md#reclaim-raw-results-after-verified-backup). |
 | `RESULTS_UPLOAD_MODE` | Empty or `sync` waits for uploads; opt-in `background` uses a durable worker with server-hosted control. Validate resource contention before measured use. |
 | `RESULTS_UPLOAD_RESERVE_GIB` | Minimum filesystem free-space reserve before a new job in background mode; default 2 GiB. |
@@ -121,53 +121,201 @@ before execution.
 
 ## Change a configuration before preparing
 
-For a separate experimental design, keep the original specification and its
-evidence unchanged:
+Use a new specification for additional measurements. The example below compares
+equal-count placement (A) with token-balanced placement (B) on **250 complete
+reports**, using three GPUs and batch width four. It has two conditions and three
+timing repetitions, so it schedules six jobs. This is a separate comparison from
+the team's fixed 500-report studies.
 
-1. Copy the closest current specification to a new directory under
-   `configs/experiments/`, at the same depth as `large/`. Keep its analysis
-   protocol available there, or update `analysis_plan` to the intended protocol.
-   Check every relative path after copying.
+Run the commands from the repository root after [local installation](install.md).
+Choose a new name in place of `my-placement` if that name already exists.
 
-2. Change condition fields in the new specification when they have a supported
-   override, such as `partitions`, `chunk_width` or `chunk_source_tokens`. For
-   controls supplied by the base configuration, copy the full base into the new
-   directory, point `base_config` at that copy and edit the relevant field there.
-   Keep scientific settings and their declared fixed controls together for review.
+### 1. Create a separate configuration
 
-3. Update the conditions and comparison declarations for the question being
-   tested. Shared conditions need one definition, even when several comparison
-   groups use them. Follow the [specification contract](../reference/execution.md#campaign-specifications)
-   and the relevant specialist procedure for calibration or new workloads.
+Create a new directory and copy the base configuration and analysis protocol:
 
-4. Add a distinct preset to `configs/studies.toml`, with `prepare_enabled = true`
-   and a `preparation_specs` entry for every selected campaign. For example:
+```bash
+mkdir configs/experiments/my-placement
+cp configs/default.toml configs/experiments/my-placement/base.toml
+cp configs/experiments/large/analysis.json configs/experiments/my-placement/analysis.json
+```
 
-   ```toml
-   [studies.my-input-shape]
-   prepare_enabled = true
-   description = "Describe the question and selected workload"
-   directory = "my-input-shape"
-   campaigns = ["input-shape"]
+Edit these copies, keeping the original files and frozen campaigns unchanged.
+In `analysis.json`, describe the new question and its fixed controls. The example
+keeps complete-job time as its primary endpoint and uses the existing A/B timing
+and output-preservation rules.
 
-   [studies.my-input-shape.preparation_specs]
-   input-shape = "configs/experiments/my-input-shape/campaign.toml"
-   ```
+### 2. Choose the workload and document count
 
-5. Check and prepare the new preset:
+A workload manifest lists the actual documents. The runner gets the document
+count from that list; there is no condition-level `documents = 250` setting.
+Do not change a manifest's count or remove records by hand.
 
-   ```bash
-   ./scripts/study doctor my-input-shape --workflow prepare
-   ./scripts/study prepare my-input-shape
-   ```
+If you want an existing workload, select its manifest in
+[the workload inventory](../../configs/workloads/reduced-500/README.md) and skip
+the selection commands below. For example, `natural-500.json` supplies 500
+reports. Point both example conditions at that file in Step 3.
 
-   Inspect the resulting controls and counts before proceeding. A design outside
-   a specialist reviewer's supported matrix also needs an appropriate analysis
-   procedure; changing the preset name does not supply one.
+For a new count, first obtain a corpus index using the same dataset and tokenizer
+as the experiment. Reuse a matching saved index if available and replace
+`--index` in the selection command below with its path. Otherwise create one
+locally with this CPU command, which permits data and tokenizer downloads:
 
-Follow the [configuration controls](../../configs/README.md#where-to-change-a-setting)
-for personal path rebinding and policy C compatibility. Prepare a new instance
-to measure the changed design; existing frozen campaigns keep their saved inputs.
+```bash
+.venv/bin/python scripts/prepare_data.py index \
+  --config configs/experiments/my-placement/base.toml \
+  --output data/processed/my-placement-index.json --download
+```
+
+Select 250 reports, excluding the existing 24-report calibration set:
+
+```bash
+.venv/bin/python scripts/prepare_data.py natural \
+  --index data/processed/my-placement-index.json \
+  --calibration configs/workloads/af/calibration-source-guard.json \
+  --documents 250 --seed 845601 \
+  --output configs/experiments/my-placement/natural-250.json
+```
+
+This example uses the pinned default model and tokenizer. If you choose a
+different tokenizer, set its model/revision in `base.toml` before indexing and
+create matching calibration and evaluation manifests through the
+[development selection procedure](data-preparation.md#create-development-candidates).
+The existing calibration file cannot be used with a different tokenizer identity.
+
+Replace `--documents 250` with the intended count and choose a new output name.
+Read the printed statistics and check that the size is feasible. The seed controls
+document selection; it is separate from the run-order seed in Step 3. All A/B
+conditions must use the same ordered manifest. This command makes a new natural
+sample, rather than a nested prefix of the existing 500-report workload.
+
+For low/moderate/high variability profiles, follow
+[development workload selection](data-preparation.md#create-development-candidates).
+Its `select --documents N` command produces those profiles and a separate
+`calibration.json`; use that calibration file in the new specification.
+For workload-size or weak-scaling comparisons, follow the
+[workload-family guide](workload-sizes.md): independently sampled sizes do not
+establish the required matching or nesting.
+
+### 3. Define the conditions and settings
+
+Save this as `configs/experiments/my-placement/campaign.toml`:
+
+```toml
+format_version = 1
+base_config = "base.toml"
+analysis_plan = "analysis.json"
+purpose = "benchmark"
+repetitions = 3
+run_order_seed = 845602
+calibration_manifest = "../../workloads/af/calibration-source-guard.json"
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity; retain evidence and reason."
+
+[[conditions]]
+id = "natural-a-p3-b4"
+manifest = "natural-250.json"
+partition_policy = "equal_count"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 4
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "natural-b-p3-b4"
+manifest = "natural-250.json"
+partition_policy = "token_balanced"
+gpu_workers = 3
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 4
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+```
+
+Only the placement policy changes between these two conditions. The runner
+declares matched A/B output comparisons automatically. For batching interaction,
+partition-count, workload-size or other comparison groups, use the declarations
+in the [closest current specification](../../configs/experiments/large/README.md)
+and the [specification contract](../reference/execution.md#campaign-specifications).
+Update condition IDs and comparison references together.
+
+| What you want to change | Where to set it |
+|---|---|
+| Document count or workload profile | Select a workload manifest, then set each condition's `manifest`. For the existing natural 500-report input, use `../../workloads/reduced-500/natural-500.json`. |
+| GPU count | `gpu_workers` in each condition. |
+| Spark partition count | `partitions` in each condition. |
+| Maximum chunks per GPU inference call | `chunk_width` in each condition. |
+| Source-token limit per chunk | `chunk_source_tokens` in each condition. |
+| Timing repetitions and run order | Top-level `repetitions` and `run_order_seed`; benchmarks require at least three repetitions. |
+| Model and generation controls | The copied `base.toml`, under `[model]` and `[generation]`. Use matching tokenizer manifests and calibration records after a tokenizer change. |
+| Server accounts, storage and cache paths | Personal `.env`, following [configuration precedence](../../configs/README.md#where-to-change-a-setting). |
+
+Keep controls fixed except for the variables declared in the question. Changing
+width or chunk length needs compatible capacity checks; changing model or
+tokenizer also needs matching assets and input identities. Policy C needs its
+own compatible calibration and screen, as described in the
+[compute-cost guide](compute-cost.md).
+
+### 4. Register the new preset
+
+Add this entry to `configs/studies.toml`, leaving existing entries intact:
+
+```toml
+[studies.my-placement]
+prepare_enabled = true
+description = "A/B placement on 250 natural reports at width four"
+directory = "my-placement"
+campaigns = ["placement"]
+
+[studies.my-placement.preparation_specs]
+placement = "configs/experiments/my-placement/campaign.toml"
+```
+
+The preset points to your new specification. Editing another configuration file
+has no effect unless this specification references it. Relative paths in
+`campaign.toml` resolve from its own directory.
+
+### 5. Freeze and inspect locally
+
+With your [personal settings](#1-set-personal-settings) configured, run:
+
+```bash
+./scripts/study doctor my-placement --workflow prepare
+./scripts/study prepare my-placement --local-only
+```
+
+`--local-only` freezes and registers the study without SSH, server installation
+or GPU work. Run the printed `plan` command using the new instance identifier.
+For this example, confirm two 250-report conditions, six jobs, three matched A/B
+output pairs, and the intended settings. Local preparation does not establish
+GPU readiness.
+
+Review the question, required comparisons and analysis procedure before execution.
+A changed design outside a specialist reviewer's supported matrix needs an
+appropriate analysis procedure; renaming the preset does not supply one.
+
+### 6. Install and run when resources are available
+
+Complete [server-tool setup](#set-up-server-tools-once) using your own idle
+tooling environment. Prepare an installed instance by running without
+`--local-only`:
+
+```bash
+./scripts/study prepare my-placement
+```
+
+This creates a fresh instance. Use its printed identifier for subsequent commands
+and inspect its plan again. Follow [run and monitor](run-experiments.md) to book
+the GPU pool, check capacity and actual-input preparation, then start execution.
+For automatic execution and cloud backups without a connected laptop, follow
+the [server-controller guide](server-controller.md).
+
+Keep the agreed campaigns on their existing frozen inputs and run order.
+Further scientific changes require another fresh instance.
 
 ## Share a prepared instance
 

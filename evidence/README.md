@@ -24,6 +24,7 @@ their documented paths; they have not been migrated to an external store.
 | [Compute placement](estimated-compute/) | Nine fresh A/B/C runs on the original high workload | `227ec603ab2b17f4d49c` |
 | [Chunk size and width-two batching](chunk-size-benchmark/) | 27 accepted runs, one OOM and two deferred; compact records with original receipts | `e5d3e6fdb0cab112e29d` |
 | [Short-wide versus long-scalar input](input-shape-benchmark/) | Nine accepted runs, three repetitions per shape; all nine output comparisons structurally valid, preservation inconclusive | `a29b08707fe3b39580df` |
+| [Nebula input shape](nebula-input-shape/) | 33 runs on 500 fixed reports and one GPU; eleven conditions, 45 changed-text comparisons | `2d503ecb2eccc4fdb76b` |
 | [Larger natural workloads](af-natural/) | 54 accepted 1,000-report jobs, A/B at K=3/12/48; all 63 output comparisons structurally valid, preservation inconclusive | `f072c4787eaccd04933e` |
 | [Length scaling](length-scaling/) | All 54 scalar runs, three repetitions per condition | `fc9c2feb908d5e168fa8` |
 
@@ -31,8 +32,8 @@ The [combined timing and rerun review](all-study-review/README.md) joins the ear
 120 accepted runs across 40 conditions without duplicating raw archives. It
 retains every condition's three timings and records no mandatory reruns.
 
-The eight benchmark cohorts contain 219 accepted runs, including the 54 larger
-natural-workload jobs. Historical records
+The nine benchmark cohorts contain 252 accepted runs, including the 54 larger
+natural-workload jobs and 33 separate Nebula input-shape timings. Historical records
 with 84, 120, 129 or 156 runs retain their earlier scopes; overlapping scalar
 checkpoints add no observations. Calibration and synthetic capacity checks are
 separate from this total.

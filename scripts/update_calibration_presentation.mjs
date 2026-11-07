@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { addAFResults } from "./af_presentation.mjs";
+import { addNebulaResults } from "./nebula_presentation.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = path.join(root, "docs/presentation/presentation.pptx");
@@ -50,7 +51,7 @@ async function main() {
   const imported = await PresentationFile.importPptx(await FileBlob.load(source));
   const inspection = await imported.inspect({ kind: "shape,textbox", maxChars: 1000000 });
   const existing = inspection.ndjson.split("\n").filter(Boolean).map(JSON.parse);
-  const replaced = new Set(existing.filter(item => (item.name?.startsWith("supporting-results-") || item.name?.startsWith("af-results-")))
+  const replaced = new Set(existing.filter(item => (item.name?.startsWith("supporting-results-") || item.name?.startsWith("af-results-") || item.name?.startsWith("nebula-results-")))
     .map(item => item.slideIndex));
   const proto = imported.toProto();
   const throughputTitle = existing.find(item => item.name === "slide-title"
@@ -360,6 +361,11 @@ async function main() {
   presentation = af.presentation;
   order = af.order;
 
+  const nebula = await addNebulaResults({ presentation, manifest, order, root, Presentation,
+    applyPresentationChartFont, style });
+  presentation = nebula.presentation;
+  order = nebula.order;
+
   await fs.mkdir(path.join(build, "output"), { recursive: true });
   await fs.mkdir(path.join(build, "renders"));
   await fs.writeFile(path.join(build, "original.pptx"), originalBytes);
@@ -369,7 +375,7 @@ async function main() {
   const native = path.join(build, "native.pptx");
   execFileSync(python, [path.join(root, "scripts/preserve_chart_sources.py"), "--source", source,
     "--candidate", candidate, "--output", native, "--order", path.join(build, "order.json"),
-    ...[...styledSlides].flatMap(number => ["--style-slide", String(number > 18 ? number + 2 : number)])], { stdio: "inherit" });
+    ...[...styledSlides].flatMap(number => ["--style-slide", String(number > 18 ? number + 4 : number)])], { stdio: "inherit" });
   const chartOwners = [], tableOwners = [];
   presentation.slides.items.forEach((current, index) => {
     if (current.charts.items.length) chartOwners.push(index + 1);

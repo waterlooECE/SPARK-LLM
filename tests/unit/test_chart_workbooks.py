@@ -28,7 +28,7 @@ class ChartWorkbookTests(unittest.TestCase):
                 for member in charts
             )
 
-        self.assertEqual(len(charts), 52)
+        self.assertEqual(len(charts), 55)
         self.assertGreater(cells, 3000)
 
     def test_changed_editable_value_fails_even_when_chart_caches_are_unchanged(self):

@@ -3,7 +3,7 @@
 This map describes the [paper source](report.tex) and
 [presentation](../presentation/presentation.pptx). The
 [figure selection guide](how-to.md) explains the editorial decisions.
-E01–E21 identify findings. F labels below identify the earlier figure assets;
+E01–E22 identify findings. F labels below identify the earlier figure assets;
 printed caption numbers can change as figures are added. Use asset names and
 LaTeX labels to locate figures in the current paper. These references do not
 replace original campaign or run IDs.
@@ -18,7 +18,9 @@ includes the separate 27-run chunk-size cohort through its checked original
 receipts; the historical CSV above retains its 129-run scope. The separate
 [input-shape evidence](../../evidence/input-shape-benchmark/README.md) adds nine
 accepted runs. The [larger natural-workload checkpoint](../../evidence/af-natural/README.md)
-adds 54 jobs, bringing the eight-cohort inventory to 219 accepted runs. Earlier
+adds 54 jobs. The [Nebula input-shape study](../../evidence/nebula-input-shape/README.md)
+adds 33 jobs on 500 reports and one GPU, bringing the nine-cohort inventory to
+252 accepted runs. Earlier
 84-, 120-, 129-, 156- and 165-run records retain their original scopes.
 
 The map distinguishes execution acceptance from output preservation. Batching
@@ -316,3 +318,24 @@ original bytes, analysis hashes and the raw archive identity. It retains about
 4 MiB instead of copying the 1.25 GiB raw bundle into Git. Compact data reproduce
 reported calculations and figures; raw traces and summary texts remain necessary
 for fresh raw validation or rescoring. No original campaign output was rewritten.
+
+## Nebula input shape (E22)
+
+Campaign `2d503ecb2eccc4fdb76b`, instance
+`nebula-input-shape-20261106T133859625738Z`, retains all 33 first-attempt
+successes. Each uses the same 500 natural reports and one RTX PRO 6000
+Blackwell Max-Q GPU. Run IDs are `r{001,002,003}-s2048-b{1,2,4,8,12,15}`
+and `r{001,002,003}-s{4096,8192,16384,24576,30720}-b1`.
+
+| Finding / asset | Original evidence and calculation | Limits |
+|---|---|---|
+| E22: short-batch and long-scalar throughput | [Analysis](../../evidence/nebula-input-shape/analysis.json), [receipts](../../evidence/nebula-input-shape/receipts.json), [plan](../../evidence/nebula-input-shape/plan.json). Complete-job time is `(finish_monotonic_ns-start_monotonic_ns)/1e9`; rates divide measured source or generated tokens by this time. Paired speedup divides each repetition's short scalar time by candidate time. `figures/nebula-input-shape`, `tables/nebula-input-shape.tex`, [shared data](data/nebula_data.json); native B01/B02. | Same 500 reports repeated, not independent workload samples. Long chunks change calls, merge graph and generated work. One GPU; no scaling-efficiency or cross-hardware speedup claim. |
+| E22: occupancy, memory and quality | Same receipts' original work aggregates and worker identities; native B03; B04/B05 native tables. [Requirements](../../evidence/nebula-input-shape/requirements.json) retain all 45 pairs. Analysis includes per-pair changed counts and ROUGE-1/2/L difference statistics. | Mean physical chunk width excludes scalar merges. Reserved allocator peaks differ from sampled device memory. Every output pair changes text; preservation remains inconclusive. Timing repetitions repeat identical outputs and scores. |
+
+The [manifest](../../evidence/nebula-input-shape/manifest.json) binds compact
+records to the verified export, quality analysis and original per-run files.
+It identifies the complete local snapshot archive
+`20261107T161853166010Z.tar.gz` by checksum. Original source/configuration and
+measurements remain unchanged; the compact selection occupies about 0.6 MiB.
+`publication/nebula.py` validates coverage and timing/work consistency and
+regenerates all new figures and tables through the normal publication command.

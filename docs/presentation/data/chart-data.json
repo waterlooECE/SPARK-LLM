@@ -11833,6 +11833,735 @@
       "formula": "Latest native task finish minus second-latest worker finish",
       "units": "seconds",
       "evidence_status": "execution complete; output preservation inconclusive"
+    },
+    "B01": {
+      "title": "Source throughput",
+      "units": "Source tokens / complete-job second",
+      "categories": [],
+      "series": [
+        {
+          "name": "Short batches R1",
+          "arm": "batch",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            1192.917527843217,
+            1595.614954595186,
+            2030.8724040581674,
+            2489.834714376403,
+            2650.3881715992516,
+            2725.784686017526
+          ]
+        },
+        {
+          "name": "Short batches R2",
+          "arm": "batch",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            1204.0938614322238,
+            1611.6722503585008,
+            2032.670965017646,
+            2491.9377833075555,
+            2666.302477600564,
+            2725.6523506329136
+          ]
+        },
+        {
+          "name": "Short batches R3",
+          "arm": "batch",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            1203.1666265913373,
+            1608.5297738780343,
+            2037.6610544123107,
+            2496.459311902882,
+            2665.8340429070518,
+            2737.133621708034
+          ]
+        },
+        {
+          "name": "Long scalar R1",
+          "arm": "scalar",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            1192.917527843217,
+            1930.120502726613,
+            2758.7725517555423,
+            3902.5838923562355,
+            4342.232885962634,
+            4567.165595161752
+          ]
+        },
+        {
+          "name": "Long scalar R2",
+          "arm": "scalar",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            1204.0938614322238,
+            1924.294657883756,
+            2750.6376537055226,
+            3907.2111979306596,
+            4345.488724618687,
+            4557.489036941965
+          ]
+        },
+        {
+          "name": "Long scalar R3",
+          "arm": "scalar",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            1203.1666265913373,
+            1932.1210539873523,
+            2761.4396776012845,
+            3911.2943044924564,
+            4353.0933515973475,
+            4557.284902663097
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s30720-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s4096-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s16384-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s8192-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s24576-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s8192-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s16384-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s4096-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s24576-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s30720-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s24576-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s16384-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s8192-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s4096-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b8"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s30720-b1"
+        }
+      ],
+      "formula": "Raw source_tokens_per_second; throughput uses complete-job time, not kernel time",
+      "evidence_status": "33 accepted runs; 45 changed-text comparisons inconclusive"
+    },
+    "B02": {
+      "title": "Generated throughput",
+      "units": "Generated tokens / complete-job second",
+      "categories": [],
+      "series": [
+        {
+          "name": "Short batches R1",
+          "arm": "batch",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            160.6236449098085,
+            215.27865887255206,
+            273.8079960399373,
+            336.06549857548424,
+            357.6332378526457,
+            368.24242206442216
+          ]
+        },
+        {
+          "name": "Short batches R2",
+          "arm": "batch",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            162.1285129295113,
+            217.44509200047628,
+            274.0504831460137,
+            336.34936035345913,
+            359.7806534064938,
+            368.2245440923269
+          ]
+        },
+        {
+          "name": "Short batches R3",
+          "arm": "batch",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            162.00366285701736,
+            217.0211124430617,
+            274.723261196709,
+            336.95965378094564,
+            359.7174446214718,
+            369.77561710655584
+          ]
+        },
+        {
+          "name": "Long scalar R1",
+          "arm": "scalar",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            160.6236449098085,
+            157.49633068857287,
+            139.733546660765,
+            120.30247237031092,
+            111.87054221688908,
+            108.69519623121785
+          ]
+        },
+        {
+          "name": "Long scalar R2",
+          "arm": "scalar",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            162.1285129295113,
+            157.0209462840164,
+            139.32150901180057,
+            120.44511537719323,
+            111.9544235851595,
+            108.46490123257432
+          ]
+        },
+        {
+          "name": "Long scalar R3",
+          "arm": "scalar",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            162.00366285701736,
+            157.6595741142946,
+            139.86863824473014,
+            120.57098270711731,
+            112.15034438577112,
+            108.46004298624258
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s30720-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s4096-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s16384-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s8192-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s24576-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s8192-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s16384-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s4096-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s24576-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s30720-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s24576-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s16384-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s8192-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s4096-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b8"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s30720-b1"
+        }
+      ],
+      "formula": "Raw generated_tokens_per_second; throughput uses complete-job time, not kernel time",
+      "evidence_status": "33 accepted runs; 45 changed-text comparisons inconclusive"
+    },
+    "B03": {
+      "title": "Realized chunk batch width",
+      "units": "Requests / chunk batch",
+      "categories": [],
+      "series": [
+        {
+          "name": "Short batches R1",
+          "arm": "batch",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            1.0,
+            1.9130141604855024,
+            3.5418227215980025,
+            6.180827886710239,
+            8.344117647058823,
+            9.363036303630363
+          ]
+        },
+        {
+          "name": "Short batches R2",
+          "arm": "batch",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            1.0,
+            1.9130141604855024,
+            3.5418227215980025,
+            6.180827886710239,
+            8.344117647058823,
+            9.363036303630363
+          ]
+        },
+        {
+          "name": "Short batches R3",
+          "arm": "batch",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            1.0,
+            1.9130141604855024,
+            3.5418227215980025,
+            6.180827886710239,
+            8.344117647058823,
+            9.363036303630363
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s30720-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s4096-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s16384-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s8192-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s24576-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s8192-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s16384-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s4096-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s24576-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s30720-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s24576-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s16384-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s8192-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s4096-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b8"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "2d503ecb2eccc4fdb76b",
+          "run_id": "r003-s30720-b1"
+        }
+      ],
+      "formula": "Raw mean_chunk_batch_width; throughput uses complete-job time, not kernel time",
+      "evidence_status": "33 accepted runs; 45 changed-text comparisons inconclusive"
     }
   },
   "tables": {
@@ -12373,6 +13102,122 @@
         "75.1 [74.7, 75.2]",
         "360.0 [358.1, 360.2]"
       ]
+    ],
+    "B04": [
+      [
+        "S \u00d7 width",
+        "Job time (s)",
+        "Generated tokens",
+        "ROUGE-L",
+        "Reserved GiB"
+      ],
+      [
+        "2,048 \u00d7 1",
+        "4385.69",
+        "710,498",
+        "0.18127",
+        "4.09"
+      ],
+      [
+        "2,048 \u00d7 2",
+        "3280.46",
+        "711,929",
+        "0.18178",
+        "4.25"
+      ],
+      [
+        "2,048 \u00d7 4",
+        "2595.95",
+        "711,422",
+        "0.18120",
+        "4.13"
+      ],
+      [
+        "2,048 \u00d7 8",
+        "2117.52",
+        "712,225",
+        "0.18206",
+        "5.15"
+      ],
+      [
+        "2,048 \u00d7 12",
+        "1979.39",
+        "712,020",
+        "0.18166",
+        "6.12"
+      ],
+      [
+        "2,048 \u00d7 15",
+        "1935.85",
+        "712,863",
+        "0.18211",
+        "6.45"
+      ],
+      [
+        "4,096 \u00d7 1",
+        "2733.88",
+        "430,576",
+        "0.18901",
+        "3.65"
+      ],
+      [
+        "8,192 \u00d7 1",
+        "1912.70",
+        "267,269",
+        "0.18785",
+        "4.12"
+      ],
+      [
+        "16,384 \u00d7 1",
+        "1350.51",
+        "162,662",
+        "0.19412",
+        "4.93"
+      ],
+      [
+        "24,576 \u00d7 1",
+        "1214.30",
+        "135,946",
+        "0.19475",
+        "5.80"
+      ],
+      [
+        "30,720 \u00d7 1",
+        "1157.81",
+        "125,582",
+        "0.19437",
+        "7.56"
+      ]
+    ],
+    "B05": [
+      [
+        "Short-chunk width",
+        "Scalar source limit"
+      ],
+      [
+        "1",
+        "2,048"
+      ],
+      [
+        "2",
+        "4,096"
+      ],
+      [
+        "4",
+        "8,192"
+      ],
+      [
+        "8",
+        "16,384"
+      ],
+      [
+        "12",
+        "24,576"
+      ],
+      [
+        "15",
+        "30,720"
+      ]
     ]
   },
   "source_sha256": {
@@ -12515,6 +13360,12 @@
     "evidence/af-natural/tables/runs.csv": "8d594098c792e429bed1fde09fe359a23bea8feeac515e95ea92bf5196366230",
     "evidence/af-natural/tables/workers.csv": "d6a93f1d9180a65e23803e2e1b1eaf919267cf3a4875201519d823f33eb2a55b",
     "evidence/af-natural/manifest.json": "31c4dcc5064fcaa5d1c9b49d5f0875c89caa645c52508456a96a58d3486e6130",
-    "docs/report/data/af_data.json": "d0d03d742e11cf0f6eccd4b5631bf8ddeecae91fdcf665a2b62eeade528018ca"
+    "docs/report/data/af_data.json": "d0d03d742e11cf0f6eccd4b5631bf8ddeecae91fdcf665a2b62eeade528018ca",
+    "evidence/nebula-input-shape/analysis.json": "c73f3145b380296701bf6515f23736e7ef51ca83587dc362397cc19a5e9a2fc2",
+    "evidence/nebula-input-shape/manifest.json": "0447224a2c54f3acb1c25c805e01616907d11295ad2b7aef0827c0fc01e61b95",
+    "evidence/nebula-input-shape/plan.json": "b0036624343ca7c40e9423fa2e40156276a51c152f8537135b541776dcea839b",
+    "evidence/nebula-input-shape/receipts.json": "4c7c24de13c26a9b54fb764d7d2795b6441144d8c1dda48ff74169e599672c01",
+    "evidence/nebula-input-shape/requirements.json": "8e3b33b5465c4931148e00dca4826ae2e9da449a3a0cf9cc6eb6e34c6e6a2642",
+    "docs/report/data/nebula_data.json": "5ed76ecc716e0ea9387af80d7dc7b5e9a4b5d7959aa1a8004e516bf13f2cf4e9"
   }
 }

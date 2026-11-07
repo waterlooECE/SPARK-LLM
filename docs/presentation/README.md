@@ -32,7 +32,7 @@ rebuild the deck.
 
 ## Rebuild
 
-`make presentation` updates AF result slides and selected supporting results using
+`make presentation` updates AF and Nebula result slides and selected supporting results using
 [update_calibration_presentation.mjs](../../scripts/update_calibration_presentation.mjs).
 It imports the maintained deck and preserves earlier native chart workbooks.
 Numeric chart caches use 15 significant digits for Excel compatibility; original

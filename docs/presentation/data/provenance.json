@@ -17,8 +17,8 @@
     "docs/report/data/chunk_size_data.json": "9638c8ab17d167f84ea3121bf3e3994f631ca514c2ae8b4f02466ab2aa411c79",
     "docs/report/data/calibration_data.json": "43a9e59a6391afdb929ef17d97c0262b5713e385689bb8bdadc47926762a6c9a",
     "evidence/chunk-size-benchmark/manifest.json": "c65da985f11e83dfaf7d6b19b52c92acdd6527d8f54470739eee5ee3bc0845d2",
-    "scripts/update_calibration_presentation.mjs": "04f37812cf01e5955ad08c0724d11ca6c8dd11e03f2259b81b788c367eb2aa49",
-    "src/spark_llm_summarization/publication/validation.py": "e1a73ad5d2e8c75611ba66328a5afc9ba632f7d9ca33c3e3d29e4cc76510441d",
+    "scripts/update_calibration_presentation.mjs": "1157cc8c3b45bc24be9d03cc4d0ac6da578b12637f5e286b0922677e474ffcd1",
+    "src/spark_llm_summarization/publication/validation.py": "3defb55052bbcd1cef026d16eca5b2b5d0412be5dac121039d1aeb4db925ee28",
     "docs/presentation/data/style.json": "57f57876989320aca52e1c0cd954fa7dc65ab9a43cf54b25d8abd15ede7d945f",
     "evidence/input-shape-benchmark/analysis-provenance.json": "671e0df0dceab6c964b3cca94a0a399646132a6f17fe2028ff3822c39a5cbef8",
     "evidence/input-shape-benchmark/analysis.json": "501d5673ee5eba2741ed792fa79bf2d5507e5870f79211ff215959857bb26345",
@@ -153,12 +153,19 @@
     "scripts/af_presentation.mjs": "41970746c5d5131335a59bfe1b6cbd4b1c5c2f0bcbb0fe738015ddf56bb14a1c",
     "scripts/preserve_chart_sources.py": "8453c0b3835e47cac3b970ecc08482dd1b5378ea9e6f5635235668ea76d0e42f",
     "src/spark_llm_summarization/publication/chart_sources.py": "aa8da078cef7d7be5ea84b0528d3bb1b0ffc51ce44c16325c50caeccf7916240",
-    "src/spark_llm_summarization/publication/workbooks.py": "1a450ed0d912bf7dcebb42d3bfd53075ffd4a9b831b1d5f2f8d11b207dbf78cd"
+    "src/spark_llm_summarization/publication/workbooks.py": "1a450ed0d912bf7dcebb42d3bfd53075ffd4a9b831b1d5f2f8d11b207dbf78cd",
+    "evidence/nebula-input-shape/analysis.json": "c73f3145b380296701bf6515f23736e7ef51ca83587dc362397cc19a5e9a2fc2",
+    "evidence/nebula-input-shape/manifest.json": "0447224a2c54f3acb1c25c805e01616907d11295ad2b7aef0827c0fc01e61b95",
+    "evidence/nebula-input-shape/plan.json": "b0036624343ca7c40e9423fa2e40156276a51c152f8537135b541776dcea839b",
+    "evidence/nebula-input-shape/receipts.json": "4c7c24de13c26a9b54fb764d7d2795b6441144d8c1dda48ff74169e599672c01",
+    "evidence/nebula-input-shape/requirements.json": "8e3b33b5465c4931148e00dca4826ae2e9da449a3a0cf9cc6eb6e34c6e6a2642",
+    "docs/report/data/nebula_data.json": "5ed76ecc716e0ea9387af80d7dc7b5e9a4b5d7959aa1a8004e516bf13f2cf4e9",
+    "scripts/nebula_presentation.mjs": "7f94792dc83e1f1815353b9477a286c04fa27e69f95f94fbfe41eecd7e34e11a"
   },
   "output_files": {
-    "docs/presentation/presentation.pptx": "69f92bf9fec7edcd17a32c3e809f198bf82f66cc13f0ac3cd81001772b9a9ce3",
-    "docs/presentation/data/chart-data.json": "74d449975e58c3b662dfcff9589de1220fc00433ea9e8ab70e17c3052454634a",
-    "docs/presentation/data/slide-manifest.json": "fd57cc6e103d06aaab7fda9dd8d55b791c317cb90d53537e805dfe38ee55e6d3"
+    "docs/presentation/presentation.pptx": "e2e0044a7daefc163ceed5d606b32ed43bbb691317e1a3448e00b1d7aca6db21",
+    "docs/presentation/data/chart-data.json": "73568507329d07774b15ac5fd2fcf2313c1086199f3b81426e12a032808e262c",
+    "docs/presentation/data/slide-manifest.json": "083ea9609c0d12e10799d218bdbfc4abf1d0ba80d97f48c2940532b79b397bb2"
   },
   "historical_authoring_sources": {
     "scripts/build_presentation.mjs": "c8ffdd20a9ffe1519925f68a19600c1e953d9d2500f1d978e464c5204280f588",

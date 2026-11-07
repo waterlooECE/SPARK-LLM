@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .publication.inputs import INPUT_FILES
 from .publication.af_evidence import INPUT_FILES as AF_INPUT_FILES
+from .publication.nebula import INPUT_FILES as NEBULA_INPUT_FILES
 
 FIGURE_DIRECTORY = "docs/report/figures"
 FIGURE_NAMES = (
@@ -24,6 +25,7 @@ FIGURE_NAMES = (
     "input-shape-comparison",
     "estimated-compute",
     "native-task-timelines",
+    "nebula-input-shape",
     "partition-loads",
     "policy-effects",
     "quality-distributions",
@@ -34,6 +36,7 @@ FIGURE_NAMES = (
 )
 FIGURE_INPUTS = (
     *AF_INPUT_FILES,
+    *NEBULA_INPUT_FILES,
     "evidence/input-shape-benchmark/analysis.json",
     "evidence/input-shape-benchmark/manifest.json",
     "evidence/input-volume-calibration/analysis.json",
@@ -75,6 +78,7 @@ FIGURE_INPUTS = (
             "input_shapes",
             "af",
             "af_evidence",
+            "nebula",
             "slides",
             "style",
         )
@@ -144,6 +148,7 @@ def render_report_figures(root: Path, output: Path) -> dict:
     from .publication.input_shapes import InputShapeAssets
     from .publication.slides import SlideData
     from .publication.af import AFAssets
+    from .publication.nebula import NebulaAssets
     from .publication.style import (
         REPETITION_COLORS,
         BATCH_COLORS,
@@ -176,6 +181,7 @@ def render_report_figures(root: Path, output: Path) -> dict:
             CalibrationAssets,
             InputShapeAssets,
             AFAssets,
+            NebulaAssets,
             SlideData,
         ):
             renderer(root, output).render()

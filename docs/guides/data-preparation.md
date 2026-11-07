@@ -10,6 +10,10 @@ For agreed studies, use the exact tracked manifests in the
 selector defaults. The [source-record contract](../reference/execution.md#source-records)
 describes canonical conversion and identity checks.
 
+For an additional experiment with a different document count or configuration,
+use the [step-by-step example](prepare-experiment.md#change-a-configuration-before-preparing)
+to connect workload selection to a new specification and prepared instance.
+
 ## Prepare and select
 
 ### Cache inputs for a prepared study

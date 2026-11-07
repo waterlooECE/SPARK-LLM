@@ -15,7 +15,7 @@ download or GPU. Use a dedicated cloud test folder and a new local output path:
 
 ```bash
 PYTHONPATH=src:. .venv/bin/python tests/integration/check_result_backup.py \
-  --remote mega:SPARK-LLM/_upload-tests/check-01 \
+  --remote gdrive:results/_upload-tests/check-01 \
   --rclone-config "$HOME/.config/rclone/rclone.conf" \
   --output results/backup-checks/check-01
 ```
@@ -48,7 +48,7 @@ server, for example:
 
 ```bash
 LOCAL_STUDIES_ROOT="$HOME/spark-llm-checkpoints"
-RESULTS_REMOTE="mega:SPARK-LLM"
+RESULTS_REMOTE="gdrive:results"
 RCLONE_CONFIG="$HOME/.config/rclone/rclone.conf"
 ```
 
@@ -65,15 +65,15 @@ uses local operations for the driver and SSH for the other workers.
 
 Install [rclone](https://rclone.org/install/) on that host. A working browser
 login or laptop configuration does not authenticate a different machine.
-For MEGA, create the remote named `mega` and enter credentials privately:
+Configure the remote privately:
 
 ```bash
 rclone config
-rclone --config "$HOME/.config/rclone/rclone.conf" lsf mega:SPARK-LLM
+rclone --config "$HOME/.config/rclone/rclone.conf" lsf gdrive:
 ```
 
-Follow the [MEGA configuration guide](https://rclone.org/mega/). If rclone uses a
-different configuration location, `rclone config file` prints the path. Set
+If rclone uses a different configuration location, `rclone config file` prints
+the path. Set
 `RCLONE_CONFIG` in the personal `.env` to that host's file; leave it empty to use
 rclone's normal discovery. The controller captures only this path, never the
 file contents. Keep the credential file outside the repository and study
@@ -85,16 +85,35 @@ empty to retain collection-only behavior. Setting it on the laptop enables
 laptop uploads; the laptop must still stay connected while hosting the
 controller. Server-hosted execution requires configuration on the server.
 
-For university OneDrive instead, create an `uwaterloo` remote and set
-`RESULTS_REMOTE="uwaterloo:SPARK-LLM/results"`. Follow rclone's
-[headless authorization procedure](https://rclone.org/remote_setup/) if the
-server has no browser. University application approval and outbound access must
-work before uploads can run unattended.
+For Google Drive, create a `gdrive` remote using the
+[Drive setup procedure](https://rclone.org/drive/#making-your-own-client-id).
+Use your own Desktop app OAuth client with the Google Drive API enabled;
+rclone's shared client is being retired and shares its API quota with other
+users. Keep its client secret and authorization token in the private rclone
+configuration, outside the repository.
 
-If Waterloo sign-in returns `AADSTS50105`, ask the university administrator to
-assign your account access to the rclone application. Browser access to OneDrive
-does not establish permission to use rclone. Keep uploads disabled until that
-application authorization succeeds.
+For unattended use, publish the OAuth app rather than leaving it in Testing;
+Google expires Testing authorizations after seven days. Complete Google's
+Branding requirements before publishing.
+
+Set `root_folder_id` to `1xZs7jxTpTjHfzB8Cs7va9jDOSG0MH63H` in the private
+`gdrive` configuration to use the [SPARK-LLM project folder](https://drive.google.com/drive/folders/1xZs7jxTpTjHfzB8Cs7va9jDOSG0MH63H?usp=sharing).
+The remote root is that project folder, and backups go in its `results/`
+subfolder. Then check access:
+
+```bash
+rclone about gdrive: --json
+rclone lsf gdrive:
+```
+
+Set `RESULTS_REMOTE="gdrive:results"` for backups under that project folder's
+`results/` directory. Keep the same checksum and download-verification checks.
+Configure and test access on the controller host before using it unattended.
+Changing the laptop's `.env` does not retarget an already running controller.
+
+Follow rclone's [headless authorization procedure](https://rclone.org/remote_setup/)
+if the server has no browser. Confirm Google Drive authorization and outbound
+access before using unattended uploads.
 
 Before handing over real work, repeat the synthetic check on the controller
 host with a new test folder. Verify worker access without a forwarded laptop
@@ -135,11 +154,9 @@ conflicting destination stops the upload instead of replacing evidence.
 Interrupted transfers can retry the same files. Inspect conflicting or corrupt
 cloud objects before repairing them.
 
-MEGA has no server-side hashes available through this rclone backend. Copy can
-therefore fall back to checking size, but acceptance still requires
-`rclone check --download`; size alone never creates a successful backup receipt.
-Download verification consumes cloud download allowance. A quota or network
-failure stops new submissions and keeps the local evidence.
+Acceptance requires `rclone check --download`; matching file sizes alone never
+create a successful backup receipt. Verification downloads the uploaded bytes.
+A quota or network failure stops new submissions and keeps the local evidence.
 
 ## Upload between sequential experiments in the background
 
@@ -207,7 +224,7 @@ without SSH or inference:
 
 ```bash
 PYTHONPATH=src:. .venv/bin/python tests/integration/check_upload_queue.py \
-  --remote mega:SPARK-LLM/_upload-tests/queue-check-01 \
+  --remote gdrive:results/_upload-tests/queue-check-01 \
   --rclone-config "$HOME/.config/rclone/rclone.conf" \
   --output results/backup-checks/queue-check-01
 ```
@@ -352,7 +369,7 @@ Use a new local output directory and a dedicated cloud test folder:
 
 ```bash
 PYTHONPATH=src:. .venv/bin/python tests/integration/check_raw_cleanup.py \
-  --remote mega:SPARK-LLM/_upload-tests/raw-check-01 \
+  --remote gdrive:results/_upload-tests/raw-check-01 \
   --rclone-config "$HOME/.config/rclone/rclone.conf" \
   --output results/backup-checks/raw-check-01
 ```
@@ -402,7 +419,7 @@ To download a separate copy, using the example remote above:
 
 ```bash
 rclone --config "$HOME/.config/rclone/rclone.conf" \
-  copy mega:SPARK-LLM results/mega-copy --immutable --checksum
+  copy gdrive:results results/cloud-copy --immutable --checksum
 ```
 
 Use the recorded campaign and run IDs to select the needed archives. Verify each

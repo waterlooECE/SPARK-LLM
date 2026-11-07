@@ -57,6 +57,10 @@ text in every declared output comparison. The evidence supports evaluating place
 partition granularity and batching jointly, while distinguishing execution
 correctness from summary-quality equivalence. Source checks identify factual
 errors and unfinished outputs in accepted summaries.
+A separate 33-run, single-GPU input-shape study on 500 reports finds
+2.264--2.285 speedup from width-fifteen batching. Long scalar chunks give
+3.785--3.829 speedup while generating 82\% fewer tokens, so the latter
+comparison does not isolate inference throughput at fixed generated work.
 \end{abstract}
 
 \section{Introduction}
@@ -291,10 +295,10 @@ CPUs or a trained summarizer improves reference overlap. The competitive
 equal-count three-partition result bounds the fixed-twelve-partition benefit.
 
 Chunk-size changes need a different interpretation. In our separate input-shape
-cohort (Section~\ref{sec:input-shape}), moving from 2,000-token scalar chunks
-to 32,000-token scalar chunks reduces median job time from 384.57 to 160.01 s,
-but also changes chunk/merge calls from 267/45 to 50/2 and generated tokens
-from 63,580 to 12,019. Such a result changes summarization work as well as
+cohort (Section~\ref{sec:nebula-input-shape}), moving from 2,048-token scalar chunks
+to 30,720-token scalar chunks reduces median job time from 4,385.69 to 1,157.81 s,
+but also changes chunk/merge calls from 2,837/494 to 515/14 and generated tokens
+from 710,498 to 125,582. Such a result changes summarization work as well as
 execution. Our ROUGE evaluation uses document-macro F1 on a 0--1 scale,
 \texttt{rouge-score} and \texttt{rougeL}, whereas Summ$^N$ uses pyrouge with
 sentence-split outputs.
@@ -543,6 +547,9 @@ with source-length CVs 0.786, 0.739 and 0.665, respectively. The draws share
 62--68 reports pairwise, giving 2,808 unique reports in total. They are not
 disjoint workload replications. These jobs bring the eight-cohort accepted
 benchmark inventory to 219 runs; earlier cohort counts retain their own scope.
+The separate Nebula input-shape study adds 33 jobs on 500 fixed natural reports
+and one GPU, bringing the nine-cohort inventory to 252 accepted timings.
+Its controls and results are reported in Section~\ref{sec:nebula-input-shape}.
 
 These repetitions are timing runs of fixed layouts. Each main-study profile has
 one selected manifest, and A uses one assignment seed, 42. Repeating a condition
@@ -1236,7 +1243,86 @@ Spark tasks. Their paired speedup remains positive. These observations identify
 variation to inspect, without proving contamination or justifying exclusion;
 all timings remain included.
 
-\subsection{Long scalar inputs reduce job time while changing generated work}
+\subsection{Input shape on 500 reports and one Nebula GPU}
+\label{sec:nebula-input-shape}
+
+The Nebula study uses Qwen2.5-1.5B-Instruct on one RTX PRO 6000 Blackwell
+Max-Q GPU, with FP16 weights and SDPA attention. Every job processes the same
+500 natural reports, totaling 5,276,717 source tokens. Placement B, twelve
+partitions, a two-report FIFO window and scalar merges stay fixed. The short
+arm uses 2,048-token chunks at widths 1, 2, 4, 8, 12 and 15. The scalar arm
+uses source limits 2,048, 4,096, 8,192, 16,384, 24,576 and 30,720.
+The arms share one baseline: eleven conditions, each timed three times in the
+frozen randomized order. Generation remains greedy with natural EOS and a
+256-token output cap per call. These are within-Nebula comparisons; the
+hardware and workload differ from the earlier RTX 3070 studies.
+
+All 33 runs complete in their first attempt. Within-condition job-time
+coefficients of variation are 0.11--0.53\%; all timings remain included.
+Width-fifteen batching gives paired complete-job speedups of 2.264--2.285
+relative to the short scalar baseline. Its median job time is 1,935.85~s,
+versus 4,385.69~s for the baseline. The 30,720-token scalar endpoint takes
+1,157.81~s at the median and gives paired speedups of 3.785--3.829.
+These three timings repeat one workload rather than estimating variation
+across independent source samples.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/nebula-input-shape.pdf}
+  \caption{Nebula input-shape study, all three repetitions. Blue lines widen
+  batches of 2,048-token chunks; orange lines increase scalar chunk length.
+  Circles, squares and triangles identify repetitions. Both rates divide by
+  complete-job time, including preparation and initialization. Nominal source
+  tokens per call equal chunk limit times requested width; actual batches can
+  be partial. Source throughput rises in both arms, but generated-token
+  throughput falls as scalar chunks grow. This study has one GPU throughout
+  and does not measure GPU-count scaling efficiency.}
+  \label{fig:nebula-input-shape}
+\end{figure}
+
+The short arm retains 2,837 chunk calls and 494 merges at every width.
+Generated work changes from 710,498 tokens at width one to 712,863 at width
+fifteen. In contrast, the long endpoint performs 515 chunk calls and fourteen
+merges, generating 125,582 tokens, 82.3\% fewer than the short scalar baseline.
+Longer chunks change boundaries, the number of output allowances and the merge
+graph. Their lower job time is a pipeline configuration effect, not faster
+execution of equivalent generated work (Figure~\ref{fig:nebula-input-shape}).
+
+\begin{table}[htbp]
+  \centering\scriptsize
+  \input{tables/nebula-input-shape.tex}
+  \caption{All eleven Nebula conditions on the same 500 reports. Time shows
+  median [observed minimum, maximum]; speedups pair each repetition with its
+  own 2,048$\times$1 baseline. Generated tokens sum chunk and merge calls.
+  Work and scores are identical across timings
+  within each condition. Reserved memory is the maximum PyTorch allocator
+  peak, including cache, not total sampled device use. Ranges are descriptive.}
+  \label{tab:nebula-input-shape}
+\end{table}
+
+The configured width is a ceiling rather than an achieved batch size.
+At width fifteen, mean chunk batch width is 9.36 and only 20.1\% of chunk
+batches are full; padded input slots account for 8.87\%. Scalar merges are
+excluded from these chunk-batch measurements. Increasing requested width
+from twelve to fifteen reduces paired job time by 2.18--2.77\%, while the
+reserved peak rises from 6.12 to 6.45~GiB. Sampled mean GPU utilization is
+92.7--93.1\% at width fifteen. The FIFO admission window limits the available
+requests; these observations do not establish that additional memory or a
+wider configured batch alone would yield a proportional gain. The long
+scalar endpoint peaks at 7.56~GiB reserved. None of these eleven conditions
+fails with an out-of-memory error.
+
+All 45 declared output comparisons pass structural checks but change final
+text, leaving relative preservation inconclusive under the saved acceptance
+rule. Widening short batches changes 210--238 of 500 summaries; increasing
+scalar chunk length changes 494. Matched long-scalar versus short-batch pairs
+change 495. Mean ROUGE-L is 0.18127 at baseline, 0.18211 at width fifteen
+and 0.19437 at the longest scalar limit. ROUGE-1/2 are also retained in the
+compact evidence. Higher reference overlap does not establish factual
+accuracy or semantic equivalence. Each condition repeats identical text and
+scores, so the three timings do not supply three independent quality samples.
+
+\subsection{Earlier 48-report input-shape comparison}
 \label{sec:input-shape}
 
 The separate nine-run input-shape comparison retains all three repetitions of
@@ -1475,8 +1561,10 @@ summed inference durations must retain their original measurement boundaries.
 
 Evidence is limited to one small model, GovReport inputs, short generated
 summaries, the fixed tensor backend, workloads of 16--48 reports plus three 1,000-report
-natural draws, and at most three
-matching GPUs. There is no measured comparison with continuous-batching serving
+natural draws, and at most three matching RTX 3070 GPUs. The separate input-shape
+study uses 500 reports and one RTX PRO 6000 Blackwell Max-Q GPU; its within-device
+comparisons do not isolate a hardware effect relative to the earlier studies.
+There is no measured comparison with continuous-batching serving
 engines, model parallelism or heterogeneous GPUs. The earlier natural sample
 has different volume and composition from the targeted profiles. The larger
 natural draws overlap and test only three-GPU width-four execution. Neither
@@ -1502,7 +1590,8 @@ Workload size & \texttt{146fc453b9c1518ee06b} \\
 Compute placement & \texttt{227ec603ab2b17f4d49c} \\
 Chunk size & \texttt{e5d3e6fdb0cab112e29d} \\
 Input shape & \texttt{a29b08707fe3b39580df} \\
-Larger natural workloads & \texttt{f072c4787eaccd04933e}
+Larger natural workloads & \texttt{f072c4787eaccd04933e} \\
+Nebula input shape & \texttt{2d503ecb2eccc4fdb76b}
 \end{tabular}
 \end{center}
 Retained bundles bind frozen configurations,
@@ -1543,7 +1632,12 @@ contrast. Because some summaries change, the study does not establish a
 quality-preserving batching speedup. The separate chunk-size study shows a
 width-two batching benefit at 2,048/4,096 source tokens and a slowdown at
 8,192/12,288, while larger scalar chunks reduce calls and change outputs.
-The nine-run input-shape comparison also finds lower job time for 32,000-token
+The 500-report Nebula study finds 2.264--2.285 speedup from width-fifteen
+batching of 2,048-token chunks. Longer scalar chunks complete reports faster
+but generate fewer tokens; the 30,720-token condition generates 82.3\% less
+than its short scalar control. All 45 declared quality comparisons change text,
+so the measured gains do not establish output-quality equivalence.
+The earlier nine-run input-shape comparison also finds lower job time for 32,000-token
 scalar inputs than 2,000-token width-sixteen batches, with fewer inference calls
 and 45 of 48 changed final summaries. Output preservation remains inconclusive.
 Separately, independent-chunk execution

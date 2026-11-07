@@ -12,6 +12,7 @@ from zipfile import ZipFile
 from .workbooks import check_chart_workbook
 from .chunk_sizes import checked_chunk_sizes
 from .af import af_chart_data, summarize_af
+from .nebula import checked_nebula, nebula_chart_data, nebula_slide_tables
 from .input_shapes import (
     CONTRASTS,
     REPETITIONS,
@@ -26,6 +27,9 @@ NS = {
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
 }
 CHART_FINDINGS = {
+    "B01": ["E22"],
+    "B02": ["E22"],
+    "B03": ["E22"],
     "F01": ["E20"],
     "F02": ["E20"],
     "F03": ["E20"],
@@ -129,6 +133,18 @@ def build_evidence_register(root: Path) -> dict:
             source_directory="evidence/af-natural",
             timing_member=f"{run['result']}/timing.json",
             config_member=run["config_member"],
+        )
+
+    nebula = checked_nebula(root)
+    claims["E22"] = [
+        dict(campaign_id=nebula["campaign_id"], run_id=run["run_id"])
+        for run in nebula["observations"]
+    ]
+    for run in nebula["observations"]:
+        indexed[(nebula["campaign_id"], run["run_id"])] = dict(
+            run,
+            source_directory="evidence/nebula-input-shape",
+            receipt_pointer=f"receipts.json#/{run['run_id']}",
         )
 
     def expand(references):
@@ -356,6 +372,15 @@ def refresh_calibration_slide_data(root: Path) -> None:
         (root / af_source).read_bytes()
     ).hexdigest()
 
+    nebula_source = "docs/report/data/nebula_data.json"
+    nebula = load_json(root / nebula_source)
+    data["charts"].update(nebula_chart_data(checked_nebula(root)))
+    data["tables"].update(nebula_slide_tables(checked_nebula(root)))
+    data["source_sha256"].update(nebula["source_sha256"])
+    data["source_sha256"][nebula_source] = hashlib.sha256(
+        (root / nebula_source).read_bytes()
+    ).hexdigest()
+
     for name, expected in data["source_sha256"].items():
         if hashlib.sha256((root / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Presentation source changed: {name}")
@@ -366,6 +391,7 @@ def refresh_calibration_slide_data(root: Path) -> None:
     for name in (
         "scripts/update_calibration_presentation.mjs",
         "scripts/af_presentation.mjs",
+        "scripts/nebula_presentation.mjs",
         "scripts/preserve_chart_sources.py",
         "src/spark_llm_summarization/publication/chart_sources.py",
         "docs/presentation/data/style.json",
@@ -459,6 +485,12 @@ def verify_presentation(root: Path, register: dict) -> dict:
     for identifier, expected in af_chart_data(summarize_af(root)).items():
         if data["charts"].get(identifier) != expected:
             raise ValueError(f"AF native chart source differs: {identifier}")
+    for identifier, expected in nebula_chart_data(checked_nebula(root)).items():
+        if data["charts"].get(identifier) != expected:
+            raise ValueError(f"Nebula native chart source differs: {identifier}")
+    for identifier, expected in nebula_slide_tables(checked_nebula(root)).items():
+        if data["tables"].get(identifier) != expected:
+            raise ValueError(f"Nebula native table source differs: {identifier}")
     for identifier, expected in charts.items():
         if data["charts"].get(identifier) != expected:
             raise ValueError(f"Input-shape native chart source differs: {identifier}")

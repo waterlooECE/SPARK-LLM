@@ -102,24 +102,27 @@ before execution; this map does not authorize it.
 
 ## Find a run after upload
 
-Open the [shared cloud results folder](https://mega.nz/folder/mzAWjZrS#-0BKORau-lckxccsFy6Yqw)
+Open `results/` in the [Google Drive project folder](https://drive.google.com/drive/folders/1xZs7jxTpTjHfzB8Cs7va9jDOSG0MH63H?usp=sharing)
 and use the mapping table to select the results for your experiment. The folder
 link does not establish that every planned run has been uploaded or accepted.
 
-With `RESULTS_REMOTE="mega:SPARK-LLM"`, the uploader's run directories follow:
+Within that project folder, the uploader's run directories follow:
 
 ```text
-SPARK-LLM/<study-directory>/<campaign-id>/runs/<run-id>/attempt-0001/
+results/<study-directory>/<campaign-id>/runs/<run-id>/attempt-0001/
 ```
 
+The CSV's `cloud_run_directory` paths start with `results/`, relative to the
+linked Google Drive project folder.
+
 The completed AF upload is an exception: its raw and analysis archives are under
-`af-natural-20261103/f072c4787eaccd04933e/complete/bundles/`. The
+`results/af-natural-20261103/f072c4787eaccd04933e/complete/bundles/`. The
 [results guide](guides/find-results.md#af-results-af-natural)
 explains which archive to download and how to locate individual runs inside it.
 
 Identify evidence by **campaign ID + run ID + attempt number**. A run name alone
 does not distinguish fresh campaigns. The CSV's `cloud_run_directory` gives AF's
-recorded archive directory; other cohorts use path templates. These are not MEGA
+recorded archive directory; other cohorts use path templates. These are not
 sharing links or claims that every planned run has an uploaded result.
 
 For example, AF's `r001-af03-b-k12-b4` is Study 4, repetition one, AF03,
@@ -152,6 +155,8 @@ are recorded separately. See the [cloud-backup guide](guides/server-controller.m
 
 - `cohort` separates `shared-500`, `af-1000` and `nebula-500`.
 - `experiment_numbers` lists every study that uses the physical run.
+- `cloud_run_directory` starts under `results/` in the Google Drive project
+  folder. It is empty for Study 9, whose Nebula results are provided separately.
 - `run_name` is the actual AF ID or a planned name for an unfrozen/unselected
   campaign. `identity_state` distinguishes these cases.
 - `campaign_id` and `order_index` are filled only for the frozen AF plan. Study 9

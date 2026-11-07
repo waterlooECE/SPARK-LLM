@@ -38,8 +38,9 @@ The plotting and calculation sources are
 [`publication/af.py`](../../src/spark_llm_summarization/publication/af.py).
 
 The raw bundle and completed offline analysis have download-verified copies at
-`mega:SPARK-LLM/af-natural-20261103/f072c4787eaccd04933e/complete`.
-The [backup receipt](cloud-backup.json) records their hashes and verification.
+`gdrive:results/af-natural-20261103/f072c4787eaccd04933e/complete`.
+The [Google Drive receipt](cloud-backup-google-drive.json) records their hashes
+and verification.
 
 The original 1.25 GiB raw bundle is retained outside Git. It includes summaries
 and traces needed for fresh scoring or raw execution revalidation. Compact
