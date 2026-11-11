@@ -7,6 +7,7 @@ import time
 from spark_llm_summarization.execution.spark import (
     PartitionExecution,
     partition_memberships,
+    share_task_files_with_driver,
     task_identity,
     validate_spark_configuration,
 )
@@ -65,6 +66,7 @@ def _chunks(
 ):
     from pyspark import TaskContext
 
+    share_task_files_with_driver()
     started = time.monotonic_ns()
     task = task_identity(TaskContext.get())
     trace = EventTrace(session, scope="document", task=task) if session else None
@@ -160,6 +162,7 @@ def _chunk_ids(chunks):
 def _merges(partition, rows, *, config, replicas, memberships, plans, session):
     from pyspark import TaskContext
 
+    share_task_files_with_driver()
     started = time.monotonic_ns()
     task = task_identity(TaskContext.get())
     trace = EventTrace(session, scope="document", task=task) if session else None

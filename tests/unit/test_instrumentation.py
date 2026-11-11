@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 
+from spark_llm_summarization.execution.spark import share_task_files_with_driver
 from spark_llm_summarization.measurement.metrics import (
     build_metrics,
     duration_summary,
@@ -195,6 +196,24 @@ class TraceTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             probe_shared_directory({**self.session, "run_id": "foreign"}, task)
 
+    def use_executor_umask(self):
+        """Match a Spark worker daemon with a private umask, then share task files."""
+        previous = os.umask(0o077)
+        self.addCleanup(os.umask, previous)
+        share_task_files_with_driver()
+
+    def assert_driver_readable(self, path):
+        self.assertEqual(path.stat().st_mode & 0o777, 0o644, path.name)
+
+    def test_executor_probe_and_trace_are_driver_readable_but_not_writable(self):
+        self.use_executor_umask()
+
+        self.trace.emit("worker_started")
+        name = probe_shared_directory(self.session, dict(host="worker", pid=123))
+
+        self.assert_driver_readable(self.trace.path)
+        self.assert_driver_readable(Path(self.session["directory"]) / "probes" / name)
+
     def sampler_environment(self):
         executable = self.output / "nvidia-smi"
         executable.write_text("#!/bin/sh\nprintf 'GPU-test, 50, 100, 8192\\n'\n")
@@ -207,6 +226,7 @@ class TraceTests(unittest.TestCase):
 
     def test_sampler_survives_worker_exit_and_flushes_stop_acknowledgement(self):
         control = Path(self.session["directory"]) / "sampling-control"
+        self.use_executor_umask()
 
         self.assertEqual(control.read_text().strip(), "running")
         self.session["sample_interval_seconds"] = 0.05
@@ -252,6 +272,8 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(control.read_text().strip(), "stop")
         self.assertTrue(any(e["event"] == "sampler_stopped" for e in events))
         self.assertFalse(any(e["event"] == "gpu_sample_error" for e in events))
+        for path in (Path(self.session["directory"]) / "traces").iterdir():
+            self.assert_driver_readable(path)
 
     def test_abandoned_sampler_expires_without_successful_stop_acknowledgement(self):
         script = (

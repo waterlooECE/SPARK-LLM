@@ -43,6 +43,17 @@ def task_identity(context):
     }
 
 
+def share_task_files_with_driver():
+    """Let a driver running under another account read this task's run files.
+
+    Executors inherit the Spark worker daemon's umask, which can make probes,
+    traces and sampler logs private to the executor account. Only group and
+    other read access is added; write access is unchanged.
+    """
+    current = os.umask(0)
+    os.umask(current & ~0o044)
+
+
 def validate_spark_configuration(context, config):
     expected = {
         "spark.master": config["spark"]["master"],
@@ -83,6 +94,7 @@ def _allocation_probe(rows, *, config, trace_session=None):
     from spark_llm_summarization.execution.environment import check_environment
 
     list(rows)
+    share_task_files_with_driver()
     context = BarrierTaskContext.get()
     task = task_identity(context)
     probe = None
@@ -111,6 +123,7 @@ def _initialize_replica(rows, *, config, trace_session=None):
     from spark_llm_summarization.summarization.inference import get_worker_summarizer
 
     list(rows)
+    share_task_files_with_driver()
     task = task_identity(TaskContext.get())
     calls = []
     summarizer = get_worker_summarizer(config, on_measurement=calls.append)
