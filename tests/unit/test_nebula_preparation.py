@@ -125,6 +125,8 @@ class NebulaPreparationTests(unittest.TestCase):
             self.assertEqual(config["execution"]["gpu_workers"], 1)
             self.assertEqual(config["execution"]["partitions"], 12)
             self.assertEqual(config["execution"]["partition_policy"], "token_balanced")
+            self.assertEqual(config["generation"]["max_new_tokens"], 1024)
+            self.assertEqual(config["merge"]["max_source_tokens"], 31687)
             self.assertEqual(config["spark"]["expected_hosts"], ["ece-nebula20"])
             self.assertTrue(
                 config["spark"]["worker_python"].startswith("/home/group6/")
@@ -220,6 +222,8 @@ class NebulaPreparationTests(unittest.TestCase):
             manifest = read_json(campaign / condition["manifest"])
             self.assertEqual(config["model"]["name"], "Qwen/Qwen2.5-7B-Instruct")
             self.assertEqual(config["model"]["weight_format"], "fp16")
+            self.assertEqual(config["generation"]["max_new_tokens"], 1024)
+            self.assertEqual(config["merge"]["max_source_tokens"], 31687)
             self.assertEqual(
                 manifest["metadata"]["tokenizer"]["revision"],
                 config["model"]["revision"],
@@ -352,9 +356,14 @@ class NebulaPreparationTests(unittest.TestCase):
         remote.assert_not_called()
         self.assertIn("admission checks are required", self.errors.getvalue())
 
-    def test_nebula_base_preserves_the_existing_model_and_generation_protocol(self):
+    def test_nebula_base_changes_only_the_selected_budget_and_merge_limit(self):
         original = load_config(ROOT / "configs/default.toml")
         nebula = load_config(ROOT / "configs/nebula.toml")
+        self.assertEqual(nebula["generation"]["max_new_tokens"], 1024)
+        self.assertEqual(nebula["merge"]["max_source_tokens"], 31687)
+        original["generation"]["max_new_tokens"] = 1024
+        original["merge"]["max_source_tokens"] = 31687
+
         for section in (
             "model",
             "prompts",

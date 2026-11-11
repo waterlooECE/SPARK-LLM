@@ -10,19 +10,21 @@ tokenizer; the original manifests retain their bytes.
 It records the tokenizer identity and request budgets for each candidate chunk
 size. This is CPU preparation evidence; GPU capacity requires separate admission.
 
-## Replay the preparation
+## Recount the inputs
 
 From the repository root after [local setup](../../../docs/guides/install.md):
 
 ```bash
-PYTHONPATH=src .venv/bin/python scripts/prepare_7b_workloads.py --verify --download
+PYTHONPATH=src .venv/bin/python scripts/prepare_model_workloads.py --model 7b \
+  --output results/workloads/qwen-7b-check --download
 ```
 
 `--download` permits the pinned GovReport files and tokenizer assets in the
 ignored `data/huggingface` cache. No model weights are downloaded. Omit it when
 the cache is already populated. Use `--cache-dir PATH` for another local cache.
-To write an independent copy, replace `--verify` with `--output PATH`, where the
-destination does not exist.
+The output directory must be new. Replay a generated copy by adding `--verify`
+with that output path. The saved preparation receipt binds its original
+configuration bytes; current output-budget settings produce a separate receipt.
 
 The command verifies raw-file checksums and every selected source/reference
 hash, preserves report order and recounts source tokens. It rejects missing or

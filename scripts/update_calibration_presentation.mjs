@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { addAFResults } from "./af_presentation.mjs";
+import { addNebulaResults } from "./nebula_presentation.mjs";
+import { addNebula1024Results } from "./nebula_1024_presentation.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = path.join(root, "docs/presentation/presentation.pptx");
@@ -50,7 +52,7 @@ async function main() {
   const imported = await PresentationFile.importPptx(await FileBlob.load(source));
   const inspection = await imported.inspect({ kind: "shape,textbox", maxChars: 1000000 });
   const existing = inspection.ndjson.split("\n").filter(Boolean).map(JSON.parse);
-  const replaced = new Set(existing.filter(item => (item.name?.startsWith("supporting-results-") || item.name?.startsWith("af-results-")))
+  const replaced = new Set(existing.filter(item => (item.name?.startsWith("supporting-results-") || item.name?.startsWith("af-results-") || item.name?.startsWith("nebula-results-") || item.name?.startsWith("nebula1024-results-")))
     .map(item => item.slideIndex));
   const proto = imported.toProto();
   const throughputTitle = existing.find(item => item.name === "slide-title"
@@ -360,6 +362,16 @@ async function main() {
   presentation = af.presentation;
   order = af.order;
 
+  const nebula = await addNebulaResults({ presentation, manifest, order, root, Presentation,
+    applyPresentationChartFont, style });
+  presentation = nebula.presentation;
+  order = nebula.order;
+
+  const followup = await addNebula1024Results({ presentation, manifest, order, root, Presentation,
+    applyPresentationChartFont, style });
+  presentation = followup.presentation;
+  order = followup.order;
+
   await fs.mkdir(path.join(build, "output"), { recursive: true });
   await fs.mkdir(path.join(build, "renders"));
   await fs.writeFile(path.join(build, "original.pptx"), originalBytes);
@@ -367,9 +379,15 @@ async function main() {
   await (await PresentationFile.exportPptx(presentation)).save(candidate);
   await fs.writeFile(path.join(build, "order.json"), JSON.stringify(order));
   const native = path.join(build, "native.pptx");
+  const styleOwners = [...styledSlides].map(number => {
+    const sourceSlide = keep[number - 1] + 1;
+    const destination = order.indexOf(sourceSlide) + 1;
+    if (!destination) throw new Error("A styled source chart lost its destination");
+    return destination;
+  });
   execFileSync(python, [path.join(root, "scripts/preserve_chart_sources.py"), "--source", source,
     "--candidate", candidate, "--output", native, "--order", path.join(build, "order.json"),
-    ...[...styledSlides].flatMap(number => ["--style-slide", String(number > 18 ? number + 2 : number)])], { stdio: "inherit" });
+    ...styleOwners.flatMap(number => ["--style-slide", String(number)])], { stdio: "inherit" });
   const chartOwners = [], tableOwners = [];
   presentation.slides.items.forEach((current, index) => {
     if (current.charts.items.length) chartOwners.push(index + 1);

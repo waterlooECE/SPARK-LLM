@@ -1,11 +1,13 @@
 # Run from the server with cloud backups
 
 Use this mode when the laptop must be free to disconnect or sleep. The detached
-controller runs on the Spark driver host. It validates and collects each attempt,
+controller runs on the Spark driver host. By default, it validates and collects
+each attempt,
 uploads its gzip bundles, verifies the uploaded bytes, then starts the next run.
-Uploads are outside the measured job interval.
-This is the default synchronous mode. The opt-in background mode below allows
-cloud I/O to overlap later measured jobs after its resource impact is checked.
+Uploads are outside the measured job interval. The default synchronous mode
+stops on upload errors. Deferred mode below retains pending uploads and keeps
+running within the disk reserve. The opt-in background mode allows cloud I/O
+to overlap later measured jobs after its resource impact is checked.
 
 ## Test locally first
 
@@ -15,7 +17,7 @@ download or GPU. Use a dedicated cloud test folder and a new local output path:
 
 ```bash
 PYTHONPATH=src:. .venv/bin/python tests/integration/check_result_backup.py \
-  --remote mega:SPARK-LLM/_upload-tests/check-01 \
+  --remote gdrive:results/_upload-tests/check-01 \
   --rclone-config "$HOME/.config/rclone/rclone.conf" \
   --output results/backup-checks/check-01
 ```
@@ -48,7 +50,7 @@ server, for example:
 
 ```bash
 LOCAL_STUDIES_ROOT="$HOME/spark-llm-checkpoints"
-RESULTS_REMOTE="mega:SPARK-LLM"
+RESULTS_REMOTE="gdrive:results"
 RCLONE_CONFIG="$HOME/.config/rclone/rclone.conf"
 ```
 
@@ -65,15 +67,15 @@ uses local operations for the driver and SSH for the other workers.
 
 Install [rclone](https://rclone.org/install/) on that host. A working browser
 login or laptop configuration does not authenticate a different machine.
-For MEGA, create the remote named `mega` and enter credentials privately:
+Configure the remote privately:
 
 ```bash
 rclone config
-rclone --config "$HOME/.config/rclone/rclone.conf" lsf mega:SPARK-LLM
+rclone --config "$HOME/.config/rclone/rclone.conf" lsf gdrive:
 ```
 
-Follow the [MEGA configuration guide](https://rclone.org/mega/). If rclone uses a
-different configuration location, `rclone config file` prints the path. Set
+If rclone uses a different configuration location, `rclone config file` prints
+the path. Set
 `RCLONE_CONFIG` in the personal `.env` to that host's file; leave it empty to use
 rclone's normal discovery. The controller captures only this path, never the
 file contents. Keep the credential file outside the repository and study
@@ -85,16 +87,44 @@ empty to retain collection-only behavior. Setting it on the laptop enables
 laptop uploads; the laptop must still stay connected while hosting the
 controller. Server-hosted execution requires configuration on the server.
 
-For university OneDrive instead, create an `uwaterloo` remote and set
-`RESULTS_REMOTE="uwaterloo:SPARK-LLM/results"`. Follow rclone's
-[headless authorization procedure](https://rclone.org/remote_setup/) if the
-server has no browser. University application approval and outbound access must
-work before uploads can run unattended.
+For Google Drive, create a `gdrive` remote using the
+[Drive setup procedure](https://rclone.org/drive/#making-your-own-client-id).
+Use your own Desktop app OAuth client with the Google Drive API enabled;
+rclone's shared client is being retired and shares its API quota with other
+users. Keep its client secret and authorization token in the private rclone
+configuration, outside the repository.
 
-If Waterloo sign-in returns `AADSTS50105`, ask the university administrator to
-assign your account access to the rclone application. Browser access to OneDrive
-does not establish permission to use rclone. Keep uploads disabled until that
-application authorization succeeds.
+For unattended use, publish the OAuth app rather than leaving it in Testing;
+Google expires Testing authorizations after seven days. Complete Google's
+Branding requirements before publishing.
+
+Set `root_folder_id` to `1xZs7jxTpTjHfzB8Cs7va9jDOSG0MH63H` in the private
+`gdrive` configuration to use the [SPARK-LLM project folder](https://drive.google.com/drive/folders/1xZs7jxTpTjHfzB8Cs7va9jDOSG0MH63H?usp=sharing).
+The remote root is that project folder, and backups go in its `results/`
+subfolder. Then check access:
+
+```bash
+rclone about gdrive: --json
+rclone lsf gdrive:
+```
+
+Set `RESULTS_REMOTE="gdrive:results"` for backups under that project folder's
+`results/` directory. Keep the same checksum and download-verification checks.
+Configure and test access on the controller host before using it unattended.
+Changing the laptop's `.env` does not retarget an already running controller.
+
+The detached controller inherits `PATH` from its launch environment. If rclone
+is installed in `$HOME/.local/bin`, include that directory before launching:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+command -v rclone
+rclone version
+```
+
+Follow rclone's [headless authorization procedure](https://rclone.org/remote_setup/)
+if the server has no browser. Confirm Google Drive authorization and outbound
+access before using unattended uploads.
 
 Before handing over real work, repeat the synthetic check on the controller
 host with a new test folder. Verify worker access without a forwarded laptop
@@ -116,16 +146,21 @@ captures its controller implementation and continues after the SSH session
 closes. The server and its worker access must remain available.
 
 Reconnect and run the same status command to inspect progress.
+The detached controller uses [automatic pool waiting](run-experiments.md#start-and-watch-the-controller)
+when resources are occupied; it stays on the server and resumes when they are idle.
 From the laptop checkout, `./scripts/study status "$study" --remote` reads the
 mirrored server status when you want to check progress briefly.
+Dependency-import failures wait in `waiting_for_worker_runtime` before another
+job is submitted. Follow the [runtime checks](runtime.md#validate-hosts-and-the-existing-cluster)
+to repair the named worker; the controller resumes when its imports pass.
 `last_uploaded_run` and `backup_state=verified` identify a completed backup;
 `backup_destination` gives its remote directory. `uploading_backup` is a transfer
 phase. Execution acceptance and output-quality decisions remain separate.
 
 ## Recover a failed upload
 
-An upload failure stops new submissions and retains the results. After fixing
-access or storage, resume with the same command. Previously verified uploads
+In synchronous mode, an upload failure stops new submissions and retains the
+results. After fixing access or storage, resume with the same command. Previously verified uploads
 reuse checksum-bound receipts. A completed GPU attempt is collected or uploaded
 again as needed, without repeating inference. A failed GPU attempt still needs
 the normal reviewed retry.
@@ -135,11 +170,41 @@ conflicting destination stops the upload instead of replacing evidence.
 Interrupted transfers can retry the same files. Inspect conflicting or corrupt
 cloud objects before repairing them.
 
-MEGA has no server-side hashes available through this rclone backend. Copy can
-therefore fall back to checking size, but acceptance still requires
-`rclone check --download`; size alone never creates a successful backup receipt.
-Download verification consumes cloud download allowance. A quota or network
-failure stops new submissions and keeps the local evidence.
+Acceptance requires `rclone check --download`; matching file sizes alone never
+create a successful backup receipt. Verification downloads the uploaded bytes.
+A quota or network failure retains the local evidence. Synchronous mode stops
+new submissions; deferred mode records the failure and continues while storage
+permits.
+
+## Continue during cloud outages
+
+For server-hosted execution, set these values before capturing the next
+controller, then use the resume command above:
+
+```bash
+RESULTS_UPLOAD_MODE="deferred"
+RESULTS_UPLOAD_RESERVE_GIB="10"
+```
+
+This does not change a running controller. Keep raw cleanup disabled in this
+mode so local validation and later runs can proceed without downloading results.
+Each completed attempt is validated and saved as gzip archives with checksums.
+Upload failures remain in a durable queue, including startup inputs and stage
+reports. Stage reports are copied before later stages can change them.
+
+Uploads retry between GPU jobs, with a 30-second delay after a transfer failure.
+There is no upload thread during inference. This mode uses free space on both
+results filesystems, rather than the background mode's backlog limit. Choose
+the reserve to cover the next job's outputs, collection copies and compression.
+If free space falls below it, new jobs wait until space becomes available.
+
+On the controller host, the ordinary status command reads the current queue
+record. `upload_queue.pending_operations` counts unverified uploads;
+`failed_requests` contains errors and `waiting_for_storage` identifies a disk
+pause. Detailed transfer history remains in `control/upload-queue/attempts/`.
+Integrity errors still stop admissions. After all GPU jobs finish, the controller
+waits for remaining backups to verify. Restarting reuses completed attempts and
+pending upload records without repeating inference.
 
 ## Upload between sequential experiments in the background
 
@@ -159,7 +224,13 @@ of filesystem space and allow up to 1 GiB of pending compressed run archives
 before admitting another job. Choose them for the actual storage available.
 The reserve must cover the next job's outputs, collection copies and temporary
 restoration. The guard checks free space on both the original-results and
-controller-checkpoint filesystems; it does not establish an account's quota.
+controller-checkpoint filesystems. Where NFS quota reporting is unavailable,
+set `RESULTS_ACCOUNT_ROOT` and `RESULTS_ACCOUNT_BUDGET_GIB` using the
+[personal settings reference](prepare-experiment.md#1-set-personal-settings).
+The account budget measures allocated blocks under that root and limits both
+new-job admission and temporary restoration. Choose it below the account quota.
+An unreadable account measurement blocks admission; it never falls back to the
+filesystem's larger free-space figure. Admission also performs a real write probe.
 A single new checkpoint can take the backlog above its threshold, so the
 threshold is an admission guard rather than a hard filesystem quota.
 
@@ -182,9 +253,9 @@ original study path and cloud destination.
 Transient transfer failures retry after 30 seconds while locally validated jobs
 may continue within the disk and backlog budgets. A detected integrity error
 blocks further admissions. If a storage budget is reached, the controller waits
-for active transfers; if failed uploads prevent progress, it stops between jobs
-with pending requests intact. Resume the same study after fixing access or
-storage. Completed stages wait for all pending uploads before publishing their
+between jobs while the worker continues retrying. It resumes automatically when
+the backlog and available-space checks pass. Integrity errors still stop work.
+Completed stages wait for all pending uploads before publishing their
 final reports. An early stop may leave pending requests, which remain visible.
 
 Read `control/upload-queue/status.json` for the worker's current pending count,
@@ -207,7 +278,7 @@ without SSH or inference:
 
 ```bash
 PYTHONPATH=src:. .venv/bin/python tests/integration/check_upload_queue.py \
-  --remote mega:SPARK-LLM/_upload-tests/queue-check-01 \
+  --remote gdrive:results/_upload-tests/queue-check-01 \
   --rclone-config "$HOME/.config/rclone/rclone.conf" \
   --output results/backup-checks/queue-check-01
 ```
@@ -320,6 +391,18 @@ to restore missing raw files. Analysis requires cloud access and enough space
 for the selected campaign; a budget failure leaves the compact evidence intact
 and does not repeat inference.
 
+For a campaign too large to restore under the server's account budget, launch
+execution without `--analyze`:
+
+```bash
+./scripts/study resume "$study" --on-server
+```
+
+Execution, per-run backups and the final audit still complete on the server.
+Run whole-campaign analysis on a machine with enough restoration space. A
+whole-study server collection also requires restoration space; it is not a way
+to bypass that budget.
+
 `RESULTS_RAW_RESTORE_MAX_GIB` limits estimated temporary restoration space in
 both cleanup modes, with a default of 4 GiB. The free-space reserve defaults to
 2 GiB. Estimates allow
@@ -334,10 +417,27 @@ record for resumption. A failed or corrupt restoration never supplies validated
 evidence. Existing files are checked rather than overwritten. The controller's
 `last_raw_cleanup` records bytes reclaimed from each results directory.
 
+To combine independent uploads with verified cleanup, use
+`RESULTS_UPLOAD_MODE="background"` and `RESULTS_CLEANUP="raw"`. Failed uploads
+retain their local files. Successful uploads release the covered raw files and
+gzip copies only after the restoration checks pass. Keep compact results and
+recovery receipts. Record any change in upload overlap with the run evidence;
+earlier measurements retain their original operating conditions.
+
 Raw cleanup is optional. It reduces local storage without deleting cloud
 evidence; retained JSON, failed attempts and historical snapshots still consume
 space. Server verification and background I/O timing checks remain required
 before enabling it for real measurements.
+
+## Controller diagnostics
+
+The workflow status includes its log path. New controllers keep a private log
+and supervisor exit record under the host's temporary storage, outside the
+results quota. On completion, they also copy these records into the workflow
+directory when space permits. The supervisor records child exit codes and
+signals; status reports an inactive workflow as failed if no terminal outcome
+was published. Temporary diagnostics may be lost after a host reboot. Per-run
+experimental logs remain covered by the verified result archives.
 
 ### Test raw cleanup with real cloud storage
 
@@ -352,7 +452,7 @@ Use a new local output directory and a dedicated cloud test folder:
 
 ```bash
 PYTHONPATH=src:. .venv/bin/python tests/integration/check_raw_cleanup.py \
-  --remote mega:SPARK-LLM/_upload-tests/raw-check-01 \
+  --remote gdrive:results/_upload-tests/raw-check-01 \
   --rclone-config "$HOME/.config/rclone/rclone.conf" \
   --output results/backup-checks/raw-check-01
 ```
@@ -361,6 +461,80 @@ Read `verification.json` after success. Phase logs and the execution ledger stay
 in the output directory; synthetic cloud files remain in the test folder. These
 results check the storage protocol, not scientific measurements or server
 behavior.
+
+## Hourly maintenance and recovery
+
+The chat's hourly automation has standing authorization to diagnose and recover
+the existing Ecetesla and Nebula pipelines. Resolve their current pointers under
+`results/quality-review/` each time. Inspect process identity, locks, the current
+attempt, recent inference traces and checkpoint receipts. An old status timestamp
+alone does not establish a stall. Respect normal GPU queue waits, long inference
+calls and Nebula's intentional 7B pause during the 1.5B cohort.
+
+Before a repair, preserve the failure logs, frozen-plan hashes, accepted-result
+hashes, backup receipts and failed-attempt history in a new operation directory.
+Confirm that no other recovery owns the study. Repairs must preserve scientific
+controls, campaign source and accepted measurements. Use a separately captured
+controller for orchestration changes; never patch retained campaign source.
+
+For Ecetesla's Java launcher failure, check the configured worker JVM mappings
+for replaced or deleted `libjvm.so` files. Refresh only account-owned daemons in
+the existing pool, after the master reports no active applications or occupied
+cores and all three GPUs are idle. Preserve old daemon logs and reuse the existing
+cluster lifecycle scripts, ports, resource settings and explicit configured
+`JAVA_HOME`. If a PID file is missing, recover it only from a unique process whose
+owner, main class and master address match the recorded pool. Do not infer a PID
+from a stale file or stop another user's processes.
+
+After repair, require the CPU dependency/JVM guards and a real three-worker
+CUDA/model smoke test to pass. Verify accepted-result hashes, then resume the
+saved workflow with only the reviewed failed run selected for a new attempt.
+Allow one validated retry per infrastructure incident. A repeated failure,
+unknown cause, integrity mismatch or proposed change to scientific controls needs
+review rather than a retry loop. Record the runtime transition alongside results
+when interpreting timing comparisons.
+
+Spark 4.0.1 also closes idle Python workers after one minute, even when worker
+reuse is enabled. Its [worker-factory implementation](https://github.com/apache/spark/blob/v4.0.1/core/src/main/scala/org/apache/spark/api/python/PythonWorkerFactory.scala)
+sets this timeout internally. In the November 10 independent-chunks failure,
+Ecetesla1 and Ecetesla2 finished their chunk tasks about 85 seconds before
+Ecetesla4. Their merge tasks then received new processes without the initialized
+models. This differs from the earlier Java launcher failure.
+
+The application-scoped worker-retention plugin under
+`src/spark_llm_summarization/execution/java/` extends idle retention to 24 hours;
+workers still exit with their executor. Build it with
+`scripts/build_worker_retention.py`. It checks Spark 4.0.1, Java 21 and the
+original timeout before changing the JVM field. This uses a private Spark field
+and Java 21 field access, so a runtime upgrade requires fresh validation. It does
+not modify installed Spark jars or frozen campaign source.
+
+Keep the plugin, build record, Spark defaults and Python launcher under the new
+recovery operation directory. Bind them with checksums and save the launcher as
+the workflow's connection interpreter so later resumes retain the repair. Verify
+the `SPARK_LLM_WORKER_RETENTION_OK` marker in each executor's startup log. Before
+resuming measured work, compare CPU worker identities across an 85-second idle
+barrier and run `tests/integration/check_independent_retention.py` separately with
+real inference. That check requires the same model process and one model load
+through all twelve chunk partitions and the subsequent merges on three GPUs.
+Record this application-runtime transition beside the campaign's timing evidence.
+
+For Nebula, keep cloud uploads disabled and use `gpu-submit` for all GPU work.
+Never duplicate an accepted queue task or interrupt a running allocation. Resume
+an inactive CPU coordinator only after checking its lock, outstanding queue tasks
+and saved outcome. The 32B coordinator waits for audited predecessor cohorts;
+resource recovery follows the already authorized verified local offload procedure
+and retains every checkpoint needed by that gate. The optional 33-run 32B
+benchmark requires a separate decision after pilot review.
+
+A completed analysis can return exit code 3 for inconclusive relative output
+preservation. The November 11 Nebula handoff uses a separately captured
+`scripts/resume_nebula_benchmarks.py` controller to advance from the completed
+1.5B cohort to 7B. It requires all 33 successful checkpoints, the full audit and
+all 45 structurally valid comparisons. The analysis and quality verdict retain
+their original bytes and classification. Missing, failed or unscored comparisons
+still block advancement. The 32B predecessor gate applies the same distinction
+between completed processing and a quality claim.
 
 ## Find the saved evidence
 
@@ -402,7 +576,7 @@ To download a separate copy, using the example remote above:
 
 ```bash
 rclone --config "$HOME/.config/rclone/rclone.conf" \
-  copy mega:SPARK-LLM results/mega-copy --immutable --checksum
+  copy gdrive:results results/cloud-copy --immutable --checksum
 ```
 
 Use the recorded campaign and run IDs to select the needed archives. Verify each

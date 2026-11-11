@@ -8,6 +8,7 @@ from pathlib import Path
 
 from spark_llm_summarization.experiments.controller_launch import launch_controller
 from spark_llm_summarization.experiments.result_backup import ResultBackup
+from spark_llm_summarization.experiments.storage import configure_account_storage
 from spark_llm_summarization.experiments.study import (
     StudySSH,
     frozen_report,
@@ -44,20 +45,32 @@ def main():
         help="Authorized rclone destination for verified result backups",
     )
     parser.add_argument(
-        "--rclone-config", type=Path,
+        "--rclone-config",
+        type=Path,
         help="Private rclone configuration path; its contents are never captured",
     )
     parser.add_argument(
-        "--cleanup-archives", action="store_true",
+        "--cleanup-archives",
+        action="store_true",
         help="Remove restored-and-verified controller archive copies after upload; keep raw results",
     )
-    parser.add_argument("--upload-mode", choices=("sync", "background"), default="sync")
+    parser.add_argument(
+        "--upload-mode", choices=("sync", "deferred", "background"), default="sync"
+    )
     parser.add_argument("--upload-reserve-gib", type=float, default=2)
-    parser.add_argument("--upload-max-pending-gib", type=float, default=1)
+    parser.add_argument(
+        "--upload-max-pending-gib",
+        type=float,
+        default=1,
+        help="Background-mode backlog limit; deferred mode uses the disk reserve",
+    )
     parser.add_argument("--cleanup-raw", action="store_true")
     parser.add_argument("--raw-restore-max-gib", type=float, default=4)
+    parser.add_argument("--account-storage-root", type=Path)
+    parser.add_argument("--account-storage-budget-gib", type=float)
     parser.add_argument(
-        "--experiment-number", type=int,
+        "--experiment-number",
+        type=int,
         help="Explicit study number for a standalone campaign's uploaded run map",
     )
     parser.add_argument(
@@ -98,15 +111,26 @@ def main():
     if args.cleanup_raw and (not args.backup_remote or not args.on_server):
         parser.error("--cleanup-raw requires --backup-remote and --on-server")
 
-    if args.upload_mode == "background" and (
+    if args.upload_mode in {"background", "deferred"} and (
         not args.backup_remote or not args.on_server
     ):
-        parser.error("Background uploads require --backup-remote and --on-server")
+        parser.error("Queued uploads require --backup-remote and --on-server")
+
+    if args.upload_mode == "deferred" and args.cleanup_raw:
+        parser.error("Deferred uploads require retaining local raw results")
+
+    if (args.account_storage_root is None) != (args.account_storage_budget_gib is None):
+        parser.error("Account storage needs both a root and a positive budget")
+
+    if args.account_storage_root is not None and not args.backup_remote:
+        parser.error("Account storage guard requires --backup-remote")
 
     if any(
         not math.isfinite(value) or value <= 0
         for value in (
-            args.upload_reserve_gib, args.upload_max_pending_gib, args.raw_restore_max_gib
+            args.upload_reserve_gib,
+            args.upload_max_pending_gib,
+            args.raw_restore_max_gib,
         )
     ):
         parser.error("Upload disk budgets must be positive finite GiB values")
@@ -158,7 +182,11 @@ def main():
                     {
                         key: experiment[key]
                         for key in (
-                            "number", "id", "title", "planned_runs", "completed_runs"
+                            "number",
+                            "id",
+                            "title",
+                            "planned_runs",
+                            "completed_runs",
                         )
                     }
                     for experiment in reports[campaign]["experiments"]
@@ -197,8 +225,14 @@ def main():
     )
     backup = None
     if args.backup_remote:
+        configure_account_storage(
+            (study, Path(args.remote_study)) if args.on_server else (study,),
+            args.account_storage_root,
+            args.account_storage_budget_gib,
+        )
         backup = ResultBackup(
-            study, args.backup_remote,
+            study,
+            args.backup_remote,
             experiment_number=args.experiment_number,
             rclone_config=args.rclone_config,
             cleanup_archives=args.cleanup_archives or args.cleanup_raw,
@@ -208,12 +242,13 @@ def main():
             raw_restore_max_bytes=int(args.raw_restore_max_gib * 1024**3),
             reserve_bytes=int(args.upload_reserve_gib * 1024**3),
         )
-        if args.upload_mode == "background":
+        if args.upload_mode in {"background", "deferred"}:
             backup = UploadQueue(
                 backup,
                 reserve_bytes=int(args.upload_reserve_gib * 1024**3),
                 max_pending_bytes=int(args.upload_max_pending_gib * 1024**3),
                 source_directory=Path(args.remote_study),
+                background=args.upload_mode == "background",
             )
     run_study(
         study,

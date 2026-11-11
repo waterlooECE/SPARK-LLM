@@ -68,6 +68,9 @@ The controller host must stay awake and connected. Closing the terminal or
 pressing Ctrl-C while following progress leaves the detached workflow running.
 With `--on-server`, the laptop may disconnect. Optional `RESULTS_REMOTE` uploads
 verified checkpoints before another job starts; an upload error stops the queue.
+With `RESULTS_UPLOAD_MODE="deferred"`, server-hosted execution retains failed
+uploads and continues within the disk reserve. It retries between GPU jobs and
+keeps raw results locally; see [cloud-outage recovery](../guides/server-controller.md#continue-during-cloud-outages).
 With opt-in `RESULTS_UPLOAD_MODE="background"`, server-hosted jobs instead wait
 for durable enqueue and the configured disk/backlog budget. Transfer failures
 retry independently; stage completion still requires verified uploads. See

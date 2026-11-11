@@ -176,6 +176,12 @@ is the last row of the same study, on the same 500-report natural subset. Use
 Nebula's own frozen order with seed 845107. Its baseline and comparisons are
 separate from the Ecetesla and AF campaigns.
 
+The common two-model Nebula operating point uses a 1,024-token output cap for
+both chunk and merge calls, with a 31,687-token merge-source ceiling and the
+same 32,768-token context. The completed 256-token cohort remains separate.
+The [budget comparison](../findings.md#output-budget-calibration-on-24-reports)
+records the selection and its quality limits.
+
 Wider short-input batches and a long-chunk width-one/two grid are conditional
 subcomparisons, not additional scheduled campaigns. A wider batch need not have
 a scalar partner: context limits apply to each sequence, while GPU memory must
@@ -227,8 +233,8 @@ Unless a matrix changes them, use these fixed controls:
 | GPU execution | Ecetesla uses RTX 3070 workers; Study 9 uses one RTX PRO 6000 Blackwell worker on Nebula. One task slot and one persistent replica per GPU within each application |
 | Document execution | Document-owned; source chunks and ordered merges stay in the document's partition task |
 | Batch formation | Left padding, FIFO, at most two admitted reports, zero intentional wait; maximum width from the experiment matrix |
-| Generation | Fixed prompts/template, greedy natural EOS, maximum 256 generated tokens per request |
-| Merging | Width one, fixed source-derived recursion, fan-in 124, 32,000-token payload limit |
+| Generation | Fixed prompts/template and greedy natural EOS. Frozen Ecetesla and completed Nebula cohorts use 256 generated tokens per request. The new common two-model Nebula operating point uses 1,024 |
+| Merging | Width one and fixed source-derived recursion. Frozen 256-token cohorts use fan-in 124 and a 32,000-token payload limit; the new Nebula cohorts use fan-in 30 and 31,687 tokens |
 | Cache and startup | Pinned local assets, fresh model initialization per application with one declared scalar warmup; no completed-summary reuse |
 | CPU and runtime | One task core and one PyTorch thread per replica; pinned versions from the selected platform configuration |
 | Timing | Configuration/raw preparation through written accepted summaries and trace checks; shutdown and offline scoring follow |

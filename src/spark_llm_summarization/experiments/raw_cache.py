@@ -8,7 +8,6 @@ from contextlib import contextmanager, ExitStack
 import fcntl
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 
@@ -23,6 +22,13 @@ from spark_llm_summarization.experiments.bundles import (
     result_file_signatures,
     verify_bundle,
 )
+
+if "STORAGE_SOURCE" in globals():
+    storage_namespace = {"__name__": "checkpoint_storage_guard"}
+    exec(globals()["STORAGE_SOURCE"], storage_namespace)
+    available_bytes = storage_namespace["available_bytes"]
+else:
+    from spark_llm_summarization.experiments.storage import available_bytes
 
 
 def inventory(directory: Path) -> dict:
@@ -258,7 +264,7 @@ class RawResultCache:
         settings = read_json(self.study / "control/raw-cache/settings.json")
         if (
             required > settings["max_restore_bytes"]
-            or shutil.disk_usage(self.study).free < required + settings["reserve_bytes"]
+            or available_bytes(self.study) < required + settings["reserve_bytes"]
         ):
             raise ValueError(
                 "Raw restoration exceeds its disk budget; increase available space or restore budget"

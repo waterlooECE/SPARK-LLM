@@ -11,8 +11,8 @@ and presentation material. Runs are handled as a common step. Once the results
 are available, these tasks can proceed independently and in parallel.
 Descriptions are in the [experiment list](docs/experiments.md).
 
-Use the [cloud results folder](https://mega.nz/folder/mzAWjZrS#-0BKORau-lckxccsFy6Yqw)
-and [results guide](docs/guides/find-results.md) to find each study's archives and
+For Studies 1–8, open `results/` in the [Google Drive project folder](https://drive.google.com/drive/folders/1xZs7jxTpTjHfzB8Cs7va9jDOSG0MH63H?usp=sharing).
+Use the [results guide](docs/guides/find-results.md) to find each study's archives and
 understand their contents. The [experiment-to-run map](docs/experiment-runs.md)
 identifies the runs for each experiment.
 The [run-name table](docs/experiment-runs.csv) lists the measurements to analyse.

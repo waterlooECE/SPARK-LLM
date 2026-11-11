@@ -75,12 +75,12 @@ context_window = 32768
 max_source_tokens = 2048
 
 [generation]
-max_new_tokens = 256
+max_new_tokens = 1024
 do_sample = false
 stop_at_eos = true
 
 [merge]
-max_source_tokens = 32000
+max_source_tokens = 31687
 strategy = "fixed_recursive"
 separator = "\n\n"
 singleton_policy = "carry"

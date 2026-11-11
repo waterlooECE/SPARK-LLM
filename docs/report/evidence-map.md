@@ -3,7 +3,7 @@
 This map describes the [paper source](report.tex) and
 [presentation](../presentation/presentation.pptx). The
 [figure selection guide](how-to.md) explains the editorial decisions.
-E01–E21 identify findings. F labels below identify the earlier figure assets;
+E01–E24 identify findings. F labels below identify the earlier figure assets;
 printed caption numbers can change as figures are added. Use asset names and
 LaTeX labels to locate figures in the current paper. These references do not
 replace original campaign or run IDs.
@@ -18,7 +18,10 @@ includes the separate 27-run chunk-size cohort through its checked original
 receipts; the historical CSV above retains its 129-run scope. The separate
 [input-shape evidence](../../evidence/input-shape-benchmark/README.md) adds nine
 accepted runs. The [larger natural-workload checkpoint](../../evidence/af-natural/README.md)
-adds 54 jobs, bringing the eight-cohort inventory to 219 accepted runs. Earlier
+adds 54 jobs. The [Nebula input-shape study](../../evidence/nebula-input-shape/README.md)
+adds 33 jobs on 500 reports and one GPU, bringing the nine-cohort inventory to
+252 accepted runs. The separate [1,024-token cohort](../../evidence/nebula-input-shape-1024/README.md)
+adds 33, bringing ten cohorts to 285 accepted runs. Earlier
 84-, 120-, 129-, 156- and 165-run records retain their original scopes.
 
 The map distinguishes execution acceptance from output preservation. Batching
@@ -316,3 +319,113 @@ original bytes, analysis hashes and the raw archive identity. It retains about
 4 MiB instead of copying the 1.25 GiB raw bundle into Git. Compact data reproduce
 reported calculations and figures; raw traces and summary texts remain necessary
 for fresh raw validation or rescoring. No original campaign output was rewritten.
+
+## Nebula input shape (E22)
+
+Campaign `2d503ecb2eccc4fdb76b`, instance
+`nebula-input-shape-20261106T133859625738Z`, retains all 33 first-attempt
+successes. Each uses the same 500 natural reports and one RTX PRO 6000
+Blackwell Max-Q GPU. Run IDs are `r{001,002,003}-s2048-b{1,2,4,8,12,15}`
+and `r{001,002,003}-s{4096,8192,16384,24576,30720}-b1`.
+
+| Finding / asset | Original evidence and calculation | Limits |
+|---|---|---|
+| E22: short-batch and long-scalar throughput | [Analysis](../../evidence/nebula-input-shape/analysis.json), [receipts](../../evidence/nebula-input-shape/receipts.json), [plan](../../evidence/nebula-input-shape/plan.json). Complete-job time is `(finish_monotonic_ns-start_monotonic_ns)/1e9`; rates divide measured source or generated tokens by this time. Paired speedup divides each repetition's short scalar time by candidate time. `figures/nebula-input-shape`, `tables/nebula-input-shape.tex`, [shared data](data/nebula_data.json); native B01/B02. | Same 500 reports repeated, not independent workload samples. Long chunks change calls, merge graph and generated work. One GPU; no scaling-efficiency or cross-hardware speedup claim. |
+| E22: occupancy, memory and quality | Same receipts' original work aggregates and worker identities; native B03; B04/B05 native tables. [Requirements](../../evidence/nebula-input-shape/requirements.json) retain all 45 pairs. Analysis includes per-pair changed counts and ROUGE-1/2/L difference statistics. | Mean physical chunk width excludes scalar merges. Reserved allocator peaks differ from sampled device memory. Every output pair changes text; preservation remains inconclusive. Timing repetitions repeat identical outputs and scores. |
+
+The [manifest](../../evidence/nebula-input-shape/manifest.json) binds compact
+records to the verified export, quality analysis and original per-run files.
+It identifies the complete local snapshot archive
+`20261107T161853166010Z.tar.gz` by checksum. Original source/configuration and
+measurements remain unchanged; the compact selection occupies about 0.6 MiB.
+`publication/nebula.py` validates coverage and timing/work consistency and
+regenerates all new figures and tables through the normal publication command.
+
+### Nebula saved-summary checks
+
+The separate [quality review](../../evidence/nebula-input-shape/quality-review/README.md)
+adds no benchmark observations. Its [screen](../../evidence/nebula-input-shape/quality-review/screen.json)
+binds every original input and trace file to its checksum. The
+[document-level flags](../../evidence/nebula-input-shape/quality-review/endings.csv)
+identify R1 final chunk/merge nodes for all eleven conditions. All three
+repetitions' accepted summaries and source/reference hashes were checked;
+identical repeats are counted once per condition.
+
+[NQ01–NQ08](../../evidence/nebula-input-shape/quality-review/cases.json) retain
+exact summary text and source passages with character offsets and hashes.
+They distinguish factual contradictions, confirmed unfinished endings and
+central-content omissions from a supported claim and an unresolved ending
+flag. Each case identifies its accepted run, result member, final node and
+stopping statistics. All named summary hashes match repetitions 1–3.
+These targeted examples establish defects without supplying an error-rate
+estimate or replacing the frozen quality decisions. No automatic factuality
+metric or human annotation score was added.
+
+## Nebula output budget (E23)
+
+The [compact comparison](../../evidence/nebula-output-budget/comparison.json)
+contains eighteen single-timing pilots on the same 24 disjoint calibration
+reports. The 256/512 screen is `nebula-output-budget-20261107T221722551857Z`;
+the 1,024 screen is `nebula-output-budget-1024-20261108T144044172172Z`.
+Groups are `qwen-{1p5b,7b}-o{256,512,1024}` with run IDs
+`r001-s2048-b1`, `r001-s2048-b15` and `r001-s30720-b1`.
+
+The [manifest](../../evidence/nebula-output-budget/manifest.json) binds the
+comparison and [selected cases](../../evidence/nebula-output-budget/cases.json).
+Each observation identifies its original campaign and includes the original
+quality, stopping and work records' file hashes. All 36 original archive hashes
+are retained. The offline comparison verifies each restored bundle, all source
+and summary hashes, physical GPU identity and matched controls. It permits only
+the output cap and merge-source ceiling to differ between budgets within a
+model and input shape.
+
+Paper table `nebula-output-budget` and native slide table B06 count final cap
+hits directly from the saved ending screens. Mean ROUGE-1/2/L, job seconds,
+generated work and reserved peaks come from the original quality reports and
+metrics, without rescoring. NB01–NB04 link selected text and source passages to
+hashes and character offsets. They show resolved endings, remaining clipping
+and a repeated incorrect CIG amount, without estimating defect prevalence.
+
+The selected common cap is 1,024, with a 31,687-token merge-source ceiling.
+It reduces final cap hits but does not maximize ROUGE-L or establish factual
+accuracy. The merge fan-in changes at 1,024 and the screens run separately;
+single timings remain descriptive. These records do not replace the completed
+500-report benchmark or admit every condition of a new benchmark cohort.
+
+## Nebula 1,024-token follow-up (E24)
+
+Campaign `16a2a67dfd6595ad7b6f` is a separate 33-run benchmark, not a replacement
+for E22. It uses the same 500 source reports, eleven conditions, three timings,
+pinned 1.5B model and physical GPU. Its output cap is 1,024 and merge-source
+ceiling 31,687. Every paired speedup uses its own same-repetition 2,048×1 baseline.
+
+| Claim or asset | Retained evidence | Interpretation limit |
+|---|---|---|
+| E24: complete-job rates and paired speedup | [Compact analysis](../../evidence/nebula-input-shape-1024/analysis.json), [original receipt projections](../../evidence/nebula-input-shape-1024/receipts.json), [plan](../../evidence/nebula-input-shape-1024/plan.json) and [manifest](../../evidence/nebula-input-shape-1024/manifest.json). Figures `nebula-input-shape-1024`, `nebula-1024-speedup-stopping`; native Q01/Q02/Q07; table `nebula-input-shape-1024.tex`; [shared data](data/nebula_1024_data.json). | All 33 first attempts succeed. Rates use complete-job time. The same reports are repeated; longer chunks change generated work and graph. No GPU-count scaling or cross-hardware causal claim. |
+| E24: occupancy and resource use | Original metrics and worker records in the same receipts; native Q03 and figure `nebula-1024-occupancy`; native Q04 condition table. | Physical chunk width excludes scalar merges. Reserved allocator peaks differ from sampled device memory; utilization is not useful-token efficiency. |
+| E24: output comparisons | [Requirements](../../evidence/nebula-input-shape-1024/requirements.json) retain all 45 declared pairs. Compact analysis retains changed-document counts and paired ROUGE difference statistics. | Structural validation passes; all pairs change text. Preservation remains inconclusive. Identical timing repetitions do not supply independent quality samples; factual consistency is not established. |
+| E24: final-call stopping | [Screen](../../evidence/nebula-input-shape-1024/quality-review/screen.json), [document rows](../../evidence/nebula-input-shape-1024/quality-review/endings.csv) and their manifest. Native Q08 and Q06. The screen validates all 33 summary sets, then selects R1 once per condition. | The 5,500 condition/document pairs reuse 500 reports. Cap and lexical flags are not confirmed defect rates. Q06's historical comparison also changes merge ceiling and fan-in; it does not isolate an output-budget effect. |
+
+The full snapshot archive SHA-256 is
+`0b5dfef4c7aca03b59ea0a00a3f5637029dc4520908bcab2845e524ddd424d8a`.
+The local experiment index and checksum-verified offload receipts locate the
+original full data. Publication builds read compact inputs without server access,
+model downloads or new inference.
+
+## Automated Nebula quality pilot (E25)
+
+The [automated publication subset](../../evidence/nebula-quality-metric-1024/README.md)
+contains a uniform 24-report sample from E24, seed 852504. Its 72 R1
+report/setting pairs contain 63 unique source/summary combinations; all score
+successfully. It supplies no new benchmark timings or independent workload
+replications.
+
+| Claim or asset | Retained evidence | Interpretation limit |
+|---|---|---|
+| E25: automated source-consistency scores | Original automated [report](../../evidence/nebula-quality-metric-1024/report.json), [membership scores](../../evidence/nebula-quality-metric-1024/scores.csv), [backend](../../evidence/nebula-quality-metric-1024/backend.json) and [manifest](../../evidence/nebula-quality-metric-1024/manifest.json). Adapter `publication/nebula_quality.py` recomputes means and candidate-minus-baseline changes paired by report. Paper table `nebula-quality-metric.tex` and native table Q09 share [checked data](data/nebula_1024_data.json). | Descriptive scores, no calibrated GovReport pass threshold, independent human labels, condition ranking or semantic equivalence. All outputs use the 1,024-token cap; no factual-quality comparison with 256 tokens. |
+| E25: evaluator truncation and score coverage | Same per-membership scores and original scoring report. Twenty-four of 63 unique evaluations truncate at least one source sentence during embedding; nine reports per setting are affected. No summary embedding or BART candidate/target truncation occurs. | All observations remain included. Score reuse is not an independent sample. Embedding/BART limits differ from the summarizer's output allowance. |
+
+The original benchmark verdict remains inconclusive. The scoring method is
+[LongDocFACTScore](https://aclanthology.org/2024.lrec-main.941/); its published
+scientific-document evaluation does not calibrate a quality threshold for this
+GovReport pilot.

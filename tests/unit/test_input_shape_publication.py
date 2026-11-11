@@ -517,14 +517,34 @@ class InputShapePublicationTests(unittest.TestCase):
                 if name not in {"I01", "I02"}
             }
             shutil.copytree(ROOT / "evidence/af-natural", root / "evidence/af-natural")
+            shutil.copytree(
+                ROOT / "evidence/nebula-input-shape",
+                root / "evidence/nebula-input-shape",
+            )
+            shutil.copytree(
+                ROOT / "evidence/nebula-input-shape-1024",
+                root / "evidence/nebula-input-shape-1024",
+            )
+            shutil.copytree(
+                ROOT / "evidence/nebula-quality-metric-1024",
+                root / "evidence/nebula-quality-metric-1024",
+            )
+            shutil.copytree(
+                ROOT / "evidence/nebula-output-budget",
+                root / "evidence/nebula-output-budget",
+            )
             data = dict(charts=preserved, tables={}, source_sha256={})
             directory = root / "docs/presentation/data"
             _write_json(directory / "chart-data.json", data)
             for name in (
                 "docs/report/data/calibration_data.json",
                 "docs/report/data/af_data.json",
+                "docs/report/data/nebula_data.json",
+                "docs/report/data/nebula_1024_data.json",
                 "docs/report/data/chunk_size_data.json",
                 "scripts/af_presentation.mjs",
+                "scripts/nebula_presentation.mjs",
+                "scripts/nebula_1024_presentation.mjs",
                 "scripts/preserve_chart_sources.py",
                 "src/spark_llm_summarization/publication/chart_sources.py",
                 "scripts/update_calibration_presentation.mjs",
@@ -546,8 +566,8 @@ class InputShapePublicationTests(unittest.TestCase):
             refresh_calibration_slide_data(root)
 
             actual = json.loads((directory / "chart-data.json").read_text())
-            self.assertEqual(len(preserved), 50)
-            self.assertEqual(len(actual["charts"]), 52)
+            self.assertEqual(len(preserved), len(previous["charts"]) - 2)
+            self.assertEqual(len(actual["charts"]), len(previous["charts"]))
             self.assertEqual(
                 {name: actual["charts"][name] for name in preserved}, preserved
             )

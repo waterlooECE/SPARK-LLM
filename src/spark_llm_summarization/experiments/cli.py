@@ -235,6 +235,10 @@ def saved_status(resolved):
     path = resolved.local_study / "status.json"
     if path.is_file():
         status = json.loads(path.read_text())
+        queue = resolved.local_study / "control/upload-queue/status.json"
+        if queue.is_file():
+            status["upload_queue"] = json.loads(queue.read_text())
+
         lock = resolved.local_study / "control/controller.lock"
         if status.get("state") == "running" and lock.is_file():
             with lock.open("r") as stream:

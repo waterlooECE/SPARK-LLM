@@ -132,6 +132,12 @@ and `human_review_status="pending"`; these fields do not gate acceptance.
 The optional review exporter remains available in code but is not required for
 evaluation. Retain saved artifacts unchanged.
 
+The separate [LongDocFACTScore feasibility pilot](../guides/longdoc-factscore.md)
+can score saved reports and final summaries locally. It records model-estimated
+source consistency, scoring coverage, failures and token truncation. It is
+optional post-hoc analysis and does not change campaign acceptance or establish
+verified factual accuracy.
+
 ## Output preservation
 
 Identical text passes relative output preservation; changed text stays

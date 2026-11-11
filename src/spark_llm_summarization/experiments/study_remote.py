@@ -143,8 +143,104 @@ def verified_controller(root, checksum):
     return payload
 
 
+def worker_runtime(expected):
+    """Import dependencies in a fresh CPU process without initializing CUDA."""
+    program = (
+        "import json\n"
+        "from importlib import metadata\n"
+        "import torch, transformers, pyspark, numpy, tokenizers, safetensors, jinja2\n"
+        "from transformers import AutoTokenizer, AutoModelForCausalLM\n"
+        "print(json.dumps({name: metadata.version(name) for name in "
+        + repr(list(expected))
+        + "}))\n"
+    )
+    try:
+        result = subprocess.run(
+            [sys.executable, "-c", program],
+            capture_output=True,
+            text=True,
+            timeout=90,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return dict(ok=False, error=str(error), python=sys.executable)
+
+    if result.returncode:
+        return dict(
+            ok=False,
+            error=result.stderr[-6000:],
+            exit_code=result.returncode,
+            python=sys.executable,
+        )
+
+    try:
+        packages = json.loads(result.stdout)
+    except ValueError:
+        return dict(ok=False, error="Dependency probe returned invalid JSON")
+
+    return dict(
+        ok=packages == expected,
+        packages=packages,
+        expected=expected,
+        python=sys.executable,
+    )
+
+
+def worker_jvm_runtime(
+    java_home: str, master: str, *, proc_root: Path = Path("/proc")
+) -> dict:
+    """Reject our pool's workers when a Java update replaced their loaded JVM."""
+    expected_library = Path(java_home).resolve() / "lib/server/libjvm.so"
+    workers = []
+    errors = []
+
+    for process in proc_root.glob("[0-9]*"):
+        try:
+            arguments = (process / "cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+
+        if (
+            b"org.apache.spark.deploy.worker.Worker" not in arguments
+            or master.encode() not in arguments
+        ):
+            continue
+
+        record = dict(pid=int(process.name), loaded_libraries=[])
+        workers.append(record)
+        try:
+            mappings = (process / "maps").read_text().splitlines()
+            for line in mappings:
+                fields = line.split(maxsplit=5)
+                if len(fields) != 6 or "/lib/server/libjvm.so" not in fields[5]:
+                    continue
+
+                name = fields[5]
+                record["loaded_libraries"].append(name)
+                if name.endswith(" (deleted)"):
+                    errors.append(f"Spark worker {process.name} uses replaced Java files")
+                    break
+
+                library = Path(name)
+                if (
+                    library.resolve() != expected_library
+                    or library.stat().st_ino != int(fields[4])
+                ):
+                    errors.append(f"Spark worker {process.name} JVM mapping differs")
+                    break
+
+            if not record["loaded_libraries"]:
+                errors.append(f"Cannot identify Spark worker {process.name} JVM library")
+        except OSError as error:
+            errors.append(f"Cannot inspect Spark worker {process.name}: {error}")
+
+    if not workers:
+        errors.append("Cannot identify a Spark worker for the configured master")
+
+    return dict(ok=not errors, workers=workers, errors=errors)
+
+
 def probe(options):
-    """Read GPU ownership and the existing Spark master's allocation state."""
+    """Read pool ownership and check imports before admitting another job."""
     host = socket.gethostname().split(".")[0]
     record = dict(
         host=host,
@@ -170,6 +266,14 @@ def probe(options):
             )
             for worker in master["workers"]
         ]
+
+    occupied = record["gpu_applications"] or record.get("active_applications")
+    if options.get("runtime_packages") is not None and not occupied:
+        record["runtime"] = worker_runtime(options["runtime_packages"])
+        if options.get("java_home") and options.get("master"):
+            jvm = worker_jvm_runtime(options["java_home"], options["master"])
+            record["runtime"]["jvm"] = jvm
+            record["runtime"]["ok"] = record["runtime"]["ok"] and jvm["ok"]
 
     return record
 

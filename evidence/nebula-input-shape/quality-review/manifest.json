@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "purpose": "offline_saved_summary_checks",
+  "campaign_id": "2d503ecb2eccc4fdb76b",
+  "original_manifest_sha256": "0447224a2c54f3acb1c25c805e01616907d11295ad2b7aef0827c0fc01e61b95",
+  "files": {
+    "screen.json": "2ff7f731b0d6e45ab301c6304af24ea1139f09ab72494a9d829fc1367c582097",
+    "endings.csv": "7b062d4297b4c18ce850f738a811ed21d5f7d5b7929c016f56a8a6f7256210a3",
+    "cases.json": "e52a374dc2237fdd3bb93dbe54131b3a550b523a457302388c283d8d1e88e46d",
+    "README.md": "63b2adef31707139931ec4393bcb019f1e4b41a0770d3139443f6994061e33c2"
+  },
+  "implementation": {
+    "scripts/screen_summary_endings.py": "e25460b73220ffd69d6bfebac66bf9f9a6bbb18ef6b364c5107b28db6459b0a8",
+    "src/spark_llm_summarization/measurement/summary_endings.py": "462b68f4be7ad8bf9fe73b5e13d737bef2f3c2cd40d34ba6e82f3f87fa818403"
+  }
+}

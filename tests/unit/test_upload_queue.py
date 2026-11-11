@@ -1,6 +1,7 @@
 """Background transfers preserve durable requests, disk budgets and honest status."""
 
 from pathlib import Path
+import errno
 import tempfile
 import threading
 import time
@@ -111,6 +112,83 @@ class UploadQueueTests(unittest.TestCase):
         queue.drain()
         self.assertEqual(queue.status()["pending_runs"], 0)
 
+    def test_deferred_outage_retains_work_and_recovers_after_restart(self):
+        queue = self.queue(background=False, retry_seconds=100)
+        queue.start()
+        self.backup.failures = 1
+
+        self.assertTrue(self.checkpoint(queue)["queued"])
+        self.assertTrue(self.checkpoint(queue, "r002")["queued"])
+        queue.max_pending_bytes = 1
+        with patch(
+            "spark_llm_summarization.experiments.upload_queue.shutil.disk_usage",
+            return_value=SimpleNamespace(free=10000),
+        ):
+            queue.before_run()
+
+        self.assertIsNone(queue.worker)
+        self.assertEqual(self.backup.calls, ["r001"])
+        self.assertEqual(queue.status()["pending_runs"], 2)
+        self.assertIsNone(queue.status()["max_pending_archive_bytes"])
+        queue.close()
+
+        resumed = self.queue(background=False)
+        resumed.start()
+        resumed.drain()
+        self.assertEqual(self.backup.calls, ["r001", "r001", "r002"])
+        self.assertEqual(resumed.status()["pending_runs"], 0)
+        self.checkpoint(resumed)
+        self.assertEqual(self.backup.calls, ["r001", "r001", "r002"])
+
+    def test_deferred_storage_guard_waits_for_free_space(self):
+        queue = self.queue(background=False)
+        queue.start()
+        free = [50]
+        errors = []
+
+        def wait_for_storage():
+            try:
+                queue.before_run()
+            except BaseException as error:
+                errors.append(error)
+
+        with patch(
+            "spark_llm_summarization.experiments.upload_queue.shutil.disk_usage",
+            side_effect=lambda path: SimpleNamespace(free=free[0]),
+        ):
+            admission = threading.Thread(target=wait_for_storage)
+            admission.start()
+            try:
+                self.wait_for(lambda: queue.status()["waiting_for_storage"])
+                self.assertTrue(admission.is_alive())
+                free[0] = 10000
+                with queue.condition:
+                    queue.condition.notify_all()
+                admission.join(timeout=3)
+
+                self.assertFalse(admission.is_alive())
+                self.assertEqual(errors, [])
+                self.assertFalse(queue.status()["waiting_for_storage"])
+            finally:
+                free[0] = 10000
+                with queue.condition:
+                    queue.condition.notify_all()
+                admission.join(timeout=3)
+
+    def test_deferred_corrupt_proof_blocks_admission_and_keeps_the_archive(self):
+        queue = self.queue(background=False, retry_seconds=0.01)
+        queue.start()
+        self.backup.failures = 1
+        self.checkpoint(queue)
+        (self.study / "control/r001.json").write_text("corrupt proof")
+        time.sleep(0.02)
+
+        with self.assertRaisesRegex(BackupError, "integrity failure"):
+            queue.before_run()
+
+        self.assertEqual(self.backup.calls, ["r001"])
+        self.assertTrue((self.study / "bundles/r001-attempt.tar.gz").is_file())
+
     def test_pending_request_survives_restart_and_completed_request_is_not_repeated(
         self,
     ):
@@ -147,11 +225,25 @@ class UploadQueueTests(unittest.TestCase):
         ):
             queue.before_run()
             queue.max_pending_bytes = 1
-            with self.assertRaisesRegex(BackupError, "budget reached"):
-                queue.before_run()
-        with self.assertRaisesRegex(BackupError, "remain unverified"):
-            queue.drain()
-        self.assertEqual(queue.status()["pending_runs"], 1)
+            finished = threading.Event()
+            admission = threading.Thread(target=lambda: (queue.before_run(), finished.set()))
+            admission.start()
+            try:
+                self.wait_for(lambda: queue.status()["waiting_for_storage"])
+                self.assertFalse(finished.is_set())
+                self.assertEqual(queue.status()["pending_runs"], 1)
+                queue.retry_after = 0
+                queue.failures.clear()
+                with queue.condition:
+                    queue.condition.notify_all()
+                admission.join(timeout=3)
+                self.assertTrue(finished.is_set())
+                queue.drain()
+            finally:
+                queue.max_pending_bytes = 1000
+                with queue.condition:
+                    queue.condition.notify_all()
+                admission.join(timeout=3)
 
     def test_both_controller_and_driver_filesystems_are_checked(self):
         queue = self.queue()
@@ -163,11 +255,29 @@ class UploadQueueTests(unittest.TestCase):
             "spark_llm_summarization.experiments.upload_queue.shutil.disk_usage",
             side_effect=disk_usage,
         ) as usage:
-            with self.assertRaisesRegex(BackupError, "disk reserve"):
-                queue.before_run()
+            with patch.object(queue.condition, "wait", side_effect=RuntimeError("observed pause")):
+                with self.assertRaisesRegex(RuntimeError, "observed pause"):
+                    queue.before_run()
+            self.assertTrue(queue.status()["waiting_for_storage"])
         self.assertEqual(
             {call.args[0] for call in usage.call_args_list}, {self.study, self.source}
         )
+
+    def test_quota_probe_failure_waits_without_admitting_new_work(self):
+        queue = self.queue()
+        with (
+            patch("spark_llm_summarization.experiments.upload_queue.available_bytes",
+                  return_value=10000),
+            patch("spark_llm_summarization.experiments.upload_queue.require_writable",
+                  side_effect=OSError(errno.EDQUOT, "Disk quota exceeded")),
+            patch.object(queue.condition, "wait", side_effect=RuntimeError("observed pause")),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "observed pause"):
+                queue.before_run()
+
+        self.assertTrue(queue.status()["waiting_for_storage"])
+        self.assertIn("quota", queue.status()["storage_error"])
+        self.assertEqual(self.backup.calls, [])
 
     def test_changed_proof_blocks_new_work_without_uploading_or_deleting_it(self):
         queue = self.queue()

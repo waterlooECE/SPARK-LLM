@@ -2,9 +2,11 @@
 
 from contextlib import redirect_stdout
 import io
+from importlib import metadata
 import os
 from pathlib import Path
 import shutil
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -258,7 +260,7 @@ class RawCleanupTests(CampaignFixture, unittest.TestCase):
             file_sha256(archive), Path(str(archive) + ".sha256").read_text().strip()
         )
         with patch(
-            "spark_llm_summarization.experiments.raw_cache.shutil.disk_usage"
+            "spark_llm_summarization.experiments.storage.shutil.disk_usage"
         ) as usage:
             usage.return_value.free = 0
             archive.unlink()
@@ -298,6 +300,37 @@ class RawCleanupTests(CampaignFixture, unittest.TestCase):
         self.assertEqual(
             read_json(self.local / "status.json")["state"], "study_complete"
         )
+
+    def test_cleanup_preserves_separate_driver_and_controller_validation_environments(self):
+        original = self.transport.request
+        distributions = list(metadata.distributions())
+        driver_package = SimpleNamespace(
+            metadata={"Name": "driver-environment-fixture"}, version="1"
+        )
+
+        def driver_request(*arguments, **options):
+            with patch(
+                "spark_llm_summarization.experiments.validation_cache.metadata.distributions",
+                return_value=[*distributions, driver_package],
+            ):
+                return original(*arguments, **options)
+
+        with patch.object(self.transport, "request", side_effect=driver_request):
+            self.execute()
+
+        run = self.plan["order"][0]["run_id"]
+        local = RawResultCache(self.local, "paired").record(run)
+        driver = RawResultCache(self.driver, "paired").record(run)
+        self.assertNotEqual(local["validators"], driver["validators"])
+        for root, record in ((self.local, local), (self.driver, driver)):
+            identity = read_json(root / "control/validation-cache/paired/last-operation.json")["validator_identity"]
+            self.assertEqual(set(record["validators"].values()), {identity})
+            self.assertFalse(any(
+                (root / "paired/attempts" / run / name).exists()
+                for name in record["evicted"]
+            ))
+
+        self.assertEqual(len(self.transport.submissions), 3)
 
     def test_background_worker_compacts_both_copies_and_finishes_all_backups(self):
         backup = self.backup()

@@ -88,7 +88,8 @@ def _cpu(command, *, source: Path, log: Path):
         )
 
 
-def _queued(command, *, source: Path, directory: Path):
+def run_queued_check(command, *, source: Path, directory: Path):
+    """Submit or resume a queued diagnostic without retrying a failed allocation."""
     directory.mkdir(parents=True, exist_ok=True)
     queue = directory / "queue"
     if queue.exists():
@@ -118,9 +119,10 @@ def _queued(command, *, source: Path, directory: Path):
         raise RuntimeError(f"Admission job failed with code {code}: {directory}")
 
 
-def _command(
+def queued_check_command(
     source: Path, config: Path, script: str, arguments: list[str]
 ) -> list[str]:
+    """Use the frozen Spark launcher and its script-specific argument contract."""
     forwarded = []
     if script not in {"cluster_smoke.py", "run_pipeline.py"}:
         forwarded = ["--config", str(config)]
@@ -209,13 +211,13 @@ def run_admission(study: Path) -> dict:
             )
             phase("model_smoke")
             smoke = output / "smoke"
-            command = _command(
+            command = queued_check_command(
                 source,
                 config_path,
                 "cluster_smoke.py",
                 ["--model-smoke", "--output", str(smoke / "smoke.json")],
             )
-            _queued(command, source=source, directory=smoke)
+            run_queued_check(command, source=source, directory=smoke)
             report = read_json(smoke / "smoke.json")
             if len(report["workers"]) != 1 or not report["workers"][0]["success"]:
                 raise ValueError(
@@ -233,7 +235,7 @@ def run_admission(study: Path) -> dict:
                 directory = output / f"capacity-s{limit}"
                 widths = [1, 2, 4, 6, 8, 12, 15] if limit == 2048 else [1]
                 phase("capacity", source_tokens=limit)
-                command = _command(
+                command = queued_check_command(
                     source,
                     campaign / condition["config"],
                     "check_batch_capacity.py",
@@ -244,7 +246,7 @@ def run_admission(study: Path) -> dict:
                         str(directory / "result"),
                     ],
                 )
-                _queued(command, source=source, directory=directory)
+                run_queued_check(command, source=source, directory=directory)
                 capacities.append((limit, directory / "result"))
 
             calibration = campaign / plan["calibration"]["path"]
@@ -286,7 +288,7 @@ def run_admission(study: Path) -> dict:
                 validate_preparation(preparations[identifier], config_path, manifest)
                 phase("validation_pilot", condition=identifier)
                 directory = output / ("pilot-" + identifier)
-                command = _command(
+                command = queued_check_command(
                     source,
                     config_path,
                     "run_pipeline.py",
@@ -299,7 +301,7 @@ def run_admission(study: Path) -> dict:
                         str(directory / "result"),
                     ],
                 )
-                _queued(command, source=source, directory=directory)
+                run_queued_check(command, source=source, directory=directory)
                 pilot_dirs.append(directory / "result")
 
             phase("verify_evidence")
