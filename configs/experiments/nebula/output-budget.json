@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "purpose": "calibration",
+  "deployment_preset": "nebula-input-shape",
+  "budgets": [256, 512],
+  "merge_source_tokens": 32000,
+  "shapes": [[2048, 1], [2048, 15], [30720, 1]],
+  "seed": 845512,
+  "models": [
+    {
+      "id": "qwen-1p5b",
+      "config": "../../nebula.toml",
+      "manifest": "../../workloads/af/calibration-source-guard.json",
+      "evaluation_manifest": "../../workloads/reduced-500/natural-500.json"
+    },
+    {
+      "id": "qwen-7b",
+      "config": "../../nebula-7b.toml",
+      "manifest": "../../workloads/qwen-7b/calibration.json",
+      "evaluation_manifest": "../../workloads/qwen-7b/natural-500.json"
+    }
+  ]
+}

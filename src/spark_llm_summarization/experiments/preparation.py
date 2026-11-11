@@ -169,7 +169,7 @@ def _write_spec(path, specification):
     path.write_text("\n".join([*scalars, "", *sections]) + "\n")
 
 
-def _personal_config(config, settings):
+def deployment_config(config: dict, settings: dict[str, str]) -> dict:
     """Rebind deployment paths without exposing scientific controls as overrides."""
     config["spark"]["worker_python"] = settings["WORKER_PYTHON"]
     config["cache"]["model_dir"] = settings.get("MODEL_CACHE", "")
@@ -200,7 +200,7 @@ def _prepare_specification(source, destination, staging, settings):
         programme_path.write_bytes(json_bytes(programme))
         specification["run_programme"] = str(programme_path.resolve())
 
-    base = _personal_config(
+    base = deployment_config(
         load_config(source.parent / specification["base_config"]), settings
     )
 
@@ -242,7 +242,7 @@ def _prepare_campaign(source, destination, staging, settings):
     specification = tomllib.loads((source / "campaign-spec.toml").read_text())
     conditions = {row["id"]: row for row in original["conditions"]}
     first = original["conditions"][0]
-    base = _personal_config(read_json(source / first["config"]), settings)
+    base = deployment_config(read_json(source / first["config"]), settings)
 
     staging.mkdir(parents=True)
     base_path = staging / "base.json"

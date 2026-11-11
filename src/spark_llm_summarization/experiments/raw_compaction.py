@@ -41,22 +41,22 @@ def _original_archives(backup, receipt, remote):
     return originals
 
 
-def _validators(backup, campaign, run_directory, files):
-    directory = backup.study / "control/validation-cache" / campaign
+def _validators(study, campaign, run_directory, files):
+    directory = study / "control/validation-cache" / campaign
     identity = read_json(directory / "last-operation.json")["validator_identity"]
     receipts = [
         read_json(path)
         for path in directory.glob("*.json")
         if path.name != "last-operation.json"
     ]
-    plan = read_json(backup.study / campaign / "plan.json")
+    plan = read_json(study / campaign / "plan.json")
     validators = {}
     for attempt in sorted(run_directory.glob("attempt-*")):
         status = read_json(attempt / "status.json")
         if not status.get("success") or (attempt / "exclusion.json").exists():
             continue
 
-        relative = attempt.relative_to(backup.study / campaign).as_posix()
+        relative = attempt.relative_to(study / campaign).as_posix()
         checksums = {
             name.removeprefix(attempt.name + "/"): value["sha256"]
             for name, value in files.items()
@@ -116,7 +116,7 @@ def _new_record(backup, receipt, originals):
                 "Raw cleanup would exceed the configured restoration budget"
             )
 
-        validators = _validators(backup, campaign, run_directory, files)
+        validators = _validators(backup.study, campaign, run_directory, files)
         successful = {Path(name).name for name in validators}
         return dict(
             format_version=1,
@@ -194,6 +194,15 @@ def compact_raw_results(backup, receipt):
                 "receipt_sha256": file_sha256(saved),
             }
             target = cache if root == backup.study else RawResultCache(root, campaign)
+            existing = target.record(run_id)
+            if existing is not None:
+                local["validators"] = existing["validators"]
+            else:
+                local["validators"] = _validators(
+                    root, campaign, root / campaign / "attempts" / run_id,
+                    record["inventory"],
+                )
+
             reclaimed[str(root)] = target.compact(local)
 
         for item in remote["bundles"].values():

@@ -6,7 +6,7 @@ export async function addNebulaResults({ presentation, manifest, order, root,
   const data = JSON.parse(await fs.readFile(path.join(root, "docs/report/data/nebula_data.json"), "utf8"));
   const proto = presentation.toProto();
   const count = proto.slides.length;
-  for (let index = 0; index < 4; index++) {
+  for (let index = 0; index < 5; index++) {
     const slide = structuredClone(proto.slides[17]);
     slide.id = `nebularesults${index}`;
     slide.index = count + index;
@@ -117,6 +117,18 @@ export async function addNebulaResults({ presentation, manifest, order, root,
   text(slide, "Widening changes 210–238 of 500 summaries; larger chunks change 494. ROUGE-L measures reference overlap, not factual accuracy or equivalence.", 629,
     { height: 63, size: 23 });
 
+  slide = body(4, "Output budget and unfinished summaries",
+    "24 disjoint reports per pilot, with both models on one Nebula GPU");
+  text(slide, "Final summaries reaching the output cap, out of 24", 195,
+    { height: 40, size: 24 });
+  table(slide, data.slide_tables.B06, [140, 350, 210, 210, 238],
+    { top: 245, height: 315, size: 24 });
+  text(slide, "Selected common cap: 1,024 tokens. All tested maximum requests fit.", 578,
+    { height: 44, size: 25, bold: true });
+  text(slide, "ROUGE-L falls in five of six comparisons with 512. Larger caps still allow repeated or false statements.", 636,
+    { height: 65, size: 23 });
+  slide.speakerNotes.text = "E23. Sources: evidence/nebula-output-budget/comparison.json, cases.json and manifest.json. Eighteen single-timing pilots cover the same 24 disjoint reports under both pinned models and three input shapes. Final cap counts are stopping outcomes, not unfinished-output or factual-error rates. The 1024-token screen uses a 31,687-token merge-source ceiling and fan-in 30, versus fan-in 62 at 512. Higher ROUGE-L is not the selection criterion: five of six means decline against 512. Inspected outputs show resolved endings, remaining capped clauses and an erroneous repeated CIG funding claim. These examples do not estimate defect prevalence. Budget selection reduces clipping without claiming factual accuracy or a repeated timing effect. The completed 500-report benchmark retains its 256-token budget and original measurements.";
+
   const inventory = records.find(item => item.name === "scientific-caption"
     && item.text?.startsWith("Earlier cohorts: 165 accepted timings."));
   if (!inventory) throw new Error("Missing the accepted-run inventory caption");
@@ -124,16 +136,17 @@ export async function addNebulaResults({ presentation, manifest, order, root,
 
   const scope = records.find(item => item.text?.startsWith("One model; earlier 16–48-report"));
   if (!scope) throw new Error("Missing the measured-scope limitation");
-  updated.resolve(scope.id).text = "One model; 16–48-report studies and three 1,000-report draws\nInput shape: 500 reports on a different single GPU";
+  updated.resolve(scope.id).text = "One benchmark model; 16–48 reports and three 1,000-report draws\nInput shape: 500 reports on a different single GPU\n7B appears only in the 24-report budget calibration";
 
   const evidenceList = records.find(item => item.text?.startsWith("Principal     "));
-  updated.resolve(evidenceList.id).text = evidenceList.text + `\nNebula       ${data.campaign_id}`;
+  updated.resolve(evidenceList.id).text = evidenceList.text.split("\n").filter(line => !line.startsWith("Nebula")).join("\n") + `\nNebula       ${data.campaign_id}`;
   updated.resolve(evidenceList.id).position = { left: 66, top: 375, width: 1148, height: 230 };
   updated.resolve(evidenceList.id).text.style = { typeface: style.font_family,
     fontSize: 21, color: style.text_color, autoFit: "none", wrap: "square", insets: 0 };
 
   const contributionText = records.find(item => item.text?.startsWith("A controlled empirical comparison of established mechanisms,")
-    || item.text?.startsWith("Nebula: wider batches increase generated-token throughput"));
+    || item.text?.startsWith("Nebula: wider batches increase generated-token throughput")
+    || item.text?.startsWith("At the 1,024-token cap, width 15 gives"));
   const contribution = records.find(item => item.slideIndex === contributionText?.slideIndex
     && ["Contribution", "Input shape"].includes(item.text));
   if (!contribution || !contributionText) throw new Error("Missing the retained conclusion block");
@@ -145,11 +158,12 @@ export async function addNebulaResults({ presentation, manifest, order, root,
     ["Longer chunks finish jobs with less generated work", ["B01", "B02"]],
     ["The FIFO window limits realized batch width", ["B03"]],
     ["Nebula work and quality measurements", [], "B04"],
-  ].map(([title, charts, nativeTable]) => ({ title, charts, diagrams: [], finding_ids: ["E22"],
+    ["Output budget and unfinished summaries", [], "B06"],
+  ].map(([title, charts, nativeTable]) => ({ title, charts, diagrams: [], finding_ids: [nativeTable === "B06" ? "E23" : "E22"],
     evidence_sources: ["docs/report/data/nebula_data.json"],
     ...(nativeTable ? { native_table: nativeTable } : {}) }));
   const indices = [...Array(20).keys(), count, count + 1,
-    ...Array.from({ length: count - 20 }, (_, index) => index + 20), count + 2, count + 3];
+    ...Array.from({ length: count - 20 }, (_, index) => index + 20), count + 2, count + 3, count + 4];
   const entries = [...manifest.slides, ...additions];
   const final = updated.toProto();
   const oldSlides = final.slides;

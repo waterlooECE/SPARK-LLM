@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from datetime import datetime, timezone
+import errno
 import os
 from pathlib import Path, PurePosixPath
 import shutil
@@ -23,6 +24,7 @@ from spark_llm_summarization.experiments.archive_cache import (
 )
 from spark_llm_summarization.experiments.bundles import create_bundle, verify_bundle
 from spark_llm_summarization.experiments.runner import load_campaign
+from spark_llm_summarization.experiments.storage import available_bytes, StorageUnavailable
 from spark_llm_summarization.experiments.run_mapping import experiment_run_map
 
 
@@ -389,6 +391,9 @@ class ResultBackup:
             try:
                 self.last_raw_cleanup = self.compact_raw_results(receipt)
             except (OSError, ValueError, KeyError) as error:
+                if isinstance(error, OSError) and error.errno in (errno.EDQUOT, errno.ENOSPC):
+                    raise BackupTransferError("Raw cleanup is waiting for storage") from error
+
                 raise BackupError(
                     "Raw cleanup stopped; preserve recovery records and resume the same study"
                 ) from error
@@ -397,6 +402,9 @@ class ResultBackup:
             try:
                 self.last_cleanup = self.cleanup_checkpoint_archives(receipt)
             except (OSError, ValueError, KeyError) as error:
+                if isinstance(error, OSError) and error.errno in (errno.EDQUOT, errno.ENOSPC):
+                    raise BackupTransferError("Archive cleanup is waiting for storage") from error
+
                 raise BackupError(
                     "Archive cache cleanup was interrupted; preserve its records "
                     "and resume the same study without repeating completed work"
@@ -462,11 +470,17 @@ class ResultBackup:
     def _restored_checkpoint(self, receipt: dict):
         self._receipt_path(receipt)
         required = sum(item["size_bytes"] for item in receipt["files"].values())
-        if (
-            required > self.raw_restore_max_bytes
-            or shutil.disk_usage(self.study).free < required + self.reserve_bytes
-        ):
+        if required > self.raw_restore_max_bytes:
             raise BackupError("Checkpoint restoration exceeds its disk budget")
+
+        try:
+            free = available_bytes(self.study)
+        except StorageUnavailable as error:
+            raise BackupTransferError("Backup storage measurement is unavailable") from error
+
+        cleanup_reserve = min(self.reserve_bytes, 16 * 1024**2)
+        if free < required + cleanup_reserve:
+            raise BackupTransferError("Checkpoint restoration exceeds its disk budget")
 
         with tempfile.TemporaryDirectory(
             prefix=".restore-check-", dir=self.control
@@ -576,19 +590,28 @@ class ResultBackup:
             os.link(restored / name, archive)
         return archive
 
-    def stage(self, campaign: str, stage: str, complete: bool) -> dict:
-        """Preserve final reports and audit receipts without copying raw attempts again."""
+    def stage_publication(self, campaign: str, stage: str, complete: bool) -> dict:
+        """Describe the report bytes to publish or snapshot for a deferred upload."""
         plan = load_campaign(self.study / campaign)
         reports = self.study / campaign / "reports"
         paths = [path for path in reports.rglob("*") if path.is_file()]
         paths.extend((self.study / "control").glob(f"{campaign}-{stage}-audit-*.json"))
         identity = fingerprint(self._files(paths))
+        return dict(
+            suffix=f"{plan['campaign_id']}/stages/{stage}/{identity}",
+            paths=paths,
+            metadata=dict(
+                kind="stage_checkpoint",
+                campaign=campaign,
+                campaign_id=plan["campaign_id"],
+                stage=stage,
+                complete=complete,
+            ),
+        )
+
+    def stage(self, campaign: str, stage: str, complete: bool) -> dict:
+        """Preserve final reports and audit receipts without copying raw attempts again."""
+        publication = self.stage_publication(campaign, stage, complete)
         return self._publish(
-            f"{plan['campaign_id']}/stages/{stage}/{identity}",
-            paths,
-            kind="stage_checkpoint",
-            campaign=campaign,
-            campaign_id=plan["campaign_id"],
-            stage=stage,
-            complete=complete,
+            publication["suffix"], publication["paths"], **publication["metadata"]
         )

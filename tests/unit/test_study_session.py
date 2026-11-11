@@ -198,6 +198,22 @@ class StudySessionTests(unittest.TestCase):
         self.assertEqual(command[command.index("--upload-reserve-gib") + 1], "3.0")
         self.assertEqual(command[command.index("--upload-max-pending-gib") + 1], "0.5")
 
+    def test_deferred_mode_survives_capture_and_requires_local_raw_results(self):
+        self.settings.update(
+            RESULTS_REMOTE="fixture:results",
+            RESULTS_UPLOAD_MODE="deferred",
+            RESULTS_UPLOAD_RESERVE_GIB="10",
+        )
+        batch = self.capture_only(on_server=True)
+        request = read_json(batch / "request.json")
+        command = study_session._controller_command(batch / "source", request)
+        self.assertEqual(command[command.index("--upload-mode") + 1], "deferred")
+        self.assertEqual(command[command.index("--upload-reserve-gib") + 1], "10.0")
+        self.assertNotIn("--upload-max-pending-gib", command)
+        self.settings["RESULTS_CLEANUP"] = "raw"
+        with self.assertRaisesRegex(ValueError, "retaining local raw"):
+            self.capture_only(on_server=True)
+
     def test_cleanup_restoration_budget_and_sync_reserve_survive_capture(self):
         for mode in ("raw", "archives"):
             with self.subTest(mode=mode):
@@ -229,6 +245,26 @@ class StudySessionTests(unittest.TestCase):
         self.settings["RESULTS_UPLOAD_RESERVE_GIB"] = "nan"
         with self.assertRaisesRegex(ValueError, "disk budgets"):
             self.capture_only(on_server=True)
+
+    def test_account_storage_budget_survives_capture_and_requires_both_fields(self):
+        self.settings.update(RESULTS_ACCOUNT_ROOT=str(self.directory))
+        with self.assertRaisesRegex(ValueError, "both a root"):
+            self.capture_only(on_server=True)
+
+        self.settings["RESULTS_ACCOUNT_BUDGET_GIB"] = "18"
+        batch = self.capture_only(on_server=True)
+        request = read_json(batch / "request.json")
+        command = study_session._controller_command(batch / "source", request)
+        self.assertEqual(request["account_storage_budget_gib"], 18.0)
+        self.assertEqual(command[command.index("--account-storage-root") + 1], str(self.directory))
+
+    def test_inactive_workflow_without_terminal_status_is_reported_as_failed(self):
+        batch = self.capture_only()
+        (batch / "status.json").write_text('{"state":"running"}')
+        status = study_session.session_status(self.study)
+        self.assertFalse(status["active"])
+        self.assertEqual(status["state"], "failed")
+        self.assertIn("inactive", status["error"])
 
     def test_capture_retains_known_paths_and_declarations_without_secret_contents(self):
         batch = self.capture_only(analyze=True)
@@ -405,7 +441,9 @@ class StudySessionTests(unittest.TestCase):
                 [item["stage"] for item in events], ["controller", "export", "quality"]
             )
             self.assertTrue(all(item["session_active"] for item in events))
-            self.assertEqual(events[0]["process_session"], processes[0].pid)
+            supervisor = status["supervisor"]
+            self.assertEqual(events[0]["process_session"], supervisor["child_pid"])
+            self.assertEqual(supervisor["child_returncode"], 3)
         finally:
             self.gate.touch()
             for process in processes:

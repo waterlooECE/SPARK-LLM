@@ -1,0 +1,130 @@
+{
+  "cases": [
+    {
+      "document_id": "CRS_R42639",
+      "id": "NB01",
+      "observation": "The 512-token output ends mid-clause; the 1024-token output reaches EOS.",
+      "outputs": [
+        {
+          "condition": "s2048-b1",
+          "ending": {
+            "end": 2617,
+            "start": 2377,
+            "text": "mispheric security issues, establishing the Secretariat for Multidimensional Security and the Inter-American Committee against Terrorism. Congress plays a role in determining U.S. policy toward the OAS, with the United States providing more"
+          },
+          "eos_reached": false,
+          "generated_tokens": 512,
+          "group": "qwen-1p5b-o512",
+          "hit_token_cap": true,
+          "study": "nebula-output-budget-20261107T221722551857Z",
+          "summary_sha256": "2ef69780a1e389733b6585368a28015db6661642346490454c4fa2e6f50de77e"
+        },
+        {
+          "condition": "s2048-b1",
+          "ending": {
+            "end": 4172,
+            "start": 3932,
+            "text": "its largest financial contributor and the hemisphere's most powerful nation. The organization's objectives in the region are largely consistent with those of the United States, but its actions do not always align with its stated objectives."
+          },
+          "eos_reached": true,
+          "generated_tokens": 798,
+          "group": "qwen-1p5b-o1024",
+          "hit_token_cap": false,
+          "study": "nebula-output-budget-1024-20261108T144044172172Z",
+          "summary_sha256": "b14e232a8f6fddae4d21f8fb7034c17e19252e7360c4783be20aedf6c9fdcb75"
+        }
+      ],
+      "source_sha256": "88fd500f34ba1ba04cfb334a6703ca90779f85da28c5f98d802a85596bfafb60"
+    },
+    {
+      "document_id": "CRS_R42395",
+      "id": "NB02",
+      "observation": "The 512-token output ends mid-clause; the 1024-token output reaches EOS.",
+      "outputs": [
+        {
+          "condition": "s2048-b1",
+          "ending": {
+            "end": 2651,
+            "start": 2411,
+            "text": "ds for making House and committee documents publicly available.\n- **Budgetary Adjustments**: The 112th Congress introduced a pay-as-you-go provision and aligned House and Senate PAYGO rules. Subsequent Congresses made further adjustments to"
+          },
+          "eos_reached": false,
+          "generated_tokens": 512,
+          "group": "qwen-7b-o512",
+          "hit_token_cap": true,
+          "study": "nebula-output-budget-20261107T221722551857Z",
+          "summary_sha256": "6a3ca6488ce85180dc6ecad241a3d1ac8cd734f69e5a9603df07cef2d7241b3d"
+        },
+        {
+          "condition": "s2048-b1",
+          "ending": {
+            "end": 3032,
+            "start": 2792,
+            "text": "o investigate violations.\n- **Gender References**: Rules were updated to use gender-neutral language.\n\nThese changes reflect ongoing efforts to enhance transparency, accountability, and procedural efficiency in the House of Representatives."
+          },
+          "eos_reached": true,
+          "generated_tokens": 575,
+          "group": "qwen-7b-o1024",
+          "hit_token_cap": false,
+          "study": "nebula-output-budget-1024-20261108T144044172172Z",
+          "summary_sha256": "5375fbb6a47851edcdd4f0f220aae846cdf60f11ddae1c367abe0f40a0bcf905"
+        }
+      ],
+      "source_sha256": "56c02d4e8852699744a492198b088faecea1c38a40401282ebf17926e49b05d1"
+    },
+    {
+      "document_id": "GAO_GAO-08-924",
+      "id": "NB03",
+      "observation": "The 1024-token output still ends mid-clause at the cap without EOS.",
+      "outputs": [
+        {
+          "condition": "s2048-b1",
+          "ending": {
+            "end": 5534,
+            "start": 5294,
+            "text": "ts were investigated, involving 67 alleged offenders. Commanders had sufficient evidence to take action against 19 alleged offenders, with 23 cases still pending.\n\n15. **Acknowledgments**: The report acknowledges various contributors to the"
+          },
+          "eos_reached": false,
+          "generated_tokens": 1024,
+          "group": "qwen-7b-o1024",
+          "hit_token_cap": true,
+          "study": "nebula-output-budget-1024-20261108T144044172172Z",
+          "summary_sha256": "51dbb85ece0b84db267bf8f4dacec3351aa6a3456a8e110af4f09d5fd90e13b1"
+        }
+      ],
+      "source_sha256": "96e6022d2d3ff4c6306e036807a5c8478a71f78d442d68df91e3bd6151a5e762"
+    },
+    {
+      "document_id": "CRS_R44388",
+      "id": "NB04",
+      "observation": "The 1024-token scalar output repeats an incorrect CIG funding amount. The source identifies a $2.3 billion annual authorization subject to appropriation.",
+      "outputs": [
+        {
+          "condition": "s30720-b1",
+          "ending": {
+            "end": 4624,
+            "start": 4384,
+            "text": "ital Investment Grant (CIG) program.\n39. The act provides $10 million annually for the Capital Investment Grant (CIG) program.\n40. The act provides $10 million annually for the Capital Investment Grant (CIG) program.\n41. The act provides $1"
+          },
+          "eos_reached": false,
+          "generated_tokens": 1024,
+          "group": "qwen-1p5b-o1024",
+          "hit_token_cap": true,
+          "identical_claim_occurrences": 13,
+          "repeated_claim": "The act provides $10 million annually for the Capital Investment Grant (CIG) program.",
+          "study": "nebula-output-budget-1024-20261108T144044172172Z",
+          "summary_sha256": "ad491a39b9215ee0f270fada8d37d78bf8ca01edf559d101bcaf5b8f699b1061"
+        }
+      ],
+      "source_passage": {
+        "end": 33304,
+        "start": 33118,
+        "text": "The FAST Act increases the general fund authorization for the New Starts Program from $1.9 billion per year to $2.3 billion per year. However, these amounts are subject to appropriation."
+      },
+      "source_sha256": "53b7bb257561d99bc3606da296ca244d6458ce855e400f6511c72012b7167cb4"
+    }
+  ],
+  "format_version": 1,
+  "offset_units": "Unicode character offsets in the canonical source or complete saved summary",
+  "scope": "Selected output and source checks; no estimate of defect prevalence or overall quality ranking."
+}

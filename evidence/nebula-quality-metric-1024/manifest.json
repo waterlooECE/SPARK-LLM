@@ -1,0 +1,20 @@
+{
+  "format_version": 1,
+  "purpose": "automated_quality_metric_pilot",
+  "campaign_id": "16a2a67dfd6595ad7b6f",
+  "population": 500,
+  "output_budget": 1024,
+  "files": {
+    "report.json": "aa3043105ea6540f51ec6789c5c5d678e24d252b1a5ac7e24de0a7c24a6f3aee",
+    "scores.csv": "1bc962afbe95e6eb537df8819708740092c606123825b3f4bd8909e3ef1b0ec4",
+    "backend.json": "b1453ed030ca2e95ae2b24ba4b1968650d6bc6698426d7cdb1947bbbb9a9e633"
+  },
+  "original_files": {
+    "results/operations/nebula-quality-pilot-1024-20261111T143911Z/prepared/inputs.json": "bf1bef57401d9ec3be27f39f4eec80c905c3673d54975ae84fec7e36a1a75da1",
+    "results/operations/nebula-quality-pilot-1024-20261111T143911Z/scored/report.json": "aa3043105ea6540f51ec6789c5c5d678e24d252b1a5ac7e24de0a7c24a6f3aee",
+    "results/operations/nebula-quality-pilot-1024-20261111T143911Z/scored/scores.jsonl": "d36467701c8418ea59b6d6313629025584cf66a459965436defa5c3afe248b17",
+    "results/operations/nebula-quality-pilot-1024-20261111T143911Z/scored/backend.json": "b1453ed030ca2e95ae2b24ba4b1968650d6bc6698426d7cdb1947bbbb9a9e633",
+    "results/operations/nebula-quality-pilot-1024-20261111T143911Z/scored/request.json": "14b5192a1667a2f34137c1941d9daa15b75c7f515c43e32a3de4c5fdb29775e0"
+  },
+  "scope": "Automated LongDocFACTScore/BARTScore measurements, paired report-level comparisons and evaluator truncation only."
+}

@@ -60,6 +60,12 @@ For a controller hosted on that driver with automatic cloud backups, use
    checkpoint verification. See the [execution controls](../reference/study-cli.md#execution-controls)
    for resume behavior and other options.
 
+   If a GPU or the Spark pool is busy, the controller stays running in
+   `waiting_for_pool` and checks again every 30 seconds. Status shows the next
+   pending run and the latest host probes. Execution starts automatically when
+   the pool is idle. Connection errors, changed workers and failed attempts
+   still stop execution for review.
+
    To bound admission of new matched blocks, use a positive number of hours,
    for example `./scripts/study resume "$study" --analyze --max-hours 16`.
    An active block finishes and is collected before the controller stops, so the
@@ -84,7 +90,8 @@ For a controller hosted on that driver with automatic cloud backups, use
 ## Investigate interrupted or failed work
 
 Errors stop the queue. Use status and the saved logs before starting another
-controller:
+controller. Server-hosted [deferred uploads](server-controller.md#continue-during-cloud-outages)
+keep cloud failures pending while disk space permits further jobs:
 
 ```bash
 ./scripts/study status "$study"

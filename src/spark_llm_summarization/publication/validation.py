@@ -13,6 +13,9 @@ from .workbooks import check_chart_workbook
 from .chunk_sizes import checked_chunk_sizes
 from .af import af_chart_data, summarize_af
 from .nebula import checked_nebula, nebula_chart_data, nebula_slide_tables
+from .nebula_1024 import checked_followup, followup_charts, followup_tables
+from .nebula_quality import checked_quality_pilot
+from ..experiments.output_budget_analysis import checked_budget_comparison
 from .input_shapes import (
     CONTRASTS,
     REPETITIONS,
@@ -27,6 +30,11 @@ NS = {
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
 }
 CHART_FINDINGS = {
+    "Q01": ["E24"],
+    "Q02": ["E24"],
+    "Q03": ["E24"],
+    "Q07": ["E24"],
+    "Q08": ["E24"],
     "B01": ["E22"],
     "B02": ["E22"],
     "B03": ["E22"],
@@ -145,6 +153,45 @@ def build_evidence_register(root: Path) -> dict:
             run,
             source_directory="evidence/nebula-input-shape",
             receipt_pointer=f"receipts.json#/{run['run_id']}",
+        )
+
+    followup = checked_followup(root)
+    claims["E24"] = [
+        dict(campaign_id=followup["campaign_id"], run_id=run["run_id"])
+        for run in followup["observations"]
+    ]
+    pilot = checked_quality_pilot(root)
+    claims["E25"] = [
+        dict(campaign_id=pilot["campaign_id"], run_id=run_id)
+        for run_id in pilot["selection"]["run_ids"]
+    ]
+    for run in followup["observations"]:
+        indexed[(followup["campaign_id"], run["run_id"])] = dict(
+            run,
+            source_directory="evidence/nebula-input-shape-1024",
+            receipt_pointer=f"receipts.json#/{run['run_id']}",
+        )
+
+    budget = checked_budget_comparison(root)
+    claims["E23"] = [
+        dict(campaign_id=run["campaign_id"], run_id=run["run_id"])
+        for run in budget["observations"]
+    ]
+    for index, run in enumerate(budget["observations"]):
+        indexed[(run["campaign_id"], run["run_id"])] = dict(
+            campaign_id=run["campaign_id"],
+            run_id=run["run_id"],
+            purpose="calibration",
+            model=run["model"],
+            output_budget=run["output_budget"],
+            condition=run["condition"],
+            document_count=run["document_count"],
+            final_call_counts=run["final_call_counts"],
+            rouge_mean=run["rouge_mean"],
+            work=run["work"],
+            complete_job_seconds=run["complete_job_seconds"],
+            source_directory="evidence/nebula-output-budget",
+            receipt_pointer=f"comparison.json#/observations/{index}",
         )
 
     def expand(references):
@@ -375,10 +422,24 @@ def refresh_calibration_slide_data(root: Path) -> None:
     nebula_source = "docs/report/data/nebula_data.json"
     nebula = load_json(root / nebula_source)
     data["charts"].update(nebula_chart_data(checked_nebula(root)))
-    data["tables"].update(nebula_slide_tables(checked_nebula(root)))
+    data["tables"].update(
+        nebula_slide_tables(
+            checked_nebula(root), budget=checked_budget_comparison(root)
+        )
+    )
     data["source_sha256"].update(nebula["source_sha256"])
     data["source_sha256"][nebula_source] = hashlib.sha256(
         (root / nebula_source).read_bytes()
+    ).hexdigest()
+
+    followup_source = "docs/report/data/nebula_1024_data.json"
+    followup = checked_followup(root)
+    followup_payload = load_json(root / followup_source)
+    data["charts"].update(followup_charts(followup))
+    data["tables"].update(followup_tables(root, followup))
+    data["source_sha256"].update(followup_payload["source_sha256"])
+    data["source_sha256"][followup_source] = hashlib.sha256(
+        (root / followup_source).read_bytes()
     ).hexdigest()
 
     for name, expected in data["source_sha256"].items():
@@ -392,6 +453,7 @@ def refresh_calibration_slide_data(root: Path) -> None:
         "scripts/update_calibration_presentation.mjs",
         "scripts/af_presentation.mjs",
         "scripts/nebula_presentation.mjs",
+        "scripts/nebula_1024_presentation.mjs",
         "scripts/preserve_chart_sources.py",
         "src/spark_llm_summarization/publication/chart_sources.py",
         "docs/presentation/data/style.json",
@@ -488,9 +550,19 @@ def verify_presentation(root: Path, register: dict) -> dict:
     for identifier, expected in nebula_chart_data(checked_nebula(root)).items():
         if data["charts"].get(identifier) != expected:
             raise ValueError(f"Nebula native chart source differs: {identifier}")
-    for identifier, expected in nebula_slide_tables(checked_nebula(root)).items():
+    for identifier, expected in nebula_slide_tables(
+        checked_nebula(root), budget=checked_budget_comparison(root)
+    ).items():
         if data["tables"].get(identifier) != expected:
             raise ValueError(f"Nebula native table source differs: {identifier}")
+    followup = checked_followup(root)
+    for identifier, expected in followup_charts(followup).items():
+        if data["charts"].get(identifier) != expected:
+            raise ValueError(f"Follow-up native chart source differs: {identifier}")
+    for identifier, expected in followup_tables(root, followup).items():
+        if data["tables"].get(identifier) != expected:
+            raise ValueError(f"Follow-up native table source differs: {identifier}")
+
     for identifier, expected in charts.items():
         if data["charts"].get(identifier) != expected:
             raise ValueError(f"Input-shape native chart source differs: {identifier}")

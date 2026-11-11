@@ -7,6 +7,7 @@ from pathlib import Path
 from .publication.inputs import INPUT_FILES
 from .publication.af_evidence import INPUT_FILES as AF_INPUT_FILES
 from .publication.nebula import INPUT_FILES as NEBULA_INPUT_FILES
+from .publication.nebula_1024 import INPUT_FILES as NEBULA_1024_INPUT_FILES
 
 FIGURE_DIRECTORY = "docs/report/figures"
 FIGURE_NAMES = (
@@ -26,6 +27,9 @@ FIGURE_NAMES = (
     "estimated-compute",
     "native-task-timelines",
     "nebula-input-shape",
+    "nebula-input-shape-1024",
+    "nebula-1024-speedup-stopping",
+    "nebula-1024-occupancy",
     "partition-loads",
     "policy-effects",
     "quality-distributions",
@@ -37,6 +41,7 @@ FIGURE_NAMES = (
 FIGURE_INPUTS = (
     *AF_INPUT_FILES,
     *NEBULA_INPUT_FILES,
+    *NEBULA_1024_INPUT_FILES,
     "evidence/input-shape-benchmark/analysis.json",
     "evidence/input-shape-benchmark/manifest.json",
     "evidence/input-volume-calibration/analysis.json",
@@ -58,6 +63,7 @@ FIGURE_INPUTS = (
     "evidence/estimated-compute/analysis.json",
     "evidence/estimated-compute/analysis-provenance.json",
     *INPUT_FILES,
+    "src/spark_llm_summarization/experiments/output_budget_analysis.py",
     "src/spark_llm_summarization/artifacts.py",
     "scripts/render_report_figures.py",
     "src/spark_llm_summarization/report_figures.py",
@@ -79,6 +85,8 @@ FIGURE_INPUTS = (
             "af",
             "af_evidence",
             "nebula",
+            "nebula_1024",
+            "nebula_quality",
             "slides",
             "style",
         )
@@ -149,6 +157,7 @@ def render_report_figures(root: Path, output: Path) -> dict:
     from .publication.slides import SlideData
     from .publication.af import AFAssets
     from .publication.nebula import NebulaAssets
+    from .publication.nebula_1024 import Nebula1024Assets
     from .publication.style import (
         REPETITION_COLORS,
         BATCH_COLORS,
@@ -182,6 +191,7 @@ def render_report_figures(root: Path, output: Path) -> dict:
             InputShapeAssets,
             AFAssets,
             NebulaAssets,
+            Nebula1024Assets,
             SlideData,
         ):
             renderer(root, output).render()

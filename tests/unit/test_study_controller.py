@@ -11,7 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from spark_llm_summarization.artifacts import file_sha256, read_json
+from spark_llm_summarization.artifacts import file_sha256, fingerprint, read_json
 from spark_llm_summarization.experiments.analysis import (
     report_campaign,
     summarize_campaign,
@@ -429,15 +429,129 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
         self.assertEqual(status["upload_queue"]["pending_runs"], 0)
         self.assertEqual(status["upload_queue"]["completed_runs"], 9)
 
+    @patch("spark_llm_summarization.experiments.result_backup.shutil.which", return_value="/tools/rclone")
+    def test_deferred_outage_crosses_stages_and_preserves_original_report_snapshots(
+        self, _available
+    ):
+        from spark_llm_summarization.experiments.result_backup import (
+            BackupTransferError,
+            ResultBackup,
+        )
+        from spark_llm_summarization.experiments.upload_queue import UploadQueue
+
+        cloud = LocalCloud(self.root / "cloud")
+        executing = [False]
+        original_executor = self.transport.executor
+
+        def execute(*args, **kwargs):
+            executing[0] = True
+            try:
+                return original_executor(*args, **kwargs)
+            finally:
+                executing[0] = False
+
+        def transfer(*arguments):
+            self.assertFalse(executing[0], "Cloud I/O overlapped measured execution")
+            if len(self.calls) < 9:
+                raise BackupTransferError("DNS unavailable throughout measurements")
+            return cloud(*arguments)
+
+        backup = ResultBackup(self.local, "fixture:deferred")
+        queue = UploadQueue(
+            backup,
+            reserve_bytes=1,
+            max_pending_bytes=1,
+            source_directory=self.remote,
+            retry_seconds=0.01,
+            background=False,
+        )
+        self.transport.executor = execute
+        with patch.object(backup, "_rclone", side_effect=transfer):
+            self.execute_batch(backup=queue)
+
+        self.assertEqual(len(self.calls), 9)
+        self.assertEqual(queue.status()["pending_operations"], 0)
+        self.assertEqual(queue.status()["completed_runs"], 9)
+        self.assertIsNone(queue.worker)
+        self.assertEqual(
+            read_json(self.local / "status.json")["state"], "study_complete"
+        )
+        stage = next(
+            read_json(path)
+            for path in (queue.directory / "requests").glob("*.json")
+            if read_json(path)["payload"].get("metadata", {}).get("stage") == "stage-1"
+        )
+        acknowledgment = read_json(
+            queue.directory
+            / "completed"
+            / (fingerprint(queue._identity(stage["payload"])) + ".json")
+        )
+        destination = (
+            cloud.directory / acknowledgment["receipt"]["destination"].split(":", 1)[1]
+        )
+        report = read_json(destination / "principal/reports/summary.json")
+        self.assertEqual(sum(run["state"] == "success" for run in report["runs"]), 3)
+        self.assertEqual(sum(run["state"] == "pending" for run in report["runs"]), 3)
+
+    @patch("spark_llm_summarization.experiments.result_backup.shutil.which", return_value="/tools/rclone")
+    def test_deferred_restart_uploads_completed_jobs_without_repeating_them(
+        self, _available
+    ):
+        from spark_llm_summarization.experiments.result_backup import (
+            BackupTransferError,
+            ResultBackup,
+        )
+        from spark_llm_summarization.experiments.upload_queue import UploadQueue
+
+        backup = ResultBackup(self.local, "fixture:deferred-restart")
+        queue = UploadQueue(
+            backup,
+            reserve_bytes=1,
+            max_pending_bytes=1,
+            source_directory=self.remote,
+            retry_seconds=100,
+            background=False,
+        )
+        with (
+            patch.object(backup, "_rclone", side_effect=BackupTransferError("offline")),
+            patch.object(
+                queue,
+                "drain",
+                side_effect=KeyboardInterrupt("stop while awaiting backup"),
+            ),
+        ):
+            with self.assertRaises(KeyboardInterrupt):
+                self.execute_batch(backup=queue)
+        self.assertEqual(len(self.calls), 9)
+        self.assertGreater(queue.status()["pending_operations"], 9)
+        self.assertEqual(
+            len(list((self.remote / "principal/attempts").glob("*/attempt-*"))), 6
+        )
+
+        resumed_backup = ResultBackup(self.local, "fixture:deferred-restart")
+        resumed = UploadQueue(
+            resumed_backup,
+            reserve_bytes=1,
+            max_pending_bytes=1,
+            source_directory=self.remote,
+            background=False,
+        )
+        with patch.object(
+            resumed_backup, "_rclone", side_effect=LocalCloud(self.root / "cloud")
+        ):
+            self.execute_batch(backup=resumed)
+        self.assertEqual(len(self.calls), 9)
+        self.assertEqual(resumed.status()["pending_operations"], 0)
+        self.assertEqual(resumed.status()["completed_runs"], 9)
+
     @patch(
         "spark_llm_summarization.experiments.result_backup.shutil.which",
         return_value="/tools/rclone",
     )
-    def test_failed_background_upload_retains_jobs_and_resume_does_not_repeat_inference(
+    def test_failed_background_upload_recovers_and_resume_does_not_repeat_inference(
         self, _available
     ):
         from spark_llm_summarization.experiments.result_backup import (
-            BackupError,
             BackupTransferError,
             ResultBackup,
         )
@@ -455,13 +569,13 @@ class StudyControllerTests(CampaignFixture, unittest.TestCase):
         backup = ResultBackup(self.local, "fixture:retry-background")
         queue = UploadQueue(
             backup, reserve_bytes=1, max_pending_bytes=1024**3,
-            source_directory=self.remote, retry_seconds=100,
+            source_directory=self.remote, retry_seconds=0.01,
         )
         with patch.object(backup, "_rclone", side_effect=transfer):
-            with self.assertRaisesRegex(BackupError, "remain unverified"):
-                self.execute_batch(backup=queue)
-        self.assertEqual(len(self.transport.submissions), 3)
-        self.assertGreater(queue.status()["pending_runs"], 0)
+            self.execute_batch(backup=queue)
+        self.assertEqual(len(self.transport.submissions), 9)
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(queue.status()["pending_runs"], 0)
 
         resumed_backup = ResultBackup(self.local, "fixture:retry-background")
         resumed = UploadQueue(

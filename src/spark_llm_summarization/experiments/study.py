@@ -31,6 +31,7 @@ from spark_llm_summarization.experiments.bundles import (
     verify_bundle,
 )
 from spark_llm_summarization.experiments.runner import attempts_for, load_campaign
+from spark_llm_summarization.experiments.storage import copy_file_atomic
 from spark_llm_summarization.experiments.result_backup import BackupError
 from spark_llm_summarization.experiments.study_remote import (
     deferred_runs,
@@ -40,7 +41,33 @@ from spark_llm_summarization.experiments.study_remote import (
 HELPER = Path(__file__).with_name("study_remote.py")
 VALIDATION_HELPER = Path(__file__).with_name("validation_cache.py")
 RAW_CACHE_HELPER = Path(__file__).with_name("raw_cache.py")
+STORAGE_HELPER = Path(__file__).with_name("storage.py")
 STATUS_MIRROR = ContextVar("study_status_mirror", default=None)
+POOL_POLL_SECONDS = 30
+
+
+def raw_cache_program():
+    """Carry the storage guard with adapters used by older frozen packages."""
+    return (
+        "STORAGE_SOURCE = " + repr(STORAGE_HELPER.read_text()) + "\n"
+        + RAW_CACHE_HELPER.read_text()
+    )
+
+
+class PoolBusy(RuntimeError):
+    """A healthy configured pool is occupied; retain its latest probe records."""
+
+    def __init__(self, message: str, records: list[dict]):
+        super().__init__(message)
+        self.records = records
+
+
+class WorkerRuntimeUnavailable(RuntimeError):
+    """An idle worker cannot import its configured inference dependencies."""
+
+    def __init__(self, message: str, records: list[dict]):
+        super().__init__(message)
+        self.records = records
 
 
 def checkpoint_program(
@@ -54,7 +81,7 @@ def checkpoint_program(
         else validation_source
     )
     raw_cache_source = (
-        RAW_CACHE_HELPER.read_text() if raw_cache_source is None else raw_cache_source
+        raw_cache_program() if raw_cache_source is None else raw_cache_source
     )
     return (
         "import sys\n"
@@ -182,7 +209,7 @@ class StudySSH:
                 self.queue_controller_sha256 = file_sha256(pointer)
         self.source = HELPER.read_text()
         self.validation_source = VALIDATION_HELPER.read_text()
-        self.raw_cache_source = RAW_CACHE_HELPER.read_text()
+        self.raw_cache_source = raw_cache_program()
         self.options = [
             "-o",
             "BatchMode=yes",
@@ -299,20 +326,15 @@ class StudySSH:
                 python=spark["worker_python"],
                 driver_host=spark["driver_host"],
                 master_ui=spark["master_ui"],
+                runtime_packages=config["runtime"]["packages"],
+                java_home=spark.get("java_home"),
+                master=spark.get("master"),
             )
 
         with ThreadPoolExecutor(max_workers=len(spark["expected_hosts"])) as pool:
             records = list(pool.map(probe, spark["expected_hosts"]))
 
-        if any(record["gpu_applications"] for record in records):
-            raise RuntimeError("A GPU is occupied before submission")
-
         master = next(record for record in records if "workers" in record)
-        if master["active_applications"] or any(
-            worker["cores_used"] for worker in master["workers"]
-        ):
-            raise RuntimeError("The existing Spark pool is busy")
-
         alive = {
             worker["host"].split(".")[0]
             for worker in master["workers"]
@@ -321,6 +343,78 @@ class StudySSH:
         expected = {host.split(".")[0] for host in spark["expected_hosts"]}
         if alive != expected:
             raise RuntimeError("The configured Spark worker pool changed")
+
+        if any(record["gpu_applications"] for record in records):
+            raise PoolBusy("A GPU is occupied before submission", records)
+
+        if master["active_applications"] or any(
+            worker["cores_used"] for worker in master["workers"]
+        ):
+            raise PoolBusy("The existing Spark pool is busy", records)
+
+        unavailable = [
+            record["host"]
+            for record in records
+            if record.get("runtime", {}).get("ok") is not True
+        ]
+        if unavailable:
+            raise WorkerRuntimeUnavailable(
+                "Worker runtime check failed: " + ", ".join(unavailable), records
+            )
+
+        return records
+
+
+def _wait_for_pool(study, transport, config, run_id, *, deadline=None):
+    """Wait for idle, importable workers; transport and pool-identity errors stop work."""
+    started = None
+    started_utc = None
+    while True:
+        if deadline is not None and time.monotonic() >= deadline:
+            return None
+
+        try:
+            records = transport.require_idle(config)
+        except (PoolBusy, WorkerRuntimeUnavailable) as error:
+            phase = "waiting_for_pool"
+            if isinstance(error, WorkerRuntimeUnavailable):
+                phase = "waiting_for_worker_runtime"
+
+            if started is None:
+                started = time.monotonic()
+                started_utc = datetime.now(timezone.utc).isoformat()
+                print("WAITING_FOR_POOL", run_id, str(error), flush=True)
+
+            publish_status(
+                study,
+                state="running",
+                phase=phase,
+                current_run=None,
+                next_run=run_id,
+                pool_wait=dict(
+                    started_utc=started_utc,
+                    elapsed_seconds=time.monotonic() - started,
+                    reason=str(error),
+                    hosts=error.records,
+                ),
+            )
+            delay = POOL_POLL_SECONDS
+            if deadline is not None:
+                delay = min(delay, max(0, deadline - time.monotonic()))
+
+            time.sleep(delay)
+            continue
+
+        if started is not None:
+            print("POOL_AVAILABLE", run_id, flush=True)
+            publish_status(
+                study,
+                state="running",
+                phase="checking_pool",
+                current_run=run_id,
+                next_run=None,
+                pool_wait=None,
+            )
 
         return records
 
@@ -553,7 +647,13 @@ def checkpoint_attempt(study, transport, campaign, run, receipt):
     if json_bytes(rebuilt) != summary:
         raise ValueError("Local revalidation differs from the server summary")
 
-    shutil.copytree(report_copy, study / campaign / "reports", dirs_exist_ok=True)
+    reports = study / campaign / "reports"
+    reports.mkdir(exist_ok=True)
+    for source in sorted(report_copy.iterdir(), key=lambda path: path.name == "summary.json"):
+        if not source.is_file() or source.is_symlink():
+            raise ValueError("Checkpoint reports must contain ordinary files")
+
+        copy_file_atomic(source, reports / source.name)
     verified_record = study / "control" / (prefix + "-verified.json")
     verification = dict(
         run_id=run["run_id"],
@@ -761,7 +861,17 @@ def _run_stage(
                 )
                 backup.before_run()
 
-            pool_records = transport.require_idle(config)
+            pool_records = _wait_for_pool(
+                study,
+                transport,
+                config,
+                run["run_id"],
+                deadline=deadline if block != active_block else None,
+            )
+            if pool_records is None:
+                budget_reached(run)
+                return None
+
             checked_at = datetime.now(timezone.utc)
             filename = (
                 f"{campaign}-{run['run_id']}-pool-check-"
@@ -1002,6 +1112,7 @@ def run_study(
             controller="scripts/run_study.py",
             campaign_complete=False,
             deferred_run_ids=[],
+            pool_wait=None,
         )
         try:
             if backup is not None and hasattr(backup, "start"):
@@ -1044,6 +1155,12 @@ def run_study(
                         stopped_at_stage_boundary=True,
                     )
                     return
+
+            if backup is not None and getattr(backup, "deferred", False):
+                publish_status(
+                    study, phase="waiting_for_backup", upload_queue=backup.status()
+                )
+                backup.drain()
 
             publish_status(
                 study,

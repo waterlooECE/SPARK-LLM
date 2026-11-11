@@ -30,3 +30,7 @@ links figures and tables to these records. The heavy snapshot remains in local
 experiment storage. The optional `scripts/retain_nebula_results.py` command
 repeats the original selection from a completed snapshot, its analysis directory
 and its archive into a new directory; `--help` lists those inputs.
+
+The separate [saved-summary review](quality-review/README.md) adds final-call
+ending counts and source-checked examples. It preserves the original campaign,
+quality scores and acceptance decision.

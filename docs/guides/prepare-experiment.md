@@ -33,10 +33,12 @@ Use one `.env` for all studies.
 | `MODEL_CACHE` | Optional model Hub cache directory; leave empty to use the default cache location |
 | `RESULTS_REMOTE` | Optional authorized rclone destination for per-run backups; use `gdrive:results` for the project's Google Drive folder, or leave empty to disable uploads |
 | `RESULTS_CLEANUP` | Empty disables cleanup. `archives` removes verified controller gzip copies. Server-hosted `raw` also removes covered raw files and original per-run driver archives, with automatic restoration for audits and analysis. See the [cleanup guide](server-controller.md#reclaim-raw-results-after-verified-backup). |
-| `RESULTS_UPLOAD_MODE` | Empty or `sync` waits for uploads; opt-in `background` uses a durable worker with server-hosted control. Validate resource contention before measured use. |
-| `RESULTS_UPLOAD_RESERVE_GIB` | Minimum filesystem free-space reserve before a new job in background mode; default 2 GiB. |
+| `RESULTS_UPLOAD_MODE` | Empty or `sync` stops on upload errors. Server-hosted `deferred` retains failed uploads and retries between jobs; `background` overlaps a durable upload worker with jobs and needs contention checks. See [upload recovery](server-controller.md#continue-during-cloud-outages). |
+| `RESULTS_UPLOAD_RESERVE_GIB` | Minimum available-space reserve before a new job; default 2 GiB. An account budget, when configured, also limits available space. |
 | `RESULTS_UPLOAD_MAX_PENDING_GIB` | Pending compressed-archive threshold before another job in background mode; default 1 GiB. |
 | `RESULTS_RAW_RESTORE_MAX_GIB` | Estimated temporary restoration-space limit for raw cleanup; default 4 GiB. |
+| `RESULTS_ACCOUNT_ROOT` | Optional account directory whose allocated disk usage is measured, including files outside the study; set together with its budget when filesystem free space does not reflect an NFS quota. |
+| `RESULTS_ACCOUNT_BUDGET_GIB` | Conservative account-storage ceiling below the account's quota. This is an explicit operational budget, not a discovered quota. Set it with `RESULTS_ACCOUNT_ROOT` on the controller host. |
 | `RCLONE_CONFIG` | Optional private rclone configuration path on the controller host; leave empty for normal discovery. Credentials stay outside the repository and bundles. |
 
 Keep experiment choices in tracked specifications and the

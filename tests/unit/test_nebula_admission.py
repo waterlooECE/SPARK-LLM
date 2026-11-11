@@ -77,7 +77,7 @@ class NebulaAdmissionTests(unittest.TestCase):
             patch.object(admission, "wait_for_finish", return_value=0) as wait,
             patch.object(admission, "queued_executor") as submit,
         ):
-            admission._queued(command, source=self.study, directory=directory)
+            admission.run_queued_check(command, source=self.study, directory=directory)
 
         wait.assert_called_once_with(queue, "task")
         submit.assert_not_called()
@@ -93,7 +93,9 @@ class NebulaAdmissionTests(unittest.TestCase):
             patch.object(admission, "queued_executor") as submit,
         ):
             with self.assertRaisesRegex(RuntimeError, "failed"):
-                admission._queued(["original"], source=self.study, directory=directory)
+                admission.run_queued_check(
+                    ["original"], source=self.study, directory=directory
+                )
 
         submit.assert_not_called()
 
@@ -106,7 +108,7 @@ class NebulaAdmissionTests(unittest.TestCase):
             "run_pipeline.py",
         ):
             with self.subTest(script=script):
-                command = admission._command(
+                command = admission.queued_check_command(
                     root, config, script, ["--output", str(self.output / "unused")]
                 )
                 command[0] = sys.executable

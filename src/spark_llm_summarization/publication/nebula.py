@@ -7,10 +7,23 @@ from pathlib import Path
 from statistics import median, stdev
 
 from ..artifacts import file_sha256
+from ..experiments.output_budget_analysis import (
+    budget_stopping_table,
+    checked_budget_comparison,
+)
 from .style import BRAND_COLORS, save_plot
 
 DIRECTORY = "evidence/nebula-input-shape"
 CAMPAIGN_ID = "2d503ecb2eccc4fdb76b"
+FOLLOWUP_DIRECTORY = "evidence/nebula-input-shape-1024"
+FOLLOWUP_CAMPAIGN_ID = "16a2a67dfd6595ad7b6f"
+FOLLOWUP_INPUT_FILES = tuple(
+    f"{FOLLOWUP_DIRECTORY}/{name}.json"
+    for name in ("manifest", "analysis", "receipts", "plan", "requirements")
+) + tuple(
+    f"{FOLLOWUP_DIRECTORY}/quality-review/{name}"
+    for name in ("screen.json", "endings.csv", "manifest.json")
+)
 WIDTHS = (1, 2, 4, 8, 12, 15)
 SHAPES = tuple((2048, width) for width in WIDTHS) + tuple(
     (2048 * width, 1) for width in WIDTHS[1:]
@@ -18,6 +31,9 @@ SHAPES = tuple((2048, width) for width in WIDTHS) + tuple(
 INPUT_FILES = tuple(
     f"{DIRECTORY}/{name}.json"
     for name in ("manifest", "analysis", "receipts", "plan", "requirements")
+) + tuple(
+    f"evidence/nebula-output-budget/{name}.json"
+    for name in ("comparison", "cases", "manifest")
 )
 
 
@@ -25,7 +41,15 @@ def _write_json(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 
 
-def retain_nebula(study: Path, analysis: Path, archive: Path, output: Path) -> None:
+def retain_nebula(
+    study: Path,
+    analysis: Path,
+    archive: Path,
+    output: Path,
+    *,
+    campaign_id: str = CAMPAIGN_ID,
+    output_budget: int = 256,
+) -> None:
     """Verify saved analysis bytes and retain compact measurements, not raw traces.
 
     The original campaign stays unchanged. Large metrics are projected to their
@@ -37,7 +61,7 @@ def retain_nebula(study: Path, analysis: Path, archive: Path, output: Path) -> N
     origins = {}
     for directory in (exported, quality_directory):
         provenance = json.loads((directory / "provenance.json").read_text())
-        if provenance["campaign_id"] != CAMPAIGN_ID:
+        if provenance["campaign_id"] != campaign_id:
             raise ValueError("Unexpected Nebula analysis campaign")
 
         for name, expected in provenance["output_files"].items():
@@ -112,7 +136,7 @@ def retain_nebula(study: Path, analysis: Path, archive: Path, output: Path) -> N
         observations.append(observation)
 
     data = dict(
-        campaign_id=CAMPAIGN_ID,
+        campaign_id=campaign_id,
         complete=quality["campaign_complete"],
         observations=observations,
         acceptance=quality["acceptance"],
@@ -134,7 +158,7 @@ def retain_nebula(study: Path, analysis: Path, archive: Path, output: Path) -> N
         output / "manifest.json",
         dict(
             format_version=1,
-            campaign_id=CAMPAIGN_ID,
+            campaign_id=campaign_id,
             archive=dict(
                 name=archive.name,
                 bytes=archive.stat().st_size,
@@ -145,12 +169,30 @@ def retain_nebula(study: Path, analysis: Path, archive: Path, output: Path) -> N
             files={path.name: file_sha256(path) for path in sorted(output.iterdir())},
         ),
     )
-    checked_nebula(output.parent.parent, directory=output)
+    checked_nebula(
+        output.parent.parent,
+        directory=output,
+        campaign_id=campaign_id,
+        output_budget=output_budget,
+    )
 
 
-def checked_nebula(root: Path, directory: Path | None = None) -> dict:
+def checked_nebula(
+    root: Path,
+    directory: Path | None = None,
+    *,
+    campaign_id: str = CAMPAIGN_ID,
+    output_budget: int = 256,
+) -> dict:
     """Reject missing conditions, altered timing/work, or changed quality scope."""
-    directory = directory or root / DIRECTORY
+    if (campaign_id, output_budget) not in {
+        (CAMPAIGN_ID, 256),
+        (FOLLOWUP_CAMPAIGN_ID, 1024),
+    }:
+        raise ValueError("Nebula publication must select a declared cohort")
+
+    name = DIRECTORY if output_budget == 256 else FOLLOWUP_DIRECTORY
+    directory = directory or root / name
     manifest = json.loads((directory / "manifest.json").read_text())
     if set(manifest["files"]) != {
         "analysis.json",
@@ -174,9 +216,9 @@ def checked_nebula(root: Path, directory: Path | None = None) -> dict:
         for run in runs
     }
     if (
-        manifest["campaign_id"] != CAMPAIGN_ID
-        or data["campaign_id"] != CAMPAIGN_ID
-        or plan["campaign_id"] != CAMPAIGN_ID
+        manifest["campaign_id"] != campaign_id
+        or data["campaign_id"] != campaign_id
+        or plan["campaign_id"] != campaign_id
         or not data["complete"]
         or len(runs) != 33
         or actual != expected
@@ -213,9 +255,18 @@ def checked_nebula(root: Path, directory: Path | None = None) -> dict:
             or config["model"]["name"] != "Qwen/Qwen2.5-1.5B-Instruct"
             or config["model"]["revision"] != "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
             or config["model"]["weight_format"] != "fp16"
-            or config["generation"]["max_new_tokens"] != 256
+            or config["generation"]["max_new_tokens"] != output_budget
         ):
             raise ValueError(f"Nebula timing or controls differ: {run['run_id']}")
+
+        if output_budget == 1024 and (
+            config["merge"]["max_source_tokens"] != 31687
+            or config["generation"]["do_sample"] is not False
+            or config["generation"]["stop_at_eos"] is not True
+        ):
+            raise ValueError(
+                "The 1024-token cohort's merge or generation controls differ"
+            )
 
         replicas = receipt["worker_pool"]["replicas"]
         if (
@@ -278,7 +329,7 @@ def checked_nebula(root: Path, directory: Path | None = None) -> dict:
     return data
 
 
-def nebula_chart_data(data: dict) -> dict:
+def nebula_chart_data(data: dict, *, prefix: str = "B") -> dict:
     """Keep all repetitions and both arms, with explicit complete-job denominators."""
     runs = {
         (run["chunk_source_tokens"], run["chunk_width"], run["repetition"]): run
@@ -323,13 +374,13 @@ def nebula_chart_data(data: dict) -> dict:
                     )
                 )
 
-        charts[identifier] = dict(
+        charts[prefix + identifier[1:]] = dict(
             title=title,
             units=units,
             categories=[],
             series=series,
             source_runs=[
-                dict(campaign_id=CAMPAIGN_ID, run_id=run["run_id"])
+                dict(campaign_id=data["campaign_id"], run_id=run["run_id"])
                 for run in data["observations"]
             ],
             formula=f"Raw {field}; throughput uses complete-job time, not kernel time",
@@ -338,7 +389,12 @@ def nebula_chart_data(data: dict) -> dict:
     return charts
 
 
-def nebula_slide_tables(data: dict) -> dict:
+def nebula_slide_tables(
+    data: dict,
+    *,
+    budget: dict | None = None,
+    prefix: str = "B",
+) -> dict:
     """Project measured work and quality without treating timing repeats as samples."""
     rows = [
         ["S × width", "Job time (s)", "Generated tokens", "ROUGE-L", "Reserved GiB"]
@@ -361,23 +417,39 @@ def nebula_slide_tables(data: dict) -> dict:
 
     ladder = [["Short-chunk width", "Scalar source limit"]]
     ladder.extend([[str(width), f"{2048 * width:,}"] for width in WIDTHS])
-    return {"B04": rows, "B05": ladder}
+    tables = {prefix + "04": rows, prefix + "05": ladder}
+    if budget is not None:
+        tables["B06"] = budget_stopping_table(budget)
+
+    return tables
 
 
 class NebulaAssets:
     """Generate report figures, tables and editable slide coordinates."""
 
-    def __init__(self, root: Path, output: Path):
+    def __init__(self, root: Path, output: Path, *, output_budget: int = 256):
         self.root, self.output = root, output
+        self.output_budget = output_budget
 
     def render(self) -> None:
         import matplotlib.pyplot as plt
         from matplotlib.lines import Line2D
 
-        data = checked_nebula(self.root)
-        charts = nebula_chart_data(data)
+        followup = self.output_budget == 1024
+        campaign_id = FOLLOWUP_CAMPAIGN_ID if followup else CAMPAIGN_ID
+        prefix = "Q" if followup else "B"
+        stem = "nebula-input-shape-1024" if followup else "nebula-input-shape"
+        data_name = "nebula_1024_data.json" if followup else "nebula_data.json"
+        inputs = FOLLOWUP_INPUT_FILES if followup else INPUT_FILES
+        data = checked_nebula(
+            self.root,
+            campaign_id=campaign_id,
+            output_budget=self.output_budget,
+        )
+        budget = checked_budget_comparison(self.root)
+        charts = nebula_chart_data(data, prefix=prefix)
         figure, axes = plt.subplots(1, 2, figsize=(7.1, 3.1), layout="constrained")
-        for axis, identifier in zip(axes, ("B01", "B02"), strict=True):
+        for axis, identifier in zip(axes, (prefix + "01", prefix + "02"), strict=True):
             for index, series in enumerate(charts[identifier]["series"]):
                 color = BRAND_COLORS["blue" if series["arm"] == "batch" else "orange"]
                 axis.plot(
@@ -419,7 +491,7 @@ class NebulaAssets:
             frameon=False,
             fontsize=8,
         )
-        save_plot(figure, self.output, "nebula-input-shape")
+        save_plot(figure, self.output, stem)
 
         table = [
             [
@@ -489,15 +561,31 @@ class NebulaAssets:
             for row in table[1:]
         )
         lines += [r"\bottomrule", r"\end{tabular}"]
-        (self.output / "tables/nebula-input-shape.tex").write_text(
-            "\n".join(lines) + "\n"
+        (self.output / "tables" / (stem + ".tex")).write_text("\n".join(lines) + "\n")
+        budget_table = budget_stopping_table(budget)
+        budget_lines = [
+            r"\begin{tabular}{llrrr}",
+            r"\toprule",
+            r"Model & Source limit $\times$ width & 256 & 512 & 1,024 \\",
+            r"\midrule",
+        ]
+        budget_lines.extend(
+            " & ".join(cell.replace("×", r"$\times$") for cell in row) + r" \\"
+            for row in budget_table[1:]
         )
+        budget_lines.extend([r"\bottomrule", r"\end{tabular}"])
+        (self.output / "tables/nebula-output-budget.tex").write_text(
+            "\n".join(budget_lines) + "\n"
+        )
+
         payload = dict(
             data,
             conditions=conditions,
             charts=charts,
             table=table,
-            slide_tables=nebula_slide_tables(data),
-            source_sha256={name: file_sha256(self.root / name) for name in INPUT_FILES},
+            slide_tables=nebula_slide_tables(
+                data, budget=None if followup else budget, prefix=prefix
+            ),
+            source_sha256={name: file_sha256(self.root / name) for name in inputs},
         )
-        _write_json(self.output / "data/nebula_data.json", payload)
+        _write_json(self.output / "data" / data_name, payload)

@@ -547,8 +547,10 @@ with source-length CVs 0.786, 0.739 and 0.665, respectively. The draws share
 62--68 reports pairwise, giving 2,808 unique reports in total. They are not
 disjoint workload replications. These jobs bring the eight-cohort accepted
 benchmark inventory to 219 runs; earlier cohort counts retain their own scope.
-The separate Nebula input-shape study adds 33 jobs on 500 fixed natural reports
+The earlier Nebula input-shape study adds 33 jobs on 500 fixed natural reports
 and one GPU, bringing the nine-cohort inventory to 252 accepted timings.
+A separate 1,024-token Nebula cohort adds 33, bringing ten cohorts to
+285 accepted timings on their retained workloads.
 Its controls and results are reported in Section~\ref{sec:nebula-input-shape}.
 
 These repetitions are timing runs of fixed layouts. Each main-study profile has
@@ -1322,6 +1324,218 @@ compact evidence. Higher reference overlap does not establish factual
 accuracy or semantic equivalence. Each condition repeats identical text and
 scores, so the three timings do not supply three independent quality samples.
 
+An additional offline screen checks accepted output hashes across all 33 runs
+and counts final-call stopping outcomes once per condition. In R1, 427 of 500
+short scalar outputs reach the 256-token cap, versus 429 at width fifteen and
+378 at the longest scalar limit. Of these, 407, 404 and 354 lack terminal
+sentence punctuation. These lexical flags require inspection and are not
+unfinished-output rates. Selected checks confirm an unfinished clause ending
+\texttt{if the project is} and a long-scalar heading ending
+\texttt{**Elig}; both final calls reach the cap without EOS.
+
+Source checks also establish factual contradictions in changed outputs.
+The width-fifteen summary of \texttt{GAO\_GAO-16-239} changes a reduction of
+40 aides to 40 percent and says the report did not address that requirement,
+whereas the source includes it among addressed requirements. The width-fifteen
+\texttt{CRS\_RL33551} output says H.R.~5576 was signed into law; the source
+says action on that bill was not completed and identifies H.J.Res.~20 as the
+enacted funding measure. Other selected final summaries omit central content
+despite reaching EOS: one covers only additional Cuba resources, and another
+only superconducting magnetic energy storage within a broader energy-storage
+report. The saved case records retain
+exact passages and stopping evidence. These targeted counterexamples establish
+defects and factual changes, without estimating prevalence or ranking the
+configurations' overall quality.
+
+\subsubsection{Output-budget calibration}
+\label{sec:nebula-output-budget}
+
+A separate calibration compares output caps of 256, 512 and 1,024 tokens on
+the same 24 reports, disjoint from the 500-report evaluation set. Both pinned
+models use one Nebula GPU, FP16, B placement, K=12 and the same prompts and FIFO
+window. Three input shapes give eighteen single-timing pilots. All capacity
+checks and pilots complete successfully. Table~\ref{tab:nebula-output-budget}
+counts final calls that reach the cap without EOS. These are stopping outcomes,
+not estimates of unfinished text or factual errors.
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/nebula-output-budget.tex}
+  \caption{Final summaries reaching each output cap, out of the same 24 reports
+  per condition. Each cell comes from one pilot. Rows and budgets reuse the
+  reports rather than supplying independent workload samples.}
+  \label{tab:nebula-output-budget}
+\end{table}
+
+The 1,024-token cap reduces final cap hits in all six matched configurations.
+Selected 512-token outputs that stop mid-clause reach EOS under the larger
+cap, while other outputs still stop unfinished. ROUGE-L falls in five of six
+comparisons against 512, with mean changes from $-0.00821$ to $+0.00009$.
+Larger output allowances also permit repetition: the 1.5B long-scalar summary
+of \texttt{CRS\_R44388} repeats a claim of \$10 million annually for CIG thirteen
+times. The source describes a \$2.3 billion annual authorization, subject to
+appropriation. These selected checks establish defects without estimating
+their prevalence or ranking overall factual quality.
+
+We select 1,024 as the common cap for the two-model operating point to reduce
+budget-limited endings within the tested memory capacity. Maximum reserved
+peaks across its actual pilots are 6.51~GiB for 1.5B and 21.73~GiB for 7B.
+The merge-source ceiling is 31,687 tokens to accommodate its 57-token wrapper
+and output allowance in the 32,768-token context. Merge fan-in falls from 62
+at 512 to 30, increasing short-input merge calls from twenty to twenty-two on
+these reports. The larger cap increases generated work and single-pilot job
+times; collection may overlap later pilots, so these timings do not establish
+a repeated performance effect. The completed 500-report benchmark retains its
+256-token cap and original results. The selected cap does not establish
+factual accuracy or maximize ROUGE-L.
+
+\subsubsection{Completed 1,024-token benchmark follow-up}
+\label{sec:nebula-1024}
+
+A separate cohort completes all 33 first attempts under the selected
+1,024-token output cap. It reuses the same 500 reports, eleven input shapes,
+physical GPU, pinned model, FP16/SDPA, B placement, twelve partitions,
+two-report FIFO window and scalar merges. The merge-source ceiling is
+31,687 tokens, compared with 32,000 in the earlier 256-token cohort. The
+short-input graph now contains 496 merge calls rather than 494. Each cohort
+retains its own same-repetition baseline; their differences do not isolate an
+output-cap effect. The 7B benchmark is outside this completed 1.5B analysis.
+
+The new baseline median is 7,190.15~s. Width-fifteen batching takes
+4,943.76~s at the median, with paired speedups of 1.450--1.465. The
+30,720-token scalar endpoint takes 2,178.91~s and gives paired speedups of
+3.290--3.325. Within-condition job-time CV is 0.08--0.66\%; all timings remain
+included. These are repeated timings of one manifest, not independent
+workload replications (Table~\ref{tab:nebula-1024}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/nebula-input-shape-1024.pdf}
+  \caption{Separate 1,024-token cohort on the same 500 reports, with all three
+  timings. Blue widens short-chunk batches; orange lengthens scalar chunks.
+  Markers identify repetitions as in Figure~\ref{fig:nebula-input-shape}.
+  Source and generated-token rates divide by complete-job time. The earlier
+  256-token measurements remain separate.}
+  \label{fig:nebula-1024-rates}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\scriptsize
+  \input{tables/nebula-input-shape-1024.tex}
+  \caption{All eleven conditions in the separate 1,024-token cohort. Time is
+  median [observed minimum, maximum]; speedups pair each candidate with its
+  own repetition's 2,048$\times$1 baseline. Generated work and summary scores
+  repeat identically within a condition. Reserved memory is the maximum
+  measured allocator peak, not total device memory. Ranges are descriptive.}
+  \label{tab:nebula-1024}
+\end{table}
+
+The short arm retains 2,837 chunk calls and 496 merges. Generated tokens rise
+from 1,181,753 at width one to 1,183,614 at width fifteen, a 0.16\% change.
+The long endpoint uses 515 chunk calls and fourteen merges, generating
+246,834 tokens, 79.1\% fewer than its baseline. Its higher report throughput
+and lower generated-token throughput therefore describe different output work,
+not equivalent inference executed faster.
+
+At width fifteen, mean physical chunk width remains 9.36, with only 20.1\%
+full batches and 8.87\% padded input slots. Increasing width from twelve to
+fifteen saves 0.03--0.90\% in paired job time. Sampled mean GPU utilization
+is 94.2--94.5\%, while maximum reserved memory is 6.45~GiB. The long endpoint's
+maximum reserved peak is 7.56~GiB. High utilization does not establish full
+batching or useful-token efficiency (Figure~\ref{fig:nebula-1024-occupancy}).
+At width fifteen, 55.14\% of chunk generation slots are inactive after EOS,
+versus 18.36\% in the earlier cohort. This counter divides inactive EOS slots
+by generated tokens plus inactive slots. It describes stopped sequences within
+batches, not physical GPU idle time; the separate cohorts do not isolate its
+contribution to the smaller batching gain.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=.78\linewidth]{figures/nebula-1024-occupancy.pdf}
+  \caption{Realized chunk batch width in the 1,024-token cohort. Each marker
+  shape identifies a timing repetition. The dotted line is the requested
+  ceiling, not an additional observation. Scalar merges are excluded.}
+  \label{fig:nebula-1024-occupancy}
+\end{figure}
+
+All 45 declared comparisons pass structural validation and change text.
+Width fifteen changes 294 of 500 summaries relative to the scalar baseline;
+the longest scalar input changes 494. Mean ROUGE-L is 0.20684, 0.20709 and
+0.21317 for the short scalar, width-fifteen and long scalar conditions.
+Identical timing repeats do not add independent quality samples. Preservation
+remains inconclusive. These overlap measurements do not establish factual
+consistency; the separate automated pilot below adds exploratory scores.
+
+The final-call screen uses the saved graph to select each report's final
+chunk or merge call, after checking identical summaries across all three
+timings. Counts are 98/500 cap hits at baseline, 98/500 at width fifteen and
+35/500 at the long endpoint. Among these, 97, 94 and 32 respectively lack
+terminal punctuation. The earlier 256-token counts were 427, 429 and 378 cap
+hits on the same reports. These are observed stopping outcomes, not confirmed
+unfinished-output or factual-error rates. Both output allowance and merge
+controls differ across cohorts (Figure~\ref{fig:nebula-1024-stopping}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/nebula-1024-speedup-stopping.pdf}
+  \caption{The 1,024-token cohort's paired job speedups and final cap hits.
+  Speedups retain all three paired timings. The stopping panel counts identical
+  repetition text once per condition; its denominator is the same 500 reports,
+  not 1,500 independent samples. Cap hits identify no EOS within the allowance,
+  without establishing semantic completion or factual accuracy.}
+  \label{fig:nebula-1024-stopping}
+\end{figure}
+
+\subsubsection{Automated source-consistency pilot}
+\label{sec:nebula-quality-pilot}
+
+A separate posthoc pilot applies LongDocFACTScore/BARTScore
+\cite{bishop2024longdocfactscore} to a uniform sample of 24 of the 500 evaluation
+reports, selected without replacement with seed 852504. It compares short scalar,
+width-fifteen and longest-scalar outputs at the 1,024-token cap. Only R1 supplies
+outputs, after checking identical text across the three timing repetitions.
+The 72 report/setting memberships contain 63 unique source/summary combinations;
+all score successfully, with no exclusions. Local CPU scoring runs after the
+benchmark and does not enter complete-job timing.
+
+The pinned version 1.0.0 retrieves three source contexts per summary sentence
+using sentence embeddings, evaluates BARTScore for each candidate, and averages
+the best sentence scores. Higher, less-negative values indicate greater
+model-estimated source consistency. They are neither probabilities nor
+percentages of correct facts. Table~\ref{tab:nebula-quality-pilot} reports all
+three condition means and candidate-minus-baseline changes paired by report.
+The small mean differences are descriptive and supply no equivalence test or
+condition ranking.
+
+\begin{table}[htbp]
+  \centering\small
+  \input{tables/nebula-quality-metric.tex}
+  \caption{Automated 1,024-token pilot on the same 24 sampled reports in each
+  setting. Paired changes subtract each report's short-scalar baseline score.
+  Truncation counts outputs with at least one evaluator-side source-embedding
+  truncation. All outputs remain included; shared source/summary combinations
+  reuse their score rather than becoming independent observations.}
+  \label{tab:nebula-quality-pilot}
+\end{table}
+
+\begin{samepage}
+The embedding limit is 128 tokens and the BART limit is 1,024. At least one
+source sentence is truncated during embedding in 24 of the 63 unique
+evaluations, affecting nine reports per setting. No summary embedding, BART
+source candidate or BART target is truncated. These are evaluator limits,
+distinct from the summarizer's output cap. The retained backend record pins
+both model revisions and the software environment.
+
+\end{samepage}
+
+The published method includes scientific-document evaluation; this pilot does
+not establish its accuracy on GovReport. It supplies no calibrated factuality
+threshold, independent human labels or comprehensive content-coverage measure.
+It evaluates only 1,024-token outputs and cannot establish a factual-quality
+improvement over 256 tokens. The frozen benchmark's output-preservation verdict
+therefore remains inconclusive. The evidence map retains the automated scores,
+paired calculations and input hashes separately from benchmark timing.
+
 \subsection{Earlier 48-report input-shape comparison}
 \label{sec:input-shape}
 
@@ -1591,7 +1805,8 @@ Compute placement & \texttt{227ec603ab2b17f4d49c} \\
 Chunk size & \texttt{e5d3e6fdb0cab112e29d} \\
 Input shape & \texttt{a29b08707fe3b39580df} \\
 Larger natural workloads & \texttt{f072c4787eaccd04933e} \\
-Nebula input shape & \texttt{2d503ecb2eccc4fdb76b}
+Nebula input shape, 256 & \texttt{2d503ecb2eccc4fdb76b} \\
+Nebula input shape, 1,024 & \texttt{16a2a67dfd6595ad7b6f}
 \end{tabular}
 \end{center}
 Retained bundles bind frozen configurations,
@@ -1632,11 +1847,17 @@ contrast. Because some summaries change, the study does not establish a
 quality-preserving batching speedup. The separate chunk-size study shows a
 width-two batching benefit at 2,048/4,096 source tokens and a slowdown at
 8,192/12,288, while larger scalar chunks reduce calls and change outputs.
-The 500-report Nebula study finds 2.264--2.285 speedup from width-fifteen
+The earlier 256-token Nebula cohort finds 2.264--2.285 speedup from width-fifteen
 batching of 2,048-token chunks. Longer scalar chunks complete reports faster
 but generate fewer tokens; the 30,720-token condition generates 82.3\% less
 than its short scalar control. All 45 declared quality comparisons change text,
 so the measured gains do not establish output-quality equivalence.
+The separate 1,024-token cohort gives 1.450--1.465 paired batching speedup
+and 3.290--3.325 at the long-scalar endpoint, with 79.1\% fewer generated
+tokens there. Final cap hits fall to 98/500 at its baseline and 35/500 at
+the long endpoint. A separate 24-report automated source-consistency pilot
+supplies descriptive scores without a calibrated quality-pass threshold;
+quality preservation remains inconclusive.
 The earlier nine-run input-shape comparison also finds lower job time for 32,000-token
 scalar inputs than 2,000-token width-sixteen batches, with fewer inference calls
 and 45 of 48 changed final summaries. Output preservation remains inconclusive.

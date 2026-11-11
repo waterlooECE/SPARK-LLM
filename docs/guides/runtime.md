@@ -59,6 +59,13 @@ package metadata in frozen source. Direct checks import through `PYTHONPATH`;
 Spark receives a fresh source archive at submission. The driver may use its own
 environment.
 
+Use storage whose retention covers the campaign. Automatic `/tmp` cleanup can
+remove individual dependency files while leaving an apparently installed
+environment. Check the host's temporary-file retention rules; `/var/tmp` may
+also expire. For a frozen configuration, preserve its executable path with a
+symlink to a verified local runtime copy and record the relocation separately
+from experiment inputs. Do not change an environment while a job uses it.
+
 Fetch model assets separately on each host, before any timed run:
 
 ```bash
@@ -128,6 +135,20 @@ Before submission, the launcher checks the driver's runtime and the master's
 registered hosts and refuses to submit alongside an active Spark application.
 It cannot detect bookings or all non-Spark GPU users. `--dry-run` prints the
 command and resolved configuration without connecting or starting Spark.
+
+The study controller also imports inference dependencies in a fresh CPU process
+on every idle worker before each job and checks their frozen versions. It checks
+the configured Spark worker's loaded JVM against the current Java library. A
+system Java update can replace that library while an older worker keeps running;
+its next executor launch can then fail with `Failed to exec spawn helper`.
+
+A broken dependency or stale worker JVM leaves the controller in
+`waiting_for_worker_runtime`, with the host diagnostics in `pool_wait.hosts`.
+It checks again every 30 seconds and resumes after repair, without creating a
+failed GPU attempt. These checks do not establish CUDA or model readiness; use
+the GPU diagnostics above after rebuilding an environment or refreshing daemons.
+Follow the [maintenance procedure](server-controller.md#hourly-maintenance-and-recovery)
+before refreshing any Spark service.
 
 Runtime compatibility references: [Spark 4.0.1](https://spark.apache.org/docs/4.0.1/),
 [PyTorch 2.6 CUDA builds](https://pytorch.org/get-started/previous-versions/), and

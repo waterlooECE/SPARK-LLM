@@ -3,6 +3,7 @@
 from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
 import io
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -114,6 +115,31 @@ class StudyCLITests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertIn("study_complete", self.output.getvalue())
         run.assert_not_called()
+
+    def test_status_reads_current_upload_errors_without_rewriting_controller_status(
+        self,
+    ):
+        saved = '{"state":"study_complete","upload_queue":{"pending_operations":0}}'
+        (self.study / "status.json").write_text(saved)
+        queue = self.study / "control/upload-queue"
+        queue.mkdir(parents=True)
+        (queue / "status.json").write_text(
+            json.dumps(
+                dict(
+                    pending_operations=2,
+                    failed_requests=dict(checkpoint="DNS unavailable"),
+                )
+            )
+        )
+
+        self.assertEqual(self.invoke("status", "fixture"), 0)
+
+        status = json.loads(self.output.getvalue())
+        self.assertEqual(status["upload_queue"]["pending_operations"], 2)
+        self.assertEqual(
+            status["upload_queue"]["failed_requests"]["checkpoint"], "DNS unavailable"
+        )
+        self.assertEqual((self.study / "status.json").read_text(), saved)
 
     def test_status_watch_stops_after_controller_publishes_stopped_state(self):
         with (

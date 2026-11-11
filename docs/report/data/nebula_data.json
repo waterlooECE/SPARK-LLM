@@ -6716,6 +6716,57 @@
         "15",
         "30,720"
       ]
+    ],
+    "B06": [
+      [
+        "Model",
+        "Source limit \u00d7 width",
+        "256",
+        "512",
+        "1,024"
+      ],
+      [
+        "1.5B",
+        "2,048 \u00d7 1",
+        "19",
+        "11",
+        "2"
+      ],
+      [
+        "1.5B",
+        "2,048 \u00d7 15",
+        "18",
+        "11",
+        "2"
+      ],
+      [
+        "1.5B",
+        "30,720 \u00d7 1",
+        "15",
+        "7",
+        "4"
+      ],
+      [
+        "7B",
+        "2,048 \u00d7 1",
+        "20",
+        "8",
+        "2"
+      ],
+      [
+        "7B",
+        "2,048 \u00d7 15",
+        "19",
+        "9",
+        "1"
+      ],
+      [
+        "7B",
+        "30,720 \u00d7 1",
+        "14",
+        "2",
+        "0"
+      ]
     ]
   },
   "source_sha256": {
@@ -6723,7 +6774,10 @@
     "evidence/nebula-input-shape/manifest.json": "0447224a2c54f3acb1c25c805e01616907d11295ad2b7aef0827c0fc01e61b95",
     "evidence/nebula-input-shape/plan.json": "b0036624343ca7c40e9423fa2e40156276a51c152f8537135b541776dcea839b",
     "evidence/nebula-input-shape/receipts.json": "4c7c24de13c26a9b54fb764d7d2795b6441144d8c1dda48ff74169e599672c01",
-    "evidence/nebula-input-shape/requirements.json": "8e3b33b5465c4931148e00dca4826ae2e9da449a3a0cf9cc6eb6e34c6e6a2642"
+    "evidence/nebula-input-shape/requirements.json": "8e3b33b5465c4931148e00dca4826ae2e9da449a3a0cf9cc6eb6e34c6e6a2642",
+    "evidence/nebula-output-budget/cases.json": "7bee428ff446307575b22c223be7e5343713ede997295fb9e1ca024e31b5c114",
+    "evidence/nebula-output-budget/comparison.json": "ac1dbe43cb3c89388b5fe4b08b0c8f49d88b9ac2a43246fd3f64cd81c0fc4d4d",
+    "evidence/nebula-output-budget/manifest.json": "28ddcb44125ba62ebb9fbfb28ff3f8af7b008dd8466185ead8c5cd75647ae603"
   },
   "table": [
     [

@@ -20,6 +20,7 @@ from spark_llm_summarization.experiments.archive_cache import archived_file
 from spark_llm_summarization.experiments import workflows
 from spark_llm_summarization.experiments.study import frozen_report
 from spark_llm_summarization.experiments.study_remote import read_deferrals
+from spark_llm_summarization.experiments.session_supervisor import diagnostic_directory
 
 
 CAFFEINATE = Path("/usr/bin/caffeinate")
@@ -71,8 +72,25 @@ def session_status(study: str | Path) -> dict | None:
     if not batch.resolve().is_relative_to(study / "control"):
         raise ValueError("Session status must stay under the study control directory")
 
-    status = read_json(batch / "status.json")
-    status.update(pid=launch["pid"], log=launch["log"], active=session_active(study))
+    active = session_active(study)
+    try:
+        status = read_json(batch / "status.json")
+    except (OSError, ValueError):
+        status = dict(state="unknown", phase="unreadable_status")
+
+    diagnostic = launch.get("diagnostics")
+    if diagnostic:
+        path = Path(diagnostic) / "supervisor.json"
+        if path.is_file():
+            status["supervisor"] = read_json(path)
+
+    if not active and status.get("state") in {"running", "starting", "unknown"}:
+        status.update(
+            state="failed",
+            error="Workflow is inactive without a terminal outcome; inspect its diagnostic log",
+        )
+
+    status.update(pid=launch["pid"], log=launch["log"], active=active)
     return status
 
 
@@ -165,18 +183,31 @@ def launch_session(
         raise ValueError("Raw cleanup requires server-hosted control")
 
     upload_mode = settings.get("RESULTS_UPLOAD_MODE") or "sync"
-    if upload_mode not in {"sync", "background"}:
-        raise ValueError("RESULTS_UPLOAD_MODE must be sync or background")
-    if upload_mode == "background" and (
+    if upload_mode not in {"sync", "deferred", "background"}:
+        raise ValueError("RESULTS_UPLOAD_MODE must be sync, deferred or background")
+    if upload_mode in {"background", "deferred"} and (
         not on_server or not settings.get("RESULTS_REMOTE")
     ):
         raise ValueError(
-            "Background uploads require server-hosted control and RESULTS_REMOTE"
+            "Queued uploads require server-hosted control and RESULTS_REMOTE"
         )
+
+    if upload_mode == "deferred" and cleanup == "raw":
+        raise ValueError("Deferred uploads require retaining local raw results")
 
     reserve_gib = float(settings.get("RESULTS_UPLOAD_RESERVE_GIB") or 2)
     pending_gib = float(settings.get("RESULTS_UPLOAD_MAX_PENDING_GIB") or 1)
     restore_gib = float(settings.get("RESULTS_RAW_RESTORE_MAX_GIB") or 4)
+    account_root = settings.get("RESULTS_ACCOUNT_ROOT") or None
+    account_budget = settings.get("RESULTS_ACCOUNT_BUDGET_GIB") or None
+    if (account_root is None) != (account_budget is None):
+        raise ValueError("Account storage needs both a root and a positive budget")
+
+    if account_budget is not None:
+        account_budget = float(account_budget)
+        if not math.isfinite(account_budget) or account_budget <= 0:
+            raise ValueError("Account storage budget must be positive finite GiB")
+
     if any(
         not math.isfinite(value) or value <= 0
         for value in (reserve_gib, pending_gib, restore_gib)
@@ -220,6 +251,8 @@ def launch_session(
             upload_mode=upload_mode,
             upload_reserve_gib=reserve_gib,
             upload_max_pending_gib=pending_gib,
+            account_storage_root=account_root,
+            account_storage_budget_gib=account_budget,
             rclone_config=rclone_config,
             experiment_number=resolved.profile.experiment_number,
             requirements=copied,
@@ -232,7 +265,8 @@ def launch_session(
         _publish(batch / "status.json", dict(state="starting", phase="launching"))
         command = [
             python,
-            str(batch / "source/scripts/run_study_session.py"),
+            "-m",
+            "spark_llm_summarization.experiments.session_supervisor",
             str(request_path),
             "--lock-fd",
             str(lock.fileno()),
@@ -240,7 +274,8 @@ def launch_session(
         if CAFFEINATE.is_file():
             command = [str(CAFFEINATE), "-i", *command]
 
-        log = batch / "workflow.log"
+        diagnostics = diagnostic_directory(batch)
+        log = diagnostics / "workflow.log"
         environment = dict(
             os.environ,
             PYTHONPATH=str(batch / "source/src"),
@@ -263,7 +298,9 @@ def launch_session(
             _publish(batch / "status.json", dict(state="failed", error=str(error)))
             raise
 
-        launched = dict(pid=process.pid, session=str(batch), log=str(log))
+        launched = dict(
+            pid=process.pid, session=str(batch), log=str(log), diagnostics=str(diagnostics)
+        )
         _publish(control / "workflow-current.json", launched)
 
     print(json.dumps(launched, indent=2), flush=True)
@@ -302,6 +339,12 @@ def _controller_command(source, request):
     if request.get("on_server"):
         command.append("--on-server")
 
+    if request.get("account_storage_root"):
+        command.extend([
+            "--account-storage-root", request["account_storage_root"],
+            "--account-storage-budget-gib", str(request["account_storage_budget_gib"]),
+        ])
+
     if request.get("execution_backend", "spark_standalone") != "spark_standalone":
         command.extend(["--execution-backend", request["execution_backend"]])
 
@@ -315,18 +358,31 @@ def _controller_command(source, request):
         command.append("--cleanup-raw")
 
     if request.get("cleanup_raw") or request.get("cleanup_archives"):
-        command.extend([
-            "--raw-restore-max-gib", str(request["raw_restore_max_gib"]),
-        ])
-        if request.get("upload_mode") != "background":
+        command.extend(
+            [
+                "--raw-restore-max-gib",
+                str(request["raw_restore_max_gib"]),
+            ]
+        )
+        if request.get("upload_mode") not in {"background", "deferred"}:
             command.extend(["--upload-reserve-gib", str(request["upload_reserve_gib"])])
 
-    if request.get("upload_mode") == "background":
-        command.extend([
-            "--upload-mode", "background",
-            "--upload-reserve-gib", str(request["upload_reserve_gib"]),
-            "--upload-max-pending-gib", str(request["upload_max_pending_gib"]),
-        ])
+    if request.get("upload_mode") in {"background", "deferred"}:
+        command.extend(
+            [
+                "--upload-mode",
+                request["upload_mode"],
+                "--upload-reserve-gib",
+                str(request["upload_reserve_gib"]),
+            ]
+        )
+        if request["upload_mode"] == "background":
+            command.extend(
+                [
+                    "--upload-max-pending-gib",
+                    str(request["upload_max_pending_gib"]),
+                ]
+            )
 
     if request.get("rclone_config"):
         command.extend(["--rclone-config", request["rclone_config"]])
