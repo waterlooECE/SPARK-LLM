@@ -1,0 +1,579 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/11/11 04:44:48 WARN Utils: Your hostname, ecetesla1, resolves to a loopback address: 127.0.1.1; using 192.168.137.100 instead (on interface enx9c69d33ff62d)
+26/11/11 04:44:48 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+26/11/11 04:44:48 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+None of PyTorch, TensorFlow >= 2.0, or Flax have been found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/11/11 04:45:15 INFO SparkContext: Running Spark version 4.0.1
+26/11/11 04:45:15 INFO SparkContext: OS info Linux, 7.0.0-42-generic, amd64
+26/11/11 04:45:15 INFO SparkContext: Java version 21.0.13.0.3
+26/11/11 04:45:15 INFO ResourceUtils: ==============================================================
+26/11/11 04:45:15 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/11/11 04:45:15 INFO ResourceUtils: ==============================================================
+26/11/11 04:45:15 INFO SparkContext: Submitted application: spark-llm-document-pipeline
+26/11/11 04:45:15 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: , gpu -> name: gpu, amount: 1, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0, gpu -> name: gpu, amount: 1.0)
+26/11/11 04:45:15 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+26/11/11 04:45:15 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/11/11 04:45:15 INFO SecurityManager: Changing view acls to: z2si
+26/11/11 04:45:15 INFO SecurityManager: Changing modify acls to: z2si
+26/11/11 04:45:15 INFO SecurityManager: Changing view acls groups to: z2si
+26/11/11 04:45:15 INFO SecurityManager: Changing modify acls groups to: z2si
+26/11/11 04:45:15 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: z2si groups with view permissions: EMPTY; users with modify permissions: z2si; groups with modify permissions: EMPTY; RPC SSL disabled
+26/11/11 04:45:15 INFO Utils: Successfully started service 'sparkDriver' on port 17379.
+26/11/11 04:45:15 INFO SparkEnv: Registering MapOutputTracker
+26/11/11 04:45:15 INFO SparkEnv: Registering BlockManagerMaster
+26/11/11 04:45:15 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/11/11 04:45:15 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/11/11 04:45:15 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/11/11 04:45:15 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-c92c7821-1c6d-40e9-aff9-ba24f0c4638a
+26/11/11 04:45:15 INFO SparkEnv: Registering OutputCommitCoordinator
+26/11/11 04:45:15 INFO JettyUtils: Start Jetty 0.0.0.0:17384 for SparkUI
+26/11/11 04:45:15 INFO Utils: Successfully started service 'SparkUI' on port 17384.
+26/11/11 04:45:15 INFO SparkContext: Added file file:///tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip at spark://ecetesla1.uwaterloo.ca:17379/files/spark_llm_summarization.zip with timestamp 1794390315314
+26/11/11 04:45:15 INFO Utils: Copying /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip to /tmp/spark-5ae09aaf-6ef6-4771-9bdb-7d9809aee66d/userFiles-e1288b45-7999-43ec-a780-e9d099847f92/spark_llm_summarization.zip
+26/11/11 04:45:15 INFO SecurityManager: Changing view acls to: z2si
+26/11/11 04:45:15 INFO SecurityManager: Changing modify acls to: z2si
+26/11/11 04:45:15 INFO SecurityManager: Changing view acls groups to: z2si
+26/11/11 04:45:15 INFO SecurityManager: Changing modify acls groups to: z2si
+26/11/11 04:45:15 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: z2si groups with view permissions: EMPTY; users with modify permissions: z2si; groups with modify permissions: EMPTY; RPC SSL disabled
+26/11/11 04:45:15 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://ecetesla1.uwaterloo.ca:17377...
+26/11/11 04:45:15 INFO TransportClientFactory: Successfully created connection to ecetesla1.uwaterloo.ca/129.97.92.169:17377 after 12 ms (0 ms spent in bootstraps)
+26/11/11 04:45:15 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261111044515-0018
+26/11/11 04:45:15 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261111044515-0018/0 on worker-20261110101613-ecetesla4.uwaterloo.ca-17378 (ecetesla4.uwaterloo.ca:17378) with 1 core(s)
+26/11/11 04:45:15 INFO StandaloneSchedulerBackend: Granted executor ID app-20261111044515-0018/0 on hostPort ecetesla4.uwaterloo.ca:17378 with 1 core(s), 1024.0 MiB RAM
+26/11/11 04:45:15 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261111044515-0018/1 on worker-20261110101407-ecetesla2.uwaterloo.ca-17378 (ecetesla2.uwaterloo.ca:17378) with 1 core(s)
+26/11/11 04:45:15 INFO StandaloneSchedulerBackend: Granted executor ID app-20261111044515-0018/1 on hostPort ecetesla2.uwaterloo.ca:17378 with 1 core(s), 1024.0 MiB RAM
+26/11/11 04:45:15 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261111044515-0018/2 on worker-20261110101306-ecetesla1.uwaterloo.ca-17378 (ecetesla1.uwaterloo.ca:17378) with 1 core(s)
+26/11/11 04:45:15 INFO StandaloneSchedulerBackend: Granted executor ID app-20261111044515-0018/2 on hostPort ecetesla1.uwaterloo.ca:17378 with 1 core(s), 1024.0 MiB RAM
+26/11/11 04:45:15 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 47949.
+26/11/11 04:45:15 INFO NettyBlockTransferService: Server created on ecetesla1.uwaterloo.ca:47949
+26/11/11 04:45:15 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/11/11 04:45:15 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, ecetesla1.uwaterloo.ca, 47949, None)
+26/11/11 04:45:15 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261111044515-0018/0 is now RUNNING
+26/11/11 04:45:15 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261111044515-0018/1 is now RUNNING
+26/11/11 04:45:15 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261111044515-0018/2 is now RUNNING
+26/11/11 04:45:15 INFO BlockManagerMasterEndpoint: Registering block manager ecetesla1.uwaterloo.ca:47949 with 434.4 MiB RAM, BlockManagerId(driver, ecetesla1.uwaterloo.ca, 47949, None)
+26/11/11 04:45:15 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, ecetesla1.uwaterloo.ca, 47949, None)
+26/11/11 04:45:15 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, ecetesla1.uwaterloo.ca, 47949, None)
+26/11/11 04:45:15 INFO SingleEventLogFileWriter: Logging events to file:/home/z2si/spark-llm-runs/large-execution-policy-20261111T032019193279Z/execution-policy/attempts/r002-independent-chunks/attempt-0001/result/raw/spark-events/app-20261111044515-0018.inprogress
+26/11/11 04:45:15 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+26/11/11 04:45:16 INFO SparkContext: Starting job: collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196
+26/11/11 04:45:16 WARN DAGScheduler: Barrier stage in job 0 requires 3 slots, but only 0 are available. Will retry up to 1 more times
+26/11/11 04:45:16 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (129.97.92.171:38474) with ID 0, ResourceProfileId 0
+26/11/11 04:45:16 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (129.97.92.170:51042) with ID 1, ResourceProfileId 0
+26/11/11 04:45:16 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (129.97.92.169:63828) with ID 2, ResourceProfileId 0
+26/11/11 04:45:17 INFO BlockManagerMasterEndpoint: Registering block manager ecetesla4.uwaterloo.ca:37415 with 434.4 MiB RAM, BlockManagerId(0, ecetesla4.uwaterloo.ca, 37415, None)
+26/11/11 04:45:17 INFO BlockManagerMasterEndpoint: Registering block manager ecetesla2.uwaterloo.ca:33121 with 434.4 MiB RAM, BlockManagerId(1, ecetesla2.uwaterloo.ca, 33121, None)
+26/11/11 04:45:17 INFO BlockManagerMasterEndpoint: Registering block manager ecetesla1.uwaterloo.ca:38903 with 434.4 MiB RAM, BlockManagerId(2, ecetesla1.uwaterloo.ca, 38903, None)
+26/11/11 04:45:31 INFO DAGScheduler: Got job 0 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196) with 3 output partitions
+26/11/11 04:45:31 INFO DAGScheduler: Final stage: ResultStage 0 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196)
+26/11/11 04:45:31 INFO DAGScheduler: Parents of final stage: List()
+26/11/11 04:45:31 INFO DAGScheduler: Missing parents: List()
+26/11/11 04:45:31 INFO DAGScheduler: Submitting ResultStage 0 (PythonRDD[1] at collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196), which has no missing parents
+26/11/11 04:45:31 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/11/11 04:45:31 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 9.5 KiB, free 434.4 MiB)
+26/11/11 04:45:31 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 6.1 KiB, free 434.4 MiB)
+26/11/11 04:45:31 INFO SparkContext: Created broadcast 0 from broadcast at DAGScheduler.scala:1676
+26/11/11 04:45:31 INFO DAGScheduler: Submitting 3 missing tasks from ResultStage 0 (PythonRDD[1] at collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196) (first 15 tasks are for partitions Vector(0, 1, 2))
+26/11/11 04:45:31 INFO TaskSchedulerImpl: Adding task set 0.0 with 3 tasks resource profile 0
+26/11/11 04:45:31 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (ecetesla2.uwaterloo.ca,executor 1, partition 0, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 04:45:31 INFO TaskSetManager: Starting task 1.0 in stage 0.0 (TID 1) (ecetesla1.uwaterloo.ca,executor 2, partition 1, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 04:45:31 INFO TaskSetManager: Starting task 2.0 in stage 0.0 (TID 2) (ecetesla4.uwaterloo.ca,executor 0, partition 2, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 04:45:31 INFO TaskSchedulerImpl: Registered BarrierCoordinator endpoint
+26/11/11 04:45:31 INFO TaskSchedulerImpl: Successfully scheduled all the 3 tasks for barrier stage 0.
+26/11/11 04:45:31 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 0.
+26/11/11 04:45:32 INFO BarrierCoordinator: Current barrier epoch for Stage 0 (Attempt 0) is 0.
+26/11/11 04:45:32 INFO BarrierCoordinator: Barrier sync epoch 0 from Stage 0 (Attempt 0) received update from Task 0, current progress: 1/3.
+26/11/11 04:45:32 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 0.
+26/11/11 04:45:33 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 0.
+26/11/11 04:45:33 INFO BarrierCoordinator: Current barrier epoch for Stage 0 (Attempt 0) is 0.
+26/11/11 04:45:33 INFO BarrierCoordinator: Barrier sync epoch 0 from Stage 0 (Attempt 0) received update from Task 1, current progress: 2/3.
+26/11/11 04:45:33 INFO BarrierCoordinator: Current barrier epoch for Stage 0 (Attempt 0) is 0.
+26/11/11 04:45:33 INFO BarrierCoordinator: Barrier sync epoch 0 from Stage 0 (Attempt 0) received update from Task 2, current progress: 3/3.
+26/11/11 04:45:33 INFO BarrierCoordinator: Barrier sync epoch 0 from Stage 0 (Attempt 0) received all updates from tasks, finished successfully.
+26/11/11 04:45:34 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 1.
+26/11/11 04:45:34 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 0) in 2790 ms on ecetesla2.uwaterloo.ca (executor 1) (1/3)
+26/11/11 04:45:34 INFO PythonAccumulatorV2: Connected to AccumulatorServer at host: 127.0.0.1 port: 38485
+26/11/11 04:45:34 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 1.
+26/11/11 04:45:34 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 1.
+26/11/11 04:45:34 INFO TaskSetManager: Finished task 1.0 in stage 0.0 (TID 1) in 3618 ms on ecetesla1.uwaterloo.ca (executor 2) (2/3)
+26/11/11 04:45:34 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 1.
+26/11/11 04:45:34 INFO TaskSetManager: Finished task 2.0 in stage 0.0 (TID 2) in 3626 ms on ecetesla4.uwaterloo.ca (executor 0) (3/3)
+26/11/11 04:45:34 INFO TaskSchedulerImpl: Removed TaskSet 0.0 whose tasks have all completed, from pool 
+26/11/11 04:45:34 INFO DAGScheduler: ResultStage 0 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196) finished in 3684 ms
+26/11/11 04:45:34 INFO DAGScheduler: Job 0 is finished. Cancelling potential speculative or zombie tasks for this job
+26/11/11 04:45:34 INFO TaskSchedulerImpl: Canceling stage 0
+26/11/11 04:45:34 INFO TaskSchedulerImpl: Killing all running tasks in stage 0: Stage finished
+26/11/11 04:45:34 INFO DAGScheduler: Job 0 finished: collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196, took 18709.655095 ms
+26/11/11 04:45:34 INFO SparkContext: Starting job: collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232
+26/11/11 04:45:34 INFO DAGScheduler: Got job 1 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232) with 3 output partitions
+26/11/11 04:45:34 INFO DAGScheduler: Final stage: ResultStage 1 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232)
+26/11/11 04:45:34 INFO DAGScheduler: Parents of final stage: List()
+26/11/11 04:45:34 INFO DAGScheduler: Missing parents: List()
+26/11/11 04:45:34 INFO DAGScheduler: Submitting ResultStage 1 (PythonRDD[3] at collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232), which has no missing parents
+26/11/11 04:45:34 INFO MemoryStore: Block broadcast_1 stored as values in memory (estimated size 9.5 KiB, free 434.4 MiB)
+26/11/11 04:45:34 INFO MemoryStore: Block broadcast_1_piece0 stored as bytes in memory (estimated size 6.1 KiB, free 434.4 MiB)
+26/11/11 04:45:34 INFO SparkContext: Created broadcast 1 from broadcast at DAGScheduler.scala:1676
+26/11/11 04:45:34 INFO DAGScheduler: Submitting 3 missing tasks from ResultStage 1 (PythonRDD[3] at collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232) (first 15 tasks are for partitions Vector(0, 1, 2))
+26/11/11 04:45:34 INFO TaskSchedulerImpl: Adding task set 1.0 with 3 tasks resource profile 0
+26/11/11 04:45:34 INFO TaskSetManager: Starting task 0.0 in stage 1.0 (TID 3) (ecetesla1.uwaterloo.ca,executor 2, partition 0, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 04:45:34 INFO TaskSetManager: Starting task 1.0 in stage 1.0 (TID 4) (ecetesla4.uwaterloo.ca,executor 0, partition 1, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 04:45:34 INFO TaskSetManager: Starting task 2.0 in stage 1.0 (TID 5) (ecetesla2.uwaterloo.ca,executor 1, partition 2, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 04:45:39 INFO TaskSetManager: Finished task 2.0 in stage 1.0 (TID 5) in 4858 ms on ecetesla2.uwaterloo.ca (executor 1) (1/3)
+26/11/11 04:45:40 INFO TaskSetManager: Finished task 0.0 in stage 1.0 (TID 3) in 5408 ms on ecetesla1.uwaterloo.ca (executor 2) (2/3)
+26/11/11 04:45:40 INFO TaskSetManager: Finished task 1.0 in stage 1.0 (TID 4) in 5592 ms on ecetesla4.uwaterloo.ca (executor 0) (3/3)
+26/11/11 04:45:40 INFO TaskSchedulerImpl: Removed TaskSet 1.0 whose tasks have all completed, from pool 
+26/11/11 04:45:40 INFO DAGScheduler: ResultStage 1 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232) finished in 5597 ms
+26/11/11 04:45:40 INFO DAGScheduler: Job 1 is finished. Cancelling potential speculative or zombie tasks for this job
+26/11/11 04:45:40 INFO TaskSchedulerImpl: Canceling stage 1
+26/11/11 04:45:40 INFO TaskSchedulerImpl: Killing all running tasks in stage 1: Stage finished
+26/11/11 04:45:40 INFO DAGScheduler: Job 1 finished: collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232, took 5598.449674 ms
+26/11/11 04:45:41 INFO SparkContext: Starting job: collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:375
+26/11/11 04:45:41 INFO DAGScheduler: Registering RDD 6 (partitionBy at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:358) as input to shuffle 0
+26/11/11 04:45:41 INFO DAGScheduler: Got job 2 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:375) with 12 output partitions
+26/11/11 04:45:41 INFO DAGScheduler: Final stage: ResultStage 3 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:375)
+26/11/11 04:45:41 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 2)
+26/11/11 04:45:41 INFO DAGScheduler: Missing parents: List(ShuffleMapStage 2)
+26/11/11 04:45:41 INFO DAGScheduler: Submitting ShuffleMapStage 2 (PairwiseRDD[6] at partitionBy at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:358), which has no missing parents
+26/11/11 04:45:41 INFO MemoryStore: Block broadcast_2 stored as values in memory (estimated size 8.7 KiB, free 434.4 MiB)
+26/11/11 04:45:41 INFO MemoryStore: Block broadcast_2_piece0 stored as bytes in memory (estimated size 5.6 KiB, free 434.4 MiB)
+26/11/11 04:45:41 INFO SparkContext: Created broadcast 2 from broadcast at DAGScheduler.scala:1676
+26/11/11 04:45:41 INFO DAGScheduler: Submitting 12 missing tasks from ShuffleMapStage 2 (PairwiseRDD[6] at partitionBy at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:358) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+26/11/11 04:45:41 INFO TaskSchedulerImpl: Adding task set 2.0 with 12 tasks resource profile 0
+26/11/11 04:45:41 WARN TaskSetManager: Stage 2 contains a task of very large size (2328 KiB). The maximum recommended task size is 1000 KiB.
+26/11/11 04:45:41 INFO TaskSetManager: Starting task 0.0 in stage 2.0 (TID 6) (ecetesla1.uwaterloo.ca,executor 2, partition 0, PROCESS_LOCAL, 2383920 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 04:45:41 INFO TaskSetManager: Starting task 1.0 in stage 2.0 (TID 7) (ecetesla2.uwaterloo.ca,executor 1, partition 1, PROCESS_LOCAL, 2467757 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 04:45:41 INFO TaskSetManager: Starting task 2.0 in stage 2.0 (TID 8) (ecetesla4.uwaterloo.ca,executor 0, partition 2, PROCESS_LOCAL, 2410895 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 04:45:41 INFO TaskSetManager: Starting task 3.0 in stage 2.0 (TID 9) (ecetesla1.uwaterloo.ca,executor 2, partition 3, PROCESS_LOCAL, 2509189 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 04:45:41 INFO TaskSetManager: Finished task 0.0 in stage 2.0 (TID 6) in 306 ms on ecetesla1.uwaterloo.ca (executor 2) (1/12)
+26/11/11 04:45:41 INFO TaskSetManager: Starting task 4.0 in stage 2.0 (TID 10) (ecetesla2.uwaterloo.ca,executor 1, partition 4, PROCESS_LOCAL, 2434096 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 04:45:41 INFO TaskSetManager: Finished task 1.0 in stage 2.0 (TID 7) in 317 ms on ecetesla2.uwaterloo.ca (executor 1) (2/12)
+26/11/11 04:45:41 INFO TaskSetManager: Starting task 5.0 in stage 2.0 (TID 11) (ecetesla4.uwaterloo.ca,executor 0, partition 5, PROCESS_LOCAL, 2458756 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 04:45:41 INFO TaskSetManager: Finished task 2.0 in stage 2.0 (TID 8) in 335 ms on ecetesla4.uwaterloo.ca (executor 0) (3/12)
+26/11/11 04:45:41 INFO TaskSetManager: Starting task 6.0 in stage 2.0 (TID 12) (ecetesla1.uwaterloo.ca,executor 2, partition 6, PROCESS_LOCAL, 2416611 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 04:45:41 INFO TaskSetManager: Finished task 3.0 in stage 2.0 (TID 9) in 123 ms on ecetesla1.uwaterloo.ca (executor 2) (4/12)
+26/11/11 04:45:42 INFO TaskSetManager: Starting task 7.0 in stage 2.0 (TID 13) (ecetesla2.uwaterloo.ca,executor 1, partition 7, PROCESS_LOCAL, 2480903 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 04:45:42 INFO TaskSetManager: Finished task 4.0 in stage 2.0 (TID 10) in 115 ms on ecetesla2.uwaterloo.ca (executor 1) (5/12)
+26/11/11 04:45:42 INFO TaskSetManager: Starting task 8.0 in stage 2.0 (TID 14) (ecetesla4.uwaterloo.ca,executor 0, partition 8, PROCESS_LOCAL, 2476886 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 04:45:42 INFO TaskSetManager: Finished task 5.0 in stage 2.0 (TID 11) in 139 ms on ecetesla4.uwaterloo.ca (executor 0) (6/12)
+26/11/11 04:45:42 INFO TaskSetManager: Starting task 9.0 in stage 2.0 (TID 15) (ecetesla1.uwaterloo.ca,executor 2, partition 9, PROCESS_LOCAL, 2432259 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 04:45:42 INFO TaskSetManager: Finished task 6.0 in stage 2.0 (TID 12) in 178 ms on ecetesla1.uwaterloo.ca (executor 2) (7/12)
+26/11/11 04:45:42 INFO TaskSetManager: Starting task 10.0 in stage 2.0 (TID 16) (ecetesla2.uwaterloo.ca,executor 1, partition 10, PROCESS_LOCAL, 2465266 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 04:45:42 INFO TaskSetManager: Finished task 7.0 in stage 2.0 (TID 13) in 174 ms on ecetesla2.uwaterloo.ca (executor 1) (8/12)
+26/11/11 04:45:42 INFO TaskSetManager: Starting task 11.0 in stage 2.0 (TID 17) (ecetesla4.uwaterloo.ca,executor 0, partition 11, PROCESS_LOCAL, 2541772 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 04:45:42 INFO TaskSetManager: Finished task 8.0 in stage 2.0 (TID 14) in 164 ms on ecetesla4.uwaterloo.ca (executor 0) (9/12)
+26/11/11 04:45:42 INFO TaskSetManager: Finished task 10.0 in stage 2.0 (TID 16) in 158 ms on ecetesla2.uwaterloo.ca (executor 1) (10/12)
+26/11/11 04:45:42 INFO TaskSetManager: Finished task 9.0 in stage 2.0 (TID 15) in 170 ms on ecetesla1.uwaterloo.ca (executor 2) (11/12)
+26/11/11 04:45:42 INFO TaskSetManager: Finished task 11.0 in stage 2.0 (TID 17) in 163 ms on ecetesla4.uwaterloo.ca (executor 0) (12/12)
+26/11/11 04:45:42 INFO TaskSchedulerImpl: Removed TaskSet 2.0 whose tasks have all completed, from pool 
+26/11/11 04:45:42 INFO DAGScheduler: ShuffleMapStage 2 (partitionBy at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:358) finished in 806 ms
+26/11/11 04:45:42 INFO DAGScheduler: looking for newly runnable stages
+26/11/11 04:45:42 INFO DAGScheduler: running: HashSet()
+26/11/11 04:45:42 INFO DAGScheduler: waiting: HashSet(ResultStage 3)
+26/11/11 04:45:42 INFO DAGScheduler: failed: HashSet()
+26/11/11 04:45:42 INFO DAGScheduler: Submitting ResultStage 3 (PythonRDD[9] at RDD at PythonRDD.scala:56), which has no missing parents
+26/11/11 04:45:42 INFO MemoryStore: Block broadcast_3 stored as values in memory (estimated size 232.5 KiB, free 434.2 MiB)
+26/11/11 04:45:42 INFO MemoryStore: Block broadcast_3_piece0 stored as bytes in memory (estimated size 69.2 KiB, free 434.1 MiB)
+26/11/11 04:45:42 INFO SparkContext: Created broadcast 3 from broadcast at DAGScheduler.scala:1676
+26/11/11 04:45:42 INFO DAGScheduler: Submitting 12 missing tasks from ResultStage 3 (PythonRDD[9] at RDD at PythonRDD.scala:56) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+26/11/11 04:45:42 INFO TaskSchedulerImpl: Adding task set 3.0 with 12 tasks resource profile 0
+26/11/11 04:45:42 INFO TaskSetManager: Starting task 0.0 in stage 3.0 (TID 18) (ecetesla2.uwaterloo.ca,executor 1, partition 0, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 04:45:42 INFO TaskSetManager: Starting task 1.0 in stage 3.0 (TID 19) (ecetesla1.uwaterloo.ca,executor 2, partition 1, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 04:45:42 INFO TaskSetManager: Starting task 2.0 in stage 3.0 (TID 20) (ecetesla4.uwaterloo.ca,executor 0, partition 2, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 04:45:42 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 0 to 129.97.92.169:63828
+26/11/11 04:45:42 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 0 to 129.97.92.170:51042
+26/11/11 04:45:42 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 0 to 129.97.92.171:38474
+26/11/11 05:10:59 INFO TaskSetManager: Starting task 3.0 in stage 3.0 (TID 21) (ecetesla4.uwaterloo.ca,executor 0, partition 3, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 05:10:59 INFO TaskSetManager: Finished task 2.0 in stage 3.0 (TID 20) in 1517586 ms on ecetesla4.uwaterloo.ca (executor 0) (1/12)
+26/11/11 05:11:01 INFO TaskSetManager: Starting task 4.0 in stage 3.0 (TID 22) (ecetesla2.uwaterloo.ca,executor 1, partition 4, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 05:11:01 INFO TaskSetManager: Finished task 0.0 in stage 3.0 (TID 18) in 1519381 ms on ecetesla2.uwaterloo.ca (executor 1) (2/12)
+26/11/11 05:11:32 INFO TaskSetManager: Starting task 5.0 in stage 3.0 (TID 23) (ecetesla1.uwaterloo.ca,executor 2, partition 5, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 05:11:32 INFO TaskSetManager: Finished task 1.0 in stage 3.0 (TID 19) in 1550288 ms on ecetesla1.uwaterloo.ca (executor 2) (3/12)
+26/11/11 05:36:58 INFO TaskSetManager: Starting task 6.0 in stage 3.0 (TID 24) (ecetesla4.uwaterloo.ca,executor 0, partition 6, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 05:36:58 INFO TaskSetManager: Finished task 3.0 in stage 3.0 (TID 21) in 1558548 ms on ecetesla4.uwaterloo.ca (executor 0) (4/12)
+26/11/11 05:37:10 INFO TaskSetManager: Starting task 7.0 in stage 3.0 (TID 25) (ecetesla2.uwaterloo.ca,executor 1, partition 7, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 05:37:10 INFO TaskSetManager: Finished task 4.0 in stage 3.0 (TID 22) in 1568495 ms on ecetesla2.uwaterloo.ca (executor 1) (5/12)
+26/11/11 05:37:33 INFO TaskSetManager: Starting task 8.0 in stage 3.0 (TID 26) (ecetesla1.uwaterloo.ca,executor 2, partition 8, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 05:37:33 INFO TaskSetManager: Finished task 5.0 in stage 3.0 (TID 23) in 1560937 ms on ecetesla1.uwaterloo.ca (executor 2) (6/12)
+26/11/11 06:02:26 INFO TaskSetManager: Starting task 9.0 in stage 3.0 (TID 27) (ecetesla2.uwaterloo.ca,executor 1, partition 9, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 06:02:26 INFO TaskSetManager: Finished task 7.0 in stage 3.0 (TID 25) in 1516142 ms on ecetesla2.uwaterloo.ca (executor 1) (7/12)
+26/11/11 06:03:09 INFO TaskSetManager: Starting task 10.0 in stage 3.0 (TID 28) (ecetesla1.uwaterloo.ca,executor 2, partition 10, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 06:03:09 INFO TaskSetManager: Finished task 8.0 in stage 3.0 (TID 26) in 1535933 ms on ecetesla1.uwaterloo.ca (executor 2) (8/12)
+26/11/11 06:03:42 INFO TaskSetManager: Starting task 11.0 in stage 3.0 (TID 29) (ecetesla4.uwaterloo.ca,executor 0, partition 11, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 06:03:42 INFO TaskSetManager: Finished task 6.0 in stage 3.0 (TID 24) in 1603726 ms on ecetesla4.uwaterloo.ca (executor 0) (9/12)
+26/11/11 06:27:39 INFO TaskSetManager: Finished task 9.0 in stage 3.0 (TID 27) in 1513085 ms on ecetesla2.uwaterloo.ca (executor 1) (10/12)
+26/11/11 06:28:59 INFO TaskSetManager: Finished task 11.0 in stage 3.0 (TID 29) in 1517680 ms on ecetesla4.uwaterloo.ca (executor 0) (11/12)
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 10.0 in stage 3.0 (TID 28) in 1587625 ms on ecetesla1.uwaterloo.ca (executor 2) (12/12)
+26/11/11 06:29:37 INFO TaskSchedulerImpl: Removed TaskSet 3.0 whose tasks have all completed, from pool 
+26/11/11 06:29:37 INFO DAGScheduler: ResultStage 3 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:375) finished in 6234791 ms
+26/11/11 06:29:37 INFO DAGScheduler: Job 2 is finished. Cancelling potential speculative or zombie tasks for this job
+26/11/11 06:29:37 INFO TaskSchedulerImpl: Canceling stage 3
+26/11/11 06:29:37 INFO TaskSchedulerImpl: Killing all running tasks in stage 3: Stage finished
+26/11/11 06:29:37 INFO DAGScheduler: Job 2 finished: collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:375, took 6235616.026259 ms
+26/11/11 06:29:37 INFO SparkContext: Starting job: collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:398
+26/11/11 06:29:37 INFO DAGScheduler: Registering RDD 11 (partitionBy at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:383) as input to shuffle 1
+26/11/11 06:29:37 INFO DAGScheduler: Got job 3 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:398) with 12 output partitions
+26/11/11 06:29:37 INFO DAGScheduler: Final stage: ResultStage 6 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:398)
+26/11/11 06:29:37 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 5)
+26/11/11 06:29:37 INFO DAGScheduler: Missing parents: List(ShuffleMapStage 5)
+26/11/11 06:29:37 INFO DAGScheduler: Submitting ShuffleMapStage 5 (PairwiseRDD[11] at partitionBy at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:383), which has no missing parents
+26/11/11 06:29:37 INFO MemoryStore: Block broadcast_4 stored as values in memory (estimated size 254.6 KiB, free 433.9 MiB)
+26/11/11 06:29:37 INFO MemoryStore: Block broadcast_4_piece0 stored as bytes in memory (estimated size 80.9 KiB, free 433.8 MiB)
+26/11/11 06:29:37 INFO SparkContext: Created broadcast 4 from broadcast at DAGScheduler.scala:1676
+26/11/11 06:29:37 INFO DAGScheduler: Submitting 12 missing tasks from ShuffleMapStage 5 (PairwiseRDD[11] at partitionBy at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:383) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+26/11/11 06:29:37 INFO TaskSchedulerImpl: Adding task set 5.0 with 12 tasks resource profile 0
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 2.0 in stage 5.0 (TID 30) (ecetesla4.uwaterloo.ca,executor 0, partition 2, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 1.0 in stage 5.0 (TID 31) (ecetesla1.uwaterloo.ca,executor 2, partition 1, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 0.0 in stage 5.0 (TID 32) (ecetesla2.uwaterloo.ca,executor 1, partition 0, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 3.0 in stage 5.0 (TID 33) (ecetesla4.uwaterloo.ca,executor 0, partition 3, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 2.0 in stage 5.0 (TID 30) in 79 ms on ecetesla4.uwaterloo.ca (executor 0) (1/12)
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 5.0 in stage 5.0 (TID 34) (ecetesla1.uwaterloo.ca,executor 2, partition 5, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 1.0 in stage 5.0 (TID 31) in 81 ms on ecetesla1.uwaterloo.ca (executor 2) (2/12)
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 4.0 in stage 5.0 (TID 35) (ecetesla2.uwaterloo.ca,executor 1, partition 4, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 0.0 in stage 5.0 (TID 32) in 115 ms on ecetesla2.uwaterloo.ca (executor 1) (3/12)
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 7.0 in stage 5.0 (TID 36) (ecetesla2.uwaterloo.ca,executor 1, partition 7, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 4.0 in stage 5.0 (TID 35) in 70 ms on ecetesla2.uwaterloo.ca (executor 1) (4/12)
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 6.0 in stage 5.0 (TID 37) (ecetesla4.uwaterloo.ca,executor 0, partition 6, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 3.0 in stage 5.0 (TID 33) in 130 ms on ecetesla4.uwaterloo.ca (executor 0) (5/12)
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 8.0 in stage 5.0 (TID 38) (ecetesla1.uwaterloo.ca,executor 2, partition 8, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 5.0 in stage 5.0 (TID 34) in 132 ms on ecetesla1.uwaterloo.ca (executor 2) (6/12)
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 9.0 in stage 5.0 (TID 39) (ecetesla2.uwaterloo.ca,executor 1, partition 9, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 7.0 in stage 5.0 (TID 36) in 71 ms on ecetesla2.uwaterloo.ca (executor 1) (7/12)
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 9.0 in stage 5.0 (TID 39) in 67 ms on ecetesla2.uwaterloo.ca (executor 1) (8/12)
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 11.0 in stage 5.0 (TID 40) (ecetesla4.uwaterloo.ca,executor 0, partition 11, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 6.0 in stage 5.0 (TID 37) in 125 ms on ecetesla4.uwaterloo.ca (executor 0) (9/12)
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 10.0 in stage 5.0 (TID 41) (ecetesla1.uwaterloo.ca,executor 2, partition 10, PROCESS_LOCAL, 9639 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 8.0 in stage 5.0 (TID 38) in 133 ms on ecetesla1.uwaterloo.ca (executor 2) (10/12)
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 11.0 in stage 5.0 (TID 40) in 122 ms on ecetesla4.uwaterloo.ca (executor 0) (11/12)
+26/11/11 06:29:37 INFO TaskSetManager: Finished task 10.0 in stage 5.0 (TID 41) in 123 ms on ecetesla1.uwaterloo.ca (executor 2) (12/12)
+26/11/11 06:29:37 INFO TaskSchedulerImpl: Removed TaskSet 5.0 whose tasks have all completed, from pool 
+26/11/11 06:29:37 INFO DAGScheduler: ShuffleMapStage 5 (partitionBy at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:383) finished in 482 ms
+26/11/11 06:29:37 INFO DAGScheduler: looking for newly runnable stages
+26/11/11 06:29:37 INFO DAGScheduler: running: HashSet()
+26/11/11 06:29:37 INFO DAGScheduler: waiting: HashSet(ResultStage 6)
+26/11/11 06:29:37 INFO DAGScheduler: failed: HashSet()
+26/11/11 06:29:37 INFO DAGScheduler: Submitting ResultStage 6 (PythonRDD[14] at collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:398), which has no missing parents
+26/11/11 06:29:37 INFO MemoryStore: Block broadcast_5 stored as values in memory (estimated size 181.7 KiB, free 433.6 MiB)
+26/11/11 06:29:37 INFO MemoryStore: Block broadcast_5_piece0 stored as bytes in memory (estimated size 35.7 KiB, free 433.6 MiB)
+26/11/11 06:29:37 INFO SparkContext: Created broadcast 5 from broadcast at DAGScheduler.scala:1676
+26/11/11 06:29:37 INFO DAGScheduler: Submitting 12 missing tasks from ResultStage 6 (PythonRDD[14] at collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:398) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+26/11/11 06:29:37 INFO TaskSchedulerImpl: Adding task set 6.0 with 12 tasks resource profile 0
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 0.0 in stage 6.0 (TID 42) (ecetesla1.uwaterloo.ca,executor 2, partition 0, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 1.0 in stage 6.0 (TID 43) (ecetesla4.uwaterloo.ca,executor 0, partition 1, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 2.0 in stage 6.0 (TID 44) (ecetesla2.uwaterloo.ca,executor 1, partition 2, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 06:29:37 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 1 to 129.97.92.170:51042
+26/11/11 06:29:37 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 1 to 129.97.92.171:38474
+26/11/11 06:29:37 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 1 to 129.97.92.169:63828
+26/11/11 06:29:37 INFO TaskSetManager: Starting task 3.0 in stage 6.0 (TID 45) (ecetesla2.uwaterloo.ca,executor 1, partition 3, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 06:29:37 WARN TaskSetManager: Lost task 2.0 in stage 6.0 (TID 44) (ecetesla2.uwaterloo.ca executor 1): org.apache.spark.api.python.PythonException: Traceback (most recent call last):
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2044, in main
+    process()
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2036, in process
+    serializer.dump_stream(out_iter, outfile)
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/serializers.py", line 273, in dump_stream
+    vs = list(itertools.islice(iterator, batch))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 193, in _merges
+    model = _replica(config, replicas, task, calls)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 59, in _replica
+    raise RuntimeError("Independent stage lost its initialized model process")
+RuntimeError: Independent stage lost its initialized model process
+
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.handlePythonException(PythonRunner.scala:581)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:940)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:925)
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.hasNext(PythonRunner.scala:532)
+	at org.apache.spark.InterruptibleIterator.hasNext(InterruptibleIterator.scala:37)
+	at scala.collection.mutable.Growable.addAll(Growable.scala:61)
+	at scala.collection.mutable.Growable.addAll$(Growable.scala:57)
+	at scala.collection.mutable.ArrayBuilder.addAll(ArrayBuilder.scala:75)
+	at scala.collection.IterableOnceOps.toArray(IterableOnce.scala:1505)
+	at scala.collection.IterableOnceOps.toArray$(IterableOnce.scala:1498)
+	at org.apache.spark.InterruptibleIterator.toArray(InterruptibleIterator.scala:28)
+	at org.apache.spark.rdd.RDD.$anonfun$collect$2(RDD.scala:1057)
+	at org.apache.spark.SparkContext.$anonfun$runJob$5(SparkContext.scala:2524)
+	at org.apache.spark.scheduler.ResultTask.runTask(ResultTask.scala:93)
+	at org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:171)
+	at org.apache.spark.scheduler.Task.run(Task.scala:147)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$5(Executor.scala:647)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:80)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:77)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:99)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:650)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+26/11/11 06:29:37 ERROR TaskSetManager: Task 2 in stage 6.0 failed 1 times; aborting job
+26/11/11 06:29:37 INFO TaskSchedulerImpl: Canceling stage 6
+26/11/11 06:29:37 INFO TaskSchedulerImpl: Killing all running tasks in stage 6: Job aborted due to stage failure: Task 2 in stage 6.0 failed 1 times, most recent failure: Lost task 2.0 in stage 6.0 (TID 44) (ecetesla2.uwaterloo.ca executor 1): org.apache.spark.api.python.PythonException: Traceback (most recent call last):
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2044, in main
+    process()
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2036, in process
+    serializer.dump_stream(out_iter, outfile)
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/serializers.py", line 273, in dump_stream
+    vs = list(itertools.islice(iterator, batch))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 193, in _merges
+    model = _replica(config, replicas, task, calls)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 59, in _replica
+    raise RuntimeError("Independent stage lost its initialized model process")
+RuntimeError: Independent stage lost its initialized model process
+
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.handlePythonException(PythonRunner.scala:581)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:940)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:925)
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.hasNext(PythonRunner.scala:532)
+	at org.apache.spark.InterruptibleIterator.hasNext(InterruptibleIterator.scala:37)
+	at scala.collection.mutable.Growable.addAll(Growable.scala:61)
+	at scala.collection.mutable.Growable.addAll$(Growable.scala:57)
+	at scala.collection.mutable.ArrayBuilder.addAll(ArrayBuilder.scala:75)
+	at scala.collection.IterableOnceOps.toArray(IterableOnce.scala:1505)
+	at scala.collection.IterableOnceOps.toArray$(IterableOnce.scala:1498)
+	at org.apache.spark.InterruptibleIterator.toArray(InterruptibleIterator.scala:28)
+	at org.apache.spark.rdd.RDD.$anonfun$collect$2(RDD.scala:1057)
+	at org.apache.spark.SparkContext.$anonfun$runJob$5(SparkContext.scala:2524)
+	at org.apache.spark.scheduler.ResultTask.runTask(ResultTask.scala:93)
+	at org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:171)
+	at org.apache.spark.scheduler.Task.run(Task.scala:147)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$5(Executor.scala:647)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:80)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:77)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:99)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:650)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+Driver stacktrace:
+26/11/11 06:29:37 INFO TaskSchedulerImpl: Stage 6.0 was cancelled
+26/11/11 06:29:37 INFO DAGScheduler: ResultStage 6 (collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:398) failed in 116 ms due to Job aborted due to stage failure: Task 2 in stage 6.0 failed 1 times, most recent failure: Lost task 2.0 in stage 6.0 (TID 44) (ecetesla2.uwaterloo.ca executor 1): org.apache.spark.api.python.PythonException: Traceback (most recent call last):
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2044, in main
+    process()
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2036, in process
+    serializer.dump_stream(out_iter, outfile)
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/serializers.py", line 273, in dump_stream
+    vs = list(itertools.islice(iterator, batch))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 193, in _merges
+    model = _replica(config, replicas, task, calls)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 59, in _replica
+    raise RuntimeError("Independent stage lost its initialized model process")
+RuntimeError: Independent stage lost its initialized model process
+
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.handlePythonException(PythonRunner.scala:581)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:940)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:925)
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.hasNext(PythonRunner.scala:532)
+	at org.apache.spark.InterruptibleIterator.hasNext(InterruptibleIterator.scala:37)
+	at scala.collection.mutable.Growable.addAll(Growable.scala:61)
+	at scala.collection.mutable.Growable.addAll$(Growable.scala:57)
+	at scala.collection.mutable.ArrayBuilder.addAll(ArrayBuilder.scala:75)
+	at scala.collection.IterableOnceOps.toArray(IterableOnce.scala:1505)
+	at scala.collection.IterableOnceOps.toArray$(IterableOnce.scala:1498)
+	at org.apache.spark.InterruptibleIterator.toArray(InterruptibleIterator.scala:28)
+	at org.apache.spark.rdd.RDD.$anonfun$collect$2(RDD.scala:1057)
+	at org.apache.spark.SparkContext.$anonfun$runJob$5(SparkContext.scala:2524)
+	at org.apache.spark.scheduler.ResultTask.runTask(ResultTask.scala:93)
+	at org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:171)
+	at org.apache.spark.scheduler.Task.run(Task.scala:147)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$5(Executor.scala:647)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:80)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:77)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:99)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:650)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+Driver stacktrace:
+26/11/11 06:29:37 INFO DAGScheduler: Job 3 failed: collect at /tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py:398, took 603.140233 ms
+26/11/11 06:29:37 INFO PythonRDD: Removing RDD 9 from persistence list
+26/11/11 06:29:37 INFO BlockManager: Removing RDD 9
+26/11/11 06:29:37 WARN TaskSetManager: Lost task 3.0 in stage 6.0 (TID 45) (ecetesla2.uwaterloo.ca executor 1): TaskKilled (Stage cancelled: Job aborted due to stage failure: Task 2 in stage 6.0 failed 1 times, most recent failure: Lost task 2.0 in stage 6.0 (TID 44) (ecetesla2.uwaterloo.ca executor 1): org.apache.spark.api.python.PythonException: Traceback (most recent call last):
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2044, in main
+    process()
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2036, in process
+    serializer.dump_stream(out_iter, outfile)
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/serializers.py", line 273, in dump_stream
+    vs = list(itertools.islice(iterator, batch))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 193, in _merges
+    model = _replica(config, replicas, task, calls)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 59, in _replica
+    raise RuntimeError("Independent stage lost its initialized model process")
+RuntimeError: Independent stage lost its initialized model process
+
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.handlePythonException(PythonRunner.scala:581)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:940)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:925)
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.hasNext(PythonRunner.scala:532)
+	at org.apache.spark.InterruptibleIterator.hasNext(InterruptibleIterator.scala:37)
+	at scala.collection.mutable.Growable.addAll(Growable.scala:61)
+	at scala.collection.mutable.Growable.addAll$(Growable.scala:57)
+	at scala.collection.mutable.ArrayBuilder.addAll(ArrayBuilder.scala:75)
+	at scala.collection.IterableOnceOps.toArray(IterableOnce.scala:1505)
+	at scala.collection.IterableOnceOps.toArray$(IterableOnce.scala:1498)
+	at org.apache.spark.InterruptibleIterator.toArray(InterruptibleIterator.scala:28)
+	at org.apache.spark.rdd.RDD.$anonfun$collect$2(RDD.scala:1057)
+	at org.apache.spark.SparkContext.$anonfun$runJob$5(SparkContext.scala:2524)
+	at org.apache.spark.scheduler.ResultTask.runTask(ResultTask.scala:93)
+	at org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:171)
+	at org.apache.spark.scheduler.Task.run(Task.scala:147)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$5(Executor.scala:647)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:80)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:77)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:99)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:650)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+Driver stacktrace:)
+26/11/11 06:29:38 INFO SparkContext: SparkContext is stopping with exitCode 0 from stop at NativeMethodAccessorImpl.java:0.
+26/11/11 06:29:38 INFO SparkUI: Stopped Spark web UI at http://ecetesla1.uwaterloo.ca:17384
+26/11/11 06:29:38 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/11/11 06:29:38 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/11/11 06:29:38 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/11 06:29:38 INFO MemoryStore: MemoryStore cleared
+26/11/11 06:29:38 INFO BlockManager: BlockManager stopped
+26/11/11 06:29:38 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/11 06:29:38 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/11 06:29:38 INFO SparkContext: Successfully stopped SparkContext
+Traceback (most recent call last):
+  File "/home/z2si/spark-llm-runs/large-execution-policy-20261111T032019193279Z/execution-policy/source/scripts/run_pipeline.py", line 5, in <module>
+    run_pipeline()
+  File "/tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/pipeline.py", line 350, in run_pipeline
+  File "/tmp/spark-llm-submit-ds5ki1eh/spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 398, in execute_independent
+  File "/home/z2si/spark-llm-tools/.venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/core/rdd.py", line 1700, in collect
+  File "/home/z2si/spark-llm-tools/.venv/lib/python3.12/site-packages/pyspark/python/lib/py4j-0.10.9.9-src.zip/py4j/java_gateway.py", line 1362, in __call__
+  File "/home/z2si/spark-llm-tools/.venv/lib/python3.12/site-packages/pyspark/python/lib/py4j-0.10.9.9-src.zip/py4j/protocol.py", line 327, in get_return_value
+py4j.protocol.Py4JJavaError: An error occurred while calling z:org.apache.spark.api.python.PythonRDD.collectAndServe.
+: org.apache.spark.SparkException: Job aborted due to stage failure: Task 2 in stage 6.0 failed 1 times, most recent failure: Lost task 2.0 in stage 6.0 (TID 44) (ecetesla2.uwaterloo.ca executor 1): org.apache.spark.api.python.PythonException: Traceback (most recent call last):
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2044, in main
+    process()
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2036, in process
+    serializer.dump_stream(out_iter, outfile)
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/serializers.py", line 273, in dump_stream
+    vs = list(itertools.islice(iterator, batch))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 193, in _merges
+    model = _replica(config, replicas, task, calls)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 59, in _replica
+    raise RuntimeError("Independent stage lost its initialized model process")
+RuntimeError: Independent stage lost its initialized model process
+
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.handlePythonException(PythonRunner.scala:581)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:940)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:925)
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.hasNext(PythonRunner.scala:532)
+	at org.apache.spark.InterruptibleIterator.hasNext(InterruptibleIterator.scala:37)
+	at scala.collection.mutable.Growable.addAll(Growable.scala:61)
+	at scala.collection.mutable.Growable.addAll$(Growable.scala:57)
+	at scala.collection.mutable.ArrayBuilder.addAll(ArrayBuilder.scala:75)
+	at scala.collection.IterableOnceOps.toArray(IterableOnce.scala:1505)
+	at scala.collection.IterableOnceOps.toArray$(IterableOnce.scala:1498)
+	at org.apache.spark.InterruptibleIterator.toArray(InterruptibleIterator.scala:28)
+	at org.apache.spark.rdd.RDD.$anonfun$collect$2(RDD.scala:1057)
+	at org.apache.spark.SparkContext.$anonfun$runJob$5(SparkContext.scala:2524)
+	at org.apache.spark.scheduler.ResultTask.runTask(ResultTask.scala:93)
+	at org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:171)
+	at org.apache.spark.scheduler.Task.run(Task.scala:147)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$5(Executor.scala:647)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:80)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:77)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:99)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:650)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+Driver stacktrace:
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$3(DAGScheduler.scala:2935)
+	at scala.Option.getOrElse(Option.scala:201)
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2(DAGScheduler.scala:2935)
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2$adapted(DAGScheduler.scala:2927)
+	at scala.collection.immutable.List.foreach(List.scala:334)
+	at org.apache.spark.scheduler.DAGScheduler.abortStage(DAGScheduler.scala:2927)
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1(DAGScheduler.scala:1295)
+	at org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1$adapted(DAGScheduler.scala:1295)
+	at scala.Option.foreach(Option.scala:437)
+	at org.apache.spark.scheduler.DAGScheduler.handleTaskSetFailed(DAGScheduler.scala:1295)
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3207)
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3141)
+	at org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3130)
+	at org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:50)
+	at org.apache.spark.scheduler.DAGScheduler.runJob(DAGScheduler.scala:1009)
+	at org.apache.spark.SparkContext.runJob(SparkContext.scala:2484)
+	at org.apache.spark.SparkContext.runJob(SparkContext.scala:2505)
+	at org.apache.spark.SparkContext.runJob(SparkContext.scala:2524)
+	at org.apache.spark.SparkContext.runJob(SparkContext.scala:2549)
+	at org.apache.spark.rdd.RDD.$anonfun$collect$1(RDD.scala:1057)
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)
+	at org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)
+	at org.apache.spark.rdd.RDD.withScope(RDD.scala:417)
+	at org.apache.spark.rdd.RDD.collect(RDD.scala:1056)
+	at org.apache.spark.api.python.PythonRDD$.collectAndServe(PythonRDD.scala:203)
+	at org.apache.spark.api.python.PythonRDD.collectAndServe(PythonRDD.scala)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:75)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:52)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+	at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+	at py4j.Gateway.invoke(Gateway.java:282)
+	at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+	at py4j.commands.CallCommand.execute(CallCommand.java:79)
+	at py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:184)
+	at py4j.ClientServerConnection.run(ClientServerConnection.java:108)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.apache.spark.api.python.PythonException: Traceback (most recent call last):
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2044, in main
+    process()
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/worker.py", line 2036, in process
+    serializer.dump_stream(out_iter, outfile)
+  File "/tmp/itiapkin/spark-llm/venv/lib/python3.12/site-packages/pyspark/python/lib/pyspark.zip/pyspark/serializers.py", line 273, in dump_stream
+    vs = list(itertools.islice(iterator, batch))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 193, in _merges
+    model = _replica(config, replicas, task, calls)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./spark_llm_summarization.zip/spark_llm_summarization/execution/chunks.py", line 59, in _replica
+    raise RuntimeError("Independent stage lost its initialized model process")
+RuntimeError: Independent stage lost its initialized model process
+
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.handlePythonException(PythonRunner.scala:581)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:940)
+	at org.apache.spark.api.python.PythonRunner$$anon$3.read(PythonRunner.scala:925)
+	at org.apache.spark.api.python.BasePythonRunner$ReaderIterator.hasNext(PythonRunner.scala:532)
+	at org.apache.spark.InterruptibleIterator.hasNext(InterruptibleIterator.scala:37)
+	at scala.collection.mutable.Growable.addAll(Growable.scala:61)
+	at scala.collection.mutable.Growable.addAll$(Growable.scala:57)
+	at scala.collection.mutable.ArrayBuilder.addAll(ArrayBuilder.scala:75)
+	at scala.collection.IterableOnceOps.toArray(IterableOnce.scala:1505)
+	at scala.collection.IterableOnceOps.toArray$(IterableOnce.scala:1498)
+	at org.apache.spark.InterruptibleIterator.toArray(InterruptibleIterator.scala:28)
+	at org.apache.spark.rdd.RDD.$anonfun$collect$2(RDD.scala:1057)
+	at org.apache.spark.SparkContext.$anonfun$runJob$5(SparkContext.scala:2524)
+	at org.apache.spark.scheduler.ResultTask.runTask(ResultTask.scala:93)
+	at org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:171)
+	at org.apache.spark.scheduler.Task.run(Task.scala:147)
+	at org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$5(Executor.scala:647)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:80)
+	at org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:77)
+	at org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:99)
+	at org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:650)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	... 1 more
+
+26/11/11 06:29:39 INFO ShutdownHookManager: Shutdown hook called
+26/11/11 06:29:39 INFO ShutdownHookManager: Deleting directory /tmp/spark-5ae09aaf-6ef6-4771-9bdb-7d9809aee66d
+26/11/11 06:29:39 INFO ShutdownHookManager: Deleting directory /tmp/spark-5ae09aaf-6ef6-4771-9bdb-7d9809aee66d/pyspark-242be0c6-ee2b-4606-81db-c81f9cea47cd
+26/11/11 06:29:39 INFO ShutdownHookManager: Deleting directory /tmp/spark-cbba7832-003f-48cb-a058-ca5a94b39bf5

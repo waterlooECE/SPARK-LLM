@@ -20,6 +20,7 @@ their documented paths; they have not been migrated to an external store.
 |---|---|---|
 | [Complete FP16 study](full-study/) | 84 runs across all principal and natural conditions | `fc9c2feb908d5e168fa8`, `d92d0913946d2312cb8e` |
 | [Execution policy](execution-policy/) | Six matched document-owned/independent-chunk runs | `2cae44c5ac95a36f61c0` |
+| [Experiment 5: execution policy on 1,000 reports](experiment-5/) | Proof-of-run logs, result tables and raw-bundle checksums for six accepted runs on the high 1,000-report workload | `0aa095636918156d9378` |
 | [Workload size and reduced weak scaling](workload-scaling/) | 30 runs across ten scalar conditions, three repetitions | `146fc453b9c1518ee06b` |
 | [Compute placement](estimated-compute/) | Nine fresh A/B/C runs on the original high workload | `227ec603ab2b17f4d49c` |
 | [Chunk size and width-two batching](chunk-size-benchmark/) | 27 accepted runs, one OOM and two deferred; compact records with original receipts | `e5d3e6fdb0cab112e29d` |

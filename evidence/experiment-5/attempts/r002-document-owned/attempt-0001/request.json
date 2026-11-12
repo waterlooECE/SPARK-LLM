@@ -1,0 +1,28 @@
+{
+  "attempt_number": 1,
+  "campaign_id": "0aa095636918156d9378",
+  "command": [
+    "/home/z2si/spark-llm-tools/.venv/bin/python",
+    "/home/z2si/spark-llm-runs/large-execution-policy-20261111T032019193279Z/execution-policy/source/scripts/submit_cluster.py",
+    "--config",
+    "/home/z2si/spark-llm-runs/large-execution-policy-20261111T032019193279Z/execution-policy/inputs/configs/c755bcc5a2ef067aeba7ef1761109d9cb2e2dff07b85aae03550294bf370f02c.json",
+    "scripts/run_pipeline.py",
+    "--manifest",
+    "/home/z2si/spark-llm-runs/large-execution-policy-20261111T032019193279Z/execution-policy/inputs/workloads/4936ef52dad0b66d38241cfb0dbd3c0b4211c19528e29da798593fc2233332d8.json",
+    "--expected-assignments",
+    "/home/z2si/spark-llm-runs/large-execution-policy-20261111T032019193279Z/execution-policy/inputs/assignments/0e8af3c6e044f3358a0019f66cf8d5c83d583c965d216e39c223e80ea7f61020.json",
+    "--run-purpose",
+    "benchmark",
+    "--output",
+    "/home/z2si/spark-llm-runs/large-execution-policy-20261111T032019193279Z/execution-policy/attempts/r002-document-owned/attempt-0001/result"
+  ],
+  "retried_outside_original_order": false,
+  "run": {
+    "condition_id": "document-owned",
+    "order_index": 2,
+    "pair_key": "681a02d0769e4fbfa92e",
+    "repetition": 2,
+    "run_id": "r002-document-owned"
+  },
+  "started_utc": "2026-11-11T07:35:29.106085+00:00"
+}
