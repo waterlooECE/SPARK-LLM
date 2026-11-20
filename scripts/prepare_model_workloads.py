@@ -21,6 +21,10 @@ PRESETS = {
         "configs/nebula-7b.toml",
         "configs/experiments/nebula/input-shape-7b.toml",
     ),
+    "14b": (
+        "configs/nebula-14b.toml",
+        "configs/experiments/nebula/qwen-14b-calibration.json",
+    ),
     "32b": (
         "configs/nebula-32b.toml",
         "configs/experiments/nebula/qwen-32b-calibration.json",

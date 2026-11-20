@@ -108,7 +108,7 @@ IDs, accepted run IDs, archive locations and cleanup receipts.
 |---|---|
 | `nebula-input-shape-20261106T133859625738Z/` | Earlier 1.5B cohort, 256-token output cap, 33 successful runs. |
 | `nebula-input-shape-20261108T202128086231Z/` | Completed 1.5B cohort, 1,024-token output cap, 33 successful runs; quality remains inconclusive. |
-| `nebula-input-shape-7b-20261108T202145290172Z/` | Completed 7B readiness and preparation for the separate 1,024-token cohort. Its benchmark was queued after the collection snapshot. |
+| `nebula-input-shape-7b-20261108T202145290172Z/` | Completed 7B 1,024-token cohort, 33 successful runs, full audit and completed analysis; quality inconclusive. |
 
 The November 11 collection is under each study's
 `snapshots/20261111T113943Z/`. It preserves separate `runs/` and `checkpoints/`
@@ -120,9 +120,17 @@ Readiness pilots do not count as benchmark repetitions.
 All 39,618 inventoried files were SHA-256 verified in restored local directories
 before removing covered bulk copies and driver archives from Nebula. Server logs,
 frozen provenance and the checkpoint/audit evidence needed by pending work remain.
-Transfer and removal receipts are under
-`results/operations/nebula-offload-recovery-20261111T113943Z/`. The new 7B benchmark
-results require a later collection.
+Transfer and removal receipts for that collection are under
+`results/operations/nebula-offload-recovery-20261111T113943Z/`.
+
+The completed 7B cohort is under `snapshots/20261116T152433Z/`, with separate
+`runs/` and `checkpoints/` views. All 18,403 files, including completed analysis
+and coordinator records, were SHA-256 verified after download and restoration.
+Only covered bulk payloads and duplicate driver archives were then removed;
+checkpoint archives, logs and audits needed by 32B remain on Nebula. Receipts
+are under `results/operations/nebula-local-import-20261116T152433Z/`. The
+[retained model comparison](../../evidence/nebula-model-comparison/README.md)
+joins this cohort to the existing 1.5B 1,024-token copy without double-counting it.
 
 ## Other folders and files
 

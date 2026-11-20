@@ -1,0 +1,65 @@
+{
+  "configuration_sha256": "86b07221c27cbcb3b50089669e26f4edc0e06d9bd06c1eebdaf04fdbac552dd4",
+  "files": {
+    "calibration.json": "b9bdb1ab0ce46b744bc8e2ab89a1c75802dddf7c70fa821c79bd6ffffd3b8e02",
+    "natural-500.json": "1b5af6261f10833169f8907ad2071843c87f7a50fe9296ec3f4b5f590f9b96d7"
+  },
+  "format_version": 1,
+  "gpu_readiness": false,
+  "inputs": {
+    "configs/workloads/af/calibration-source-guard.json": "0b9fd43659912f08a58125c4f44a21dc08953d1f4f95caaace5ec0dd425c5e3c",
+    "configs/workloads/reduced-500/natural-500.json": "96e0140d2d0cfb947ce0f554de46853e188be54de002b9bce9d113e402acf583"
+  },
+  "model": {
+    "attention_implementation": "sdpa",
+    "context_window": 32768,
+    "name": "Qwen/Qwen2.5-14B-Instruct",
+    "precision": "float16",
+    "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+    "weight_format": "fp16"
+  },
+  "request_budgets": {
+    "2048": {
+      "context_window": 32768,
+      "max_new_tokens": 1024,
+      "merge_fan_in": 30,
+      "payload_encoding": "direct_token_ids",
+      "separator_tokens": 1,
+      "source_limits": {
+        "chunk": 2048,
+        "merge": 31687
+      },
+      "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "wrapper_tokens": {
+        "chunk": 50,
+        "merge": 57
+      }
+    },
+    "30720": {
+      "context_window": 32768,
+      "max_new_tokens": 1024,
+      "merge_fan_in": 30,
+      "payload_encoding": "direct_token_ids",
+      "separator_tokens": 1,
+      "source_limits": {
+        "chunk": 30720,
+        "merge": 31687
+      },
+      "template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "wrapper_tokens": {
+        "chunk": 50,
+        "merge": 57
+      }
+    }
+  },
+  "specification_sha256": "2f09c656fa83433e86eab29a895aa49c90c42a9fdf70f65aee3d3bdb494a4759",
+  "tokenizer": {
+    "add_special_tokens": false,
+    "name": "Qwen/Qwen2.5-14B-Instruct",
+    "packages": {
+      "tokenizers": "0.21.1",
+      "transformers": "4.51.3"
+    },
+    "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8"
+  }
+}

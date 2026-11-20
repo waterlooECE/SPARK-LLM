@@ -3,7 +3,7 @@
 This map describes the [paper source](report.tex) and
 [presentation](../presentation/presentation.pptx). The
 [figure selection guide](how-to.md) explains the editorial decisions.
-E01–E24 identify findings. F labels below identify the earlier figure assets;
+E01–E27 identify findings. F labels below identify the earlier figure assets;
 printed caption numbers can change as figures are added. Use asset names and
 LaTeX labels to locate figures in the current paper. These references do not
 replace original campaign or run IDs.
@@ -21,7 +21,9 @@ accepted runs. The [larger natural-workload checkpoint](../../evidence/af-natura
 adds 54 jobs. The [Nebula input-shape study](../../evidence/nebula-input-shape/README.md)
 adds 33 jobs on 500 reports and one GPU, bringing the nine-cohort inventory to
 252 accepted runs. The separate [1,024-token cohort](../../evidence/nebula-input-shape-1024/README.md)
-adds 33, bringing ten cohorts to 285 accepted runs. Earlier
+adds 33, bringing ten cohorts to 285 accepted runs. The completed matched 7B
+cohort adds 33 more, for 318 across eleven cohorts; E26 reuses the existing
+1.5B observations and does not count them twice. Earlier
 84-, 120-, 129-, 156- and 165-run records retain their original scopes.
 
 The map distinguishes execution acceptance from output preservation. Batching
@@ -429,3 +431,73 @@ The original benchmark verdict remains inconclusive. The scoring method is
 [LongDocFACTScore](https://aclanthology.org/2024.lrec-main.941/); its published
 scientific-document evaluation does not calibrate a quality threshold for this
 GovReport pilot.
+
+## Matched Nebula model cohorts (E26)
+
+The [model-comparison manifest](../../evidence/nebula-model-comparison/manifest.json)
+binds the [66 checked observations](../../evidence/nebula-model-comparison/comparison.json),
+[driver phases](../../evidence/nebula-model-comparison/driver-phases.csv),
+[90 structural output comparisons](../../evidence/nebula-model-comparison/quality-comparisons.csv)
+and both final-call stopping screens. Campaigns are `16a2a67dfd6595ad7b6f`
+and `cb10535052329e0c6f11`; each has eleven conditions and 33 first-attempt successes.
+
+| Finding | Checked publication assets | Interpretation limits |
+|---|---|---|
+| Job time and own-model speedup | `model-comparison-performance`; native M01/M02; checked [shared data](data/model_comparison_data.json) | Same-repetition baseline within each model. Separate model cohorts and architectures do not isolate parameter count. All timings retained; observed ranges are not confidence intervals. |
+| Generated work and memory | `model-comparison-work-memory`; native M03/M04; M07 endpoint table | Longer scalar input changes calls, output work and graph. Reserved allocator peaks differ from sampled device memory. Batch-slot counters are not physical GPU idle time. |
+| Reference overlap and final stopping | `model-comparison-output`; native M05/M06; separate 5,500-row stopping screens per model | Identical timing outputs counted once. Cap hits and ROUGE do not rank factuality or coverage. Both preservation verdicts remain inconclusive; the separate automated factuality pilot covers only 1.5B. |
+
+The local comparison verifies ordered source/reference hashes, every frozen
+control except model identity, original accepted records and analysis provenance,
+and the shared GPU UUID. Publication adapter `publication/model_comparison.py`
+rechecks scope, own-model ratios and final stopping counts. Raw campaign source
+and accepted results remain unchanged. Reproduction commands and conclusions are
+in the [comparison guide](../guides/compare-nebula-models.md) and
+[findings](../findings.md#matched-15b-and-7b-model-cohorts).
+
+## Source-length and batching traces (E27)
+
+The [trace-analysis manifest](../../evidence/nebula-trace-analysis/manifest.json)
+binds the reused 66 accepted jobs, 198 raw traces, 33,000 report timings and
+11,000 report/condition medians. No new benchmark observation is added to the
+318-job inventory. The [analysis](../../evidence/nebula-trace-analysis/analysis.json)
+records the 974 used-input hashes and unchanged quality verdicts. Publication
+adapter `publication/trace_analysis.py` checks retained bytes, accepted run and
+call counts, width histograms and source-group summaries against report medians.
+
+| Finding | Checked publication assets | Interpretation limits |
+|---|---|---|
+| Report latency and generated work across source length | `trace-source-length`; native T01/T02 latency and T05/T06 generated work; [shared trace data](data/trace_analysis_data.json) | Three timings collapsed per report. Ten source-only bins of 50 reports. Report quartiles in the paper are descriptive, not confidence intervals; native slide charts show medians only. Overlapping report latencies are not complete-job runtime. |
+| Observed batch fill and scalar work | `trace-batching`; native T03/T04 fill and merge share; T07/T08 unique generation timers | Each tensor batch counted once, with scalar merges separate. Source-length and timer associations do not isolate a causal mechanism. EOS-inactive slots do not measure hardware idle time. |
+| Long-input graph change | Both figures, [batch records](../../evidence/nebula-trace-analysis/batch-runs.csv) and report medians | Reports needing merges fall from 494 to 14, alongside 79–81% less generated work. Changed graphs and outputs prevent fixed-work throughput or equivalent-quality claims. |
+
+Both quality-preservation verdicts remain inconclusive. Trace analysis does not
+rate unsupported claims, content coverage or complete endings, and does not
+replace the separate source-grounded review. See the
+[local reproduction procedure](../guides/analyze-nebula-traces.md).
+
+## Experiment 9 related-work interpretation of E26 and E27
+
+The reviewed [scope](../../research/experiment9-nebula/scope.md),
+[experiment matrix](../../research/experiment9-nebula/experiment-matrix.md),
+[comparison](../../research/experiment9-nebula/comparison.md) and
+[conclusions](../../research/experiment9-nebula/conclusions.md) map the completed
+1.5B/7B evidence to four selected works. This interpretation adds no accepted
+timings to the 318-job inventory and changes no original measurement or verdict.
+
+| Source and retained version | Experimental locations | Publication use and limit |
+|---|---|---|
+| [Parrot](https://www.usenix.org/conference/osdi24/presentation/lin-chaofan), OSDI 2024 proceedings | Section 8.2, Figures 11/14; PDF pp. 11–12 including cover | Application graph, chunk/output sweeps and task-group objectives. Between-system document latency differs from E26 complete-job width effects. |
+| [Energy Considerations](https://aclanthology.org/2025.acl-long.1563/), ACL 2025 proceedings | Sections 2/3.1/3.3, Appendix E, Figures 2/5/10/11 | Controlled lengths, batch sizes and backend memory constraints. Energy ordinates are not numerical runtime speedups. |
+| [BatchLLM](https://proceedings.mlsys.org/paper_files/paper/2026/hash/5b7ae1758452854dee4e962207d38304-Abstract-Conference.html), MLSys 2026 Industry Track | Sections 4.1–4.3.2, Figures 6/7/9/10 and Tables 1/2/4 | Offline prefix/token-supply mechanisms. Keep full-engine ratios separate from the Table 4 toggle and preserve its unstated units/GPU details. |
+| [Multi-Request Workflows](https://arxiv.org/abs/2604.09611v1), full arXiv v1 | Sections 4–5, Figure 5; PDF pp. 18–20 | Chain latency, concurrency and OOM. Retain the throughput-clock ambiguity and distinguish this version from the published ACM article. |
+
+The report adds a scoped related-work table and a discussion of the observed
+plateau, checkpoint response and changed generated work. The deck adds two
+main-talk slides and one supporting references slide, with editable text/table
+content and source URLs in speaker notes. E26/E27 provide the numerical
+conclusions. Existing native charts and embedded workbooks remain unchanged.
+The [paper collection](../../research/experiment9-nebula/collection.md) records
+original PDFs, download dates, pinned versions and checksums; local analysis
+and claim-level records remain outside Git. The report bibliography retains the
+three proceedings citations and explicitly pins the fourth to arXiv v1.

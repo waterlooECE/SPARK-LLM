@@ -8,6 +8,8 @@ from .publication.inputs import INPUT_FILES
 from .publication.af_evidence import INPUT_FILES as AF_INPUT_FILES
 from .publication.nebula import INPUT_FILES as NEBULA_INPUT_FILES
 from .publication.nebula_1024 import INPUT_FILES as NEBULA_1024_INPUT_FILES
+from .publication.model_comparison import INPUT_FILES as MODEL_COMPARISON_INPUT_FILES
+from .publication.trace_analysis import INPUT_FILES as TRACE_ANALYSIS_INPUT_FILES
 
 FIGURE_DIRECTORY = "docs/report/figures"
 FIGURE_NAMES = (
@@ -30,6 +32,11 @@ FIGURE_NAMES = (
     "nebula-input-shape-1024",
     "nebula-1024-speedup-stopping",
     "nebula-1024-occupancy",
+    "model-comparison-performance",
+    "model-comparison-work-memory",
+    "model-comparison-output",
+    "trace-source-length",
+    "trace-batching",
     "partition-loads",
     "policy-effects",
     "quality-distributions",
@@ -42,6 +49,8 @@ FIGURE_INPUTS = (
     *AF_INPUT_FILES,
     *NEBULA_INPUT_FILES,
     *NEBULA_1024_INPUT_FILES,
+    *MODEL_COMPARISON_INPUT_FILES,
+    *TRACE_ANALYSIS_INPUT_FILES,
     "evidence/input-shape-benchmark/analysis.json",
     "evidence/input-shape-benchmark/manifest.json",
     "evidence/input-volume-calibration/analysis.json",
@@ -87,6 +96,8 @@ FIGURE_INPUTS = (
             "nebula",
             "nebula_1024",
             "nebula_quality",
+            "model_comparison",
+            "trace_analysis",
             "slides",
             "style",
         )
@@ -158,6 +169,8 @@ def render_report_figures(root: Path, output: Path) -> dict:
     from .publication.af import AFAssets
     from .publication.nebula import NebulaAssets
     from .publication.nebula_1024 import Nebula1024Assets
+    from .publication.model_comparison import ModelComparisonAssets
+    from .publication.trace_analysis import TraceAnalysisAssets
     from .publication.style import (
         REPETITION_COLORS,
         BATCH_COLORS,
@@ -192,6 +205,8 @@ def render_report_figures(root: Path, output: Path) -> dict:
             AFAssets,
             NebulaAssets,
             Nebula1024Assets,
+            ModelComparisonAssets,
+            TraceAnalysisAssets,
             SlideData,
         ):
             renderer(root, output).render()

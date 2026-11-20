@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Build report from versioned inputs
+      - name: Build reference report
         uses: xu-cheng/texlive-action@v3
         with:
           texlive_version: 2026
@@ -25,12 +25,45 @@ jobs:
             apk add --no-cache python3
             python3 -m unittest tests.unit.test_report_build -v
             python3 scripts/build_report.py --output results/report-ci
-      - name: Upload report and reproduction inputs
+      - name: Upload reference report and reproduction inputs
+        id: reference-artifact
         uses: actions/upload-artifact@v7.0.1
         with:
           name: final-report
           path: results/report-ci/
           if-no-files-found: error
           retention-days: 30
-      - name: Publish the checked PDF to main
-        run: bash scripts/publish_report.sh
+      - name: Build team-authored report
+        id: team-build
+        if: ${{ !cancelled() }}
+        uses: xu-cheng/texlive-action@v3
+        with:
+          texlive_version: 2026
+          scheme: full
+          run: |
+            apk add --no-cache python3
+            python3 scripts/build_report.py --report report-human --output results/report-human-ci
+      - name: Upload team-authored report and reproduction inputs
+        id: team-artifact
+        if: ${{ !cancelled() && steps.team-build.outcome == 'success' }}
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: team-report
+          path: results/report-human-ci/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish the checked PDFs to main
+        if: ${{ !cancelled() && (steps.reference-artifact.outcome == 'success' || steps.team-artifact.outcome == 'success') }}
+        shell: bash
+        env:
+          REFERENCE_ARTIFACT: ${{ steps.reference-artifact.outcome }}
+          TEAM_ARTIFACT: ${{ steps.team-artifact.outcome }}
+        run: |
+          reports=()
+          if [[ "$REFERENCE_ARTIFACT" == success ]]; then
+            reports+=(report)
+          fi
+          if [[ "$TEAM_ARTIFACT" == success ]]; then
+            reports+=(report-human)
+          fi
+          bash scripts/publish_report.sh "${reports[@]}"

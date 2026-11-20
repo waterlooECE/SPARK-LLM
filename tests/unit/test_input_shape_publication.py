@@ -533,6 +533,14 @@ class InputShapePublicationTests(unittest.TestCase):
                 ROOT / "evidence/nebula-output-budget",
                 root / "evidence/nebula-output-budget",
             )
+            shutil.copytree(
+                ROOT / "evidence/nebula-model-comparison",
+                root / "evidence/nebula-model-comparison",
+            )
+            shutil.copytree(
+                ROOT / "evidence/nebula-trace-analysis",
+                root / "evidence/nebula-trace-analysis",
+            )
             data = dict(charts=preserved, tables={}, source_sha256={})
             directory = root / "docs/presentation/data"
             _write_json(directory / "chart-data.json", data)
@@ -541,10 +549,21 @@ class InputShapePublicationTests(unittest.TestCase):
                 "docs/report/data/af_data.json",
                 "docs/report/data/nebula_data.json",
                 "docs/report/data/nebula_1024_data.json",
+                "docs/report/data/model_comparison_data.json",
+                "docs/report/data/trace_analysis_data.json",
                 "docs/report/data/chunk_size_data.json",
                 "scripts/af_presentation.mjs",
                 "scripts/nebula_presentation.mjs",
                 "scripts/nebula_1024_presentation.mjs",
+                "scripts/nebula_model_comparison_presentation.mjs",
+                "scripts/nebula_trace_presentation.mjs",
+                "scripts/update_trace_presentation.mjs",
+                "scripts/nebula_related_work_presentation.mjs",
+                "scripts/update_related_work_presentation.mjs",
+                "research/experiment9-nebula/experiment-matrix.md",
+                "research/experiment9-nebula/comparison.md",
+                "research/experiment9-nebula/conclusions.md",
+                "docs/report/references.bib",
                 "scripts/preserve_chart_sources.py",
                 "src/spark_llm_summarization/publication/chart_sources.py",
                 "scripts/update_calibration_presentation.mjs",

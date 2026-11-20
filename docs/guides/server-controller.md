@@ -471,6 +471,23 @@ attempt, recent inference traces and checkpoint receipts. An old status timestam
 alone does not establish a stall. Respect normal GPU queue waits, long inference
 calls and Nebula's intentional 7B pause during the 1.5B cohort.
 
+For Drive, also read `results/quality-review/gdrive-authorization-active.json`
+when present. Its renewal date is based on the recorded Testing consent, not
+the short-lived access-token expiry, which rclone refreshes automatically.
+An estimated authorization deadline does not establish a failed upload. When
+the renewal window arrives, report that browser consent is needed and preserve
+a notice record so subsequent checks do not repeat the same request.
+
+Renew through a private staging config outside the repository. After browser
+consent, test a forced token refresh before installing the credential. Hold the
+study's recovery lock, require an empty upload queue and no active account-owned
+rclone process, then atomically replace only the `gdrive` token. Preserve all
+other remote options and a private copy of the old configuration outside result
+bundles. Verify an isolated maintenance upload by downloading it and checking its
+bytes, then confirm unchanged controller identity and accepted-result hashes
+alongside fresh inference activity. Credential rotation does not require an
+experiment restart. Keep Nebula's cloud uploads disabled.
+
 Before a repair, preserve the failure logs, frozen-plan hashes, accepted-result
 hashes, backup receipts and failed-attempt history in a new operation directory.
 Confirm that no other recovery owns the study. Repairs must preserve scientific
@@ -526,6 +543,23 @@ and saved outcome. The 32B coordinator waits for audited predecessor cohorts;
 resource recovery follows the already authorized verified local offload procedure
 and retains every checkpoint needed by that gate. The optional 33-run 32B
 benchmark requires a separate decision after pilot review.
+
+When present, `results/quality-review/nebula-followup-active.json` identifies
+the currently selected model screen. The November 16 user-selected 14B fallback
+has its own frozen calibration plan, capacity checks and resource guard.
+The original 32B CPU coordinator was intentionally paused before any GPU task
+was accepted; its preparation and downloaded assets remain intact. Respect
+that pause and its receipt. Do not restart 32B alongside the selected follow-up
+or substitute another model into either frozen campaign.
+
+The separately authorized full 14B continuation is recorded by
+`results/quality-review/nebula-14b-benchmark-active.json`. Inspect that operation
+alongside the three-pilot pointer. It waits for completed pilots and their
+analyses, validates reusable evidence, finishes all eleven-condition admission
+checks, and then starts the separately frozen 33-run workflow. Follow the
+[handoff procedure](nebula-14b-benchmark.md); do not restart the calibration
+screen or duplicate an accepted admission/benchmark task. Failed or uncertain
+work blocks the handoff and keeps its evidence for reviewed recovery.
 
 A completed analysis can return exit code 3 for inconclusive relative output
 preservation. The November 11 Nebula handoff uses a separately captured

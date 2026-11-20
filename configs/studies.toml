@@ -42,6 +42,27 @@ STUDY_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
 WORKER_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
 MODEL_CACHE = "/home/group6/spark-llm/assets/huggingface"
 
+[studies.nebula-input-shape-14b]
+experiment_number = 9
+prepare_enabled = true
+description = "Matched 14B input-shape benchmark: 500 reports, one Nebula GPU"
+directory = "nebula-input-shape-14b"
+campaigns = ["input-shape"]
+execution_backend = "gpu_submit"
+
+[studies.nebula-input-shape-14b.preparation_specs]
+input-shape = "configs/experiments/nebula/input-shape-14b.toml"
+
+[studies.nebula-input-shape-14b.connection]
+SERVER = "course-group6"
+SSH_KEY = ""
+REMOTE_CODE = "/home/group6/spark-llm/tools"
+REMOTE_STUDIES_ROOT = "/home/group6/spark-llm/runs"
+REMOTE_PYTHON = "/home/group6/spark-llm/tools/.venv/bin/python"
+STUDY_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+WORKER_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+MODEL_CACHE = "/home/group6/spark-llm/assets/huggingface"
+
 [studies.large-shared]
 prepare_enabled = true
 description = "Shared Ecetesla runs for Studies 1–8 on the reduced workloads"

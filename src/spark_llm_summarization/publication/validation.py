@@ -15,6 +15,13 @@ from .af import af_chart_data, summarize_af
 from .nebula import checked_nebula, nebula_chart_data, nebula_slide_tables
 from .nebula_1024 import checked_followup, followup_charts, followup_tables
 from .nebula_quality import checked_quality_pilot
+from .model_comparison import (
+    CAMPAIGNS,
+    checked_model_comparison,
+    model_charts,
+    model_table,
+)
+from .trace_analysis import checked_trace_analysis, trace_charts
 from ..experiments.output_budget_analysis import checked_budget_comparison
 from .input_shapes import (
     CONTRASTS,
@@ -30,6 +37,8 @@ NS = {
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
 }
 CHART_FINDINGS = {
+    **{f"T{number:02d}": ["E27"] for number in range(1, 9)},
+    **{f"M{number:02d}": ["E26"] for number in range(1, 7)},
     "Q01": ["E24"],
     "Q02": ["E24"],
     "Q03": ["E24"],
@@ -173,6 +182,22 @@ def build_evidence_register(root: Path) -> dict:
         )
 
     budget = checked_budget_comparison(root)
+    comparison = checked_model_comparison(root)
+    claims["E26"] = [
+        dict(campaign_id=CAMPAIGNS[run["model"]], run_id=run["run_id"])
+        for run in comparison["runs"]
+    ]
+    claims["E27"] = list(claims["E26"])
+    for run in comparison["runs"]:
+        key = (CAMPAIGNS[run["model"]], run["run_id"])
+        if key not in indexed:
+            indexed[key] = dict(
+                run,
+                campaign_id=key[0],
+                source_directory="evidence/nebula-model-comparison",
+                receipt_pointer=f"comparison.json#/runs/{comparison['runs'].index(run)}",
+            )
+
     claims["E23"] = [
         dict(campaign_id=run["campaign_id"], run_id=run["run_id"])
         for run in budget["observations"]
@@ -442,6 +467,24 @@ def refresh_calibration_slide_data(root: Path) -> None:
         (root / followup_source).read_bytes()
     ).hexdigest()
 
+    comparison_source = "docs/report/data/model_comparison_data.json"
+    comparison = checked_model_comparison(root)
+    comparison_payload = load_json(root / comparison_source)
+    data["charts"].update(model_charts(comparison))
+    data["tables"]["M07"] = model_table(comparison)
+    data["source_sha256"].update(comparison_payload["source_sha256"])
+    data["source_sha256"][comparison_source] = hashlib.sha256(
+        (root / comparison_source).read_bytes()
+    ).hexdigest()
+
+    trace_source = "docs/report/data/trace_analysis_data.json"
+    trace_payload = load_json(root / trace_source)
+    data["charts"].update(trace_charts(checked_trace_analysis(root)))
+    data["source_sha256"].update(trace_payload["source_sha256"])
+    data["source_sha256"][trace_source] = hashlib.sha256(
+        (root / trace_source).read_bytes()
+    ).hexdigest()
+
     for name, expected in data["source_sha256"].items():
         if hashlib.sha256((root / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Presentation source changed: {name}")
@@ -454,6 +497,15 @@ def refresh_calibration_slide_data(root: Path) -> None:
         "scripts/af_presentation.mjs",
         "scripts/nebula_presentation.mjs",
         "scripts/nebula_1024_presentation.mjs",
+        "scripts/nebula_model_comparison_presentation.mjs",
+        "scripts/nebula_trace_presentation.mjs",
+        "scripts/update_trace_presentation.mjs",
+        "scripts/nebula_related_work_presentation.mjs",
+        "scripts/update_related_work_presentation.mjs",
+        "research/experiment9-nebula/experiment-matrix.md",
+        "research/experiment9-nebula/comparison.md",
+        "research/experiment9-nebula/conclusions.md",
+        "docs/report/references.bib",
         "scripts/preserve_chart_sources.py",
         "src/spark_llm_summarization/publication/chart_sources.py",
         "docs/presentation/data/style.json",
@@ -562,6 +614,17 @@ def verify_presentation(root: Path, register: dict) -> dict:
     for identifier, expected in followup_tables(root, followup).items():
         if data["tables"].get(identifier) != expected:
             raise ValueError(f"Follow-up native table source differs: {identifier}")
+
+    comparison = checked_model_comparison(root)
+    for identifier, expected in model_charts(comparison).items():
+        if data["charts"].get(identifier) != expected:
+            raise ValueError(f"Model-comparison chart source differs: {identifier}")
+    if data["tables"].get("M07") != model_table(comparison):
+        raise ValueError("Model-comparison native table source differs: M07")
+
+    for identifier, expected in trace_charts(checked_trace_analysis(root)).items():
+        if data["charts"].get(identifier) != expected:
+            raise ValueError(f"Trace-analysis chart source differs: {identifier}")
 
     for identifier, expected in charts.items():
         if data["charts"].get(identifier) != expected:

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; form-action 'none'">
+<title>Saved summary quality review</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #182c37; background: #f1f4f5; }
+  body { margin: 0; }
+  header { background: #123c4a; color: white; padding: 24px max(24px, calc((100vw - 1500px)/2)); }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  h2 { font-size: 20px; margin: 0 0 12px; }
+  p { margin: 8px 0; }
+  main { max-width: 1500px; margin: auto; padding: 24px; }
+  .card { background: white; border: 1px solid #d1dde0; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+  .toolbar { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; }
+  .columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 20px; }
+  label { display: block; font-weight: 600; margin: 10px 0 5px; }
+  input, select, textarea, button { font: inherit; }
+  input, select, textarea { box-sizing: border-box; max-width: 100%; padding: 9px; border: 1px solid #9fb3bc; border-radius: 5px; background: white; color: inherit; }
+  textarea { display: block; width: 100%; min-height: 90px; resize: vertical; }
+  button { border: 0; border-radius: 5px; background: #146d71; color: white; padding: 10px 15px; cursor: pointer; }
+  button.secondary { background: #415b68; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.65 Georgia, serif; margin: 0; }
+  .source { max-height: 68vh; overflow-y: auto; padding-right: 12px; }
+  .muted { color: #4f6570; font-size: 14px; }
+  #notice { color: #275a4e; min-height: 24px; }
+  details { margin: 12px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  fieldset { border: 1px solid #d1dde0; border-radius: 6px; padding: 12px; margin: 15px 0; }
+  legend { font-weight: 650; }
+  .anchor { border-left: 3px solid #4b9594; padding-left: 12px; margin: 16px 0; }
+  [hidden] { display: none !important; }
+  @media(max-width: 900px) { .columns { grid-template-columns: 1fr; } main { padding: 14px; } }
+</style>
+<header>
+  <h1 id="heading">Saved summary quality review</h1>
+  <p id="intro"></p>
+</header>
+<main>
+  <section class="card">
+    <div class="toolbar">
+      <div><label for="reviewer">Reviewer identifier</label><input id="reviewer" placeholder="Your chosen identifier"></div>
+      <div><label for="restore">Restore a saved draft or import frozen findings</label><input id="restore" type="file" accept=".json"></div>
+      <button id="save" class="secondary">Download draft</button>
+      <button id="freeze" hidden>Freeze all source findings</button>
+    </div>
+    <p class="muted">Works offline. Use downloaded JSON files to retain work and move it between sessions. No ratings or report text are sent anywhere.</p>
+    <p id="notice" role="status"></p>
+  </section>
+  <section id="rubric" class="card" hidden></section>
+  <section id="workspace" hidden>
+    <div class="card toolbar">
+      <div><label for="choose">Review item</label><select id="choose"></select></div>
+      <button id="previous" class="secondary">Previous</button><button id="next">Next</button>
+      <span id="progress" class="muted"></span>
+    </div>
+    <div class="columns">
+      <section class="card">
+        <h2 id="report-title"></h2>
+        <details><summary>Reference summary (check claims against the source)</summary><pre id="reference"></pre></details>
+        <h3>Full source report</h3><pre id="source" class="source"></pre>
+      </section>
+      <section class="card" id="right"></section>
+    </div>
+  </section>
+</main>
+<script id="packet" type="application/json">__PACKET_JSON__</script>
+<script>
+  const packet = JSON.parse(document.getElementById('packet').textContent);
+  const sourceMode = packet.role === 'source-anchors';
+  const el = id => document.getElementById(id);
+  const normalized = text => text.replace(/\s+/g, ' ').trim();
+  const state = { review_id: packet.review_id, role: packet.role, reviewer: '', findings: {}, ratings: {} };
+  let active = 0;
+  let frozenFindings = null;
+  let items = sourceMode ? Object.keys(packet.reports) : packet.cases.map(row => row.case_id);
+
+  function element(tag, text, parent) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (parent) parent.append(node);
+    return node;
+  }
+
+  function download(value, name) {
+    const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = element('a');
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function field(parent, title, value, update, choices) {
+    const label = element('label', title, parent);
+    const input = element(choices ? 'select' : 'textarea', undefined, label);
+    if (choices) {
+      element('option', 'Choose a rating', input).value = '';
+      choices.forEach(choice => element('option', choice, input).value = choice);
+    }
+    input.value = value || '';
+    input.addEventListener('input', () => update(input.value));
+    return input;
+  }
+
+  function readyFinding(reportId, finding) {
+    return finding && finding.claim.trim() && finding.source_quote.trim()
+      && normalized(packet.reports[reportId].text).includes(normalized(finding.source_quote));
+  }
+
+  function complete(rating) {
+    if (!rating) return false;
+    const dimensions = ['unsupported_claims', 'important_omissions', 'incomplete_ending'];
+    return dimensions.every(name => rating[name] && rating[name].rating &&
+      (['none', 'absent'].includes(rating[name].rating) || rating[name].evidence.trim()))
+      && rating.anchor_coverage && Object.values(rating.anchor_coverage).every(Boolean);
+  }
+
+  function show() {
+    const identifier = items[active];
+    el('choose').value = identifier;
+    const item = sourceMode ? null : packet.cases.find(row => row.case_id === identifier);
+    const reportId = sourceMode ? identifier : item.report_id;
+    const report = packet.reports[reportId];
+    el('report-title').textContent = 'Report ' + reportId;
+    el('source').textContent = report.text;
+    el('reference').textContent = report.reference;
+    el('right').replaceChildren();
+    const right = el('right');
+
+    if (sourceMode) {
+      element('h2', 'Central findings before summary review', right);
+      element('p', 'Record up to five central findings. Support each with an exact source quote. Identify central content using the full source, with the reference as a guide. Do this before viewing any masked summaries.', right);
+      const findings = state.findings[reportId] ||= Array.from({ length: 5 }, (_, index) => ({ anchor_id: 'A' + (index + 1), claim: '', source_quote: '' }));
+      findings.forEach(finding => {
+        const block = element('div', undefined, right);
+        block.className = 'anchor';
+        field(block, finding.anchor_id + ' · Central finding', finding.claim, value => finding.claim = value);
+        field(block, 'Supporting source quote', finding.source_quote, value => finding.source_quote = value);
+      });
+      el('progress').textContent = `${active + 1} / ${items.length} reports`;
+      return;
+    }
+
+    element('h2', 'Masked summary ' + item.case_id, right);
+    element('pre', item.summary, right);
+    const anchors = frozenFindings.findings[reportId];
+    const rating = state.ratings[identifier] ||= { anchor_coverage: {} };
+    const coverage = element('fieldset', undefined, right);
+    element('legend', 'Coverage of frozen source findings', coverage);
+    anchors.forEach(anchor => {
+      rating.anchor_coverage[anchor.anchor_id] ||= '';
+      field(coverage, anchor.anchor_id + ': ' + anchor.claim, rating.anchor_coverage[anchor.anchor_id],
+        value => rating.anchor_coverage[anchor.anchor_id] = value,
+        ['present', 'partial', 'absent', 'uncertain']);
+    });
+    for (const [dimension, rules] of Object.entries(packet.rubric)) {
+      const block = element('fieldset', undefined, right);
+      element('legend', dimension.replaceAll('_', ' '), block);
+      const answer = rating[dimension] ||= { rating: '', evidence: '' };
+      field(block, 'Rating', answer.rating, value => answer.rating = value,
+        Object.keys(rules).filter(name => name !== 'evidence'));
+      element('p', rules.evidence, block).className = 'muted';
+      field(block, 'Evidence / explanation', answer.evidence, value => answer.evidence = value);
+    }
+    field(right, 'Other notes', rating.notes, value => rating.notes = value);
+    el('progress').textContent = `${active + 1} / ${items.length} cases · ${Object.values(state.ratings).filter(complete).length} rated`;
+  }
+
+  function activate() {
+    el('workspace').hidden = false;
+    el('choose').replaceChildren();
+    items.forEach(identifier => element('option', identifier, el('choose')).value = identifier);
+    show();
+  }
+
+  el('heading').textContent = sourceMode ? 'Define source findings' : 'Review masked summaries';
+  el('intro').textContent = sourceMode
+    ? `${items.length} reports · Full source and reference only · No generated summaries`
+    : `${items.length} cases · Model and configuration labels are hidden · ${packet.role}`;
+  el('freeze').hidden = !sourceMode;
+  el('reviewer').addEventListener('input', () => state.reviewer = el('reviewer').value);
+  el('choose').addEventListener('change', () => { active = items.indexOf(el('choose').value); show(); });
+  el('previous').onclick = () => { active = Math.max(0, active - 1); show(); };
+  el('next').onclick = () => { active = Math.min(items.length - 1, active + 1); show(); };
+
+  el('save').onclick = () => download({ ...state, frozen_findings: frozenFindings, saved_utc: new Date().toISOString(), completed_cases: Object.values(state.ratings).filter(complete).length }, packet.role + '-draft.json');
+  el('freeze').onclick = () => {
+    const findings = {};
+    for (const reportId of items) {
+      const rows = (state.findings[reportId] || []).filter(row => row.claim.trim() || row.source_quote.trim());
+      if (!rows.length || rows.some(row => !readyFinding(reportId, row))) {
+        el('notice').textContent = 'Each report needs at least one central finding with an exact supporting source quote. Check ' + reportId + '.';
+        return;
+      }
+      findings[reportId] = rows;
+    }
+    if (!state.reviewer.trim()) { el('notice').textContent = 'Enter a reviewer identifier before freezing findings.'; return; }
+    download({ review_id: packet.review_id, role: 'frozen-findings', reviewer: state.reviewer, findings, frozen_utc: new Date().toISOString() }, 'frozen-source-findings.json');
+    el('notice').textContent = 'Frozen findings downloaded. Give this same file to both reviewers. Preserve it unchanged and retain separate later amendments.';
+  };
+
+  el('restore').onchange = async () => {
+    try {
+      const imported = JSON.parse(await el('restore').files[0].text());
+      if (imported.review_id !== packet.review_id) throw Error('This file belongs to another frozen review.');
+      const anchors = imported.role === 'frozen-findings' ? imported : imported.frozen_findings;
+      if (!sourceMode) {
+        if (!anchors || !anchors.frozen_utc) throw Error('Import frozen source findings before viewing summaries.');
+        for (const reportId of Object.keys(packet.reports)) {
+          const rows = anchors.findings[reportId];
+          if (!rows || !rows.length || rows.length > 5 || rows.some(row => !readyFinding(reportId, row))) throw Error('Missing or invalid frozen findings for ' + reportId);
+        }
+        frozenFindings = anchors;
+      }
+      if (imported.role === packet.role) {
+        if (Object.keys(imported.ratings || {}).some(identifier => !items.includes(identifier))) throw Error('Draft contains cases outside this packet.');
+        Object.assign(state, imported);
+        el('reviewer').value = state.reviewer;
+      }
+      el('notice').textContent = 'Imported successfully. Download a fresh draft before closing this page.';
+      activate();
+    } catch (error) { el('notice').textContent = error.message; }
+  };
+
+  if (sourceMode) {
+    activate();
+  } else {
+    el('notice').textContent = 'First import the frozen source-findings JSON. Summary text stays hidden until then.';
+    el('rubric').hidden = false;
+    element('h2', 'Rate each dimension separately', el('rubric'));
+    for (const [dimension, rules] of Object.entries(packet.rubric)) {
+      const details = element('details', undefined, el('rubric'));
+      element('summary', dimension.replaceAll('_', ' '), details);
+      for (const [label, description] of Object.entries(rules)) element('p', label + ': ' + description, details);
+    }
+  }
+</script>
+</html>

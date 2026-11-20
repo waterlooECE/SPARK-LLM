@@ -10,6 +10,7 @@ the assessment of scientific suitability.
 |---|---|---|---|
 | Which workload size and controls address the original small-workload limits? | [Source-pool and corpus records](../evidence/workload-design/README.md) | [Larger-workload plan](../docs/proposal/experiment-plan.md) | Three fresh 1,000-document selections with matched A/B and K=3/12/48. Earlier candidate matrices are not an instruction to rerun every historical comparison. |
 | Which extensions could strengthen the study within the three-GPU budget? | [Assessment](study-extensions/assessment.md) and [source register](study-extensions/sources.md) | [Comparison methodology](study-extensions/methodology.md) | The [proposal](../docs/proposal/proposal.md) selects bounded rolling admission with a separate ready-merge priority comparison, subject to a mechanism check. Continuous batching remains conditional. Token-aware reordering is an unselected candidate. |
+| Which published experiments are closest to Nebula Experiment 9's GPU batching and input-shape measurements? | [Scope](experiment9-nebula/scope.md), [screening](experiment9-nebula/screening.md), [collection](experiment9-nebula/collection.md), [matrix](experiment9-nebula/experiment-matrix.md), [comparison](experiment9-nebula/comparison.md) and [conclusions](experiment9-nebula/conclusions.md), November 17, 2026 | Compare completed 1.5B/7B cohorts and saved traces; admit 14B after its complete verified collection. | Six bounded conclusions retain batching gains, the observed plateau, checkpoint differences and changed generated work. The contribution is a matched application-level characterization; cross-system performance superiority is not established. |
 
 ## Evidence standard
 
@@ -29,8 +30,15 @@ the assessment of scientific suitability.
    record superseded conclusions rather than rewriting experimental history.
 
 This folder retains research cited by the proposal or needed to explain study
-choices. The review was conducted on 2026-10-31 and is focused rather than
-systematic. The source register records inspection depth and transfer limits.
+choices. The study-extensions review was conducted on 2026-10-31 and is focused
+rather than systematic. Its source register records inspection depth and
+transfer limits. The separate Experiment 9 scope is dated November 17, 2026;
+paper selection, collection and detailed comparison are recorded separately from
+that scope. The reviewed comparison is integrated into the
+[report](../docs/report/report.tex), [presentation](../docs/presentation/README.md)
+and [findings](../docs/findings.md). The
+[evidence map](../docs/report/evidence-map.md#experiment-9-related-work-interpretation-of-e26-and-e27)
+records the retained source versions and measurement boundaries.
 Search-session logs and exploratory reviews stay in ignored local storage.
 Selected project measurements belong in [evidence](../evidence/README.md);
 model weights and full dataset caches remain outside Git.

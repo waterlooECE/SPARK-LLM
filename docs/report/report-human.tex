@@ -1,0 +1,116 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\pdftrailerid{}
+
+\definecolor{ownerhighlight}{HTML}{F5D775}
+\definecolor{unassignedhighlight}{HTML}{F8D7DA}
+
+\newcommand{\issue}[2]{%
+  \href{https://github.com/waterlooECE/SPARK-LLM/issues/#1}{#2}}
+\newcommand{\assigned}[2]{%
+  \noindent\colorbox{ownerhighlight}{\issue{#2}{\textbf{#1}}}\par}
+\newcommand{\unassigned}[1]{%
+  \noindent\colorbox{unassignedhighlight}{%
+    \issue{#1}{\textup{\textbf{Unassigned (\##1)}}}}%
+  \par}
+
+\title{Document Placement and GPU Batching\\
+for Distributed Long-Document Summarization}
+\author{%
+  \IEEEauthorblockN{Igor Tiapkin, Zifan Si, Muhammad Masood ur Rehman,\\
+  Seamus Munkholm, Guneet Matharu, and Syed Khaja Ikramuddin}
+  \IEEEauthorblockA{University of Waterloo}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\unassigned{88}
+\end{abstract}
+
+\section{Introduction}
+\unassigned{80}
+
+\subsection{Problem and motivation}
+
+\subsection{Research questions and contributions}
+
+\section{Background and related work}
+\assigned{Seamus Munkholm (Study 1, \#74)}{74}
+\assigned{Syed Khaja Ikramuddin (Studies 2--3, \#75)}{75}
+\assigned{Guneet Matharu (Study 4, \#76)}{76}
+\assigned{Zifan Si (Studies 5 and 8, \#77)}{77}
+\assigned{Muhammad Masood ur Rehman (Studies 6--7, \#78)}{78}
+\assigned{Igor Tiapkin (Study 9, \#79)}{79}
+
+\section{System design and implementation}
+\unassigned{82}
+
+\subsection{Work model and placement policies}
+
+\subsection{Source coverage and deterministic merge topology}
+
+\subsection{Persistent replicas and fixed tensor batching}
+
+\subsection{Independent chunks and execution correctness}
+
+\section{Experimental methodology}
+\unassigned{89}
+
+\subsection{Platform, model and calibration}
+
+\subsection{Workload construction}
+
+\subsection{Comparison matrix and repetitions}
+
+\subsection{Timing, metrics and statistical summaries}
+
+\subsection{Diagnostics, correctness and summary evaluation}
+
+\section{Results and analysis}
+
+\subsection{Document-length variability and strong scaling}
+\assigned{Seamus Munkholm}{74}
+
+\subsection{GPU batching and Spark partition count}
+\assigned{Syed Khaja Ikramuddin}{75}
+
+\subsection{Natural workloads and AF01 batching}
+\assigned{Guneet Matharu}{76}
+
+\subsection{Execution policy and estimated-compute placement}
+\assigned{Zifan Si}{77}
+
+\subsection{Workload size and weak scaling}
+\assigned{Muhammad Masood ur Rehman}{78}
+
+\subsection{Input shape and batching on Nebula}
+\assigned{Igor Tiapkin}{79}
+
+\section{Discussion and threats to validity}
+
+\subsection{Findings across studies}
+\unassigned{83}
+
+\subsection{Limitations}
+\unassigned{86}
+
+\subsubsection{Internal and construct validity}
+
+\subsubsection{External validity and scope}
+
+\subsection{Reproducibility}
+\unassigned{90}
+
+\subsection{Future work}
+\unassigned{83}
+
+\section{Conclusion}
+\unassigned{87}
+
+\section*{References}
+\noindent\colorbox{ownerhighlight}{\textbf{All authors}}\par
+
+\end{document}

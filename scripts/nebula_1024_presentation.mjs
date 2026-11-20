@@ -131,7 +131,8 @@ export async function addNebula1024Results({ presentation, manifest, order, root
   const inventory = records.find(item => item.text?.startsWith("Ecetesla cohorts: 219 accepted timings."));
   if (!inventory) throw new Error("Missing accepted-run inventory");
   updated.resolve(inventory.id).text = "Ecetesla cohorts: 219 accepted timings. Two separate one-GPU Nebula cohorts add 66 jobs on the same 500 reports: 285 timings across ten cohorts. Calibration remains separate.";
-  const scope = records.find(item => item.text?.startsWith("One benchmark model;"));
+  const scope = records.find(item => item.text?.startsWith("One benchmark model;")
+    || item.text?.startsWith("Distributed placement: 1.5B"));
   if (!scope) throw new Error("Missing measured-scope limitation");
   updated.resolve(scope.id).text = "One benchmark model; earlier 16–48 reports and three 1,000-report draws\nNebula: separate 256- and 1,024-token cohorts on 500 reports\n7B benchmarks are not included in these findings";
   const contribution = records.find(item => item.text?.startsWith("Nebula: wider batches increase generated-token throughput"));

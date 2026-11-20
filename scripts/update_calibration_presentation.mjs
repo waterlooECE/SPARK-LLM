@@ -6,6 +6,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { addAFResults } from "./af_presentation.mjs";
 import { addNebulaResults } from "./nebula_presentation.mjs";
 import { addNebula1024Results } from "./nebula_1024_presentation.mjs";
+import { addModelComparison } from "./nebula_model_comparison_presentation.mjs";
+import { addTraceAnalysis } from "./nebula_trace_presentation.mjs";
+import { addNebulaRelatedWork } from "./nebula_related_work_presentation.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = path.join(root, "docs/presentation/presentation.pptx");
@@ -52,8 +55,11 @@ async function main() {
   const imported = await PresentationFile.importPptx(await FileBlob.load(source));
   const inspection = await imported.inspect({ kind: "shape,textbox", maxChars: 1000000 });
   const existing = inspection.ndjson.split("\n").filter(Boolean).map(JSON.parse);
-  const replaced = new Set(existing.filter(item => (item.name?.startsWith("supporting-results-") || item.name?.startsWith("af-results-") || item.name?.startsWith("nebula-results-") || item.name?.startsWith("nebula1024-results-")))
-    .map(item => item.slideIndex));
+  const replacementPrefixes = ["supporting-results-", "af-results-", "nebula-results-",
+    "nebula1024-results-", "model-comparison-results-", "trace-analysis-",
+    "nebula-related-work-"];
+  const replaced = new Set(existing.filter(item => replacementPrefixes.some(
+    prefix => item.name?.startsWith(prefix))).map(item => item.slideIndex));
   const proto = imported.toProto();
   const throughputTitle = existing.find(item => item.name === "slide-title"
     && ["Three-GPU throughput per allocated GPU-hour", "Throughput per GPU and scaling efficiency"].includes(item.text));
@@ -371,6 +377,21 @@ async function main() {
     applyPresentationChartFont, style });
   presentation = followup.presentation;
   order = followup.order;
+
+  const models = await addModelComparison({ presentation, manifest, order, root, Presentation,
+    applyPresentationChartFont, style });
+  presentation = models.presentation;
+  order = models.order;
+
+  const traces = await addTraceAnalysis({ presentation, manifest, order, root, Presentation,
+    applyPresentationChartFont, style });
+  presentation = traces.presentation;
+  order = traces.order;
+
+  const related = await addNebulaRelatedWork({ presentation, manifest, order, root,
+    Presentation, style });
+  presentation = related.presentation;
+  order = related.order;
 
   await fs.mkdir(path.join(build, "output"), { recursive: true });
   await fs.mkdir(path.join(build, "renders"));

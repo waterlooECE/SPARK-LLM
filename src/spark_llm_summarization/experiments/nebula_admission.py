@@ -16,6 +16,9 @@ from spark_llm_summarization.experiments.gpu_queue import (
     queued_executor,
     wait_for_finish,
 )
+from spark_llm_summarization.experiments.nebula_admission_reuse import (
+    reuse_admission_result,
+)
 from spark_llm_summarization.experiments.runner import load_campaign
 from spark_llm_summarization.measurement.summary_validation import read_requirements
 
@@ -155,9 +158,10 @@ def validate_preparation(receipt: dict, config: Path, manifest: Path) -> None:
         raise ValueError("CPU preparation source coverage differs from the manifest")
 
 
-def run_admission(study: Path) -> dict:
+def run_admission(study: Path, *, reuse: dict[str, Path] | None = None) -> dict:
     """Run CPU preparation and queued diagnostics; never submit benchmark runs."""
     study = study.resolve()
+    reuse = reuse or {}
     plan, identity = admission_inputs(study)
     campaign = study / "input-shape"
     source = campaign / "source"
@@ -246,7 +250,17 @@ def run_admission(study: Path) -> dict:
                         str(directory / "result"),
                     ],
                 )
-                run_queued_check(command, source=source, directory=directory)
+                reused = reuse.get(f"capacity-s{limit}")
+                if reused is None:
+                    run_queued_check(command, source=source, directory=directory)
+                else:
+                    reuse_admission_result(
+                        reused,
+                        directory,
+                        campaign=campaign,
+                        config=campaign / condition["config"],
+                        capacity=True,
+                    )
                 capacities.append((limit, directory / "result"))
 
             calibration = campaign / plan["calibration"]["path"]
@@ -301,7 +315,17 @@ def run_admission(study: Path) -> dict:
                         str(directory / "result"),
                     ],
                 )
-                run_queued_check(command, source=source, directory=directory)
+                reused = reuse.get("pilot-" + identifier)
+                if reused is None:
+                    run_queued_check(command, source=source, directory=directory)
+                else:
+                    reuse_admission_result(
+                        reused,
+                        directory,
+                        campaign=campaign,
+                        config=config_path,
+                        capacity=False,
+                    )
                 pilot_dirs.append(directory / "result")
 
             phase("verify_evidence")

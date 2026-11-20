@@ -1,0 +1,136 @@
+format_version = 1
+base_config = "../../nebula-14b.toml"
+purpose = "benchmark"
+analysis_plan = "analysis.json"
+repetitions = 3
+calibration_manifest = "../../workloads/qwen-14b/calibration.json"
+run_order_seed = 845107
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity; retain its evidence and exclusion reason."
+
+[[conditions]]
+id = "s2048-b1"
+manifest = "../../workloads/qwen-14b/natural-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "s2048-b2"
+manifest = "../../workloads/qwen-14b/natural-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 2
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "s2048-b4"
+manifest = "../../workloads/qwen-14b/natural-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 4
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "s2048-b8"
+manifest = "../../workloads/qwen-14b/natural-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 8
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "s2048-b12"
+manifest = "../../workloads/qwen-14b/natural-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 12
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "s2048-b15"
+manifest = "../../workloads/qwen-14b/natural-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 2048
+chunk_width = 15
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "s4096-b1"
+manifest = "../../workloads/qwen-14b/natural-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 4096
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "s8192-b1"
+manifest = "../../workloads/qwen-14b/natural-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 8192
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "s16384-b1"
+manifest = "../../workloads/qwen-14b/natural-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 16384
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "s24576-b1"
+manifest = "../../workloads/qwen-14b/natural-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 24576
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[conditions]]
+id = "s30720-b1"
+manifest = "../../workloads/qwen-14b/natural-500.json"
+partition_policy = "token_balanced"
+gpu_workers = 1
+partitions = 12
+chunk_source_tokens = 30720
+chunk_width = 1
+scheduling_mode = "document_owned"
+weight_format = "fp16"
+
+[[comparisons]]
+id = "input-shape"
+kind = "input_volume"
+conditions = ["s2048-b1", "s2048-b2", "s2048-b4", "s2048-b8", "s2048-b12", "s2048-b15", "s4096-b1", "s8192-b1", "s16384-b1", "s24576-b1", "s30720-b1"]

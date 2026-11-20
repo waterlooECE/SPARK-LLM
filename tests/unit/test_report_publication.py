@@ -10,6 +10,7 @@ import unittest
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/publish_report.sh"
 PDF = "docs/report/report.pdf"
+TEAM_PDF = "docs/report/report-human.pdf"
 
 
 class ReportPublicationTests(unittest.TestCase):
@@ -45,6 +46,12 @@ class ReportPublicationTests(unittest.TestCase):
         self.built_pdf.parent.mkdir(parents=True)
         self.built_pdf.write_bytes(b"%PDF-1.4\nnew checked PDF\n")
 
+        self.built_team_pdf = (
+            self.checkout / "results/report-human-ci/build/report-human.pdf"
+        )
+        self.built_team_pdf.parent.mkdir(parents=True)
+        self.built_team_pdf.write_bytes(b"%PDF-1.4\nnew checked team PDF\n")
+
     def git(self, directory, *arguments):
         result = subprocess.run(
             ["git", "-C", str(directory), *arguments],
@@ -55,18 +62,18 @@ class ReportPublicationTests(unittest.TestCase):
         )
         return result.stdout.strip()
 
-    def publish(self):
+    def publish(self, *reports):
         return subprocess.run(
-            ["bash", str(SCRIPT)],
+            ["bash", str(SCRIPT), *reports],
             cwd=self.checkout,
             env=dict(self.environment, GITHUB_SHA=self.source_sha),
             capture_output=True,
             text=True,
         )
 
-    def remote_pdf(self):
+    def remote_pdf(self, path=PDF):
         return subprocess.check_output(
-            ["git", "-C", str(self.remote), "show", f"main:{PDF}"],
+            ["git", "-C", str(self.remote), "show", f"main:{path}"],
             env=self.environment,
         )
 
@@ -106,6 +113,41 @@ class ReportPublicationTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(self.remote_pdf(), self.built_pdf.read_bytes())
+
+    def test_both_reports_publish_in_one_commit(self):
+        result = self.publish("report", "report-human")
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.remote_pdf(), self.built_pdf.read_bytes())
+        self.assertEqual(self.remote_pdf(TEAM_PDF), self.built_team_pdf.read_bytes())
+        self.assertEqual(self.git(self.remote, "rev-parse", "main^"), self.source_sha)
+        self.assertEqual(
+            set(
+                self.git(
+                    self.remote, "diff-tree", "--no-commit-id", "--name-only", "-r", "main"
+                ).splitlines()
+            ),
+            {PDF, TEAM_PDF},
+        )
+
+    def test_team_report_can_publish_after_reference_build_failure(self):
+        self.built_pdf.unlink()
+
+        result = self.publish("report-human")
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.remote_pdf(), b"previous PDF\n")
+        self.assertEqual(self.remote_pdf(TEAM_PDF), self.built_team_pdf.read_bytes())
+
+    def test_missing_team_build_keeps_both_publication_paths_intact(self):
+        self.built_team_pdf.unlink()
+
+        result = self.publish("report", "report-human")
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.git(self.remote, "rev-parse", "main"), self.source_sha)
+        self.assertEqual((self.checkout / PDF).read_bytes(), b"previous PDF\n")
+        self.assertFalse((self.checkout / TEAM_PDF).exists())
 
     def test_unchanged_pdf_does_not_create_an_empty_commit(self):
         self.built_pdf.write_bytes(self.remote_pdf())

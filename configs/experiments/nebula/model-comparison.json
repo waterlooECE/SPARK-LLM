@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "purpose": "offline_model_comparison",
+  "output_budget": 1024,
+  "merge_source_tokens": 31687,
+  "document_count": 500,
+  "source_tokens": 5276717,
+  "repetitions": 3,
+  "required_output_pairs": 45,
+  "baseline_condition": "s2048-b1",
+  "gpu_uuid": "GPU-7594cd02-558e-7301-e9fb-f2e0caee42ef",
+  "models": {
+    "1.5B": {
+      "study": "nebula-input-shape-20261108T202128086231Z",
+      "campaign_id": "16a2a67dfd6595ad7b6f",
+      "name": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "plan_sha256": "b47f9d2eafa14c074d22bf01f610ac102afe044e3f459baccbdf7757cbe67bdd",
+      "requirements_sha256": "67c041788d30b1dbb7a3808c487fed81e6d0d8b00218a2bbf63ef8f025e7522a"
+    },
+    "7B": {
+      "study": "nebula-input-shape-7b-20261108T202145290172Z",
+      "campaign_id": "cb10535052329e0c6f11",
+      "name": "Qwen/Qwen2.5-7B-Instruct",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "plan_sha256": "ac4147ba37d48a8f3f86aedb908f0d9f8d0b3476f5a008549e52f62cbaf4e4ed",
+      "requirements_sha256": "e9383ea329446c5a07220a78fe4f9d51acd54216c1f9d14c51a9a370117615f1"
+    }
+  },
+  "interpretation": [
+    "Use each model's same-repetition scalar baseline for speedup.",
+    "Model cohorts ran at different times. Ratios across model medians are descriptive; repetition numbers do not form matched cross-model timing pairs.",
+    "Keep complete-job time, driver phases, generated work, batching occupancy and memory separate.",
+    "Cap hits cover all logical calls unless a separate final-call stopping screen is supplied.",
+    "ROUGE and changed-text counts do not establish factual accuracy or equivalence. Timing repeats are not independent quality samples.",
+    "Model checkpoints differ in architecture as well as parameter count. This one-GPU comparison supplies no multi-GPU scaling or placement result.",
+    "Keep 32B to its existing resource-gated capacity checks and three calibration pilots until a separate benchmark decision."
+  ]
+}
