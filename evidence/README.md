@@ -307,3 +307,16 @@ The separate [input-shape calibration](input-volume-calibration/README.md) and
 single-run document observations. [Scalar capacity](large-scalar-capacity/README.md)
 retains original three-GPU proofs through 24,000 source tokens. These compact
 records supply supporting publication assets without adding benchmark repetitions.
+
+## Matched Nebula model cohorts
+
+[1.5B and 7B input shapes](nebula-model-comparison/README.md) retain 66 checked
+timings and separate model baselines, complete structural comparisons,
+driver-phase records and final-call stopping screens. The 7B campaign adds
+33 observations to the existing inventory, bringing it to 318 across eleven
+cohorts. Both quality-preservation verdicts remain inconclusive.
+
+The [local trace analysis](nebula-trace-analysis/README.md) reuses those 66 runs
+to describe source-length associations, report latency, batch fill and scalar-merge
+generation time. It adds no benchmark observation. Its checked report medians,
+length summaries and figures retain the original quality limits.

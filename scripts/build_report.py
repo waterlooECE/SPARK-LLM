@@ -23,8 +23,8 @@ from spark_llm_summarization.report_data import (
 
 ROOT = Path(__file__).resolve().parents[1]
 EXECUTION_EXPORT = "evidence/execution-policy/export"
+REPORT_NAMES = ("report", "report-human")
 SOURCE_FILES = (
-    "docs/report/report.tex",
     "docs/report/how-to.md",
     OBSERVATIONS,
     STUDY_RESULTS,
@@ -95,7 +95,7 @@ def checked_export(directory):
     return provenance
 
 
-def prepare_report(output, exports):
+def prepare_report(output, exports, *, report_name="report"):
     """Snapshot report inputs without changing their source or attached exports.
 
     Copy the bibliography beside the report because BibTeX resolves its relative
@@ -111,6 +111,9 @@ def prepare_report(output, exports):
         FIGURE_DIRECTORY,
         checked_report_figures,
     )
+
+    if report_name not in REPORT_NAMES:
+        raise ValueError(f"Unknown report name: {report_name}")
 
     output = Path(output).resolve()
     checked = {}
@@ -132,7 +135,7 @@ def prepare_report(output, exports):
     output.mkdir(parents=True, exist_ok=False)
     source = output / "source"
 
-    for name in SOURCE_FILES:
+    for name in (f"docs/report/{report_name}.tex", *SOURCE_FILES):
         target = source / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
@@ -192,8 +195,9 @@ def prepare_report(output, exports):
     return source
 
 
-def build_report(output, exports=()):
+def build_report(output, exports=(), *, report_name="report"):
     local_tex = ROOT / "results/report-toolchain/TinyTeX/bin/universal-darwin"
+
     if not shutil.which("latexmk") and (local_tex / "latexmk").is_file():
         os.environ["PATH"] = str(local_tex) + os.pathsep + os.environ["PATH"]
 
@@ -202,7 +206,7 @@ def build_report(output, exports=()):
             "Install TeX Live with latexmk, pdflatex and bibtex, and add its bin directory to PATH"
         )
 
-    source = prepare_report(output, exports)
+    source = prepare_report(output, exports, report_name=report_name)
     output = source.parent
     env = os.environ.copy()
     env.update(
@@ -224,7 +228,7 @@ def build_report(output, exports=()):
         "-halt-on-error",
         "-interaction=nonstopmode",
         "-outdir=../../../build",
-        "report.tex",
+        f"{report_name}.tex",
     ]
 
     with (output / "build.log").open("w") as log:
@@ -236,19 +240,20 @@ def build_report(output, exports=()):
             stderr=subprocess.STDOUT,
         )
 
-    pdf = output / "build/report.pdf"
+    pdf = output / "build" / f"{report_name}.pdf"
 
     if completed.returncode != 0 or not pdf.is_file():
         raise ValueError(f"Report compilation failed; inspect {output / 'build.log'}")
 
-    log = (output / "build/report.log").read_text(errors="replace")
+    log_path = output / "build" / f"{report_name}.log"
+    log = log_path.read_text(errors="replace")
 
     if re.search(
         r"undefined (?:references|citations)|(?:Citation|Reference) .+ undefined|Overfull \\[hv]box",
         log,
     ):
         raise ValueError(
-            f"Report has unresolved references or overflowing content; inspect {output / 'build/report.log'}"
+            f"Report has unresolved references or overflowing content; inspect {log_path}"
         )
 
     manifest = dict(
@@ -269,30 +274,41 @@ def build_report(output, exports=()):
     return pdf
 
 
-def build_preview(exports=()) -> Path:
+def build_preview(exports=(), *, report_name="report") -> Path:
     """Replace the local preview only after a successful isolated build."""
-    preview = ROOT / "results/report-preview"
-    staged = ROOT / "results/report-preview-build"
+    if report_name not in REPORT_NAMES:
+        raise ValueError(f"Unknown report name: {report_name}")
+
+    preview = ROOT / "results" / f"{report_name}-preview"
+    staged = ROOT / "results" / f"{report_name}-preview-build"
+
     for directory in (preview, staged):
         if directory.is_symlink() or (directory.exists() and not directory.is_dir()):
             raise ValueError("Each local report build path must be a regular directory")
 
     preview.parent.mkdir(parents=True, exist_ok=True)
+
     if staged.exists():
         shutil.rmtree(staged)
 
-    build_report(staged, exports)
+    build_report(staged, exports, report_name=report_name)
 
     if preview.exists():
         shutil.rmtree(preview)
 
     staged.rename(preview)
 
-    return preview / "build/report.pdf"
+    return preview / "build" / f"{report_name}.pdf"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--report",
+        choices=REPORT_NAMES,
+        default="report",
+        help="Report source to compile (default: report)",
+    )
     destination = parser.add_mutually_exclusive_group(required=True)
     destination.add_argument(
         "--output",
@@ -302,7 +318,7 @@ def main():
     destination.add_argument(
         "--preview",
         action="store_true",
-        help="Replace the local preview under results/report-preview after success",
+        help="Replace the selected report's local preview after success",
     )
     parser.add_argument(
         "--export",
@@ -324,9 +340,9 @@ def main():
 
     try:
         if args.preview:
-            pdf = build_preview(exports)
+            pdf = build_preview(exports, report_name=args.report)
         else:
-            pdf = build_report(args.output, exports)
+            pdf = build_report(args.output, exports, report_name=args.report)
 
         print(pdf)
     except (

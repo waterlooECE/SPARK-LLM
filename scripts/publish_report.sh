@@ -9,16 +9,44 @@ if [[ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then
     exit 0
 fi
 
-cp results/report-ci/build/report.pdf docs/report/report.pdf
-git add -- docs/report/report.pdf
-if git diff --cached --quiet -- docs/report/report.pdf; then
-    printf 'The checked report PDF is unchanged.\n'
+if (( $# == 0 )); then
+    set -- report
+fi
+
+built_pdfs=()
+published_pdfs=()
+for report_name in "$@"; do
+    case "$report_name" in
+        report|report-human) ;;
+        *)
+            printf 'Unknown report name: %s\n' "$report_name" >&2
+            exit 1
+            ;;
+    esac
+
+    source_pdf="results/${report_name}-ci/build/${report_name}.pdf"
+    if [[ ! -f "$source_pdf" ]]; then
+        printf 'Missing checked report PDF: %s\n' "$source_pdf" >&2
+        exit 1
+    fi
+
+    built_pdfs+=("$source_pdf")
+    published_pdfs+=("docs/report/${report_name}.pdf")
+done
+
+for index in "${!built_pdfs[@]}"; do
+    cp "${built_pdfs[$index]}" "${published_pdfs[$index]}"
+done
+git add -- "${published_pdfs[@]}"
+
+if git diff --cached --quiet -- "${published_pdfs[@]}"; then
+    printf 'The selected report PDFs are unchanged.\n'
     exit 0
 fi
 
 git -c 'user.name=github-actions[bot]' \
     -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' \
-    commit --only -m "Update report PDF for ${GITHUB_SHA:0:7}" -- docs/report/report.pdf
+    commit --only -m "Update report PDFs for ${GITHUB_SHA:0:7}" -- "${published_pdfs[@]}"
 
 if git push origin HEAD:main; then
     exit 0
@@ -30,5 +58,5 @@ if [[ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then
     exit 0
 fi
 
-printf 'Could not publish the checked report PDF.\n' >&2
+printf 'Could not publish the checked report PDFs.\n' >&2
 exit 1

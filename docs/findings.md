@@ -13,7 +13,9 @@ natural-workload campaign adds 54 runs, for **219 accepted benchmark runs
 across eight cohorts**. The separate single-GPU Nebula study adds 33 timings
 on 500 reports, bringing that inventory to **252 accepted runs across nine cohorts**.
 A separate 1,024-token Nebula cohort adds 33, for **285 accepted runs across ten cohorts**.
-Both Nebula cohorts repeat the same 500 source reports under different output controls.
+A completed 7B cohort adds another 33, for **318 accepted runs across eleven
+cohorts**. All three Nebula cohorts reuse the same 500 source reports; the
+matched 1,024-token model comparison controls their execution settings.
 Earlier checkpoints retain their original scopes.
 
 [Per-run diagnostics](../evidence/full-study/runs.csv) and the
@@ -734,8 +736,8 @@ The observed batching ratios are smaller than the earlier 256-token cohort's
 2.264–2.285, while the long-scalar endpoint remains faster than both short
 configurations. Each cohort keeps its own baseline. Output allowance, merge
 ceiling, graph and generated work differ across the cohorts; these observations
-do not isolate one mechanism. The ongoing 7B benchmarks are not part of these
-completed 1.5B findings.
+do not isolate one mechanism. The completed 7B comparison is reported separately
+below.
 
 ### Automated source-consistency pilot
 
@@ -770,3 +772,139 @@ This pilot evaluates only 1,024-token outputs and supplies no factual-quality
 comparison against 256 tokens. It includes no independent human validation or
 comprehensive content-coverage measurement. The original frozen benchmark
 verdict remains inconclusive.
+
+## Matched 1.5B and 7B model cohorts
+
+The [checked model comparison](../evidence/nebula-model-comparison/README.md)
+contains all 66 timings, eleven conditions per model and three repetitions.
+The cohorts match on the ordered 500 source/reference pairs, 5,276,717 source
+tokens, physical GPU, FP16/SDPA, B placement, K=12, two reports in flight,
+scalar merges, 1,024-token output cap and 31,687-token merge-source ceiling.
+Every frozen configuration field other than model name and revision matches
+within a shape. Each cohort keeps its own run order and paired scalar baseline.
+The models ran at different times and differ in architecture and generated
+lengths; cross-model ratios of medians are descriptive.
+
+| Model and shape | Median job seconds | Own-model paired speedup | Generated tokens | Peak reserved GiB | Final cap hits |
+|---|---:|---:|---:|---:|---:|
+| 1.5B, 2,048 × 1 | 7,190.15 | 1.000 | 1,181,753 | 5.37 | 98/500 |
+| 1.5B, 2,048 × 15 | 4,943.76 | 1.450–1.465 | 1,183,614 | 6.45 | 98/500 |
+| 1.5B, 30,720 × 1 | 2,178.91 | 3.290–3.325 | 246,834 | 7.56 | 35/500 |
+| 7B, 2,048 × 1 | 14,401.54 | 1.000 | 951,694 | 16.24 | 15/500 |
+| 7B, 2,048 × 15 | 8,206.18 | 1.754–1.756 | 951,235 | 21.92 | 22/500 |
+| 7B, 30,720 × 1 | 4,576.06 | 3.146–3.152 | 184,887 | 23.69 | 0/500 |
+
+The [performance graph](report/figures/model-comparison-performance.pdf) retains
+all timings. The 7B model takes 1.660–2.213 times the 1.5B median in every
+matched condition. It benefits more from short-input batching, but that larger
+relative gain does not reverse the absolute time ordering. Width twelve to
+fifteen reduces median time by only 0.20% for 1.5B and 0.18% for 7B. Three
+timings, including overlapping observed ranges, do not establish a material
+benefit beyond width twelve. Within-condition time CV is 0.08–0.66% for 1.5B
+and 0.02–0.17% for 7B; these are repeated timings of fixed work, not workload
+or execution-date replications.
+
+Long scalar input gives both models their shortest observed jobs, alongside
+79.1% and 80.6% fewer generated tokens. Chunk/merge calls fall from 2,837/496
+to 515/14. The [work and memory graph](report/figures/model-comparison-work-memory.pdf)
+therefore describes changed pipeline work, not an equivalent-output throughput
+comparison. At width fifteen both models realize mean chunk width 9.36 and
+20.1% full batches. EOS-inactive generation slots are 55.1% for 1.5B versus
+37.5% for 7B; these counters do not measure physical GPU idle time. The
+[driver phases](../evidence/nebula-model-comparison/driver-phases.csv) place
+preparation and initialization below 2% of endpoint job times. Model loading
+is about 2 versus 8 seconds, so it does not explain the thousands-of-seconds
+cross-model gap. Summed generation work and nested initialization timers are
+not added to the top-level phases.
+
+The [output graph](report/figures/model-comparison-output.pdf) shows fewer
+final cap hits for 7B but lower ROUGE-L in all eleven conditions. Baseline
+ROUGE-L means are 0.20684 for 1.5B and 0.20486 for 7B; at the long endpoint
+they are 0.21317 and 0.20912. Each condition's text and scores repeat identically
+across the three timings and are counted once. Both models pass all 45
+structural output comparisons; preservation stays inconclusive. Stopping flags
+and reference overlap do not rank factual accuracy, coverage or semantic
+quality. The 24-report automated source-consistency pilot covers only 1.5B.
+
+The supported conclusions concern tradeoffs. The 1.5B checkpoint offers lower
+observed latency and memory demand. The 7B checkpoint benefits more from short
+batching and reaches the final cap less often. Both benefit in job time from
+longer scalar inputs while producing much less intermediate output. A model or
+shape choice on quality grounds requires matched factuality and coverage
+measurements. These single-GPU results do not extend the distributed placement
+or multi-GPU scaling claims to 7B, and they do not isolate parameter count.
+
+### Source-length and batching traces
+
+The [local trace analysis](../evidence/nebula-trace-analysis/README.md) verifies
+198 raw traces from these 66 runs, reconstructs 33,000 report timings and
+reconciles logical work and unique tensor-batch timers with accepted metrics.
+The three timings are collapsed per report before describing source-length
+groups. All 500 reports are reused across conditions; neither the timing
+repetitions nor the 11,000 report/condition records are independent source
+samples. Report latency runs from worker-side document start to completion,
+excludes initialization and overlaps other in-flight reports.
+
+At 2,048×15, median paired report-latency ratios relative to the same model's
+2,048×1 run increase from 1.444× in the shortest source third to 1.575× in the
+longest third for 1.5B, and from 1.719× to 1.914× for 7B. Ratios pair the same
+report and timing repetition before taking medians. The groups contain 166,
+167 and 167 reports. Median chunk-width exposure rises from 7.00 through 9.00
+to 12.67 in both models. Longer reports have more available chunk work under
+the fixed FIFO and two-report policy, but these associations do not isolate a
+causal scheduling or length effect. The
+[source-length figure](../evidence/nebula-trace-analysis/figures/trace-source-length.pdf)
+retains the latency and generated-work distributions.
+
+The [batching figure](../evidence/nebula-trace-analysis/figures/trace-batching.pdf)
+counts each shared tensor batch once. Observed mean chunk width rises from
+8.34 at requested width twelve to 9.36 at width fifteen, while the fraction
+of full chunk batches falls from 29.7% to 20.1%. Chunk generation timers shrink
+with wider batches, but scalar merges remain roughly constant. At width
+fifteen, scalar merges account for 37.8% of generation time for 1.5B and
+45.5% for 7B, compared with 25.6% and 25.7% at width one. These counters are
+consistent with diminishing gains from wider chunk batching, without proving
+the cause of the plateau. EOS-inactive slots remain logical counters rather
+than measured device idle time.
+
+At 30,720×1, only 14 of 500 reports require a merge, compared with 494 at
+2,048×1. The scalar-merge generation share falls to about 1.9–2.0%, alongside
+the already observed 79–81% reduction in generated tokens. The shorter jobs
+execute fewer calls and a different summarization graph; this does not isolate
+a fixed-work throughput improvement. Final stopping flags by source length
+remain separate from factual accuracy and human completeness judgments.
+
+## Experiment 9 in relation to the selected batching studies
+
+The [reviewed comparison](../research/experiment9-nebula/comparison.md) and
+[conclusions](../research/experiment9-nebula/conclusions.md) use only the
+completed 1.5B/7B cohorts above. The [matrix](../research/experiment9-nebula/experiment-matrix.md)
+retains fifteen experimental subsets from those cohorts and four related
+works, with source versions, controls, baselines and timing boundaries.
+
+Parrot's parallel-map/dependent-reduce evaluation provides the closest
+application graph. Its engine-capacity and task-objective changes differ from
+our fixed Transformers width sweep. The ACL Energy Considerations study
+supplies controlled length/batch and backend comparisons, mainly through
+energy plots. BatchLLM combines prefix reuse, request reordering, token batching
+and attention changes; its 3.2× heavy-tail ratio is a full-engine result, while
+the token-batching toggle gives derived changes of +2.59%/+3.80% from rounded
+table entries. The full Ifath/Haque arXiv v1 measures chain workflows on an
+A100-40GB, with ten repetitions and an OOM boundary at request width 32.
+These measurements do not supply a common performance baseline for our jobs.
+
+The supported configuration tradeoff is specific. Width twelve to fifteen
+reduces median time by 0.198%/0.181% for 1.5B/7B, while reserved memory rises
+from 6.123 to 6.447 GiB and 20.418 to 21.924 GiB. Mean width 9.36 and scalar
+merge timer shares 37.8%/45.5% are consistent with the plateau, without
+isolating its cause. The long-scalar speedups accompany 79.1%/80.6% less
+generated work and a changed merge graph. The stronger relative batching
+response of 7B coexists with longer absolute time and greater memory demand.
+
+The contribution is a matched application-level characterization of natural-EOS
+fixed-membership batching and application chunks, with linked runtime and work
+traces. It complements the selected engine/application studies without
+establishing cross-system superiority, a new batching algorithm or distributed
+scaling. Existing ROUGE and output-preservation decisions retain their scope.
+The report's related-work table and discussion, and the presentation's dedicated
+comparison, conclusions and references slides, use this interpretation.

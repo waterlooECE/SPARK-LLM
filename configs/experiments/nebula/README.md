@@ -52,6 +52,30 @@ can check wider candidate widths under the same FIFO policy without contacting
 the server. The matched eleven-condition specification remains unchanged;
 wider GPU probes require their own compatible capacity evidence.
 
+## 14B calibration fallback
+
+The [14B recipe](qwen-14b-calibration.json) uses the same three calibration
+shapes and 24 disjoint reports as the 32B screen, with a separately pinned
+[configuration](../../nebula-14b.toml) and
+[recounted inputs](../../workloads/qwen-14b/README.md). It retains FP16/SDPA,
+natural EOS, a 1,024-token output cap and the 31,687-token merge-source ceiling.
+Its two capacity jobs and three single-timing pilots require their own evidence.
+They do not reuse another model's capacity proofs or authorize a full benchmark.
+
+The user selected this fallback when 32B remained blocked on host RAM.
+`results/quality-review/nebula-followup-active.json` identifies the current
+follow-up. The 32B preparation and cached shards remain preserved under an
+intentional pause; do not resume that coordinator automatically alongside 14B.
+
+The user separately authorized the matched full 14B cohort on November 16.
+[input-shape-14b.toml](input-shape-14b.toml) retains the eleven settings,
+three repetitions and 500-report selection. Its
+[automatic continuation](../../../docs/guides/nebula-14b-benchmark.md) waits for
+the three-pilot screen, completes all required admission checks, and starts
+the 33 benchmark runs only after validation. The continuation has its own
+source and state; the frozen three-pilot screen still ends at its original
+boundary. Its original `benchmark_launch=false` is not changed.
+
 ## Output-budget screen
 
 [output-budget.json](output-budget.json) defines a separate calibration screen:
@@ -97,6 +121,17 @@ when preparing a new instance. Capacity and pilot evidence apply to their
 exact frozen settings. The offline `compare` subcommand verifies collected
 screens and writes a new compact comparison without rerunning inference.
 
+## Local 1.5B/7B analysis preparation
+
+The [model-comparison protocol](model-comparison.json) binds the two frozen
+1,024-token cohorts. The [local comparison procedure](../../../docs/guides/compare-nebula-models.md)
+checks matched source/reference hashes and execution controls, then exports
+own-model paired speedups, timing phases, generated work, batching, memory and
+the original quality decisions. It can prepare the completed 1.5B side while
+7B is running. It rejects partial 7B analyses and writes only to a new local
+results directory, without contacting either server or changing publication
+assets.
+
 ## Optional 32B calibration
 
 The [32B recipe](qwen-32b-calibration.json) uses the same three calibration
@@ -121,3 +156,14 @@ through `gpu-submit`, covering full/padded short batches through width 15,
 follow only after capacity passes. Failures remain available for review without
 automatic reductions or retries. This coordinator does not launch a 33-run
 benchmark or enable cloud uploads.
+
+## Completed matched model results
+
+Both 1,024-token model cohorts have 33 accepted timings, complete audits and
+45 structurally valid output comparisons. Their preservation verdicts remain
+inconclusive. The [retained comparison](../../../evidence/nebula-model-comparison/README.md)
+and [findings](../../../docs/findings.md#matched-15b-and-7b-model-cohorts)
+compare runtime, batching, generated work, memory, final stopping and ROUGE.
+The [local comparison guide](../../../docs/guides/compare-nebula-models.md)
+provides the completed-copy command. The 7B cohort adds single-GPU model
+coverage and does not extend the multi-GPU placement results.

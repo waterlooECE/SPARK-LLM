@@ -14,7 +14,8 @@ include configs/studies.mk
 
 .PHONY: help init setup lint test quality study studies
 .PHONY: connect deploy remote-setup status smoke freeze run run-all preview-all collect verify
-.PHONY: charts reproduce-charts report report-data publication-assets presentation check-publication
+.PHONY: charts reproduce-charts report report-human report-data publication-assets
+.PHONY: presentation check-publication
 .PHONY: prepare-publication-inputs
 .PHONY: package
 
@@ -30,7 +31,7 @@ help:
 	  'Fresh runs:      ./scripts/study prepare large-input-shape' \
 	  'Study options:   ./scripts/study --help' \
 	  'Figures/tables:  make publication-assets' \
-	  'Publications:    make report | presentation | check-publication' \
+	  'Publications:    make report | report-human | presentation | check-publication' \
 	  'Development:     make lint | test' \
 	  'Project archive: make package' \
 	  'Choose a task:   README.md#start-here'
@@ -93,6 +94,10 @@ connect deploy remote-setup status smoke freeze run run-all preview-all collect 
 
 report:
 	@.venv/bin/python scripts/build_report.py \
+	  $(if $(OUTPUT),--output "$(OUTPUT)",--preview)
+
+report-human:
+	@.venv/bin/python scripts/build_report.py --report report-human \
 	  $(if $(OUTPUT),--output "$(OUTPUT)",--preview)
 
 publication-assets:

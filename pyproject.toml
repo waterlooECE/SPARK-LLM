@@ -55,6 +55,9 @@ ignore = ["E731"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+spark_llm_summarization = ["measurement/*.html"]
+
 # The worker pool is Linux x86_64. Other platforms can run CPU-side development.
 [[tool.uv.index]]
 name = "pytorch-cu124"

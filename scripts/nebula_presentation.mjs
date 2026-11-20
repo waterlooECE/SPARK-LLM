@@ -146,7 +146,8 @@ export async function addNebulaResults({ presentation, manifest, order, root,
 
   const contributionText = records.find(item => item.text?.startsWith("A controlled empirical comparison of established mechanisms,")
     || item.text?.startsWith("Nebula: wider batches increase generated-token throughput")
-    || item.text?.startsWith("At the 1,024-token cap, width 15 gives"));
+    || item.text?.startsWith("At the 1,024-token cap, width 15 gives")
+    || item.text?.startsWith("Width 15: 1.45–1.47× speedup for 1.5B;"));
   const contribution = records.find(item => item.slideIndex === contributionText?.slideIndex
     && ["Contribution", "Input shape"].includes(item.text));
   if (!contribution || !contributionText) throw new Error("Missing the retained conclusion block");

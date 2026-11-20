@@ -40,6 +40,37 @@ full-precision measurements remain in the evidence records.
 It is not a generator for the complete talk; edit the remaining slides in the
 saved PowerPoint.
 
+The completed model comparison adds four slides through
+[nebula_model_comparison_presentation.mjs](../../scripts/nebula_model_comparison_presentation.mjs).
+Native M01–M06 charts and M07's endpoint table use the checked
+[shared comparison data](../report/data/model_comparison_data.json). The
+corresponding [retained evidence](../../evidence/nebula-model-comparison/README.md)
+keeps each model's baseline, all timings and unchanged quality verdicts.
+
+The [trace analysis](../../evidence/nebula-trace-analysis/README.md) adds two
+main-talk slides on report latency, batch fill and scalar work, plus two
+supporting slides on generated work and unique generation timers. Native
+T01–T08 charts use [shared trace data](../report/data/trace_analysis_data.json)
+and E27's reused jobs. Source-length charts show bin medians; the paper also
+shows report quartiles. Report latency overlaps across in-flight reports and
+is not job time. Both quality verdicts remain inconclusive.
+
+After regenerating selected assets, update only this part of the deck with
+`scripts/update_trace_presentation.mjs` using the authoring environment below.
+The full `make presentation` updater also includes these slides. Both routes
+preserve prior chart workbooks, validate a candidate and retain its renders.
+
+The reviewed Experiment 9 related-work comparison adds two main-talk slides,
+"GPU batching in related experiments" and "Conclusions for the Nebula
+experiment", plus a supporting references slide. The editable table and
+speaker notes distinguish the four papers' hardware, baselines, batching
+controls, clocks and retained versions. The Ifath/Haque reference uses the
+full arXiv v1 rather than an asserted copy of the ACM article. Numerical
+conclusions reuse E26/E27 and add no accepted timings or charts.
+The [comparison](../../research/experiment9-nebula/comparison.md),
+[conclusions](../../research/experiment9-nebula/conclusions.md) and
+[bibliography](../report/references.bib) retain the reviewed wording and sources.
+
 The scripted updater requires an existing external authoring runtime containing
 Node, `@oai/artifact-tool`, its matching Python environment and the presentation
 validators. `make setup` does not install or locate these dependencies.
@@ -53,6 +84,25 @@ export PRESENTATIONS_SKILL_DIR=/path/to/presentations
 make presentation
 make check-publication
 ```
+
+With the same environment, a trace-only update is:
+
+```bash
+"$RUNTIME_NODE" scripts/update_trace_presentation.mjs
+make check-publication
+```
+
+With the same environment, a related-work-only update is:
+
+```bash
+"$RUNTIME_NODE" scripts/update_related_work_presentation.mjs
+make check-publication
+```
+
+The updater replaces its three owned slides, preserves existing native chart
+workbooks and checks their source values. The full `make presentation` route
+also recreates this group. Neither route needs the ignored downloaded PDFs;
+the tracked research notes and report bibliography supply the source mapping.
 
 `PRESENTATIONS_SKILL_DIR` must contain `container_tools/artifact_tool_utils.mjs`
 and its package/layout validators. The updater reads

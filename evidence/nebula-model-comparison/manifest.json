@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "purpose": "completed_matched_model_comparison",
+  "source_operation": "results/operations/nebula-model-comparison-20261116T160242Z",
+  "accepted_timings": 66,
+  "quality_verdicts": {
+    "1.5B": "inconclusive",
+    "7B": "inconclusive"
+  },
+  "files": {
+    "cross-model-ratios.csv": "434db9fd063b594630dd584ef052d6c9521e64984c035535b247737c201ff0d9",
+    "runs.csv": "85b408b934c2e7cf818f5a9b976c756da125b51b0791d561b4922553cf074038",
+    "quality-comparisons.csv": "33796e1b11cb11b0c216178c9dded524292e71ab196a13b084fa5e2e0507b4db",
+    "driver-phases.csv": "ae84034d1404dcf36cd422e65ef2307cee9bf4d1a9cd0a8fbf74acef9b8de40f",
+    "comparison.json": "3472c5f7f1aa48746b71f25cee5677eb49b596c8ec0eb1b54cfca18fded1db79",
+    "conditions.csv": "72cb1fb5c992c092f72ac4d81304b9b62a676684817c7ecaf042c138bf18d581",
+    "endings-1p5b/screen.json": "4644bcb6498553aa3afe3530d8022ce7c4c5d6c70bfeca488bedceab66765795",
+    "endings-1p5b/endings.csv": "a3ab5a013582c43fdad8d76dbfe40958942c37946a2a92bd7d9e86a01279dcc2",
+    "endings-7b/screen.json": "d778f4a432e67d0027fcb4add92b9828a94d1de2e891c543d6ae9d6a5e71101e",
+    "endings-7b/endings.csv": "871ec3d990e136ee03fd54b2939d3debd97f3adb3469dab99bd517b808fb472c"
+  }
+}

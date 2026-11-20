@@ -313,7 +313,179 @@
       "section": "main"
     },
     {
+      "title": "Matched 1.5B and 7B model cohorts",
+      "finding_ids": [
+        "E26"
+      ],
+      "charts": [],
+      "diagrams": [],
+      "native_table": "M07",
+      "evidence_sources": [
+        "docs/report/data/model_comparison_data.json"
+      ],
       "number": 26,
+      "section": "main"
+    },
+    {
+      "title": "Batching helps 7B more; 1.5B remains faster",
+      "finding_ids": [
+        "E26"
+      ],
+      "charts": [
+        "M01",
+        "M02"
+      ],
+      "diagrams": [],
+      "evidence_sources": [
+        "docs/report/data/model_comparison_data.json"
+      ],
+      "number": 27,
+      "section": "main"
+    },
+    {
+      "title": "Stopping outcomes and reference overlap differ",
+      "finding_ids": [
+        "E26"
+      ],
+      "charts": [
+        "M05",
+        "M06"
+      ],
+      "diagrams": [],
+      "evidence_sources": [
+        "docs/report/data/model_comparison_data.json"
+      ],
+      "number": 28,
+      "section": "main"
+    },
+    {
+      "title": "Source length and report latency",
+      "finding_ids": [
+        "E27"
+      ],
+      "charts": [
+        "T01",
+        "T02"
+      ],
+      "diagrams": [],
+      "evidence_sources": [
+        "docs/report/data/trace_analysis_data.json"
+      ],
+      "number": 29,
+      "section": "main"
+    },
+    {
+      "title": "Batch fill and scalar generation work",
+      "finding_ids": [
+        "E27"
+      ],
+      "charts": [
+        "T03",
+        "T04"
+      ],
+      "diagrams": [],
+      "evidence_sources": [
+        "docs/report/data/trace_analysis_data.json"
+      ],
+      "number": 30,
+      "section": "main"
+    },
+    {
+      "title": "GPU batching in related experiments",
+      "publication_group": "nebula-related-work",
+      "finding_ids": [
+        "E26",
+        "E27"
+      ],
+      "charts": [],
+      "diagrams": [],
+      "evidence_sources": [
+        "research/experiment9-nebula/comparison.md",
+        "research/experiment9-nebula/conclusions.md",
+        "docs/report/references.bib",
+        "docs/report/data/model_comparison_data.json",
+        "docs/report/data/trace_analysis_data.json"
+      ],
+      "citation_keys": [
+        "lin2024parrot",
+        "fernandez2025energy",
+        "zheng2026batchllm",
+        "ifath2026multirequestv1"
+      ],
+      "external_sources": [
+        {
+          "key": "lin2024parrot",
+          "url": "https://www.usenix.org/conference/osdi24/presentation/lin-chaofan",
+          "location": "OSDI 2024. Section 8.2, Figures 11 and 14."
+        },
+        {
+          "key": "fernandez2025energy",
+          "url": "https://aclanthology.org/2025.acl-long.1563/",
+          "location": "ACL 2025. Sections 2 and 3, Appendix E."
+        },
+        {
+          "key": "zheng2026batchllm",
+          "url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/5b7ae1758452854dee4e962207d38304-Abstract-Conference.html",
+          "location": "MLSys 2026 Industry Track. Sections 4.1 to 4.3.2."
+        },
+        {
+          "key": "ifath2026multirequestv1",
+          "url": "https://arxiv.org/abs/2604.09611v1",
+          "location": "Full arXiv:2604.09611v1, 2026. Sections 4 and 5, Figure 5."
+        }
+      ],
+      "number": 31,
+      "section": "main"
+    },
+    {
+      "title": "Conclusions for the Nebula experiment",
+      "publication_group": "nebula-related-work",
+      "finding_ids": [
+        "E26",
+        "E27"
+      ],
+      "charts": [],
+      "diagrams": [],
+      "evidence_sources": [
+        "research/experiment9-nebula/comparison.md",
+        "research/experiment9-nebula/conclusions.md",
+        "docs/report/references.bib",
+        "docs/report/data/model_comparison_data.json",
+        "docs/report/data/trace_analysis_data.json"
+      ],
+      "citation_keys": [
+        "lin2024parrot",
+        "fernandez2025energy",
+        "zheng2026batchllm",
+        "ifath2026multirequestv1"
+      ],
+      "external_sources": [
+        {
+          "key": "lin2024parrot",
+          "url": "https://www.usenix.org/conference/osdi24/presentation/lin-chaofan",
+          "location": "OSDI 2024. Section 8.2, Figures 11 and 14."
+        },
+        {
+          "key": "fernandez2025energy",
+          "url": "https://aclanthology.org/2025.acl-long.1563/",
+          "location": "ACL 2025. Sections 2 and 3, Appendix E."
+        },
+        {
+          "key": "zheng2026batchllm",
+          "url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/5b7ae1758452854dee4e962207d38304-Abstract-Conference.html",
+          "location": "MLSys 2026 Industry Track. Sections 4.1 to 4.3.2."
+        },
+        {
+          "key": "ifath2026multirequestv1",
+          "url": "https://arxiv.org/abs/2604.09611v1",
+          "location": "Full arXiv:2604.09611v1, 2026. Sections 4 and 5, Figure 5."
+        }
+      ],
+      "number": 32,
+      "section": "main"
+    },
+    {
+      "number": 33,
       "title": "Limitations and follow-up questions",
       "section": "main",
       "charts": [],
@@ -325,7 +497,7 @@
       ]
     },
     {
-      "number": 27,
+      "number": 34,
       "title": "Conclusions for the measured workloads",
       "section": "main",
       "charts": [],
@@ -342,7 +514,7 @@
       ]
     },
     {
-      "number": 28,
+      "number": 35,
       "title": "Appendix: model and runtime controls",
       "section": "appendix",
       "charts": [],
@@ -350,7 +522,7 @@
       "finding_ids": []
     },
     {
-      "number": 29,
+      "number": 36,
       "title": "Experimental comparisons",
       "section": "appendix",
       "charts": [],
@@ -363,7 +535,7 @@
       ]
     },
     {
-      "number": 30,
+      "number": 37,
       "title": "Complete-job timing includes startup and preparation",
       "section": "appendix",
       "charts": [],
@@ -376,7 +548,7 @@
       ]
     },
     {
-      "number": 31,
+      "number": 38,
       "title": "Preparation and initialization remain visible in job time",
       "section": "appendix",
       "charts": [],
@@ -386,7 +558,7 @@
       ]
     },
     {
-      "number": 32,
+      "number": 39,
       "title": "Measured source-length distributions",
       "section": "appendix",
       "charts": [
@@ -396,7 +568,7 @@
       "finding_ids": []
     },
     {
-      "number": 33,
+      "number": 40,
       "title": "Equal document counts leave unequal source volume",
       "section": "appendix",
       "charts": [
@@ -406,7 +578,7 @@
       "finding_ids": []
     },
     {
-      "number": 34,
+      "number": 41,
       "title": "Full scalar runtime and paired-effect values",
       "section": "appendix",
       "charts": [],
@@ -416,7 +588,7 @@
       ]
     },
     {
-      "number": 35,
+      "number": 42,
       "title": "The natural sample gives a bounded external check",
       "section": "appendix",
       "charts": [
@@ -428,7 +600,7 @@
       ]
     },
     {
-      "number": 36,
+      "number": 43,
       "title": "Actual batches include partially filled tensors",
       "section": "appendix",
       "charts": [
@@ -441,7 +613,7 @@
       ]
     },
     {
-      "number": 37,
+      "number": 44,
       "title": "Padding and EOS consume different tensor slots",
       "section": "appendix",
       "charts": [
@@ -454,7 +626,7 @@
       ]
     },
     {
-      "number": 38,
+      "number": 45,
       "title": "Reference-overlap changes have mixed signs",
       "section": "appendix",
       "charts": [
@@ -466,7 +638,7 @@
       ]
     },
     {
-      "number": 39,
+      "number": 46,
       "title": "Scalar outputs preserve text across the declared contrasts",
       "section": "appendix",
       "charts": [],
@@ -476,7 +648,7 @@
       ]
     },
     {
-      "number": 40,
+      "number": 47,
       "title": "Accepted summaries contain factual errors",
       "section": "appendix",
       "charts": [],
@@ -486,7 +658,7 @@
       ]
     },
     {
-      "number": 41,
+      "number": 48,
       "title": "Final summaries often exhaust the output budget",
       "section": "appendix",
       "charts": [],
@@ -496,7 +668,7 @@
       ]
     },
     {
-      "number": 42,
+      "number": 49,
       "title": "Per-document reference-overlap changes",
       "section": "appendix",
       "charts": [
@@ -510,7 +682,7 @@
       ]
     },
     {
-      "number": 43,
+      "number": 50,
       "title": "Raw batching times: policy A",
       "section": "appendix",
       "charts": [
@@ -525,7 +697,7 @@
       ]
     },
     {
-      "number": 44,
+      "number": 51,
       "title": "Raw batching times: policy B",
       "section": "appendix",
       "charts": [
@@ -540,7 +712,7 @@
       ]
     },
     {
-      "number": 45,
+      "number": 52,
       "title": "The evaluated merge graphs are shallow",
       "section": "appendix",
       "charts": [],
@@ -550,7 +722,7 @@
       "finding_ids": []
     },
     {
-      "number": 46,
+      "number": 53,
       "title": "Independent chunks change the stage boundaries",
       "section": "appendix",
       "charts": [],
@@ -562,7 +734,7 @@
       ]
     },
     {
-      "number": 47,
+      "number": 54,
       "title": "Independent chunks show no consistent job-time advantage",
       "section": "appendix",
       "charts": [
@@ -574,7 +746,7 @@
       ]
     },
     {
-      "number": 48,
+      "number": 55,
       "title": "Independent chunks add a global stage boundary",
       "section": "appendix",
       "charts": [
@@ -586,7 +758,7 @@
       ]
     },
     {
-      "number": 49,
+      "number": 56,
       "title": "Workload size and weak scaling answer different questions",
       "section": "appendix",
       "charts": [],
@@ -599,7 +771,7 @@
       ]
     },
     {
-      "number": 50,
+      "number": 57,
       "title": "Placement gains do not grow steadily with workload size",
       "section": "appendix",
       "charts": [
@@ -611,7 +783,7 @@
       ]
     },
     {
-      "number": 51,
+      "number": 58,
       "title": "Strong and weak scaling use different baselines",
       "section": "appendix",
       "charts": [],
@@ -624,7 +796,7 @@
       ]
     },
     {
-      "number": 52,
+      "number": 59,
       "title": "Reduced weak-scaling efficiency",
       "section": "appendix",
       "charts": [
@@ -637,7 +809,7 @@
       ]
     },
     {
-      "number": 53,
+      "number": 60,
       "title": "Estimated-compute placement",
       "section": "appendix",
       "charts": [],
@@ -649,7 +821,7 @@
       ]
     },
     {
-      "number": 54,
+      "number": 61,
       "title": "Better task balance gives no consistent gain over B",
       "section": "appendix",
       "charts": [
@@ -661,7 +833,7 @@
       ]
     },
     {
-      "number": 55,
+      "number": 62,
       "title": "Compute-placement runtimes and completion tails",
       "section": "appendix",
       "charts": [
@@ -674,7 +846,7 @@
       ]
     },
     {
-      "number": 56,
+      "number": 63,
       "title": "All scalar repetitions remain in the analysis",
       "section": "appendix",
       "charts": [
@@ -688,7 +860,7 @@
       ]
     },
     {
-      "number": 57,
+      "number": 64,
       "title": "Variation in the remaining ten conditions",
       "section": "appendix",
       "charts": [
@@ -701,7 +873,7 @@
       ]
     },
     {
-      "number": 58,
+      "number": 65,
       "title": "Runtime variation in the four earlier campaigns",
       "section": "appendix",
       "charts": [],
@@ -716,7 +888,7 @@
       "finding_ids": [
         "E18"
       ],
-      "number": 59,
+      "number": 66,
       "title": "Separate sweep: chunk size at widths one and two",
       "section": "appendix"
     },
@@ -728,7 +900,7 @@
       "finding_ids": [
         "E18"
       ],
-      "number": 60,
+      "number": 67,
       "title": "Larger scalar chunks reduce complete-job time",
       "section": "appendix"
     },
@@ -740,7 +912,7 @@
       "finding_ids": [
         "E18"
       ],
-      "number": 61,
+      "number": 68,
       "title": "Batching helps smaller chunks, slows larger ones",
       "section": "appendix"
     },
@@ -750,13 +922,13 @@
       "finding_ids": [
         "E18"
       ],
-      "number": 62,
+      "number": 69,
       "title": "Width-two sweep: quality and padded-input limit",
       "section": "appendix",
       "native_table": "H03"
     },
     {
-      "number": 63,
+      "number": 70,
       "title": "Saved evidence supports local analysis reproduction",
       "section": "appendix",
       "charts": [],
@@ -766,7 +938,7 @@
       "finding_ids": []
     },
     {
-      "number": 64,
+      "number": 71,
       "title": "Input-shape calibration on 16 reports",
       "section": "appendix",
       "charts": [],
@@ -778,7 +950,7 @@
       ]
     },
     {
-      "number": 65,
+      "number": 72,
       "title": "Larger scalar-input calibration",
       "section": "appendix",
       "charts": [],
@@ -790,7 +962,7 @@
       ]
     },
     {
-      "number": 66,
+      "number": 73,
       "title": "Scalar capacity through 24,000 source tokens",
       "section": "appendix",
       "charts": [],
@@ -802,7 +974,7 @@
       ]
     },
     {
-      "number": 67,
+      "number": 74,
       "title": "Input shape: longer requests or wider batches",
       "section": "appendix",
       "charts": [],
@@ -817,7 +989,7 @@
       ]
     },
     {
-      "number": 68,
+      "number": 75,
       "title": "Longer scalar inputs give the shortest job times",
       "section": "appendix",
       "charts": [
@@ -832,7 +1004,7 @@
       ]
     },
     {
-      "number": 69,
+      "number": 76,
       "title": "Paired timings separate the two input-shape effects",
       "section": "appendix",
       "charts": [
@@ -847,7 +1019,7 @@
       ]
     },
     {
-      "number": 70,
+      "number": 77,
       "title": "Reduced work accompanies the longer-input result",
       "section": "appendix",
       "charts": [],
@@ -861,7 +1033,7 @@
       ]
     },
     {
-      "number": 71,
+      "number": 78,
       "title": "Throughput depends on the work being counted",
       "section": "appendix",
       "charts": [],
@@ -887,7 +1059,7 @@
       "evidence_sources": [
         "docs/report/data/af_data.json"
       ],
-      "number": 72,
+      "number": 79,
       "section": "appendix"
     },
     {
@@ -902,7 +1074,7 @@
       "evidence_sources": [
         "docs/report/data/af_data.json"
       ],
-      "number": 73,
+      "number": 80,
       "section": "appendix"
     },
     {
@@ -917,7 +1089,7 @@
       "evidence_sources": [
         "docs/report/data/nebula_data.json"
       ],
-      "number": 74,
+      "number": 81,
       "section": "appendix"
     },
     {
@@ -931,7 +1103,7 @@
         "docs/report/data/nebula_data.json"
       ],
       "native_table": "B04",
-      "number": 75,
+      "number": 82,
       "section": "appendix"
     },
     {
@@ -945,7 +1117,7 @@
         "docs/report/data/nebula_data.json"
       ],
       "native_table": "B06",
-      "number": 76,
+      "number": 83,
       "section": "appendix"
     },
     {
@@ -961,7 +1133,7 @@
       "evidence_sources": [
         "docs/report/data/nebula_1024_data.json"
       ],
-      "number": 77,
+      "number": 84,
       "section": "appendix"
     },
     {
@@ -977,7 +1149,99 @@
       "evidence_sources": [
         "docs/report/data/nebula_1024_data.json"
       ],
-      "number": 78,
+      "number": 85,
+      "section": "appendix"
+    },
+    {
+      "title": "Generated work and reserved GPU memory",
+      "finding_ids": [
+        "E26"
+      ],
+      "charts": [
+        "M03",
+        "M04"
+      ],
+      "diagrams": [],
+      "evidence_sources": [
+        "docs/report/data/model_comparison_data.json"
+      ],
+      "number": 86,
+      "section": "appendix"
+    },
+    {
+      "title": "Source length and generated work",
+      "finding_ids": [
+        "E27"
+      ],
+      "charts": [
+        "T05",
+        "T06"
+      ],
+      "diagrams": [],
+      "evidence_sources": [
+        "docs/report/data/trace_analysis_data.json"
+      ],
+      "number": 87,
+      "section": "appendix"
+    },
+    {
+      "title": "Unique chunk and scalar-merge generation timers",
+      "finding_ids": [
+        "E27"
+      ],
+      "charts": [
+        "T07",
+        "T08"
+      ],
+      "diagrams": [],
+      "evidence_sources": [
+        "docs/report/data/trace_analysis_data.json"
+      ],
+      "number": 88,
+      "section": "appendix"
+    },
+    {
+      "title": "Sources for the Nebula comparison",
+      "publication_group": "nebula-related-work",
+      "finding_ids": [],
+      "charts": [],
+      "diagrams": [],
+      "evidence_sources": [
+        "research/experiment9-nebula/comparison.md",
+        "research/experiment9-nebula/conclusions.md",
+        "docs/report/references.bib",
+        "docs/report/data/model_comparison_data.json",
+        "docs/report/data/trace_analysis_data.json"
+      ],
+      "citation_keys": [
+        "lin2024parrot",
+        "fernandez2025energy",
+        "zheng2026batchllm",
+        "ifath2026multirequestv1"
+      ],
+      "external_sources": [
+        {
+          "key": "lin2024parrot",
+          "url": "https://www.usenix.org/conference/osdi24/presentation/lin-chaofan",
+          "location": "OSDI 2024. Section 8.2, Figures 11 and 14."
+        },
+        {
+          "key": "fernandez2025energy",
+          "url": "https://aclanthology.org/2025.acl-long.1563/",
+          "location": "ACL 2025. Sections 2 and 3, Appendix E."
+        },
+        {
+          "key": "zheng2026batchllm",
+          "url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/5b7ae1758452854dee4e962207d38304-Abstract-Conference.html",
+          "location": "MLSys 2026 Industry Track. Sections 4.1 to 4.3.2."
+        },
+        {
+          "key": "ifath2026multirequestv1",
+          "url": "https://arxiv.org/abs/2604.09611v1",
+          "location": "Full arXiv:2604.09611v1, 2026. Sections 4 and 5, Figure 5."
+        }
+      ],
+      "number": 89,
       "section": "appendix"
     }
   ],
@@ -1002,49 +1266,49 @@
     },
     {
       "identifier": "D07",
-      "slide": 46,
+      "slide": 53,
       "description": "Document-owned execution versus the independent chunk stage and regrouped merge stage",
       "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
     },
     {
       "identifier": "D08",
-      "slide": 49,
+      "slide": 56,
       "description": "The fixed-resource workload-size comparison and proportional-input weak-scaling comparison",
       "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
     },
     {
       "identifier": "D10",
-      "slide": 53,
+      "slide": 60,
       "description": "Source-token versus calibrated chunk/merge weights for native Spark partitioning",
       "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
     },
     {
       "identifier": "D04",
-      "slide": 30,
+      "slide": 37,
       "description": "Authoritative complete-job clock and excluded shutdown/offline scoring",
       "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
     },
     {
       "identifier": "D05",
-      "slide": 45,
+      "slide": 52,
       "description": "Actual one-chunk and nine-chunk evaluated document graphs",
       "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
     },
     {
       "identifier": "D09",
-      "slide": 51,
+      "slide": 58,
       "description": "Strong versus reduced weak scaling and their distinct denominators",
       "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
     },
     {
       "identifier": "D06",
-      "slide": 63,
+      "slide": 70,
       "description": "Saved evidence to local validation, scientific analysis and presentation figures",
       "source": "Frozen plans, assignments and implementation in retained campaign archives. Exact sources are cited in the slide notes. Box dimensions do not encode time."
     },
     {
       "identifier": "D11",
-      "slide": 67,
+      "slide": 74,
       "description": "Maximum request shape for sixteen 2,000-token chunks versus one 32,000-token scalar request; observed underfill and changed call graph are labeled",
       "source": "evidence/input-shape-benchmark/analysis.json and unchanged original configuration and metrics receipts; diagram widths do not encode time."
     }

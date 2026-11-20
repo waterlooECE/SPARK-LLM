@@ -53,3 +53,12 @@ to run an experiment. For individual tasks, choose a procedure below.
 After successful builds on `main`, CI updates `docs/report/report.pdf` and keeps
 the build artifact. See the [paper build guide](docs/report/how-to.md#build-the-paper).
 Publication builds need no server connection.
+
+The completed [Nebula 1.5B/7B comparison](evidence/nebula-model-comparison/README.md)
+includes all 66 matched input-shape timings, memory and stopping measurements.
+[Findings](docs/findings.md#matched-15b-and-7b-model-cohorts) explain the runtime
+and batching differences and the limits on quality conclusions.
+The [local trace analysis](evidence/nebula-trace-analysis/README.md) adds report
+latency and generated work across source lengths, observed batch fill and
+separate scalar-merge timings. [Reproduce it](docs/guides/analyze-nebula-traces.md)
+from downloaded results without accessing the running pipelines.

@@ -137,14 +137,27 @@ class ReportBuildTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             prepare_report(self.root / "report", [])
 
+    def test_team_snapshot_selects_team_source_and_shared_publication_assets(self):
+        source = prepare_report(self.root / "team", [], report_name="report-human")
+        report = source / "docs/report"
+
+        self.assertEqual(
+            (report / "report-human.tex").read_bytes(),
+            (ROOT / "docs/report/report-human.tex").read_bytes(),
+        )
+        self.assertFalse((report / "report.tex").exists())
+        self.assertTrue((report / "references.bib").is_file())
+        self.assertTrue((report / "figures/tails-and-granularity.pdf").is_file())
+        self.assertTrue((report / "generated/observations/values.tex").is_file())
+
     def test_preview_reuses_its_path_and_replaces_old_build_files(self):
         unrelated = self.root / "results/experiments/run.txt"
         unrelated.parent.mkdir(parents=True)
         unrelated.write_text("Retained experiment record.\n")
-        versions = iter((b"first PDF", b"updated PDF"))
+        versions = iter((b"first PDF", b"updated PDF", b"team PDF"))
 
-        def compile_report(output, exports):
-            pdf = output / "build/report.pdf"
+        def compile_report(output, exports, *, report_name):
+            pdf = output / "build" / f"{report_name}.pdf"
             pdf.parent.mkdir(parents=True)
             pdf.write_bytes(next(versions))
             return pdf
@@ -157,10 +170,15 @@ class ReportBuildTests(unittest.TestCase):
             stale = first.parent / "obsolete.log"
             stale.write_text("previous build")
             second = build_preview()
+            team = build_preview(report_name="report-human")
 
         self.assertEqual(first, second)
         self.assertEqual(second, self.root / "results/report-preview/build/report.pdf")
         self.assertEqual(second.read_bytes(), b"updated PDF")
+        self.assertEqual(
+            team, self.root / "results/report-human-preview/build/report-human.pdf"
+        )
+        self.assertEqual(team.read_bytes(), b"team PDF")
         self.assertFalse(stale.exists())
         self.assertFalse((self.root / "results/report-preview-build").exists())
         self.assertEqual(unrelated.read_text(), "Retained experiment record.\n")
@@ -171,7 +189,7 @@ class ReportBuildTests(unittest.TestCase):
         (preview / "build/report.pdf").write_bytes(b"previous successful PDF")
         (preview / "build-manifest.json").write_text("previous build receipt")
 
-        def failed_build(output, exports):
+        def failed_build(output, exports, *, report_name):
             output.mkdir()
             (output / "build.log").write_text("compiler failure")
             raise ValueError("Report compilation failed")

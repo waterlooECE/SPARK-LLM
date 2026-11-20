@@ -1,0 +1,56 @@
+{
+  "format_version": 1,
+  "purpose": "offline_blinded_quality_review",
+  "comparison_protocol": "model-comparison.json",
+  "models": ["1.5B", "7B"],
+  "conditions": ["s2048-b1", "s2048-b15", "s30720-b1"],
+  "seed": 20261116,
+  "source_length_strata": 3,
+  "reports_per_stratum": 10,
+  "second_review_reports_per_stratum": 2,
+  "representative_repetition": 1,
+  "verified_repetitions": [1, 2, 3],
+  "sampling": "Sort all 500 reports by source token count, breaking ties by document ID; split into three contiguous rank strata. Within each stratum, select the ten lowest SHA-256(seed/sample/document_id) values. Select two of those reports for second review using a separate seed/double-review/document_id ranking. Do not use summary content, automated scores or stopping flags for selection.",
+  "review_sequence": [
+    "Freeze this protocol and the selected report IDs before loading summary text.",
+    "Using only the full source and reference, define up to five central findings per report, each with a supporting source quote. Freeze and share these anchors before inspecting the masked summaries.",
+    "One reviewer assesses all 180 masked cases. A different reviewer independently assesses all six cases for each of the six preselected reports, using the same frozen anchors and without seeing the first reviewer's ratings.",
+    "Retain both original ratings before adjudication; record disagreements, reasons and any adjudicated rating separately. Do not reveal the answer key until both reviews are saved."
+  ],
+  "rubric": {
+    "unsupported_claims": {
+      "none": "No unsupported or contradicted substantive claim found after checking the full source.",
+      "minor": "A localized unsupported or contradicted detail that does not change a central finding.",
+      "major": "An unsupported or contradicted claim changes a central finding, actor, quantity, direction, attribution or conclusion.",
+      "uncertain": "The available source does not allow a confident assessment. Explain the unresolved claim; do not treat uncertainty as no error.",
+      "evidence": "Quote the summary claim and the relevant source passage, or describe the source search when support is absent. Distinguish contradiction from information not supported by the source."
+    },
+    "important_omissions": {
+      "none": "All central findings in the frozen source anchors are represented adequately within the summary budget.",
+      "minor": "A supporting aspect of an anchor is missing, while its central meaning is retained.",
+      "major": "At least one central anchored finding is absent or materially incomplete.",
+      "uncertain": "Coverage cannot be assessed confidently; explain the ambiguity.",
+      "evidence": "Identify the anchor IDs and missing content. Record present, partial, absent or uncertain coverage for each anchor. The reference is a guide, not an exhaustive or infallible list of source facts."
+    },
+    "incomplete_ending": {
+      "absent": "The final statement is complete; an abrupt topic transition alone is insufficient evidence of truncation.",
+      "present": "The final statement visibly cuts off a sentence, list item or essential proposition.",
+      "uncertain": "The ending is ambiguous; explain why.",
+      "evidence": "Quote the ending and explain the judgment. Judge the saved text without seeing cap/EOS flags; a cap hit or missing punctuation alone does not establish an incomplete ending."
+    }
+  },
+  "analysis_plan": [
+    "The independent sampling unit is the report: 30 reports, each with six paired model/shape memberships. Timing repetitions and reused or identical summary text are not independent quality samples.",
+    "Report each dimension separately, with counts, uncertain/missing ratings and per-model/shape rates. Do not combine the dimensions into an undeclared quality score or quality-pass threshold.",
+    "For estimates over the fixed 500-report cohort, weight each stratum by its population fraction. Resample reports within strata, keeping all six memberships together, for 95% percentile bootstrap intervals on paired differences (10,000 replicates, seed 20261116). Treat this small review as descriptive; no equivalence or noninferiority claim is planned.",
+    "On the six double-reviewed reports, report exact agreement and disagreement tables separately for each dimension. Keep original and adjudicated results separate. The small subset does not establish population-level reviewer reliability.",
+    "Keep any later targeted cap-hit or unusual-output inspection outside the probability sample and its estimates. Automated metrics, if subsequently used, remain supplementary and must retain evaluator coverage and truncation limits. ROUGE alone does not establish factual consistency.",
+    "This protocol is frozen after aggregate runtime/ROUGE/stopping analyses already existed. It is a prospective review protocol for new annotations, not preregistration of an unseen experiment."
+  ],
+  "research_basis": [
+    "https://aclanthology.org/2021.tacl-1.24/",
+    "https://aclanthology.org/2021.naacl-main.383/",
+    "https://aclanthology.org/2021.eacl-main.160/"
+  ],
+  "research_scope": "These studies motivate separate quality dimensions, source-grounded error evidence and explicit annotation design. The sample size, strata, rating labels and ending assessment here are project-specific choices, not a validated GovReport instrument."
+}
