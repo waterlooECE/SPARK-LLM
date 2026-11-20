@@ -1,0 +1,14 @@
+RUN_OR_COLLECT execution-policy r002-independent-chunks
+Traceback (most recent call last):
+  File "/home/frank/SPK/results/experiments/large-execution-policy-20261111T032019193279Z/control/workflow-20261111T183201615148Z-545/source/scripts/run_study.py", line 126, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/frank/SPK/results/experiments/large-execution-policy-20261111T032019193279Z/control/workflow-20261111T183201615148Z-545/source/scripts/run_study.py", line 115, in main
+    run_study(
+  File "/home/frank/SPK/results/experiments/large-execution-policy-20261111T032019193279Z/control/workflow-20261111T183201615148Z-545/source/src/spark_llm_summarization/experiments/study.py", line 779, in run_study
+    complete = _run_stage(
+               ^^^^^^^^^^^
+  File "/home/frank/SPK/results/experiments/large-execution-policy-20261111T032019193279Z/control/workflow-20261111T183201615148Z-545/source/src/spark_llm_summarization/experiments/study.py", line 630, in _run_stage
+    raise RuntimeError("Run failed; evidence saved locally and batch stopped")
+RuntimeError: Run failed; evidence saved locally and batch stopped
+Study workflow failed: Command '['/home/frank/SPK/.venv/bin/python', '/home/frank/SPK/results/experiments/large-execution-policy-20261111T032019193279Z/control/workflow-20261111T183201615148Z-545/source/scripts/run_study.py', '--local-study', '/home/frank/SPK/results/experiments/large-execution-policy-20261111T032019193279Z', '--remote-study', '/home/z2si/spark-llm-runs/large-execution-policy-20261111T032019193279Z', '--server', 'z2si@ecetesla1.uwaterloo.ca', '--remote-python', '/home/z2si/spark-llm-tools/.venv/bin/python', '--campaigns', 'execution-policy', '--ssh-key', '/home/frank/.ssh/id_ed25519_uw', '--retry-run', 'r002-independent-chunks']' returned non-zero exit status 1.

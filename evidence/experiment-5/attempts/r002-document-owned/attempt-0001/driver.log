@@ -1,0 +1,228 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/11/11 02:35:30 WARN Utils: Your hostname, ecetesla1, resolves to a loopback address: 127.0.1.1; using 192.168.137.100 instead (on interface enx9c69d33ff62d)
+26/11/11 02:35:30 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+26/11/11 02:35:30 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+None of PyTorch, TensorFlow >= 2.0, or Flax have been found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/11/11 02:35:57 INFO SparkContext: Running Spark version 4.0.1
+26/11/11 02:35:57 INFO SparkContext: OS info Linux, 7.0.0-42-generic, amd64
+26/11/11 02:35:57 INFO SparkContext: Java version 21.0.13.0.3
+26/11/11 02:35:57 INFO ResourceUtils: ==============================================================
+26/11/11 02:35:57 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/11/11 02:35:57 INFO ResourceUtils: ==============================================================
+26/11/11 02:35:57 INFO SparkContext: Submitted application: spark-llm-document-pipeline
+26/11/11 02:35:57 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: , gpu -> name: gpu, amount: 1, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0, gpu -> name: gpu, amount: 1.0)
+26/11/11 02:35:57 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+26/11/11 02:35:57 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/11/11 02:35:57 INFO SecurityManager: Changing view acls to: z2si
+26/11/11 02:35:57 INFO SecurityManager: Changing modify acls to: z2si
+26/11/11 02:35:57 INFO SecurityManager: Changing view acls groups to: z2si
+26/11/11 02:35:57 INFO SecurityManager: Changing modify acls groups to: z2si
+26/11/11 02:35:57 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: z2si groups with view permissions: EMPTY; users with modify permissions: z2si; groups with modify permissions: EMPTY; RPC SSL disabled
+26/11/11 02:35:57 INFO Utils: Successfully started service 'sparkDriver' on port 17379.
+26/11/11 02:35:57 INFO SparkEnv: Registering MapOutputTracker
+26/11/11 02:35:57 INFO SparkEnv: Registering BlockManagerMaster
+26/11/11 02:35:57 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/11/11 02:35:57 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/11/11 02:35:57 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/11/11 02:35:57 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-591c73e9-1bc4-4f9c-a6fc-ab659905fc5a
+26/11/11 02:35:57 INFO SparkEnv: Registering OutputCommitCoordinator
+26/11/11 02:35:57 INFO JettyUtils: Start Jetty 0.0.0.0:17384 for SparkUI
+26/11/11 02:35:57 INFO Utils: Successfully started service 'SparkUI' on port 17384.
+26/11/11 02:35:57 INFO SparkContext: Added file file:///tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip at spark://ecetesla1.uwaterloo.ca:17379/files/spark_llm_summarization.zip with timestamp 1794382557081
+26/11/11 02:35:57 INFO Utils: Copying /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip to /tmp/spark-bb225c4b-0100-4197-89da-3ced20e60ccd/userFiles-f61a7c90-ad3e-4f04-b9e9-f92073ed1c08/spark_llm_summarization.zip
+26/11/11 02:35:57 INFO SecurityManager: Changing view acls to: z2si
+26/11/11 02:35:57 INFO SecurityManager: Changing modify acls to: z2si
+26/11/11 02:35:57 INFO SecurityManager: Changing view acls groups to: z2si
+26/11/11 02:35:57 INFO SecurityManager: Changing modify acls groups to: z2si
+26/11/11 02:35:57 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: z2si groups with view permissions: EMPTY; users with modify permissions: z2si; groups with modify permissions: EMPTY; RPC SSL disabled
+26/11/11 02:35:57 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://ecetesla1.uwaterloo.ca:17377...
+26/11/11 02:35:57 INFO TransportClientFactory: Successfully created connection to ecetesla1.uwaterloo.ca/129.97.92.169:17377 after 12 ms (0 ms spent in bootstraps)
+26/11/11 02:35:57 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261111023557-0017
+26/11/11 02:35:57 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261111023557-0017/0 on worker-20261110101613-ecetesla4.uwaterloo.ca-17378 (ecetesla4.uwaterloo.ca:17378) with 1 core(s)
+26/11/11 02:35:57 INFO StandaloneSchedulerBackend: Granted executor ID app-20261111023557-0017/0 on hostPort ecetesla4.uwaterloo.ca:17378 with 1 core(s), 1024.0 MiB RAM
+26/11/11 02:35:57 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261111023557-0017/1 on worker-20261110101407-ecetesla2.uwaterloo.ca-17378 (ecetesla2.uwaterloo.ca:17378) with 1 core(s)
+26/11/11 02:35:57 INFO StandaloneSchedulerBackend: Granted executor ID app-20261111023557-0017/1 on hostPort ecetesla2.uwaterloo.ca:17378 with 1 core(s), 1024.0 MiB RAM
+26/11/11 02:35:57 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261111023557-0017/2 on worker-20261110101306-ecetesla1.uwaterloo.ca-17378 (ecetesla1.uwaterloo.ca:17378) with 1 core(s)
+26/11/11 02:35:57 INFO StandaloneSchedulerBackend: Granted executor ID app-20261111023557-0017/2 on hostPort ecetesla1.uwaterloo.ca:17378 with 1 core(s), 1024.0 MiB RAM
+26/11/11 02:35:57 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41893.
+26/11/11 02:35:57 INFO NettyBlockTransferService: Server created on ecetesla1.uwaterloo.ca:41893
+26/11/11 02:35:57 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/11/11 02:35:57 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, ecetesla1.uwaterloo.ca, 41893, None)
+26/11/11 02:35:57 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261111023557-0017/2 is now RUNNING
+26/11/11 02:35:57 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261111023557-0017/0 is now RUNNING
+26/11/11 02:35:57 INFO BlockManagerMasterEndpoint: Registering block manager ecetesla1.uwaterloo.ca:41893 with 434.4 MiB RAM, BlockManagerId(driver, ecetesla1.uwaterloo.ca, 41893, None)
+26/11/11 02:35:57 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, ecetesla1.uwaterloo.ca, 41893, None)
+26/11/11 02:35:57 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261111023557-0017/1 is now RUNNING
+26/11/11 02:35:57 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, ecetesla1.uwaterloo.ca, 41893, None)
+26/11/11 02:35:57 INFO SingleEventLogFileWriter: Logging events to file:/home/z2si/spark-llm-runs/large-execution-policy-20261111T032019193279Z/execution-policy/attempts/r002-document-owned/attempt-0001/result/raw/spark-events/app-20261111023557-0017.inprogress
+26/11/11 02:35:57 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+26/11/11 02:35:57 INFO SparkContext: Starting job: collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196
+26/11/11 02:35:57 WARN DAGScheduler: Barrier stage in job 0 requires 3 slots, but only 0 are available. Will retry up to 1 more times
+26/11/11 02:35:58 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (129.97.92.171:36860) with ID 0, ResourceProfileId 0
+26/11/11 02:35:58 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (129.97.92.170:63984) with ID 1, ResourceProfileId 0
+26/11/11 02:35:58 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (129.97.92.169:35562) with ID 2, ResourceProfileId 0
+26/11/11 02:35:58 INFO BlockManagerMasterEndpoint: Registering block manager ecetesla4.uwaterloo.ca:33133 with 434.4 MiB RAM, BlockManagerId(0, ecetesla4.uwaterloo.ca, 33133, None)
+26/11/11 02:35:58 INFO BlockManagerMasterEndpoint: Registering block manager ecetesla2.uwaterloo.ca:44571 with 434.4 MiB RAM, BlockManagerId(1, ecetesla2.uwaterloo.ca, 44571, None)
+26/11/11 02:35:58 INFO BlockManagerMasterEndpoint: Registering block manager ecetesla1.uwaterloo.ca:36463 with 434.4 MiB RAM, BlockManagerId(2, ecetesla1.uwaterloo.ca, 36463, None)
+26/11/11 02:36:12 INFO DAGScheduler: Got job 0 (collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196) with 3 output partitions
+26/11/11 02:36:12 INFO DAGScheduler: Final stage: ResultStage 0 (collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196)
+26/11/11 02:36:12 INFO DAGScheduler: Parents of final stage: List()
+26/11/11 02:36:12 INFO DAGScheduler: Missing parents: List()
+26/11/11 02:36:12 INFO DAGScheduler: Submitting ResultStage 0 (PythonRDD[1] at collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196), which has no missing parents
+26/11/11 02:36:12 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/11/11 02:36:12 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 9.5 KiB, free 434.4 MiB)
+26/11/11 02:36:12 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 6.1 KiB, free 434.4 MiB)
+26/11/11 02:36:12 INFO SparkContext: Created broadcast 0 from broadcast at DAGScheduler.scala:1676
+26/11/11 02:36:13 INFO DAGScheduler: Submitting 3 missing tasks from ResultStage 0 (PythonRDD[1] at collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196) (first 15 tasks are for partitions Vector(0, 1, 2))
+26/11/11 02:36:13 INFO TaskSchedulerImpl: Adding task set 0.0 with 3 tasks resource profile 0
+26/11/11 02:36:13 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (ecetesla4.uwaterloo.ca,executor 0, partition 0, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 02:36:13 INFO TaskSetManager: Starting task 1.0 in stage 0.0 (TID 1) (ecetesla2.uwaterloo.ca,executor 1, partition 1, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 02:36:13 INFO TaskSetManager: Starting task 2.0 in stage 0.0 (TID 2) (ecetesla1.uwaterloo.ca,executor 2, partition 2, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 02:36:13 INFO TaskSchedulerImpl: Registered BarrierCoordinator endpoint
+26/11/11 02:36:13 INFO TaskSchedulerImpl: Successfully scheduled all the 3 tasks for barrier stage 0.
+26/11/11 02:36:13 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 0.
+26/11/11 02:36:13 INFO BarrierCoordinator: Current barrier epoch for Stage 0 (Attempt 0) is 0.
+26/11/11 02:36:13 INFO BarrierCoordinator: Barrier sync epoch 0 from Stage 0 (Attempt 0) received update from Task 1, current progress: 1/3.
+26/11/11 02:36:14 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 0.
+26/11/11 02:36:15 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 0.
+26/11/11 02:36:15 INFO BarrierCoordinator: Current barrier epoch for Stage 0 (Attempt 0) is 0.
+26/11/11 02:36:15 INFO BarrierCoordinator: Barrier sync epoch 0 from Stage 0 (Attempt 0) received update from Task 0, current progress: 2/3.
+26/11/11 02:36:15 INFO BarrierCoordinator: Current barrier epoch for Stage 0 (Attempt 0) is 0.
+26/11/11 02:36:15 INFO BarrierCoordinator: Barrier sync epoch 0 from Stage 0 (Attempt 0) received update from Task 2, current progress: 3/3.
+26/11/11 02:36:15 INFO BarrierCoordinator: Barrier sync epoch 0 from Stage 0 (Attempt 0) received all updates from tasks, finished successfully.
+26/11/11 02:36:15 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 1.
+26/11/11 02:36:15 INFO TaskSetManager: Finished task 1.0 in stage 0.0 (TID 1) in 2775 ms on ecetesla2.uwaterloo.ca (executor 1) (1/3)
+26/11/11 02:36:15 INFO PythonAccumulatorV2: Connected to AccumulatorServer at host: 127.0.0.1 port: 62167
+26/11/11 02:36:16 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 1.
+26/11/11 02:36:16 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 1.
+26/11/11 02:36:16 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 0) in 3630 ms on ecetesla4.uwaterloo.ca (executor 0) (2/3)
+26/11/11 02:36:16 INFO TaskSchedulerImpl: Skip current round of resource offers for barrier stage 0 because the barrier taskSet requires 3 slots, while the total number of available slots is 1.
+26/11/11 02:36:16 INFO TaskSetManager: Finished task 2.0 in stage 0.0 (TID 2) in 3654 ms on ecetesla1.uwaterloo.ca (executor 2) (3/3)
+26/11/11 02:36:16 INFO TaskSchedulerImpl: Removed TaskSet 0.0 whose tasks have all completed, from pool 
+26/11/11 02:36:16 INFO DAGScheduler: ResultStage 0 (collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196) finished in 3711 ms
+26/11/11 02:36:16 INFO DAGScheduler: Job 0 is finished. Cancelling potential speculative or zombie tasks for this job
+26/11/11 02:36:16 INFO TaskSchedulerImpl: Canceling stage 0
+26/11/11 02:36:16 INFO TaskSchedulerImpl: Killing all running tasks in stage 0: Stage finished
+26/11/11 02:36:16 INFO DAGScheduler: Job 0 finished: collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:196, took 18736.677474 ms
+26/11/11 02:36:16 INFO SparkContext: Starting job: collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232
+26/11/11 02:36:16 INFO DAGScheduler: Got job 1 (collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232) with 3 output partitions
+26/11/11 02:36:16 INFO DAGScheduler: Final stage: ResultStage 1 (collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232)
+26/11/11 02:36:16 INFO DAGScheduler: Parents of final stage: List()
+26/11/11 02:36:16 INFO DAGScheduler: Missing parents: List()
+26/11/11 02:36:16 INFO DAGScheduler: Submitting ResultStage 1 (PythonRDD[3] at collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232), which has no missing parents
+26/11/11 02:36:16 INFO MemoryStore: Block broadcast_1 stored as values in memory (estimated size 9.5 KiB, free 434.4 MiB)
+26/11/11 02:36:16 INFO MemoryStore: Block broadcast_1_piece0 stored as bytes in memory (estimated size 6.1 KiB, free 434.4 MiB)
+26/11/11 02:36:16 INFO SparkContext: Created broadcast 1 from broadcast at DAGScheduler.scala:1676
+26/11/11 02:36:16 INFO DAGScheduler: Submitting 3 missing tasks from ResultStage 1 (PythonRDD[3] at collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232) (first 15 tasks are for partitions Vector(0, 1, 2))
+26/11/11 02:36:16 INFO TaskSchedulerImpl: Adding task set 1.0 with 3 tasks resource profile 0
+26/11/11 02:36:16 INFO TaskSetManager: Starting task 0.0 in stage 1.0 (TID 3) (ecetesla2.uwaterloo.ca,executor 1, partition 0, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 02:36:16 INFO TaskSetManager: Starting task 1.0 in stage 1.0 (TID 4) (ecetesla4.uwaterloo.ca,executor 0, partition 1, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 02:36:16 INFO TaskSetManager: Starting task 2.0 in stage 1.0 (TID 5) (ecetesla1.uwaterloo.ca,executor 2, partition 2, PROCESS_LOCAL, 9876 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 02:36:21 INFO TaskSetManager: Finished task 0.0 in stage 1.0 (TID 3) in 4921 ms on ecetesla2.uwaterloo.ca (executor 1) (1/3)
+26/11/11 02:36:22 INFO TaskSetManager: Finished task 2.0 in stage 1.0 (TID 5) in 5415 ms on ecetesla1.uwaterloo.ca (executor 2) (2/3)
+26/11/11 02:36:22 INFO TaskSetManager: Finished task 1.0 in stage 1.0 (TID 4) in 5563 ms on ecetesla4.uwaterloo.ca (executor 0) (3/3)
+26/11/11 02:36:22 INFO TaskSchedulerImpl: Removed TaskSet 1.0 whose tasks have all completed, from pool 
+26/11/11 02:36:22 INFO DAGScheduler: ResultStage 1 (collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232) finished in 5567 ms
+26/11/11 02:36:22 INFO DAGScheduler: Job 1 is finished. Cancelling potential speculative or zombie tasks for this job
+26/11/11 02:36:22 INFO TaskSchedulerImpl: Canceling stage 1
+26/11/11 02:36:22 INFO TaskSchedulerImpl: Killing all running tasks in stage 1: Stage finished
+26/11/11 02:36:22 INFO DAGScheduler: Job 1 finished: collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/spark.py:232, took 5569.657036 ms
+26/11/11 02:36:22 INFO SparkContext: Starting job: collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/documents.py:236
+26/11/11 02:36:22 INFO DAGScheduler: Registering RDD 6 (partitionBy at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/documents.py:221) as input to shuffle 0
+26/11/11 02:36:22 INFO DAGScheduler: Got job 2 (collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/documents.py:236) with 12 output partitions
+26/11/11 02:36:22 INFO DAGScheduler: Final stage: ResultStage 3 (collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/documents.py:236)
+26/11/11 02:36:22 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 2)
+26/11/11 02:36:22 INFO DAGScheduler: Missing parents: List(ShuffleMapStage 2)
+26/11/11 02:36:22 INFO DAGScheduler: Submitting ShuffleMapStage 2 (PairwiseRDD[6] at partitionBy at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/documents.py:221), which has no missing parents
+26/11/11 02:36:22 INFO MemoryStore: Block broadcast_2 stored as values in memory (estimated size 8.3 KiB, free 434.4 MiB)
+26/11/11 02:36:22 INFO MemoryStore: Block broadcast_2_piece0 stored as bytes in memory (estimated size 5.4 KiB, free 434.4 MiB)
+26/11/11 02:36:22 INFO SparkContext: Created broadcast 2 from broadcast at DAGScheduler.scala:1676
+26/11/11 02:36:22 INFO DAGScheduler: Submitting 12 missing tasks from ShuffleMapStage 2 (PairwiseRDD[6] at partitionBy at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/documents.py:221) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+26/11/11 02:36:22 INFO TaskSchedulerImpl: Adding task set 2.0 with 12 tasks resource profile 0
+26/11/11 02:36:22 WARN TaskSetManager: Stage 2 contains a task of very large size (8208 KiB). The maximum recommended task size is 1000 KiB.
+26/11/11 02:36:22 INFO TaskSetManager: Starting task 0.0 in stage 2.0 (TID 6) (ecetesla1.uwaterloo.ca,executor 2, partition 0, PROCESS_LOCAL, 8405102 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 02:36:22 INFO TaskSetManager: Starting task 1.0 in stage 2.0 (TID 7) (ecetesla4.uwaterloo.ca,executor 0, partition 1, PROCESS_LOCAL, 4539297 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 02:36:22 INFO TaskSetManager: Starting task 2.0 in stage 2.0 (TID 8) (ecetesla2.uwaterloo.ca,executor 1, partition 2, PROCESS_LOCAL, 3407641 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 02:36:22 INFO TaskSetManager: Starting task 3.0 in stage 2.0 (TID 9) (ecetesla2.uwaterloo.ca,executor 1, partition 3, PROCESS_LOCAL, 2738377 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 02:36:22 INFO TaskSetManager: Finished task 2.0 in stage 2.0 (TID 8) in 318 ms on ecetesla2.uwaterloo.ca (executor 1) (1/12)
+26/11/11 02:36:22 INFO TaskSetManager: Starting task 4.0 in stage 2.0 (TID 10) (ecetesla4.uwaterloo.ca,executor 0, partition 4, PROCESS_LOCAL, 2259294 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 02:36:22 INFO TaskSetManager: Finished task 1.0 in stage 2.0 (TID 7) in 372 ms on ecetesla4.uwaterloo.ca (executor 0) (2/12)
+26/11/11 02:36:22 INFO TaskSetManager: Starting task 5.0 in stage 2.0 (TID 11) (ecetesla1.uwaterloo.ca,executor 2, partition 5, PROCESS_LOCAL, 1897444 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 02:36:22 INFO TaskSetManager: Finished task 0.0 in stage 2.0 (TID 6) in 396 ms on ecetesla1.uwaterloo.ca (executor 2) (3/12)
+26/11/11 02:36:22 INFO TaskSetManager: Starting task 6.0 in stage 2.0 (TID 12) (ecetesla2.uwaterloo.ca,executor 1, partition 6, PROCESS_LOCAL, 1593870 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 02:36:22 INFO TaskSetManager: Finished task 3.0 in stage 2.0 (TID 9) in 114 ms on ecetesla2.uwaterloo.ca (executor 1) (4/12)
+26/11/11 02:36:22 INFO TaskSetManager: Starting task 7.0 in stage 2.0 (TID 13) (ecetesla4.uwaterloo.ca,executor 0, partition 7, PROCESS_LOCAL, 1333101 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 02:36:22 INFO TaskSetManager: Finished task 4.0 in stage 2.0 (TID 10) in 149 ms on ecetesla4.uwaterloo.ca (executor 0) (5/12)
+26/11/11 02:36:22 INFO TaskSetManager: Starting task 8.0 in stage 2.0 (TID 14) (ecetesla1.uwaterloo.ca,executor 2, partition 8, PROCESS_LOCAL, 1104173 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 02:36:22 INFO TaskSetManager: Finished task 5.0 in stage 2.0 (TID 11) in 152 ms on ecetesla1.uwaterloo.ca (executor 2) (6/12)
+26/11/11 02:36:23 INFO TaskSetManager: Starting task 9.0 in stage 2.0 (TID 15) (ecetesla2.uwaterloo.ca,executor 1, partition 9, PROCESS_LOCAL, 893078 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 02:36:23 INFO TaskSetManager: Finished task 6.0 in stage 2.0 (TID 12) in 158 ms on ecetesla2.uwaterloo.ca (executor 1) (7/12)
+26/11/11 02:36:23 INFO TaskSetManager: Starting task 10.0 in stage 2.0 (TID 16) (ecetesla4.uwaterloo.ca,executor 0, partition 10, PROCESS_LOCAL, 679946 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 02:36:23 INFO TaskSetManager: Finished task 7.0 in stage 2.0 (TID 13) in 155 ms on ecetesla4.uwaterloo.ca (executor 0) (8/12)
+26/11/11 02:36:23 INFO TaskSetManager: Starting task 11.0 in stage 2.0 (TID 17) (ecetesla1.uwaterloo.ca,executor 2, partition 11, PROCESS_LOCAL, 490346 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 02:36:23 INFO TaskSetManager: Finished task 8.0 in stage 2.0 (TID 14) in 154 ms on ecetesla1.uwaterloo.ca (executor 2) (9/12)
+26/11/11 02:36:23 INFO TaskSetManager: Finished task 9.0 in stage 2.0 (TID 15) in 132 ms on ecetesla2.uwaterloo.ca (executor 1) (10/12)
+26/11/11 02:36:23 INFO TaskSetManager: Finished task 10.0 in stage 2.0 (TID 16) in 122 ms on ecetesla4.uwaterloo.ca (executor 0) (11/12)
+26/11/11 02:36:23 INFO TaskSetManager: Finished task 11.0 in stage 2.0 (TID 17) in 138 ms on ecetesla1.uwaterloo.ca (executor 2) (12/12)
+26/11/11 02:36:23 INFO TaskSchedulerImpl: Removed TaskSet 2.0 whose tasks have all completed, from pool 
+26/11/11 02:36:23 INFO DAGScheduler: ShuffleMapStage 2 (partitionBy at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/documents.py:221) finished in 845 ms
+26/11/11 02:36:23 INFO DAGScheduler: looking for newly runnable stages
+26/11/11 02:36:23 INFO DAGScheduler: running: HashSet()
+26/11/11 02:36:23 INFO DAGScheduler: waiting: HashSet(ResultStage 3)
+26/11/11 02:36:23 INFO DAGScheduler: failed: HashSet()
+26/11/11 02:36:23 INFO DAGScheduler: Submitting ResultStage 3 (PythonRDD[9] at collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/documents.py:236), which has no missing parents
+26/11/11 02:36:23 INFO MemoryStore: Block broadcast_3 stored as values in memory (estimated size 181.2 KiB, free 434.2 MiB)
+26/11/11 02:36:23 INFO MemoryStore: Block broadcast_3_piece0 stored as bytes in memory (estimated size 35.7 KiB, free 434.2 MiB)
+26/11/11 02:36:23 INFO SparkContext: Created broadcast 3 from broadcast at DAGScheduler.scala:1676
+26/11/11 02:36:23 INFO DAGScheduler: Submitting 12 missing tasks from ResultStage 3 (PythonRDD[9] at collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/documents.py:236) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11))
+26/11/11 02:36:23 INFO TaskSchedulerImpl: Adding task set 3.0 with 12 tasks resource profile 0
+26/11/11 02:36:23 INFO TaskSetManager: Starting task 0.0 in stage 3.0 (TID 18) (ecetesla1.uwaterloo.ca,executor 2, partition 0, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 02:36:23 INFO TaskSetManager: Starting task 1.0 in stage 3.0 (TID 19) (ecetesla4.uwaterloo.ca,executor 0, partition 1, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 02:36:23 INFO TaskSetManager: Starting task 2.0 in stage 3.0 (TID 20) (ecetesla2.uwaterloo.ca,executor 1, partition 2, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 02:36:23 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 0 to 129.97.92.170:63984
+26/11/11 02:36:23 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 0 to 129.97.92.169:35562
+26/11/11 02:36:23 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 0 to 129.97.92.171:36860
+26/11/11 03:07:06 INFO TaskSetManager: Starting task 3.0 in stage 3.0 (TID 21) (ecetesla2.uwaterloo.ca,executor 1, partition 3, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 03:07:06 INFO TaskSetManager: Finished task 2.0 in stage 3.0 (TID 20) in 1843269 ms on ecetesla2.uwaterloo.ca (executor 1) (1/12)
+26/11/11 03:07:21 INFO TaskSetManager: Starting task 4.0 in stage 3.0 (TID 22) (ecetesla4.uwaterloo.ca,executor 0, partition 4, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 03:07:21 INFO TaskSetManager: Finished task 1.0 in stage 3.0 (TID 19) in 1857952 ms on ecetesla4.uwaterloo.ca (executor 0) (2/12)
+26/11/11 03:07:24 INFO TaskSetManager: Starting task 5.0 in stage 3.0 (TID 23) (ecetesla1.uwaterloo.ca,executor 2, partition 5, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 03:07:24 INFO TaskSetManager: Finished task 0.0 in stage 3.0 (TID 18) in 1860874 ms on ecetesla1.uwaterloo.ca (executor 2) (3/12)
+26/11/11 03:37:25 INFO TaskSetManager: Starting task 6.0 in stage 3.0 (TID 24) (ecetesla2.uwaterloo.ca,executor 1, partition 6, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 03:37:25 INFO TaskSetManager: Finished task 3.0 in stage 3.0 (TID 21) in 1819016 ms on ecetesla2.uwaterloo.ca (executor 1) (4/12)
+26/11/11 03:38:34 INFO TaskSetManager: Starting task 7.0 in stage 3.0 (TID 25) (ecetesla1.uwaterloo.ca,executor 2, partition 7, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 03:38:34 INFO TaskSetManager: Finished task 5.0 in stage 3.0 (TID 23) in 1870606 ms on ecetesla1.uwaterloo.ca (executor 2) (5/12)
+26/11/11 03:39:16 INFO TaskSetManager: Starting task 8.0 in stage 3.0 (TID 26) (ecetesla4.uwaterloo.ca,executor 0, partition 8, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 03:39:16 INFO TaskSetManager: Finished task 4.0 in stage 3.0 (TID 22) in 1915205 ms on ecetesla4.uwaterloo.ca (executor 0) (6/12)
+26/11/11 04:07:59 INFO TaskSetManager: Starting task 9.0 in stage 3.0 (TID 27) (ecetesla2.uwaterloo.ca,executor 1, partition 9, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-d00dd644-76e0-7092-a76f-db22479362de -> 10000000000000000))
+26/11/11 04:07:59 INFO TaskSetManager: Finished task 6.0 in stage 3.0 (TID 24) in 1834042 ms on ecetesla2.uwaterloo.ca (executor 1) (7/12)
+26/11/11 04:09:23 INFO TaskSetManager: Starting task 10.0 in stage 3.0 (TID 28) (ecetesla1.uwaterloo.ca,executor 2, partition 10, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f -> 10000000000000000))
+26/11/11 04:09:23 INFO TaskSetManager: Finished task 7.0 in stage 3.0 (TID 25) in 1848997 ms on ecetesla1.uwaterloo.ca (executor 2) (8/12)
+26/11/11 04:09:59 INFO TaskSetManager: Starting task 11.0 in stage 3.0 (TID 29) (ecetesla4.uwaterloo.ca,executor 0, partition 11, NODE_LOCAL, 9650 bytes) taskResourceAssignments Map(gpu -> Map(GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17 -> 10000000000000000))
+26/11/11 04:09:59 INFO TaskSetManager: Finished task 8.0 in stage 3.0 (TID 26) in 1842730 ms on ecetesla4.uwaterloo.ca (executor 0) (9/12)
+26/11/11 04:37:04 INFO TaskSetManager: Finished task 9.0 in stage 3.0 (TID 27) in 1744797 ms on ecetesla2.uwaterloo.ca (executor 1) (10/12)
+26/11/11 04:40:07 INFO TaskSetManager: Finished task 10.0 in stage 3.0 (TID 28) in 1844024 ms on ecetesla1.uwaterloo.ca (executor 2) (11/12)
+26/11/11 04:41:03 INFO TaskSetManager: Finished task 11.0 in stage 3.0 (TID 29) in 1864368 ms on ecetesla4.uwaterloo.ca (executor 0) (12/12)
+26/11/11 04:41:03 INFO TaskSchedulerImpl: Removed TaskSet 3.0 whose tasks have all completed, from pool 
+26/11/11 04:41:03 INFO DAGScheduler: ResultStage 3 (collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/documents.py:236) finished in 7480259 ms
+26/11/11 04:41:03 INFO DAGScheduler: Job 2 is finished. Cancelling potential speculative or zombie tasks for this job
+26/11/11 04:41:03 INFO TaskSchedulerImpl: Canceling stage 3
+26/11/11 04:41:03 INFO TaskSchedulerImpl: Killing all running tasks in stage 3: Stage finished
+26/11/11 04:41:03 INFO DAGScheduler: Job 2 finished: collect at /tmp/spark-llm-submit-qff4mcc5/spark_llm_summarization.zip/spark_llm_summarization/execution/documents.py:236, took 7481121.891584 ms
+26/11/11 04:41:05 INFO SparkContext: SparkContext is stopping with exitCode 0 from stop at NativeMethodAccessorImpl.java:0.
+26/11/11 04:41:05 INFO SparkUI: Stopped Spark web UI at http://ecetesla1.uwaterloo.ca:17384
+26/11/11 04:41:05 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/11/11 04:41:05 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/11/11 04:41:05 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/11 04:41:05 INFO MemoryStore: MemoryStore cleared
+26/11/11 04:41:05 INFO BlockManager: BlockManager stopped
+26/11/11 04:41:05 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/11 04:41:05 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/11 04:41:05 INFO SparkContext: Successfully stopped SparkContext
+SPARK_DOCUMENT_PIPELINE_OK documents=1000 partitions=12
+26/11/11 04:41:21 INFO ShutdownHookManager: Shutdown hook called
+26/11/11 04:41:21 INFO ShutdownHookManager: Deleting directory /tmp/spark-bb225c4b-0100-4197-89da-3ced20e60ccd
+26/11/11 04:41:21 INFO ShutdownHookManager: Deleting directory /tmp/spark-2f48f08e-6634-4903-b17a-a3ddf3211d85
+26/11/11 04:41:21 INFO ShutdownHookManager: Deleting directory /tmp/spark-bb225c4b-0100-4197-89da-3ced20e60ccd/pyspark-7109d308-3ec4-4710-acfa-223830f37e46

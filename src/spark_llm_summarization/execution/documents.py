@@ -8,6 +8,7 @@ from spark_llm_summarization.execution.spark import (
     PartitionExecution,
     _partition_key,
     partition_memberships,
+    share_task_files_with_driver,
     task_identity,
     validate_spark_configuration,
 )
@@ -23,6 +24,7 @@ def _execute_partition(
     from pyspark import TaskContext
     from spark_llm_summarization.summarization.inference import get_worker_summarizer
 
+    share_task_files_with_driver()
     started = time.monotonic_ns()
     task = task_identity(TaskContext.get())
     trace = None

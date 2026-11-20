@@ -1,0 +1,107 @@
+{
+  "success": true,
+  "mode": "development_correctness_not_benchmark",
+  "idle_seconds": 85,
+  "execution_source_sha256": "36669d122563d57a529802fd5f9042245ce47211d31d42d268d33f2184fb6ad2",
+  "observations": {
+    "ecetesla4": [
+      {
+        "phase": "chunks",
+        "pid": 1429012,
+        "model_instance_id": "771e4f3e8ec34567b2e6ae1c2bf50aac",
+        "model_load_count": 1
+      },
+      {
+        "phase": "chunks",
+        "pid": 1429012,
+        "model_instance_id": "771e4f3e8ec34567b2e6ae1c2bf50aac",
+        "model_load_count": 1
+      },
+      {
+        "phase": "chunks",
+        "pid": 1429012,
+        "model_instance_id": "771e4f3e8ec34567b2e6ae1c2bf50aac",
+        "model_load_count": 1
+      },
+      {
+        "phase": "chunks",
+        "pid": 1429012,
+        "model_instance_id": "771e4f3e8ec34567b2e6ae1c2bf50aac",
+        "model_load_count": 1
+      },
+      {
+        "phase": "merges",
+        "pid": 1429012,
+        "model_instance_id": "771e4f3e8ec34567b2e6ae1c2bf50aac",
+        "model_load_count": 1
+      }
+    ],
+    "ecetesla1": [
+      {
+        "phase": "chunks",
+        "pid": 1254702,
+        "model_instance_id": "ce5996843e054c399a777a0108116054",
+        "model_load_count": 1
+      },
+      {
+        "phase": "chunks",
+        "pid": 1254702,
+        "model_instance_id": "ce5996843e054c399a777a0108116054",
+        "model_load_count": 1
+      },
+      {
+        "phase": "chunks",
+        "pid": 1254702,
+        "model_instance_id": "ce5996843e054c399a777a0108116054",
+        "model_load_count": 1
+      },
+      {
+        "phase": "chunks",
+        "pid": 1254702,
+        "model_instance_id": "ce5996843e054c399a777a0108116054",
+        "model_load_count": 1
+      },
+      {
+        "phase": "merges",
+        "pid": 1254702,
+        "model_instance_id": "ce5996843e054c399a777a0108116054",
+        "model_load_count": 1
+      }
+    ],
+    "ecetesla2": [
+      {
+        "phase": "chunks",
+        "pid": 602157,
+        "model_instance_id": "34df08d9cc0b44cebd801ae4045bfa9f",
+        "model_load_count": 1
+      },
+      {
+        "phase": "chunks",
+        "pid": 602157,
+        "model_instance_id": "34df08d9cc0b44cebd801ae4045bfa9f",
+        "model_load_count": 1
+      },
+      {
+        "phase": "chunks",
+        "pid": 602157,
+        "model_instance_id": "34df08d9cc0b44cebd801ae4045bfa9f",
+        "model_load_count": 1
+      },
+      {
+        "phase": "chunks",
+        "pid": 602157,
+        "model_instance_id": "34df08d9cc0b44cebd801ae4045bfa9f",
+        "model_load_count": 1
+      },
+      {
+        "phase": "merges",
+        "pid": 602157,
+        "model_instance_id": "34df08d9cc0b44cebd801ae4045bfa9f",
+        "model_load_count": 1
+      }
+    ]
+  },
+  "source_chunks": 12,
+  "final_documents": 3,
+  "merge_calls": 3
+}

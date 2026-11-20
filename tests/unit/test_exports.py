@@ -9,12 +9,23 @@ from unittest.mock import patch
 from spark_llm_summarization.experiments.export_data import (
     comparison_points,
     PERFORMANCE,
+    source_token_tolerance,
 )
 from spark_llm_summarization.experiments.exports import tex_escape, write_tables
 from spark_llm_summarization.measurement.metrics import describe
 
 
 class ExportDataTests(unittest.TestCase):
+    def test_source_token_tolerance_reads_pairwise_or_target_relative_bounds(self):
+        paired = dict(target_cvs=[0.1, 1.0], pairwise_token_tolerance=0.02)
+        length_targeted = dict(target_cvs=[0.1, 1.0], relative_token_tolerance=0.01)
+        unrecorded = dict(target_cvs=[0.1, 1.0])
+
+        self.assertEqual(source_token_tolerance(paired), 0.02)
+        self.assertAlmostEqual(source_token_tolerance(length_targeted), 0.02 / 0.99)
+        with self.assertRaisesRegex(ValueError, "no source-token tolerance"):
+            source_token_tolerance(unrecorded)
+
     @unittest.skipUnless(
         importlib.util.find_spec("matplotlib"),
         "Install the analysis extra for figure checks",

@@ -1,0 +1,9 @@
+RUN_OR_COLLECT execution-policy r002-independent-chunks
+SAVED_LOCALLY execution-policy r002-independent-chunks
+RUN_OR_COLLECT execution-policy r003-document-owned
+SAVED_LOCALLY execution-policy r003-document-owned
+RUN_OR_COLLECT execution-policy r003-independent-chunks
+SAVED_LOCALLY execution-policy r003-independent-chunks
+STAGE_COMPLETE_SAVED_AND_VERIFIED execution-policy evaluation
+Running export_results.py; log: /home/frank/SPK/results/experiments/large-execution-policy-20261111T032019193279Z/analysis/workflow-20261111T205026539443Z-486/logs/01-export_results.log
+Study workflow failed: Command '['/home/frank/SPK/.venv/bin/python', '/home/frank/SPK/results/experiments/large-execution-policy-20261111T032019193279Z/control/workflow-20261111T205026539443Z-486/source/scripts/export_results.py', '--campaign', '/home/frank/SPK/results/experiments/large-execution-policy-20261111T032019193279Z/execution-policy', '--output', '/home/frank/SPK/results/experiments/large-execution-policy-20261111T032019193279Z/analysis/workflow-20261111T205026539443Z-486/execution-policy-export']' returned non-zero exit status 1.

@@ -346,6 +346,25 @@ def _phase_rows(value, *, run_id, prefix=""):
     return rows
 
 
+def source_token_tolerance(selection):
+    """Return the largest relative source-token gap allowed between matched profiles.
+
+    Paired selections record that gap directly. Length-targeted families instead
+    bound each profile's total relative to one shared target, so two profiles can
+    differ by at most (1 + r) / (1 - r) - 1.
+    """
+    if "pairwise_token_tolerance" in selection:
+        return selection["pairwise_token_tolerance"]
+
+    if "relative_token_tolerance" not in selection:
+        raise ValueError(
+            "Matched workload selection records no source-token tolerance"
+        )
+
+    target_tolerance = selection["relative_token_tolerance"]
+    return (1 + target_tolerance) / (1 - target_tolerance) - 1
+
+
 def collect_export_data(campaign):
     """Recheck raw evidence; saved reports are never used as the input authority."""
     plan = load_campaign(campaign)
@@ -390,9 +409,9 @@ def collect_export_data(campaign):
                     index=manifest.get("corpus_index_sha256"),
                 )
             )[:20]
-            controls[identifier]["source_token_tolerance"] = manifest["selection"][
-                "pairwise_token_tolerance"
-            ]
+            controls[identifier]["source_token_tolerance"] = source_token_tolerance(
+                manifest["selection"]
+            )
 
         conditions.append(
             dict(
