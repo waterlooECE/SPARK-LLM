@@ -44,9 +44,10 @@ The [run-name table](docs/experiment-runs.csv) lists the measurements to analyse
 | Studies 6–7: workload size and weak scaling | [#78](https://github.com/waterlooECE/SPARK-LLM/issues/78) |
 | Study 9: input shape and batching | [#79](https://github.com/waterlooECE/SPARK-LLM/issues/79) |
 
-Each experiment owner contributes the papers most relevant to their assigned
-studies and explains the connection in the shared Background and Related Work
-section. Use the same sources on the corresponding related-work slides.
+Each experiment owner compares their assigned experiments with the most relevant
+prior work in the report's shared Related Work section. They explain how their
+experimental setup, approach, or findings differ and highlight those differences
+in the presentation.
 
 Every report author adds the sources they cite to the
 [shared bibliography](docs/report/references.bib) and reuses existing entries
@@ -64,5 +65,4 @@ The report writers also lead or contribute to the corresponding shared slides.
 | Shared experimental methodology | [#89](https://github.com/waterlooECE/SPARK-LLM/issues/89) | Lead **Experimental methodology**. |
 | Discussion and future work | [#83](https://github.com/waterlooECE/SPARK-LLM/issues/83) | Contribute synthesis to **Conclusions**. |
 | Limitations | [#86](https://github.com/waterlooECE/SPARK-LLM/issues/86) | Contribute qualifications to **Conclusions**. |
-| Reproducibility text | [#90](https://github.com/waterlooECE/SPARK-LLM/issues/90) | |
 | Conclusion | [#87](https://github.com/waterlooECE/SPARK-LLM/issues/87) | Lead **Conclusions**. |

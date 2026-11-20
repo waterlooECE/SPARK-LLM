@@ -11,6 +11,8 @@
   \href{https://github.com/waterlooECE/SPARK-LLM/issues/#1}{#2}}
 \newcommand{\assigned}[2]{%
   \noindent\colorbox{ownerhighlight}{\issue{#2}{\textbf{#1}}}\par}
+\newcommand{\resultowner}[2]{%
+  \leavevmode\par\assigned{#1}{#2}}
 \newcommand{\unassigned}[1]{%
   \noindent\colorbox{unassignedhighlight}{%
     \issue{#1}{\textup{\textbf{Unassigned (\##1)}}}}%
@@ -37,7 +39,7 @@ for Distributed Long-Document Summarization}
 
 \subsection{Research questions and contributions}
 
-\section{Background and related work}
+\section{Related Work}
 \assigned{Seamus Munkholm (Study 1, \#74)}{74}
 \assigned{Syed Khaja Ikramuddin (Studies 2--3, \#75)}{75}
 \assigned{Guneet Matharu (Study 4, \#76)}{76}
@@ -45,7 +47,7 @@ for Distributed Long-Document Summarization}
 \assigned{Muhammad Masood ur Rehman (Studies 6--7, \#78)}{78}
 \assigned{Igor Tiapkin (Study 9, \#79)}{79}
 
-\section{System design and implementation}
+\section{System Design}
 \unassigned{82}
 
 \subsection{Work model and placement policies}
@@ -56,40 +58,42 @@ for Distributed Long-Document Summarization}
 
 \subsection{Independent chunks and execution correctness}
 
-\section{Experimental methodology}
+\section{Experimental Methodology and Results}
+
+\subsection{Experimental Methodology}
 \unassigned{89}
 
-\subsection{Platform, model and calibration}
+\subsubsection{Platform, model and calibration}
 
-\subsection{Workload construction}
+\subsubsection{Workload construction}
 
-\subsection{Comparison matrix and repetitions}
+\subsubsection{Comparison matrix and repetitions}
 
-\subsection{Timing, metrics and statistical summaries}
+\subsubsection{Timing, metrics and statistical summaries}
 
-\subsection{Diagnostics, correctness and summary evaluation}
+\subsubsection{Diagnostics, correctness and summary evaluation}
 
-\section{Results and analysis}
+\subsection{Results}
 
-\subsection{Document-length variability and strong scaling}
-\assigned{Seamus Munkholm}{74}
+\subsubsection{Document-length variability and strong scaling}
+\resultowner{Seamus Munkholm}{74}
 
-\subsection{GPU batching and Spark partition count}
-\assigned{Syed Khaja Ikramuddin}{75}
+\subsubsection{GPU batching and Spark partition count}
+\resultowner{Syed Khaja Ikramuddin}{75}
 
-\subsection{Natural workloads and AF01 batching}
-\assigned{Guneet Matharu}{76}
+\subsubsection{Natural workloads and AF01 batching}
+\resultowner{Guneet Matharu}{76}
 
-\subsection{Execution policy and estimated-compute placement}
-\assigned{Zifan Si}{77}
+\subsubsection{Execution policy and estimated-compute placement}
+\resultowner{Zifan Si}{77}
 
-\subsection{Workload size and weak scaling}
-\assigned{Muhammad Masood ur Rehman}{78}
+\subsubsection{Workload size and weak scaling}
+\resultowner{Muhammad Masood ur Rehman}{78}
 
-\subsection{Input shape and batching on Nebula}
-\assigned{Igor Tiapkin}{79}
+\subsubsection{Input shape and batching on Nebula}
+\resultowner{Igor Tiapkin}{79}
 
-\section{Discussion and threats to validity}
+\section{Discussion and Future Work}
 
 \subsection{Findings across studies}
 \unassigned{83}
@@ -100,9 +104,6 @@ for Distributed Long-Document Summarization}
 \subsubsection{Internal and construct validity}
 
 \subsubsection{External validity and scope}
-
-\subsection{Reproducibility}
-\unassigned{90}
 
 \subsection{Future work}
 \unassigned{83}
