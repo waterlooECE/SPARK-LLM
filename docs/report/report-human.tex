@@ -2,6 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
+\usepackage{graphicx}
 \pdftrailerid{}
 
 \definecolor{ownerhighlight}{HTML}{F5D775}
@@ -100,7 +101,38 @@ Arango et al. study data-parallel LLM inference, where each GPU runs a separate 
 \resultowner{Zifan Si}{77}
 
 \subsubsection{Workload size and weak scaling}
-\resultowner{Muhammad Masood ur Rehman}{78}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Why the saving from token balancing varies with workload size.}
+  \label{tab:study6-why}
+  \begin{tabular}{r|c|c|c}
+    \hline
+    Reports & Extra work on A's   & Landed on       & Time saved \\
+            & busiest GPU         & slowest GPU     & by B \\
+    \hline
+    500   & 0.09\,M tokens (+6\%) & 1 of 3 runs & 3.1 min \\
+    1,000 & 0.18\,M tokens (+5\%) & 1 of 3 runs & 3.3 min \\
+    1,500 & 0.34\,M tokens (+7\%) & 2 of 3 runs & 10 min \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/comparison-workload_size-workload-scaling-workload-size-edit.png}
+  \caption{Time saved by token balancing (B) compared with equal count (A)
+  on three GPUs.}
+  \label{fig:study6-saving}
+\end{figure}
+
+Policy B outperformed Policy A in all the benchmark runs across three workload sizes. As shown in \colorbox{yellow}{Figure X} time saved was approximately 188 seconds for 500 documents and 198 seconds for 1,000 documents. It increased substantially to 600 seconds for 1,500 documents. However, the relative improvement remained modest, ranging from approximately 2.6% to 5.1% of total execution time.
+
+Token-balanced partitioning is influenced by both workload imbalance and differences in GPU performance. Policy A’s relative partition imbalance reduces as collection size increases. \colorbox{yellow}{Table A} shows that Policy A’s excess workload on its busiest GPU grew from 0.09 million tokens at 500 documents to 0.18 million at 1,000 and 0.34 million at 1,500 documents. This shows that smaller imbalance can cause a larger amount of additional processing as workload grows.
+
+Execution time is also affected by which GPU is assigned the excessive workload. In our setting, ecetesla4 is the slowest GPU. Assigning the heaviest partition of Policy A to ecetesla4 resulted in the largest saving for each collection size. At 1,000 documents, this occurred in only one of three runs, while at 1,500 documents it occurred in two of three runs. Hence, time savings remained nearly unchanged between 500 and 1,000 documents. This increased considerably at 1,500 documents.
+
+These results indicate that token-balanced partitioning can reduce complete-job execution time. However, the magnitude of the improvement depends on both workload distribution and worker performance.
 
 \subsubsection{Input shape and batching on Nebula}
 \resultowner{Igor Tiapkin}{79}
