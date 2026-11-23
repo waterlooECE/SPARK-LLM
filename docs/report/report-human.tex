@@ -44,7 +44,19 @@ for Distributed Long-Document Summarization}
 \assigned{Syed Khaja Ikramuddin (Studies 2--3, \#75)}{75}
 \assigned{Guneet Matharu (Study 4, \#76)}{76}
 \assigned{Zifan Si (Studies 5 and 8, \#77)}{77}
-\assigned{Muhammad Masood ur Rehman (Studies 6--7, \#78)}{78}
+
+As a distributed processing system, Apache Spark commonly faces uneven workload distribution. Spark’s stage completes only after all tasks finish. However, the partition with a larger workload becomes a straggler. SkewTune addresses a similar issue in MapReduce by identifying slow tasks and redistributing their remaining work during execution \cite{kwon2012skewtune}.
+
+Processing time in LLM inference depends on the lengths of both the input and output generated. Thus, workload differences play an important role. Llumnix addresses this challenge by dynamically migrating requests between inference instances \cite{sun2024llumnix}. This improves resource utilization and reduces imbalance, but remains effective for online serving. Our study focuses on offline document processing, where input documents are available before execution.
+
+Our study uses a simpler approach based on the Longest-Processing-Time (LPT) scheduling principle \cite{graham1969bounds}. The documents are sorted based on source-token count and assigned to the partition with the lowest accumulated token count. As source length does not perfectly predict inference time, balanced token counts may not guarantee balanced execution times.
+
+Weak scaling includes determining the ability of a system to maintain constant execution time while increasing both workload and computational resources. Recent work by Dash et al. demonstrates this concept in large-scale LLM training. They used the Frontier supercomputer to analyze weak-scaling efficiency across thousands of GPUs. Although this study is concerned with model training, it illustrates the need to evaluate scaling \cite{dash2024optimizing}.
+
+Resource scaling does not guarantee efficient distributed execution. Will et al. Studied autoscaling in Spark batch processing, reporting no significant improvement in resource efficiency as compared to static resource allocation \cite{will2025autoscaling}. This highlights the need to measure system-level performance rather than assume that providing more resources will yield proportional benefits.
+
+Arango et al. study data-parallel LLM inference, where each GPU runs a separate copy of the model and processes different requests \cite{arango2025prefix}. Their study examines system performance with increasing GPU and incoming requests for online inference. In contrast, our study considers weak scaling of offline workloads. As the documents are available before execution, we compare two predefined placement policies. This comparison examines which policies maintain stable complete-job execution time as document volume and GPU count increase together.
+
 \assigned{Igor Tiapkin (Study 9, \#79)}{79}
 
 \section{System Design}
