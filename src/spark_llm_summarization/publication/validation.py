@@ -401,6 +401,7 @@ def refresh_calibration_slide_data(root: Path) -> None:
     directory = root / "docs/presentation/data"
     data = load_json(directory / "chart-data.json")
     calibration = load_json(root / "docs/report/data/calibration_data.json")
+
     projections = {
         "L01": (
             "input-volume",
@@ -420,6 +421,7 @@ def refresh_calibration_slide_data(root: Path) -> None:
         ),
         "L03": ("capacity", [0, 1, 2, 3], calibration["tables"]["capacity"][0]),
     }
+
     for identifier, (name, columns, header) in projections.items():
         data["tables"][identifier] = [header] + [
             [row[column] for column in columns]
@@ -490,8 +492,14 @@ def refresh_calibration_slide_data(root: Path) -> None:
             raise ValueError(f"Presentation source changed: {name}")
 
     (directory / "chart-data.json").write_text(json.dumps(data, indent=2) + "\n")
+
     provenance = load_json(directory / "provenance.json")
-    provenance["input_files"].update(data["source_sha256"])
+    input_files = provenance["input_files"]
+    input_files.update(data["source_sha256"])
+
+    # The bibliography is shared with the report and can change independently.
+    input_files.pop("docs/report/references.bib", None)
+
     for name in (
         "scripts/update_calibration_presentation.mjs",
         "scripts/af_presentation.mjs",
@@ -505,16 +513,13 @@ def refresh_calibration_slide_data(root: Path) -> None:
         "research/experiment9-nebula/experiment-matrix.md",
         "research/experiment9-nebula/comparison.md",
         "research/experiment9-nebula/conclusions.md",
-        "docs/report/references.bib",
         "scripts/preserve_chart_sources.py",
         "src/spark_llm_summarization/publication/chart_sources.py",
         "docs/presentation/data/style.json",
         "src/spark_llm_summarization/publication/validation.py",
         "src/spark_llm_summarization/publication/workbooks.py",
     ):
-        provenance["input_files"][name] = hashlib.sha256(
-            (root / name).read_bytes()
-        ).hexdigest()
+        input_files[name] = hashlib.sha256((root / name).read_bytes()).hexdigest()
 
     for name in provenance["output_files"]:
         provenance["output_files"][name] = hashlib.sha256(

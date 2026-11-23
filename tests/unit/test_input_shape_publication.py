@@ -505,6 +505,8 @@ class InputShapePublicationTests(unittest.TestCase):
     def test_slide_refresh_preserves_existing_charts_and_adds_shared_assets(
         self,
     ):
+        bibliography = "docs/report/references.bib"
+
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             shared = _copy_input_shape_sources(root)
@@ -563,7 +565,6 @@ class InputShapePublicationTests(unittest.TestCase):
                 "research/experiment9-nebula/experiment-matrix.md",
                 "research/experiment9-nebula/comparison.md",
                 "research/experiment9-nebula/conclusions.md",
-                "docs/report/references.bib",
                 "scripts/preserve_chart_sources.py",
                 "src/spark_llm_summarization/publication/chart_sources.py",
                 "scripts/update_calibration_presentation.mjs",
@@ -577,7 +578,7 @@ class InputShapePublicationTests(unittest.TestCase):
             _write_json(
                 directory / "provenance.json",
                 dict(
-                    input_files={},
+                    input_files={bibliography: "old"},
                     output_files={"docs/presentation/data/chart-data.json": "old"},
                 ),
             )
@@ -597,7 +598,9 @@ class InputShapePublicationTests(unittest.TestCase):
                     (ROOT / "docs/report/data/chunk_size_data.json").read_text()
                 )["table"],
             )
+
             provenance = json.loads((directory / "provenance.json").read_text())
+            self.assertNotIn(bibliography, provenance["input_files"])
             self.assertEqual(
                 provenance["output_files"]["docs/presentation/data/chart-data.json"],
                 file_sha256(directory / "chart-data.json"),
