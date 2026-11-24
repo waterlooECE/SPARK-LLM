@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "primary_endpoint": "complete_job_seconds",
+  "timing_unit": "complete_job",
+  "question": "Does grouping already-ready merges shorten the streamed 500-report job?",
+  "controls": [
+    "Keep Qwen2.5-1.5B-Instruct, FP16, SDPA, one physical Nebula GPU, the same ordered 500 GovReport reports and twelve token-balanced Spark partitions.",
+    "Keep the 2,048-token source chunks, chunk batch width 15, the per-report merge graph and prompts, natural EOS and the 1,024-token output allowance.",
+    "After each chunk batch, process the completed reports' merges. For a batched call, select up to one ready merge per report. Allow partial batches and keep each report's node order."
+  ],
+  "design": [
+    "First run the disjoint 24-report admission pilot once at each of widths 1, 2, 4 and 6. Use the fresh scalar pilot as the reference for those timings.",
+    "The frozen 500-report benchmark defines three randomized repetitions of the same four widths. Compare each treatment with the fresh width-one run in its repetition. Use the earlier scalar streaming cohort for context.",
+    "Replay of the three scalar streaming traces found six reports ready together at most. Widths 1, 2, 4 and 6 project 496, 294, 191 and 186 physical merge calls. Replay results describe the available work and padded shape."
+  ],
+  "analysis": [
+    "Report each complete-job time and candidate-to-baseline difference. Report chunk and merge batch histograms, stage generation time, prompt padding, inactive decode slots, ready-to-dispatch waits and peak GPU memory.",
+    "Verify coverage, merge topology and summary counts. Compare each candidate's output hashes and ROUGE-1/2/L with the fresh scalar run. Changed text leaves relative output preservation inconclusive.",
+    "Use the pilot to check feasibility and workload coverage before deciding which 500-report measurements to start. A single pilot timing per width describes the pilot workload."
+  ]
+}

@@ -1,6 +1,6 @@
 # Experiment 9 conclusions
 
-These conclusions cover the completed Qwen2.5-1.5B/7B cohorts on the same
+The original conclusions cover the completed Qwen2.5-1.5B/7B cohorts on the same
 Nebula GPU: 500 ordered GovReport reports, eleven conditions per model and
 three timings per condition. They follow the checked
 [findings comparison](comparison.md) and [experiment matrix](experiment-matrix.md),
@@ -65,6 +65,22 @@ timing boundaries prevent using the published speedup magnitudes to rank
 SPARK-LLM against those systems. The
 [paper comparison](comparison.md#comparison-with-the-four-selected-works)
 retains the specific similarities, differences and source locations.
+
+## Completed 14B extension
+
+The [completed matched comparison](../../evidence/nebula-14b-comparison-run33/README.md)
+includes all 33 accepted 14B timings on the same GPU and ordered reports. The
+final width-eight timing lowers the 14B condition median by 10.5 seconds
+(0.09%). Its median paired speedup is 1.70×. All three repeats produce identical
+summaries, with the same generated-token count and peak allocator reserve.
+
+The order of the observed condition medians stays the same. At 14B, width
+twelve to fifteen saves 0.55% of median job time and increases peak reserve
+from 36.59 to 39.26 GiB. The fastest median is still 6,302 seconds at
+30,720×1, with a 3.08× paired speedup and 83.1% less generated work than the
+short scalar baseline. The final audit passed. All 45 declared output
+comparisons passed structural validation, and relative output preservation
+was inconclusive.
 
 ## Scope of the conclusions
 

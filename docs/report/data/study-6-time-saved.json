@@ -1,0 +1,21 @@
+{
+  "campaign_id": "0fb6d67b6c0f8f2fac30",
+  "study": "Workload size and balancing overhead",
+  "gpu_workers": 3,
+  "metric": "Equal-count complete-job time minus token-balanced complete-job time",
+  "repetitions": ["r001", "r002", "r003"],
+  "sources": {
+    "r001": [
+      "results/cloud-copy/large-shared-20261107T003032130815Z/0fb6d67b6c0f8f2fac30/runs",
+      "results/operations/ecetesla-runtime-recovery-20261109T152120221048Z/drive-copy"
+    ],
+    "r002_r003": [
+      "results/cloud-copy/large-shared-20261107T003032130815Z/0fb6d67b6c0f8f2fac30/runs"
+    ]
+  },
+  "values": [
+    {"reports": 500, "paired_savings_seconds": [46.238764974, 186.460517496, 237.542208124]},
+    {"reports": 1000, "paired_savings_seconds": [479.090509262, 103.036369474, 197.870779377]},
+    {"reports": 1500, "paired_savings_seconds": [507.866608083, 599.69141382, 682.15329197]}
+  ]
+}

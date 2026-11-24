@@ -15,7 +15,7 @@ include configs/studies.mk
 .PHONY: help init setup lint test quality study studies
 .PHONY: connect deploy remote-setup status smoke freeze run run-all preview-all collect verify
 .PHONY: charts reproduce-charts report report-human report-data publication-assets
-.PHONY: presentation check-publication
+.PHONY: check-publication
 .PHONY: prepare-publication-inputs
 .PHONY: package
 
@@ -28,10 +28,10 @@ help:
 	  'Continue:        ./scripts/study resume af --analyze' \
 	  'Progress:        ./scripts/study status af' \
 	  'Saved results:   ./scripts/study reproduce principal' \
-	  'Fresh runs:      ./scripts/study prepare large-input-shape' \
+	  'Fresh runs:      ./scripts/study prepare large-shared' \
 	  'Study options:   ./scripts/study --help' \
 	  'Figures/tables:  make publication-assets' \
-	  'Publications:    make report | report-human | presentation | check-publication' \
+	  'Publications:    make report | report-human | check-publication' \
 	  'Development:     make lint | test' \
 	  'Project archive: make package' \
 	  'Choose a task:   README.md#start-here'
@@ -104,10 +104,6 @@ publication-assets:
 	@output="$(if $(OUTPUT),$(OUTPUT),results/publication-assets/$$(date -u +%Y%m%dT%H%M%SZ)-$$$$)"; \
 	.venv/bin/python scripts/render_report_figures.py --output "$$output" && \
 	cp -R "$$output/." docs/report/
-
-presentation:
-	@test -n "$(RUNTIME_NODE)" || { printf '%s\n' 'Set RUNTIME_NODE and the authoring environment described in docs/presentation/README.md.' >&2; exit 1; }
-	"$(RUNTIME_NODE)" scripts/update_calibration_presentation.mjs
 
 check-publication:
 	.venv/bin/python scripts/check_publication.py

@@ -28,12 +28,12 @@ from spark_llm_summarization.measurement.host_memory import (
     HostMemoryRecorder,
     driver_memory_boundary,
 )
+from spark_llm_summarization.measurement.merge_batch_traces import validate_run_call_traces
 from spark_llm_summarization.measurement.traces import (
     EventTrace,
     SamplingLease,
     create_session,
     stop_gpu_sampling,
-    validate_call_traces,
 )
 from spark_llm_summarization.measurement.quality import select_review_documents
 
@@ -386,11 +386,12 @@ def run_pipeline() -> None:
             events = stop_gpu_sampling(session, pool["replicas"])
             sampling_stopped = True
             host_memory.record_workers(events)
-            validate_call_traces(
+            validate_run_call_traces(
                 events,
                 plans,
                 source_token_counts={d.document_id: d.token_count for d in tokenized},
                 chunk_source_tokens=config["chunking"]["max_source_tokens"],
+                merge_width=config["batching"]["merge_width"],
                 distributed=bool(chunk_results),
             )
 

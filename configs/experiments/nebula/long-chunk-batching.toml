@@ -1,0 +1,28 @@
+format_version = 1
+base_config = "../../nebula.toml"
+purpose = "benchmark"
+analysis_plan = "long-chunk-batching-analysis.json"
+repetitions = 3
+calibration_manifest = "../../workloads/af/calibration-source-guard.json"
+run_order_seed = 845131
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity; retain its evidence and exclusion reason."
+
+[[conditions]]
+id = "s30720-b1"
+manifest = "../../workloads/reduced-500/natural-500.json"
+chunk_source_tokens = 30720
+chunk_width = 1
+
+[[conditions]]
+id = "s30720-b2"
+manifest = "../../workloads/reduced-500/natural-500.json"
+chunk_source_tokens = 30720
+chunk_width = 2
+
+[[comparisons]]
+id = "long-chunk-batching"
+kind = "input_volume"
+conditions = ["s30720-b1", "s30720-b2"]
+unmatched_batch_widths = [2]

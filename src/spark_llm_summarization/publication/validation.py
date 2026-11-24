@@ -10,18 +10,27 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 from .workbooks import check_chart_workbook
+from .chart_display import DISPLAY_DESIGN, display_chart, error_distances
 from .chunk_sizes import checked_chunk_sizes
 from .af import af_chart_data, summarize_af
 from .nebula import checked_nebula, nebula_chart_data, nebula_slide_tables
 from .nebula_1024 import checked_followup, followup_charts, followup_tables
 from .nebula_quality import checked_quality_pilot
-from .model_comparison import (
-    CAMPAIGNS,
-    checked_model_comparison,
-    model_charts,
-    model_table,
-)
+from .model_comparison import CAMPAIGNS, checked_model_comparison
 from .trace_analysis import checked_trace_analysis, trace_charts
+from .shared_scaling import DATA as STUDY1_DATA, FIGURES as STUDY1_FIGURES
+from .shared_batching import DATA as STUDY2_DATA, FIGURES as STUDY2_FIGURES
+from .shared_partitions import DATA as STUDY3_DATA, FIGURES as STUDY3_FIGURES
+from .shared_natural import DATA as STUDY4_DATA, FIGURES as STUDY4_FIGURES
+from .shared_execution import DATA as STUDY5_DATA, FIGURES as STUDY5_FIGURES
+from .shared_size import DATA as STUDY6_SHARED_DATA, FIGURES as STUDY6_SHARED_FIGURES
+from .shared_weak import DATA as STUDY7_DATA, FIGURES as STUDY7_FIGURES
+from .shared_compute import DATA as STUDY8_DATA, FIGURES as STUDY8_FIGURES
+from .nebula_source_review import DATA as SOURCE_REVIEW_DATA, FIGURES as SOURCE_REVIEW_FIGURES
+from .nebula_14b import DATA as NEBULA_14B_DATA
+from .nebula_14b import EVIDENCE as NEBULA_14B_EVIDENCE
+from .nebula_14b import checked_snapshot, snapshot_charts, snapshot_table
+from .nebula_flops import CHART_IDS as FLOP_CHARTS, DATA as FLOP_DATA, flop_payload
 from ..experiments.output_budget_analysis import checked_budget_comparison
 from .input_shapes import (
     CONTRASTS,
@@ -31,14 +40,27 @@ from .input_shapes import (
     input_shape_throughput,
 )
 
+SHARED_STUDIES = (
+    ("E29", STUDY1_DATA, STUDY1_FIGURES),
+    ("E30", STUDY2_DATA, STUDY2_FIGURES),
+    ("E31", STUDY3_DATA, STUDY3_FIGURES),
+    ("E32", STUDY4_DATA, STUDY4_FIGURES),
+    ("E33", STUDY5_DATA, STUDY5_FIGURES),
+    ("E34", STUDY6_SHARED_DATA, STUDY6_SHARED_FIGURES),
+    ("E35", STUDY7_DATA, STUDY7_FIGURES),
+    ("E36", STUDY8_DATA, STUDY8_FIGURES),
+    ("E37", SOURCE_REVIEW_DATA, SOURCE_REVIEW_FIGURES),
+)
+
 NS = {
     "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
     "c": "http://schemas.openxmlformats.org/drawingml/2006/chart",
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
 }
 CHART_FINDINGS = {
-    **{f"T{number:02d}": ["E27"] for number in range(1, 9)},
-    **{f"M{number:02d}": ["E26"] for number in range(1, 7)},
+    **{f"P{number:02d}": ["E28"] for number in range(1, 7)},
+    **{identifier: ["E28"] for identifier in FLOP_CHARTS},
+    **{f"T{number:02d}": ["E27"] for number in range(1, 12)},
     "Q01": ["E24"],
     "Q02": ["E24"],
     "Q03": ["E24"],
@@ -187,7 +209,6 @@ def build_evidence_register(root: Path) -> dict:
         dict(campaign_id=CAMPAIGNS[run["model"]], run_id=run["run_id"])
         for run in comparison["runs"]
     ]
-    claims["E27"] = list(claims["E26"])
     for run in comparison["runs"]:
         key = (CAMPAIGNS[run["model"]], run["run_id"])
         if key not in indexed:
@@ -196,6 +217,40 @@ def build_evidence_register(root: Path) -> dict:
                 campaign_id=key[0],
                 source_directory="evidence/nebula-model-comparison",
                 receipt_pointer=f"comparison.json#/runs/{comparison['runs'].index(run)}",
+            )
+
+    snapshot = checked_snapshot(root)
+    claims["E28"] = list(claims["E26"])
+    for index, run in enumerate(snapshot["runs"]):
+        if run["model"] != "14B":
+            continue
+
+        key = (snapshot["campaign_id"], run["run_id"])
+        claims["E28"].append(dict(campaign_id=key[0], run_id=key[1]))
+        indexed[key] = dict(
+            run,
+            campaign_id=key[0],
+            source_directory=NEBULA_14B_EVIDENCE,
+            receipt_pointer=f"comparison.json#/runs/{index}",
+        )
+
+    claims["E27"] = list(claims["E28"])
+
+    for finding, source, _ in SHARED_STUDIES:
+        evidence = load_json(root / source)
+        campaign_id = evidence["campaign_id"]
+        claims[finding] = []
+        for index, run in enumerate(evidence["runs"]):
+            run_id = run["run_id"]
+            claims[finding].append(dict(campaign_id=campaign_id, run_id=run_id))
+            indexed.setdefault(
+                (campaign_id, run_id),
+                dict(
+                    run,
+                    campaign_id=campaign_id,
+                    source_directory="docs/report/data",
+                    receipt_pointer=f"{Path(source).name}#/runs/{index}",
+                ),
             )
 
     claims["E23"] = [
@@ -223,11 +278,16 @@ def build_evidence_register(root: Path) -> dict:
         keys = dict.fromkeys((row["campaign_id"], row["run_id"]) for row in references)
         return [f"{campaign}/{run}" for campaign, run in keys]
 
+    # The catalog retains chart sources from earlier editions. The register
+    # binds only the charts assigned to slides in the current edition.
     charts = {}
     slides = []
     for slide in manifest["slides"]:
         findings = set(slide.get("finding_ids", []))
         for identifier in slide["charts"]:
+            if identifier not in data["charts"]:
+                raise ValueError(f"Missing chart data: {identifier}")
+
             chart = data["charts"][identifier]
             related = (
                 ["E10"]
@@ -258,9 +318,6 @@ def build_evidence_register(root: Path) -> dict:
                 ),
             }
         )
-
-    if set(charts) != set(data["charts"]):
-        raise ValueError("Chart data include an unused or missing chart")
 
     return dict(
         runs={
@@ -396,8 +453,8 @@ def _input_shape_slide_assets(root: Path) -> tuple[dict, dict, dict]:
     return charts, {"I03": payload["table"], "I04": throughput_table}, sources
 
 
-def refresh_calibration_slide_data(root: Path) -> None:
-    """Refresh native supporting-study assets and bind the deck to checked sources."""
+def updated_slide_data(root: Path) -> dict:
+    """Return native chart and table data projected from the current checked inputs."""
     directory = root / "docs/presentation/data"
     data = load_json(directory / "chart-data.json")
     calibration = load_json(root / "docs/report/data/calibration_data.json")
@@ -469,15 +526,10 @@ def refresh_calibration_slide_data(root: Path) -> None:
         (root / followup_source).read_bytes()
     ).hexdigest()
 
-    comparison_source = "docs/report/data/model_comparison_data.json"
-    comparison = checked_model_comparison(root)
-    comparison_payload = load_json(root / comparison_source)
-    data["charts"].update(model_charts(comparison))
-    data["tables"]["M07"] = model_table(comparison)
-    data["source_sha256"].update(comparison_payload["source_sha256"])
-    data["source_sha256"][comparison_source] = hashlib.sha256(
-        (root / comparison_source).read_bytes()
-    ).hexdigest()
+    for number in range(1, 7):
+        data["charts"].pop(f"M{number:02d}", None)
+
+    data["tables"].pop("M07", None)
 
     trace_source = "docs/report/data/trace_analysis_data.json"
     trace_payload = load_json(root / trace_source)
@@ -487,29 +539,68 @@ def refresh_calibration_slide_data(root: Path) -> None:
         (root / trace_source).read_bytes()
     ).hexdigest()
 
+    snapshot = load_json(root / NEBULA_14B_DATA)
+    matched = checked_snapshot(root)
+    data["charts"].update(snapshot_charts(matched))
+    data["tables"]["P07"] = snapshot_table(matched)
+    data["source_sha256"].update(snapshot["source_sha256"])
+    data["source_sha256"][NEBULA_14B_DATA] = hashlib.sha256(
+        (root / NEBULA_14B_DATA).read_bytes()
+    ).hexdigest()
+
+    flops = flop_payload(root)
+    if load_json(root / FLOP_DATA) != flops:
+        raise ValueError("Regenerate the shared FLOP chart data")
+
+    data["charts"].update(flops["charts"])
+    data["source_sha256"].update(flops["source_sha256"])
+    data["source_sha256"][FLOP_DATA] = hashlib.sha256(
+        (root / FLOP_DATA).read_bytes()
+    ).hexdigest()
+
     for name, expected in data["source_sha256"].items():
         if hashlib.sha256((root / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Presentation source changed: {name}")
 
+    return data
+
+
+def refresh_calibration_slide_data(root: Path, *, chart_display=False) -> None:
+    """Write the current slide data and bind the deck to the checked sources."""
+    directory = root / "docs/presentation/data"
+    data = updated_slide_data(root)
     (directory / "chart-data.json").write_text(json.dumps(data, indent=2) + "\n")
 
     provenance = load_json(directory / "provenance.json")
     input_files = provenance["input_files"]
     input_files.update(data["source_sha256"])
 
+    for _, source, figures in SHARED_STUDIES:
+        for name in (source, *(f"docs/report/figures/{figure}.png" for figure in figures)):
+            input_files[name] = hashlib.sha256((root / name).read_bytes()).hexdigest()
+
     # The bibliography is shared with the report and can change independently.
     input_files.pop("docs/report/references.bib", None)
 
+    if chart_display:
+        provenance["chart_display"] = DISPLAY_DESIGN
+
+    if provenance.get("chart_display") == DISPLAY_DESIGN:
+        for name in (
+            "scripts/update_publication_chart_design.py",
+            "src/spark_llm_summarization/publication/chart_display.py",
+            "src/spark_llm_summarization/publication/native_chart_design.py",
+        ):
+            input_files[name] = hashlib.sha256(
+                (root / name).read_bytes()
+            ).hexdigest()
+
     for name in (
-        "scripts/update_calibration_presentation.mjs",
-        "scripts/af_presentation.mjs",
-        "scripts/nebula_presentation.mjs",
-        "scripts/nebula_1024_presentation.mjs",
-        "scripts/nebula_model_comparison_presentation.mjs",
         "scripts/nebula_trace_presentation.mjs",
         "scripts/update_trace_presentation.mjs",
         "scripts/nebula_related_work_presentation.mjs",
         "scripts/update_related_work_presentation.mjs",
+        "scripts/update_nebula_14b_presentation.mjs",
         "research/experiment9-nebula/experiment-matrix.md",
         "research/experiment9-nebula/comparison.md",
         "research/experiment9-nebula/conclusions.md",
@@ -541,11 +632,12 @@ def check_axis_bounds(chart: ET.Element, expected: dict, identifier: str) -> Non
     """Reject explicit value-axis limits that hide any retained observation."""
     for axis in chart.findall(".//c:valAx", NS):
         position = axis.find("c:axPos", NS).get("val")
-        coordinate = "values" if position in {"l", "r"} else "xValues"
+        fields = ("values", "low", "high") if position in {"l", "r"} else ("xValues",)
         values = [
             value
             for series in expected["series"]
-            for value in series.get(coordinate, [])
+            for field in fields
+            for value in series.get(field, [])
         ]
         if not values:
             continue
@@ -565,10 +657,37 @@ def check_axis_bounds(chart: ET.Element, expected: dict, identifier: str) -> Non
                 )
 
 
+def check_error_bars(actual, expected, identifier):
+    distances = error_distances(expected)
+    bars = actual.findall("c:errBars", NS)
+    if len(bars) != bool(distances):
+        raise ValueError(f"Missing or unexpected observed range: {identifier}")
+
+    if bars:
+        properties = {element.tag: element.get("val") for element in bars[0]}
+        if any(
+            properties.get(f"{{{NS['c']}}}{tag}") != value
+            for tag, value in (
+                ("errDir", "y"), ("errBarType", "both"), ("errValType", "cust"),
+            )
+        ):
+            raise ValueError(f"Observed range direction or type differs: {identifier}")
+
+    for side, values in distances.items():
+        observed = points(bars[0], side)
+        if [float(value) for value in observed] != [float(f"{value:.15g}") for value in values]:
+            raise ValueError(f"Observed range bounds differ: {identifier}/{side}")
+
+
 def verify_presentation(root: Path, register: dict) -> dict:
     """Verify slide ownership, source hashes and native chart coordinates."""
     directory = root / "docs/presentation"
     provenance = load_json(directory / "data/provenance.json")
+    display = provenance.get("chart_display")
+    if display not in (None, DISPLAY_DESIGN):
+        raise ValueError("Unrecognized presentation chart display")
+
+    af_data = summarize_af(root)
     required = {
         "docs/presentation/presentation.pptx",
         "docs/presentation/data/chart-data.json",
@@ -601,7 +720,7 @@ def verify_presentation(root: Path, register: dict) -> dict:
         raise ValueError("Chunk-size native table source differs: H03")
 
     charts, tables, sources = _input_shape_slide_assets(root)
-    for identifier, expected in af_chart_data(summarize_af(root)).items():
+    for identifier, expected in af_chart_data(af_data).items():
         if data["charts"].get(identifier) != expected:
             raise ValueError(f"AF native chart source differs: {identifier}")
     for identifier, expected in nebula_chart_data(checked_nebula(root)).items():
@@ -620,16 +739,21 @@ def verify_presentation(root: Path, register: dict) -> dict:
         if data["tables"].get(identifier) != expected:
             raise ValueError(f"Follow-up native table source differs: {identifier}")
 
-    comparison = checked_model_comparison(root)
-    for identifier, expected in model_charts(comparison).items():
-        if data["charts"].get(identifier) != expected:
-            raise ValueError(f"Model-comparison chart source differs: {identifier}")
-    if data["tables"].get("M07") != model_table(comparison):
-        raise ValueError("Model-comparison native table source differs: M07")
-
     for identifier, expected in trace_charts(checked_trace_analysis(root)).items():
         if data["charts"].get(identifier) != expected:
             raise ValueError(f"Trace-analysis chart source differs: {identifier}")
+
+    matched = checked_snapshot(root)
+    for identifier, expected in snapshot_charts(matched).items():
+        if data["charts"].get(identifier) != expected:
+            raise ValueError(f"14B snapshot chart source differs: {identifier}")
+
+    if data["tables"].get("P07") != snapshot_table(matched):
+        raise ValueError("Three-model endpoint table differs: P07")
+
+    for identifier, expected in flop_payload(root)["charts"].items():
+        if data["charts"].get(identifier) != expected:
+            raise ValueError(f"FLOP estimate chart source differs: {identifier}")
 
     for identifier, expected in charts.items():
         if data["charts"].get(identifier) != expected:
@@ -680,16 +804,20 @@ def verify_presentation(root: Path, register: dict) -> dict:
                 chart = ET.fromstring(archive.read(member))
                 series = chart.findall(".//c:ser", NS)
                 expected = data["charts"][identifier]
+                display_spec = display_chart(identifier, expected, af_data) if display else None
+                if display_spec is not None:
+                    expected = display_spec
+
                 check_axis_bounds(chart, expected, identifier)
                 if len(series) != len(expected["series"]):
                     raise ValueError(f"Series count differs: {identifier}")
 
                 if identifier in {"I01", "I02"}:
-                    if chart.find(".//c:scatterChart", NS) is None or chart.findall(
-                        ".//c:errBars", NS
+                    if chart.find(".//c:scatterChart", NS) is None or (
+                        display_spec is None and chart.findall(".//c:errBars", NS)
                     ):
                         raise ValueError(
-                            f"Input-shape chart must show raw scatter points: {identifier}"
+                            f"Input-shape chart must use native scatter marks: {identifier}"
                         )
 
                     text = " ".join(
@@ -703,9 +831,7 @@ def verify_presentation(root: Path, register: dict) -> dict:
                             f"Input-shape native category labels differ: {identifier}"
                         )
 
-                    for actual, original in zip(
-                        series, expected["series"], strict=True
-                    ):
+                    for actual, original in zip(series, expected["series"], strict=True):
                         marker = actual.find("c:marker/c:symbol", NS)
                         if original["name"] != "No change" and (
                             marker is None or marker.get("val") == "none"
@@ -715,6 +841,9 @@ def verify_presentation(root: Path, register: dict) -> dict:
                             )
 
                 for actual, original in zip(series, expected["series"], strict=True):
+                    if display_spec is not None:
+                        check_error_bars(actual, original, identifier)
+
                     for cache, values in (
                         (
                             "yVal" if original.get("xValues") else "val",

@@ -10,8 +10,17 @@ import sys
 from spark_llm_summarization.artifacts import file_sha256, read_json, write_new
 from spark_llm_summarization.data.govreport import resolve_raw_files
 from spark_llm_summarization.execution.queued_job import publish
+from spark_llm_summarization.experiments.admission_window import (
+    KINDS as DOCUMENT_SCHEDULE_KINDS,
+    historical_streaming_reference,
+)
 from spark_llm_summarization.experiments.calibration import calibration_report
-from spark_llm_summarization.experiments.gpu_identity import review_gpu_identity
+from spark_llm_summarization.experiments.capacity import CAPACITY_WIDTHS
+from spark_llm_summarization.experiments.chunk_sizes import INPUT_VOLUME_KIND
+from spark_llm_summarization.experiments.gpu_identity import (
+    review_gpu_identity,
+    saved_pool_identity,
+)
 from spark_llm_summarization.experiments.gpu_queue import (
     queued_executor,
     wait_for_finish,
@@ -19,6 +28,7 @@ from spark_llm_summarization.experiments.gpu_queue import (
 from spark_llm_summarization.experiments.nebula_admission_reuse import (
     reuse_admission_result,
 )
+from spark_llm_summarization.experiments.required_comparisons import required_comparisons
 from spark_llm_summarization.experiments.runner import load_campaign
 from spark_llm_summarization.measurement.summary_validation import read_requirements
 
@@ -29,7 +39,34 @@ def admission_inputs(study: Path) -> tuple[dict, dict]:
     plan = load_campaign(campaign)
     requirements = study / "checks/input-shape-required-pairs.json"
     declared, _ = read_requirements(requirements, plan)
-    if len(plan["order"]) != 33 or len(declared["comparisons"]) != 45:
+
+    comparisons = plan["comparisons"]
+    matched_followup = False
+    if len(comparisons) == 1:
+        (comparison,) = comparisons
+        matched_followup = comparison["kind"] in DOCUMENT_SCHEDULE_KINDS or (
+            comparison["kind"] == INPUT_VOLUME_KIND
+            and len(comparison["conditions"]) == 2
+            and comparison.get("unmatched_batch_widths") == [2]
+        )
+
+    if matched_followup:
+        expected = required_comparisons(plan, lambda path: read_json(campaign / path))
+
+        if (
+            plan["purpose"] != "benchmark"
+            or not plan["calibration"]
+            or any(
+                row["gpu_workers"] != 1 or row["partitions"] != 12
+                for row in plan["conditions"]
+            )
+            or declared["comparisons"] != expected["comparisons"]
+        ):
+            raise ValueError(
+                "Nebula matched follow-ups require one GPU, twelve partitions "
+                "and all declared same-repetition comparisons"
+            )
+    elif len(plan["order"]) != 33 or len(declared["comparisons"]) != 45:
         raise ValueError("Nebula admission requires the declared 33 runs and 45 pairs")
 
     return plan, dict(
@@ -228,20 +265,36 @@ def run_admission(study: Path, *, reuse: dict[str, Path] | None = None) -> dict:
                     "Queued model smoke did not verify one successful worker"
                 )
 
-            capacities = []
+            capacity_conditions, required_widths = {}, {}
             for condition in plan["conditions"]:
-                limit = read_json(campaign / condition["config"])["chunking"][
-                    "max_source_tokens"
-                ]
-                if limit in [item[0] for item in capacities]:
-                    continue
+                saved_config = read_json(campaign / condition["config"])
+                limit = saved_config["chunking"]["max_source_tokens"]
+                batching = saved_config["batching"]
+                merge_width = batching["merge_width"]
+                previous_width, _ = capacity_conditions.get(limit, (0, None))
+                if merge_width > previous_width:
+                    capacity_conditions[limit] = (merge_width, condition["config"])
 
+                required_widths[limit] = max(
+                    required_widths.get(limit, 15 if limit == 2048 else 1),
+                    merge_width,
+                    batching["chunk_width"],
+                )
+
+            proof_dirs = []
+            for limit, (merge_width, capacity_config) in capacity_conditions.items():
                 directory = output / f"capacity-s{limit}"
-                widths = [1, 2, 4, 6, 8, 12, 15] if limit == 2048 else [1]
-                phase("capacity", source_tokens=limit)
+                required_width = required_widths[limit]
+                if required_width not in CAPACITY_WIDTHS:
+                    raise ValueError(
+                        f"No exact Nebula capacity check for width {required_width}"
+                    )
+
+                widths = [width for width in CAPACITY_WIDTHS if width <= required_width]
+                phase("capacity", source_tokens=limit, merge_width=merge_width)
                 command = queued_check_command(
                     source,
-                    campaign / condition["config"],
+                    campaign / capacity_config,
                     "check_batch_capacity.py",
                     [
                         "--widths",
@@ -258,10 +311,10 @@ def run_admission(study: Path, *, reuse: dict[str, Path] | None = None) -> dict:
                         reused,
                         directory,
                         campaign=campaign,
-                        config=campaign / condition["config"],
+                        config=campaign / capacity_config,
                         capacity=True,
                     )
-                capacities.append((limit, directory / "result"))
+                proof_dirs.append(directory / "result")
 
             calibration = campaign / plan["calibration"]["path"]
             calibration_manifest = read_json(calibration)
@@ -329,13 +382,23 @@ def run_admission(study: Path, *, reuse: dict[str, Path] | None = None) -> dict:
                 pilot_dirs.append(directory / "result")
 
             phase("verify_evidence")
-            proof_dirs = [path for _, path in capacities]
             identity_review = review_gpu_identity(pilot_dirs, proof_dirs)
             write_new(output / "gpu-identity.json", identity_review)
             if not identity_review["capacity_compatibility_success"]:
                 raise ValueError(
                     "Saved capacity proof does not cover every pilot's exact controls"
                 )
+
+            if "historical_baseline" in plan:
+                baseline = historical_streaming_reference(
+                    plan, lambda path: read_json(campaign / path)
+                )
+                (pilot,) = pilot_dirs
+                observed = saved_pool_identity(
+                    read_json(pilot / "worker-pool.json"), read_json(config_path)
+                )
+                if set(observed.values()) != {baseline["gpu_uuid"]}:
+                    raise ValueError("Pilot GPU differs from the saved historical baseline")
 
             cost_review = calibration_report(pilot_dirs, capacity_proofs=proof_dirs)
             write_new(output / "pilot-review.json", cost_review)

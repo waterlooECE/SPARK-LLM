@@ -161,6 +161,13 @@ def _proof_compatibility(target: dict, proof: dict) -> list[str]:
     if config["batching"]["chunk_width"] not in proof["record"]["widths"]:
         differences.append("Requested tensor width was not tested by this proof")
 
+    merge_width = config["batching"]["merge_width"]
+    if merge_width > 1 and (
+        merge_width not in proof["record"]["widths"]
+        or merge_width > proof_config["batching"]["merge_width"]
+    ):
+        differences.append("Requested merge tensor width was not tested by this proof")
+
     if (
         config["batching"]["chunk_width"] > 1
         and proof["record"].get("format_version", 1) < 2

@@ -5,13 +5,14 @@ organize this list. The [configuration plan](proposal/experiment-plan.md) maps
 them to executable specifications and the proposal. Commands are in the
 [reproduction guide](guides/reproducing-experiments.md).
 The `large-shared` preset schedules Studies 1–8 once and lets them reference
-the same run IDs. AF retains its separate frozen campaign. Study 9 uses the
-one-GPU `nebula-input-shape` preset. The [run counts](proposal/experiment-plan.md#campaign-counts) count
+the same run IDs. AF retains its separate frozen campaign. Study 9 uses one GPU and
+three matched model cohorts. The [run counts](proposal/experiment-plan.md#campaign-counts) count
 physical submissions rather than adding each experiment's references.
-The remaining studies use [500-report selections](../configs/workloads/reduced-500/README.md);
-the frozen AF placement campaign keeps its 1,000-report selections.
+The [500-report selections](../configs/workloads/reduced-500/README.md)
+support the matched controls. Studies 6 and 7 use larger nested sets, and AF
+uses three 1,000-report draws.
 
-## Experiments to run
+## Experiment designs
 
 A is equal-count placement, B is source-token balancing, and C uses estimated
 compute cost. `p` is GPU count, `K` is partition count, `S` is source tokens per
@@ -127,9 +128,11 @@ Task: [#79](https://github.com/waterlooECE/SPARK-LLM/issues/79).
 | 12 | 24,576 |
 | 15 | 30,720 |
 
-The arms share `2048×1`: **11 configurations, 33 jobs and 45 required output
-pairs**. The 30,720-token endpoint is part of this study. Equal nominal source
-tokens do not establish equal computation or summary quality.
+The arms share the 2,048-token width-one baseline. Each of 1.5B, 7B and 14B
+has **11 configurations, 33 jobs and 45 required output pairs**. The
+[completed comparison](../evidence/nebula-14b-comparison-run33/README.md) uses
+the same reports and physical GPU in all three cohorts. Equal nominal source
+tokens can yield different computation and summary outputs.
 
 ## Conditional comparisons
 

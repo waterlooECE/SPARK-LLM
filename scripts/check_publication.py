@@ -23,10 +23,18 @@ def main():
         action="store_true",
         help="Publish the derived slide evidence register",
     )
+    parser.add_argument(
+        "--chart-display",
+        action="store_true",
+        help="Bind the refreshed register to the edited chart display",
+    )
     args = parser.parse_args()
+    if args.chart_display and not args.write_register:
+        parser.error("--chart-display requires --write-register")
+
     checked_report_figures(ROOT)
     if args.write_register:
-        refresh_calibration_slide_data(ROOT)
+        refresh_calibration_slide_data(ROOT, chart_display=args.chart_display)
 
     register = build_evidence_register(ROOT)
     checks = verify_presentation(ROOT, register)

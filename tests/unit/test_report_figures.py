@@ -94,6 +94,7 @@ class ReportFigureTests(unittest.TestCase):
     def test_comparison_views_keep_all_run_and_source_observations(self):
         import tempfile
         from matplotlib import pyplot as plt
+        from matplotlib.collections import LineCollection, PathCollection
         from spark_llm_summarization.publication.comparisons import ComparisonAssets
         from spark_llm_summarization.publication.inputs import PublicationInputs
 
@@ -123,14 +124,28 @@ class ReportFigureTests(unittest.TestCase):
             )
 
         count = 0
-        for axis in captured:
+        for axis, identifier in zip(captured, ("N04", "N05"), strict=True):
             lower, upper = axis.get_xlim()
-            for series in axis.collections:
+            for series in (
+                item for item in axis.collections if isinstance(item, PathCollection)
+            ):
                 points = series.get_offsets()
                 for value, _ in points:
                     self.assertGreaterEqual(value, lower)
                     self.assertLessEqual(value, upper)
                 count += len(points)
+
+            ranges = [
+                item.get_segments()[0]
+                for item in axis.collections if isinstance(item, LineCollection)
+            ]
+            repetitions = comparison_data["charts"][identifier]["series"]
+            for segment, values in zip(
+                ranges, zip(*(row["values"] for row in repetitions), strict=True),
+                strict=True,
+            ):
+                self.assertAlmostEqual(segment[0][0], min(values))
+                self.assertAlmostEqual(segment[1][0], max(values))
 
         self.assertEqual(count, 84)
 

@@ -1,0 +1,43 @@
+format_version = 1
+base_config = "../../nebula.toml"
+purpose = "benchmark"
+analysis_plan = "merge-batching-analysis.json"
+repetitions = 3
+calibration_manifest = "../../workloads/af/calibration-source-guard.json"
+run_order_seed = 845127
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity; retain its evidence and exclusion reason."
+
+[[conditions]]
+id = "merge-w1"
+manifest = "../../workloads/reduced-500/natural-500.json"
+chunk_width = 15
+document_schedule = "streaming"
+merge_width = 1
+
+[[conditions]]
+id = "merge-w2"
+manifest = "../../workloads/reduced-500/natural-500.json"
+chunk_width = 15
+document_schedule = "streaming"
+merge_width = 2
+
+[[conditions]]
+id = "merge-w4"
+manifest = "../../workloads/reduced-500/natural-500.json"
+chunk_width = 15
+document_schedule = "streaming"
+merge_width = 4
+
+[[conditions]]
+id = "merge-w6"
+manifest = "../../workloads/reduced-500/natural-500.json"
+chunk_width = 15
+document_schedule = "streaming"
+merge_width = 6
+
+[[comparisons]]
+id = "merge-batching"
+kind = "merge_batching"
+conditions = ["merge-w1", "merge-w2", "merge-w4", "merge-w6"]

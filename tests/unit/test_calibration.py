@@ -340,8 +340,10 @@ class CalibrationTests(unittest.TestCase):
                             validate_capacity(invalid, self.config)
 
     def test_capacity_rejects_unknown_proof_version(self):
+        from spark_llm_summarization.experiments.capacity import CAPACITY_PROOF_VERSION
+
         proof = self.proof()
-        proof["format_version"] = 6
+        proof["format_version"] = CAPACITY_PROOF_VERSION + 1
 
         with self.assertRaisesRegex(ValueError, "Unsupported capacity proof"):
             validate_capacity(proof, self.config)

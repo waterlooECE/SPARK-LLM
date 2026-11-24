@@ -7,7 +7,7 @@ const SOURCES = [
   "research/experiment9-nebula/comparison.md",
   "research/experiment9-nebula/conclusions.md",
   "docs/report/references.bib",
-  "docs/report/data/model_comparison_data.json",
+  "docs/report/data/nebula_14b_data.json",
   "docs/report/data/trace_analysis_data.json",
 ];
 const REFERENCES = [
@@ -54,17 +54,12 @@ function modelSummary(runs, model) {
     if (rows.length !== 3) throw new Error(`Incomplete related-work timing source for ${model}`);
   }
 
-  const range = rows => {
-    const values = rows.map(row => row.paired_speedup);
-    return `${Math.min(...values).toFixed(3)}–${Math.max(...values).toFixed(3)}×`;
-  };
   return {
-    batchRange: range(width15),
-    scalarRange: range(longest),
+    batchSpeedup: median(width15.map(row => row.paired_speedup)),
+    scalarSpeedup: median(longest.map(row => row.paired_speedup)),
     plateauPercent: 100 * (1 - median(width15.map(row => row.complete_job_seconds))
       / median(width12.map(row => row.complete_job_seconds))),
     generatedReductionPercent: 100 * (1 - longest[0].generated_tokens / baseline[0].generated_tokens),
-    width15Seconds: median(width15.map(row => row.complete_job_seconds)),
   };
 }
 
@@ -80,12 +75,13 @@ export async function addNebulaRelatedWork({ presentation, manifest, order, root
   }
 
   const report = JSON.parse(await fs.readFile(
-    path.join(root, "evidence/nebula-model-comparison/comparison.json"), "utf8"));
-  if (report.state !== "comparison_ready" || report.accepted_timings !== 66) {
-    throw new Error("The related-work slides require both completed Nebula cohorts");
+    path.join(root, "evidence/nebula-14b-comparison-run33/comparison.json"), "utf8"));
+  if (report.runs.length !== 99) {
+    throw new Error("The related-work slides require all three completed Nebula cohorts");
   }
-  const small = modelSummary(report.runs, "1.5B");
-  const large = modelSummary(report.runs, "7B");
+  const models = ["1.5B", "7B", "14B"].map(model => modelSummary(report.runs, model));
+  const valuesByModel = (field, digits, unit) => models
+    .map(model => model[field].toFixed(digits) + unit).join(" / ");
 
   const source = presentation.toProto();
   const keep = manifest.slides.map((slide, index) => ({ slide, index }))
@@ -109,8 +105,8 @@ export async function addNebulaRelatedWork({ presentation, manifest, order, root
     .ndjson.split("\n").filter(Boolean).map(JSON.parse);
   const citations = REFERENCES.map(reference => `${reference.citation} ${reference.location} ${reference.url}`).join("\n");
   const notes = `Sources: ${SOURCES.join(", ")}. ${citations}\n`
-    + "Scope: completed 1.5B/7B cohorts only, same 500 ordered reports and one physical GPU. "
-    + "Each speedup uses its own model's same-repetition 2048x1 baseline. All 66 accepted timings remain in the evidence inventory. "
+    + "Scope: 99 accepted jobs across 1.5B, 7B and 14B, on the same 500 reports and one physical GPU. "
+    + "Each speedup uses its own model's same-repetition 2048x1 baseline. "
     + "Complete-job time includes preparation, initialization/warmup, execution, output writing and acceptance/trace checks; queue wait, offline ROUGE and transfer are excluded. "
     + "The four papers have different workloads, engines, hardware, baselines and clocks. No cross-system speedup ranking is supported. "
     + "Parrot's published map-reduce evaluation favors Parrot over its vLLM baseline, while the inspected Ifath/Haque version favors vLLM over Parrot in a different setup. "
@@ -143,9 +139,9 @@ export async function addNebulaRelatedWork({ presentation, manifest, order, root
   }
 
   let slide = body(0, "GPU batching in related experiments",
-    "Four selected works compared with the completed Nebula 1.5B and 7B study");
+    "Four selected works compared with the matched Nebula experiment");
   const values = [
-    ["Work", "Published experiment", "Experiment 9 difference"],
+    ["Work", "Published experiment", "Nebula comparison"],
     ["Parrot\nOSDI 2024", "10 long documents\nA100 and LLaMA 13B\nMap-reduce latency",
       "500 GovReport reports\nFixed Transformers width sweep\nScalar recursive merges"],
     ["Energy\nConsiderations\nACL 2025", "Controlled input/output lengths\nBF16, PyTorch and vLLM\nEnergy and feasible batches",
@@ -175,12 +171,12 @@ export async function addNebulaRelatedWork({ presentation, manifest, order, root
     { size: 22, height: 46 });
 
   slide = body(1, "Conclusions for the Nebula experiment",
-    "500 fixed reports, one GPU and three timings. Values show 1.5B / 7B in that order");
+    "500 fixed reports and one GPU. Values are ordered 1.5B / 7B / 14B.");
   const conclusionRows = [
-    ["Batching gains", `${small.batchRange} / ${large.batchRange}\nWidth 15 versus each model's 2,048 × 1 baseline`],
-    ["Near width 12", `${small.plateauPercent.toFixed(3)}% / ${large.plateauPercent.toFixed(3)}% less median time at width 15\nHigher peak reserved memory at width 15`],
-    ["Long scalar input", `${small.scalarRange} / ${large.scalarRange}\n${small.generatedReductionPercent.toFixed(1)}% / ${large.generatedReductionPercent.toFixed(1)}% less generated work and fewer merges`],
-    ["Model response", `7B takes ${(large.width15Seconds / small.width15Seconds).toFixed(3)} times the 1.5B median at width 15\nIts larger relative gain coexists with higher time and memory`],
+    ["Batching gains", `${valuesByModel("batchSpeedup", 2, "×")} paired speedup\nWidth 15 relative to each model's 2,048 × 1 baseline`],
+    ["Near width 12", `${valuesByModel("plateauPercent", 2, "%")} less median time at width 15\nPeak reserved memory increases at width 15 in all three models`],
+    ["Long scalar input", `${valuesByModel("scalarSpeedup", 2, "×")} paired speedup\n${valuesByModel("generatedReductionPercent", 1, "%")} less generated work`],
+    ["Model response", "14B takes the longest at every matched shape.\nRelative output preservation is inconclusive across all three models."],
   ];
   conclusionRows.forEach(([label, explanation], index) => {
     text(slide, label, 205 + index * 95, { width: 260, size: 26, bold: true, height: 85 });
@@ -201,7 +197,7 @@ export async function addNebulaRelatedWork({ presentation, manifest, order, root
   const titles = ["GPU batching in related experiments", "Conclusions for the Nebula experiment",
     "Sources for the Nebula comparison"];
   const additions = titles.map((title, index) => ({ title, publication_group: GROUP,
-    finding_ids: index < 2 ? ["E26", "E27"] : [], charts: [], diagrams: [],
+    finding_ids: index < 2 ? ["E28", "E27"] : [], charts: [], diagrams: [],
     evidence_sources: SOURCES, citation_keys: REFERENCES.map(reference => reference.key),
     external_sources: REFERENCES.map(reference => ({ key: reference.key, url: reference.url,
       location: reference.location })) }));

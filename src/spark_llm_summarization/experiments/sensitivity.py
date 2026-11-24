@@ -139,10 +139,13 @@ def partition_count_requirements(plan, read):
 
 
 def chunk_batch_evidence(row, requested_width):
-    """Recover chunk-only batching counts by removing the recorded scalar merges."""
-    histogram = {
-        int(width): count for width, count in row["realized_batch_widths"].items()
-    }
+    """Validate the realized chunk widths, including historical mixed histograms."""
+    stage_evidence = row.get("admission_window_evidence", {})
+    chunk_widths = row.get(
+        "realized_chunk_batch_widths", stage_evidence.get("chunk_batch_widths")
+    )
+    source = row["realized_batch_widths"] if chunk_widths is None else chunk_widths
+    histogram = {int(width): count for width, count in source.items()}
 
     if any(
         width < 1 or type(count) is not int or count < 0
@@ -150,10 +153,11 @@ def chunk_batch_evidence(row, requested_width):
     ):
         raise ValueError("Invalid physical batch histogram")
 
-    histogram[1] = histogram.get(1, 0) - row["work"].get("merge_calls", 0)
+    if chunk_widths is None:
+        histogram[1] = histogram.get(1, 0) - row["work"].get("merge_calls", 0)
 
-    if histogram[1] < 0:
-        raise ValueError("Batch histogram does not cover the scalar merge calls")
+        if histogram[1] < 0:
+            raise ValueError("Batch histogram does not cover the scalar merge calls")
 
     histogram = {width: count for width, count in histogram.items() if count}
 

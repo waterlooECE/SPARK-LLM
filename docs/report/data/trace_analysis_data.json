@@ -258,6 +258,135 @@
         }
       ]
     },
+    "T09": {
+      "title": "Qwen2.5-14B",
+      "units": "seconds",
+      "categories": [],
+      "series": [
+        {
+          "name": "2,048 \u00d7 1",
+          "values": [
+            41.633243350499995,
+            46.026714365000004,
+            48.132982224,
+            56.501900964499995,
+            56.8998559895,
+            62.553564189,
+            67.936183295,
+            67.893949831,
+            95.36493585849999,
+            126.823358163
+          ],
+          "xValues": [
+            2.8455,
+            3.9885,
+            5.059,
+            6.2735,
+            7.3465,
+            9.1035,
+            10.9455,
+            13.1005,
+            17.2485,
+            26.4435
+          ],
+          "color": "#003599"
+        },
+        {
+          "name": "2,048 \u00d7 15",
+          "values": [
+            26.039815554,
+            28.337552182499998,
+            28.2614518145,
+            30.366835736,
+            33.150381317,
+            32.2917160615,
+            36.390322651000005,
+            35.968364360500004,
+            48.1431877,
+            64.929485698
+          ],
+          "xValues": [
+            2.8455,
+            3.9885,
+            5.059,
+            6.2735,
+            7.3465,
+            9.1035,
+            10.9455,
+            13.1005,
+            17.2485,
+            26.4435
+          ],
+          "color": "#D93F00"
+        },
+        {
+          "name": "30,720 \u00d7 1",
+          "values": [
+            15.641499898,
+            16.555123084,
+            16.97682858,
+            18.8835833375,
+            18.5675241335,
+            18.149472320500003,
+            20.6075024,
+            22.2951920495,
+            29.7591649275,
+            42.388981203
+          ],
+          "xValues": [
+            2.8455,
+            3.9885,
+            5.059,
+            6.2735,
+            7.3465,
+            9.1035,
+            10.9455,
+            13.1005,
+            17.2485,
+            26.4435
+          ],
+          "color": "#607000"
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s30720-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s30720-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s30720-b1"
+        }
+      ]
+    },
     "T05": {
       "title": "Qwen2.5-1.5B",
       "units": "thousand tokens",
@@ -516,6 +645,135 @@
         }
       ]
     },
+    "T10": {
+      "title": "Qwen2.5-14B",
+      "units": "thousand tokens",
+      "categories": [],
+      "series": [
+        {
+          "name": "2,048 \u00d7 1",
+          "values": [
+            0.53,
+            0.604,
+            0.7625,
+            0.8455,
+            0.9935,
+            1.1165,
+            1.323,
+            1.5245,
+            1.994,
+            2.95
+          ],
+          "xValues": [
+            2.8455,
+            3.9885,
+            5.059,
+            6.2735,
+            7.3465,
+            9.1035,
+            10.9455,
+            13.1005,
+            17.2485,
+            26.4435
+          ],
+          "color": "#003599"
+        },
+        {
+          "name": "2,048 \u00d7 15",
+          "values": [
+            0.5375,
+            0.601,
+            0.767,
+            0.836,
+            0.985,
+            1.099,
+            1.2965,
+            1.5185,
+            1.967,
+            2.905
+          ],
+          "xValues": [
+            2.8455,
+            3.9885,
+            5.059,
+            6.2735,
+            7.3465,
+            9.1035,
+            10.9455,
+            13.1005,
+            17.2485,
+            26.4435
+          ],
+          "color": "#D93F00"
+        },
+        {
+          "name": "30,720 \u00d7 1",
+          "values": [
+            0.163,
+            0.1775,
+            0.1845,
+            0.19,
+            0.181,
+            0.2005,
+            0.195,
+            0.212,
+            0.2175,
+            0.3265
+          ],
+          "xValues": [
+            2.8455,
+            3.9885,
+            5.059,
+            6.2735,
+            7.3465,
+            9.1035,
+            10.9455,
+            13.1005,
+            17.2485,
+            26.4435
+          ],
+          "color": "#607000"
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s30720-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s30720-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s30720-b1"
+        }
+      ]
+    },
     "T03": {
       "title": "Observed chunk-batch width",
       "units": "calls per batch",
@@ -543,7 +801,7 @@
           "dotted": true
         },
         {
-          "name": "Observed, both models",
+          "name": "Observed, all models",
           "xValues": [
             1,
             2,
@@ -707,6 +965,78 @@
         {
           "campaign_id": "cb10535052329e0c6f11",
           "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b8"
         }
       ]
     },
@@ -754,6 +1084,26 @@
             45.53064179212028
           ],
           "color": "#D93F00"
+        },
+        {
+          "name": "14B",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            21.08619998250405,
+            28.0862199965212,
+            32.93394628473843,
+            35.577139749148756,
+            35.90256997578976,
+            36.09828964179283
+          ],
+          "color": "#00765B"
         }
       ],
       "source_runs": [
@@ -900,6 +1250,78 @@
         {
           "campaign_id": "cb10535052329e0c6f11",
           "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b8"
         }
       ]
     },
@@ -1126,30 +1548,143 @@
           "run_id": "r003-s2048-b15"
         }
       ]
+    },
+    "T11": {
+      "title": "Qwen2.5-14B",
+      "units": "minutes",
+      "categories": [
+        "1",
+        "2",
+        "4",
+        "8",
+        "12",
+        "15"
+      ],
+      "series": [
+        {
+          "name": "Chunk batches",
+          "values": [
+            254.7759635972868,
+            172.95305130892277,
+            134.96469229878858,
+            122.21916623743407,
+            117.57804022827962,
+            116.57166314590722
+          ],
+          "color": "#003599"
+        },
+        {
+          "name": "Scalar merges",
+          "values": [
+            68.03490193949547,
+            67.54157340996123,
+            66.27674777728971,
+            67.46936350034085,
+            65.85839424946656,
+            65.85172191288633
+          ],
+          "color": "#EAAB00"
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b8"
+        }
+      ]
     }
   },
-  "accepted_timings": 66,
-  "report_timing_observations": 33000,
+  "accepted_timings": 99,
+  "report_timing_observations": 49500,
   "unique_reports": 500,
   "quality_verdicts": {
     "1.5B": "inconclusive",
-    "7B": "inconclusive"
+    "7B": "inconclusive",
+    "14B": "inconclusive"
   },
   "source_sha256": {
-    "evidence/nebula-trace-analysis/README.md": "93b09b8653e00e934d89b6c83ae59599b04efbb1bc8f22853b4c7dae2442a96f",
-    "evidence/nebula-trace-analysis/analysis.json": "1baa61edda35df115791ace34854822f3e5dbf6c923ed6c139f6225720ef1504",
-    "evidence/nebula-trace-analysis/batch-runs.csv": "88fd947999c887a0b6110e10f014021e4e1b6dc538866f27a4a9e22475ace892",
-    "evidence/nebula-trace-analysis/batch-widths.csv": "1e0555fc405af4795edcd5e874aad4880040bbf90275c1021ee619d1829ef147",
-    "evidence/nebula-trace-analysis/length-strata.csv": "fb69b71c2e12807ef40e208e6efaed9dfa7d48dab9be23ab2a184eab93276bd1",
-    "evidence/nebula-trace-analysis/length-bins.csv": "ff242c7e1090f760a83f0af9db3072331026629a3924e5c3af6bd3cdca9b5979",
-    "evidence/nebula-trace-analysis/report-medians.csv": "80e1534b14cc311580fd36e68b6147dff38b3647b58912b9f23aec7ccd341dc3",
-    "evidence/nebula-trace-analysis/plot-provenance.json": "7ca8c6ff2760c72cafbab81f05fe117fe16a250d180f7f594f90ec271616e249",
-    "evidence/nebula-trace-analysis/figures/trace-source-length.pdf": "af4a203e9678c3efdecacf07f6e65d4b6261e7a5a6073d6c0fea29848044648b",
-    "evidence/nebula-trace-analysis/figures/trace-source-length.png": "1c2c6dd461972006130dfa88dd8a05e4abc716c4e828859f4f38738066953e79",
-    "evidence/nebula-trace-analysis/figures/trace-source-length.svg": "00ef21f30eda6292f294c3e4d634b7e489a1fc2a59292b4a03e230271293362f",
-    "evidence/nebula-trace-analysis/figures/trace-batching.pdf": "1b6518f7d7441ad395483320e3db14335144e2f16a493e01056363c1f3d02d44",
-    "evidence/nebula-trace-analysis/figures/trace-batching.png": "11af03c22f64772f4fe923d3860ff18af63ebf773245934b6ef51659ad643fa5",
-    "evidence/nebula-trace-analysis/figures/trace-batching.svg": "43cc223dd510dd31fc281867ff19e43a8581364b39d610d928754de2a1cf85c6",
-    "evidence/nebula-trace-analysis/manifest.json": "ad21eb527765cdb71fa9302700cbbca810a523fae1361f4539065273f0fd54f2"
+    "evidence/nebula-trace-analysis-three-models/README.md": "b958a485230c7f74a6809b76964d9efca18e8b3e9ed47ac10ce902a74f6a7ba5",
+    "evidence/nebula-trace-analysis-three-models/analysis.json": "f96b398db088a7e355ca68a3366815d34272f1d7764bead2aa1cd2eefb1e86ab",
+    "evidence/nebula-trace-analysis-three-models/batch-runs.csv": "34da1c2a06f8b8d51428b94a0e312e1ade0811d89bf173d29c839f13603a1023",
+    "evidence/nebula-trace-analysis-three-models/batch-widths.csv": "f3ca41ad83e344bc9bdb5bed4cf2a780a74e48758b9c32e3f70ee3b48fe2c72e",
+    "evidence/nebula-trace-analysis-three-models/length-strata.csv": "ae1e310e9e6b26b90404a414ffdb23e5edaac8ad91c898d38f989a95a1825689",
+    "evidence/nebula-trace-analysis-three-models/length-bins.csv": "31db024edd45b376bf6d25c4aae150243940d83e6e0b90b9ad069a62334630bf",
+    "evidence/nebula-trace-analysis-three-models/report-medians.csv": "acad8f04d5324aa24fe56ce1964874a05b518f18fa1b60e3fc1b90d3c7d8028b",
+    "evidence/nebula-trace-analysis-three-models/plot-provenance.json": "dad581b5a3427191be9098c0147989259254dd12cd434134e474395b09f68e53",
+    "evidence/nebula-trace-analysis-three-models/figures/trace-source-length.pdf": "5adf5fefce2a0198efed7d20fb9b19379a7283789dd36fb66197f8980e2d5e87",
+    "evidence/nebula-trace-analysis-three-models/figures/trace-source-length.png": "f1141eacbf567381261f3bd2714c169d2436dcc9db36ec53815bbb8765f1f0d4",
+    "evidence/nebula-trace-analysis-three-models/figures/trace-source-length.svg": "4d24e9cd1168cec883538e16aab2b5092aa62760ec1bb0410c7ada725e887af0",
+    "evidence/nebula-trace-analysis-three-models/figures/trace-batching.pdf": "35bf938f0783c3fbe87cf80feaa2b1a332eba513314cab84a0f8d5f78c94e172",
+    "evidence/nebula-trace-analysis-three-models/figures/trace-batching.png": "a38f0f49a236a4da4c318bf16cb3cc0344f853417fd4b3808f1d36ab43dc8305",
+    "evidence/nebula-trace-analysis-three-models/figures/trace-batching.svg": "ee88c0858bfb8712cbe6538395f77f2149d21f0870b32152ad853ce07d982ebd",
+    "evidence/nebula-trace-analysis-three-models/manifest.json": "89e03f72fa2ac5693d0505b932c202899e9371761bd6f43247c3b3646a089b5f"
   }
 }

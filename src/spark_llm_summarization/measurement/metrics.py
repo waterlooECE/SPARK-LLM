@@ -6,7 +6,8 @@ import math
 from pathlib import Path
 import statistics
 
-from spark_llm_summarization.measurement.traces import read_events, validate_call_traces
+from spark_llm_summarization.measurement.merge_batch_traces import validate_run_call_traces
+from spark_llm_summarization.measurement.traces import read_events
 from spark_llm_summarization.partitioning.cost_model import validate_cost_hardware
 from spark_llm_summarization.summarization.loading import validate_model_identity
 
@@ -469,7 +470,8 @@ def build_metrics(output):
     events = read_events(
         {**read("raw/session.json"), "directory": str((output / "raw").resolve())}
     )
-    calls = validate_call_traces(
+    merge_width = config.get("batching", {}).get("merge_width", 1)
+    calls = validate_run_call_traces(
         events,
         read("plans.json"),
         source_token_counts={
@@ -477,6 +479,7 @@ def build_metrics(output):
             for assignment in read("assignments.json")["assignments"]
         },
         chunk_source_tokens=config["chunking"]["max_source_tokens"],
+        merge_width=merge_width,
         distributed=config["execution"].get("scheduling_mode") == "independent_chunks",
     )
 
@@ -508,6 +511,16 @@ def build_metrics(output):
         accepted["document_count"],
         config["execution"]["gpu_workers"],
     )
+
+    stage_fields = {}
+    if merge_width > 1:
+        stage_fields["realized_chunk_batch_widths"] = dict(
+            Counter(
+                str(call["statistics"]["batch_width"])
+                for call in batches.values()
+                if call["statistics"]["stage"] == "chunk"
+            )
+        )
 
     result = dict(
         format_version=1,
@@ -550,6 +563,7 @@ def build_metrics(output):
                 str(batch["statistics"]["batch_width"]) for batch in batches.values()
             )
         ),
+        **stage_fields,
         workers=workers,
         document_tasks=task_records,
         host_clock_alignment=alignment,

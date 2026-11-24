@@ -74,9 +74,10 @@ large=results/experiments/nebula-input-shape-7b-20261108T202145290172Z/snapshots
 
 The destination must be new. The [retained comparison](../../evidence/nebula-model-comparison/README.md)
 contains all 66 accepted timings and matched final-call stopping screens.
-[Findings](../findings.md#matched-15b-and-7b-model-cohorts) and the
-[evidence map](../report/evidence-map.md#matched-nebula-model-cohorts-e26) explain
-the three publication figures and native chart sources. The 7B model is slower
+The [evidence map](../report/evidence-map.md#matched-nebula-model-cohorts-e26)
+shows how the 66 timings feed the completed three-model comparison. The
+[current findings](../findings.md#experiment-9-across-15b-7b-and-14b) cover all
+three models. The 7B model is slower
 at every matched shape but gains more from short-input batching. Fewer final
 cap hits and lower ROUGE-L do not establish a factual-quality ranking.
 

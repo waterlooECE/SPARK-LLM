@@ -36,6 +36,7 @@ def main() -> None:
         "src/spark_llm_summarization/experiments/admission.py",
         "src/spark_llm_summarization/execution/spark.py",
         "src/spark_llm_summarization/summarization/batching.py",
+        "src/spark_llm_summarization/summarization/streaming.py",
         "src/spark_llm_summarization/summarization/merge.py",
         "src/spark_llm_summarization/summarization/prompting.py",
     )

@@ -20,6 +20,9 @@ from spark_llm_summarization.config import (
     scientific_controls,
     validate_config,
 )
+from spark_llm_summarization.experiments.admission_window import (
+    historical_streaming_reference,
+)
 from spark_llm_summarization.experiments.catalog import study_settings
 from spark_llm_summarization.experiments.run_programme import (
     KIND as RUN_PROGRAMME_KIND,
@@ -221,6 +224,7 @@ def _prepare_specification(source, destination, staging, settings):
     for field in (
         "calibration_manifest",
         "analysis_plan",
+        "historical_baseline",
         "compute_cost_model",
         "compute_cost_screen",
         "run_programme",
@@ -256,6 +260,8 @@ def _prepare_campaign(source, destination, staging, settings):
             row[key] = config["execution"][key]
 
         row["chunk_width"] = config["batching"]["chunk_width"]
+        if "max_inflight_documents" in row:
+            row["max_inflight_documents"] = config["batching"]["max_inflight_documents"]
         row["chunk_source_tokens"] = config["chunking"]["max_source_tokens"]
         row["weight_format"] = config["model"].get("weight_format", "fp16")
         if config["execution"]["partition_policy"] == "estimated_compute" and config[
@@ -273,6 +279,11 @@ def _prepare_campaign(source, destination, staging, settings):
 
     if original.get("analysis_plan"):
         specification["analysis_plan"] = str(source / original["analysis_plan"]["path"])
+
+    if original.get("historical_baseline"):
+        specification["historical_baseline"] = str(
+            source / original["historical_baseline"]["path"]
+        )
 
     if original.get("run_programme"):
         specification["run_programme"] = str(source / original["run_programme"]["path"])
@@ -383,6 +394,12 @@ def prepare_study(root, resolved, settings, requirements=None):
                 )
 
             identifiers = {run["run_id"] for run in prepared["order"]}
+            if "historical_baseline" in prepared:
+                baseline = historical_streaming_reference(
+                    prepared, lambda relative: read_json(destination / relative)
+                )
+                identifiers.add(baseline["reference_output"]["run_id"])
+
             pairs = declared.get("comparisons", [])
             if not pairs or any(
                 len(pair) != 2 or not set(pair) <= identifiers for pair in pairs

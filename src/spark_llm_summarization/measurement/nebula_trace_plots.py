@@ -22,8 +22,12 @@ def _style(axis) -> None:
 def _source_length(report: dict, output: Path) -> None:
     import matplotlib.pyplot as plt
 
-    figure, axes = plt.subplots(2, 2, figsize=(10.5, 7.2), layout="constrained")
-    for column, model in enumerate(("1.5B", "7B")):
+    models = tuple(report["quality_verdicts"])
+    figure, axes = plt.subplots(
+        2, len(models), figsize=(11.8, 6.8), sharey="row", layout="constrained"
+    )
+    maxima = [0.0, 0.0]
+    for column, model in enumerate(models):
         for condition, color in zip(FOCUS_SHAPES, COLORS):
             rows = sorted(
                 (
@@ -39,6 +43,8 @@ def _source_length(report: dict, output: Path) -> None:
                 (1, "generated_tokens", 1000),
             ]:
                 axis = axes[index, column]
+                upper = [row[key + "_p75"] / scale for row in rows]
+                maxima[index] = max(maxima[index], *upper)
                 axis.plot(
                     x,
                     [row[key + "_median"] / scale for row in rows],
@@ -50,19 +56,21 @@ def _source_length(report: dict, output: Path) -> None:
                 axis.fill_between(
                     x,
                     [row[key + "_p25"] / scale for row in rows],
-                    [row[key + "_p75"] / scale for row in rows],
+                    upper,
                     color=color,
                     alpha=0.09,
                 )
 
         axes[0, column].set_title(f"Qwen2.5-{model}", weight="bold")
-        axes[0, column].set_ylabel("Report elapsed time (seconds)")
-        axes[1, column].set_ylabel("Generated tokens across all calls (thousands)")
         axes[1, column].set_xlabel("Source tokens (thousands)")
         for axis in axes[:, column]:
             _style(axis)
-            axis.set_ylim(bottom=0)
-        axes[0, column].legend(frameon=False, fontsize=9)
+
+    for row, maximum in zip(axes, maxima, strict=True):
+        row[0].set_ylim(0, maximum * 1.06)
+    axes[0, 0].set_ylabel("Report elapsed time (s)")
+    axes[1, 0].set_ylabel("Generated tokens (thousands)")
+    axes[0, 0].legend(frameon=False, fontsize=9)
 
     figure.suptitle(
         "Source length, report latency and generated work", fontsize=14, weight="bold"
@@ -77,9 +85,12 @@ def _source_length(report: dict, output: Path) -> None:
 def _batching(report: dict, output: Path) -> None:
     import matplotlib.pyplot as plt
 
-    figure, axes = plt.subplots(2, 2, figsize=(10.5, 7.1), layout="constrained")
+    models = tuple(report["quality_verdicts"])
+    figure, axes = plt.subplots(
+        2, len(models), figsize=(11.8, 6.8), sharey="row", layout="constrained"
+    )
     positions = list(range(len(WIDTHS)))
-    for column, model in enumerate(("1.5B", "7B")):
+    for column, model in enumerate(models):
         selected = {
             width: [
                 row
@@ -112,9 +123,7 @@ def _batching(report: dict, output: Path) -> None:
                 fontsize=8,
             )
         axes[0, column].set_title(f"Qwen2.5-{model}", weight="bold")
-        axes[0, column].set_ylabel("Chunk calls per tensor batch")
         axes[0, column].set_ylim(0, 17)
-        axes[0, column].legend(frameon=False, fontsize=9)
 
         chunk = [
             median(row["chunk_generate_seconds"] for row in selected[width]) / 60
@@ -134,12 +143,15 @@ def _batching(report: dict, output: Path) -> None:
             color=BRAND_COLORS["gold"],
             label="Scalar merges",
         )
-        axes[1, column].set_ylabel("Summed unique model.generate timers (minutes)")
-        axes[1, column].set_xlabel("Requested chunk width (2,048-token chunks)")
-        axes[1, column].legend(frameon=False, fontsize=9)
+        axes[1, column].set_xlabel("Requested chunk width")
         for axis in axes[:, column]:
             axis.set_xticks(positions, WIDTHS)
             _style(axis)
+
+    axes[0, 0].set_ylabel("Chunk calls per tensor batch")
+    axes[1, 0].set_ylabel("Unique generation timers (min)")
+    axes[0, 0].legend(frameon=False, fontsize=9)
+    axes[1, -1].legend(frameon=False, fontsize=9)
 
     figure.suptitle(
         "Batch fill and the remaining scalar generation work",

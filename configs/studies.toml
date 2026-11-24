@@ -21,6 +21,90 @@ STUDY_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
 WORKER_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
 MODEL_CACHE = "/home/group6/spark-llm/assets/huggingface"
 
+[studies.nebula-document-window]
+experiment_number = 9
+prepare_enabled = true
+description = "Study 9 follow-up: fixed document windows on Nebula with Qwen2.5-1.5B"
+directory = "nebula-document-window"
+campaigns = ["input-shape"]
+execution_backend = "gpu_submit"
+
+[studies.nebula-document-window.preparation_specs]
+input-shape = "configs/experiments/nebula/document-window.toml"
+
+[studies.nebula-document-window.connection]
+SERVER = "course-group6"
+SSH_KEY = ""
+REMOTE_CODE = "/home/group6/spark-llm/tools"
+REMOTE_STUDIES_ROOT = "/home/group6/spark-llm/runs"
+REMOTE_PYTHON = "/home/group6/spark-llm/tools/.venv/bin/python"
+STUDY_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+WORKER_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+MODEL_CACHE = "/home/group6/spark-llm/assets/huggingface"
+
+[studies.nebula-document-streaming]
+experiment_number = 9
+prepare_enabled = true
+description = "Study 9 follow-up: report streaming on Nebula with Qwen2.5-1.5B"
+directory = "nebula-document-streaming"
+campaigns = ["input-shape"]
+execution_backend = "gpu_submit"
+
+[studies.nebula-document-streaming.preparation_specs]
+input-shape = "configs/experiments/nebula/document-streaming.toml"
+
+[studies.nebula-document-streaming.connection]
+SERVER = "course-group6"
+SSH_KEY = ""
+REMOTE_CODE = "/home/group6/spark-llm/tools"
+REMOTE_STUDIES_ROOT = "/home/group6/spark-llm/runs"
+REMOTE_PYTHON = "/home/group6/spark-llm/tools/.venv/bin/python"
+STUDY_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+WORKER_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+MODEL_CACHE = "/home/group6/spark-llm/assets/huggingface"
+
+[studies.nebula-merge-batching]
+experiment_number = 9
+prepare_enabled = true
+description = "Study 9 follow-up: cross-report merge batching on Nebula with Qwen2.5-1.5B"
+directory = "nebula-merge-batching"
+campaigns = ["input-shape"]
+execution_backend = "gpu_submit"
+
+[studies.nebula-merge-batching.preparation_specs]
+input-shape = "configs/experiments/nebula/merge-batching.toml"
+
+[studies.nebula-merge-batching.connection]
+SERVER = "course-group6"
+SSH_KEY = ""
+REMOTE_CODE = "/home/group6/spark-llm/tools"
+REMOTE_STUDIES_ROOT = "/home/group6/spark-llm/runs"
+REMOTE_PYTHON = "/home/group6/spark-llm/tools/.venv/bin/python"
+STUDY_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+WORKER_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+MODEL_CACHE = "/home/group6/spark-llm/assets/huggingface"
+
+[studies.nebula-long-chunk-batching]
+experiment_number = 9
+prepare_enabled = true
+description = "Study 9 follow-up: width one and two with 30,720-token chunks on Nebula"
+directory = "nebula-long-chunk-batching"
+campaigns = ["input-shape"]
+execution_backend = "gpu_submit"
+
+[studies.nebula-long-chunk-batching.preparation_specs]
+input-shape = "configs/experiments/nebula/long-chunk-batching.toml"
+
+[studies.nebula-long-chunk-batching.connection]
+SERVER = "course-group6"
+SSH_KEY = ""
+REMOTE_CODE = "/home/group6/spark-llm/tools"
+REMOTE_STUDIES_ROOT = "/home/group6/spark-llm/runs"
+REMOTE_PYTHON = "/home/group6/spark-llm/tools/.venv/bin/python"
+STUDY_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+WORKER_PYTHON = "/home/group6/spark-llm/worker/venv/bin/python"
+MODEL_CACHE = "/home/group6/spark-llm/assets/huggingface"
+
 [studies.nebula-input-shape-7b]
 experiment_number = 9
 prepare_enabled = true

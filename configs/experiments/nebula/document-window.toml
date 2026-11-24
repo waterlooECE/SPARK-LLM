@@ -1,0 +1,39 @@
+format_version = 1
+base_config = "../../nebula.toml"
+purpose = "benchmark"
+analysis_plan = "document-window-analysis.json"
+repetitions = 3
+calibration_manifest = "../../workloads/af/calibration-source-guard.json"
+run_order_seed = 845118
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity; retain its evidence and exclusion reason."
+
+[[conditions]]
+id = "window-2"
+manifest = "../../workloads/reduced-500/natural-500.json"
+chunk_width = 15
+max_inflight_documents = 2
+
+[[conditions]]
+id = "window-4"
+manifest = "../../workloads/reduced-500/natural-500.json"
+chunk_width = 15
+max_inflight_documents = 4
+
+[[conditions]]
+id = "window-8"
+manifest = "../../workloads/reduced-500/natural-500.json"
+chunk_width = 15
+max_inflight_documents = 8
+
+[[conditions]]
+id = "window-42"
+manifest = "../../workloads/reduced-500/natural-500.json"
+chunk_width = 15
+max_inflight_documents = 42
+
+[[comparisons]]
+id = "document-window"
+kind = "admission_window"
+conditions = ["window-2", "window-4", "window-8", "window-42"]

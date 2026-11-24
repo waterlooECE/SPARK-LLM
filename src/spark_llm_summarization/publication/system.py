@@ -172,32 +172,11 @@ class SystemAssets:
             for column, profile in enumerate(("low", "high", "natural")):
                 axis = axes[row_index, column]
 
-                for position, width in enumerate((1, 4)):
+                timings = []
+                for width in (1, 4):
                     selected = self.select(rows, profile, policy, width=width)
                     values = [run["complete_job_seconds"] for run in selected]
-                    axis.hlines(
-                        median(values),
-                        position - 0.19,
-                        position + 0.19,
-                        color="#111111",
-                        linewidth=1.6,
-                        zorder=2,
-                    )
-
-                    for repetition, (value, marker) in enumerate(
-                        zip(values, REPETITION_MARKERS, strict=True)
-                    ):
-                        axis.scatter(
-                            position + (repetition - 1) * 0.1,
-                            value,
-                            s=32,
-                            marker=marker,
-                            color=REPETITION_COLORS[repetition],
-                            edgecolors="white",
-                            linewidths=0.45,
-                            zorder=3,
-                        )
-
+                    timings.append(values)
                     records.append(
                         {
                             "profile": profile,
@@ -208,6 +187,17 @@ class SystemAssets:
                             "source_runs": self.source_references(selected),
                         }
                     )
+
+                for repetition, pair in enumerate(zip(*timings, strict=True)):
+                    offset = (repetition - 1) * 0.07
+                    axis.plot(
+                        (offset, 1 + offset), pair,
+                        marker=REPETITION_MARKERS[repetition], markersize=4,
+                        color=REPETITION_COLORS[repetition], alpha=0.65,
+                        linewidth=0.85,
+                    )
+                axis.plot((0, 1), [median(values) for values in timings],
+                          color="#111111", linewidth=1.8)
 
                 axis.set(
                     xticks=(0, 1),
@@ -236,7 +226,7 @@ class SystemAssets:
                 [],
                 color=REPETITION_COLORS[index],
                 marker=marker,
-                linestyle="none",
+                linestyle="-",
                 markersize=5.5,
                 label=f"Run {index + 1}",
             )
