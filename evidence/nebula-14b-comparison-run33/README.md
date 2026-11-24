@@ -10,8 +10,8 @@ the comparison to the verified transfer, full audit and final analysis.
 ## Effect of run 33
 
 The final run, `r003-s2048-b8`, took 11,421.90 seconds at 2,048 source tokens
-and requested width eight. Versus the [previous analysis](../nebula-14b-comparison-run32/README.md),
-only the 14B width-eight condition changes.
+and requested width eight. Its addition changes the 14B width-eight condition.
+The table gives the size of the change relative to the first two timings.
 
 | 14B width-eight statistic | Before run 33 | All three timings |
 |---|---:|---:|

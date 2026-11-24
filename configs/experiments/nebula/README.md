@@ -201,11 +201,12 @@ benchmark or enable cloud uploads.
 
 ## Completed matched model results
 
-Both 1,024-token model cohorts have 33 accepted timings, complete audits and
-45 structurally valid output comparisons. Their preservation verdicts remain
-inconclusive. The [retained comparison](../../../evidence/nebula-model-comparison/README.md)
-and [findings](../../../docs/findings.md#matched-15b-and-7b-model-cohorts)
-compare runtime, batching, generated work, memory, final stopping and ROUGE.
+The [final comparison](../../../evidence/nebula-14b-comparison-run33/README.md)
+binds all 99 accepted timings across 1.5B, 7B and 14B to the audited records.
+Each cohort has 33 timings and 45 structurally valid output comparisons.
+The output-preservation verdicts remain inconclusive.
+
+The [earlier 1.5B/7B comparison](../../../evidence/nebula-model-comparison/README.md)
+retains the matching inputs and measurements reused by the final comparison.
 The [local comparison guide](../../../docs/guides/compare-nebula-models.md)
-provides the completed-copy command. The 7B cohort adds single-GPU model
-coverage and does not extend the multi-GPU placement results.
+describes how to reproduce the analysis from verified copies.

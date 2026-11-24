@@ -34,7 +34,7 @@ choices. The study-extensions review was conducted on 2026-10-31 and is focused
 rather than systematic. Its source register records inspection depth and
 transfer limits. The separate Experiment 9 scope is dated November 17, 2026;
 paper selection, collection and detailed comparison are recorded separately from
-that scope. The reviewed comparison is integrated into the
+that scope. The completed three-model comparison is integrated into the
 [report](../docs/report/report.tex), [presentation](../docs/presentation/README.md)
 and [findings](../docs/findings.md). The
 [evidence map](../docs/report/evidence-map.md#experiment-9-related-work-interpretation-of-e26-and-e27)

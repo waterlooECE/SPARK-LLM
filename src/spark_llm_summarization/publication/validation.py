@@ -596,11 +596,6 @@ def refresh_calibration_slide_data(root: Path, *, chart_display=False) -> None:
             ).hexdigest()
 
     for name in (
-        "scripts/update_calibration_presentation.mjs",
-        "scripts/af_presentation.mjs",
-        "scripts/nebula_presentation.mjs",
-        "scripts/nebula_1024_presentation.mjs",
-        "scripts/nebula_model_comparison_presentation.mjs",
         "scripts/nebula_trace_presentation.mjs",
         "scripts/update_trace_presentation.mjs",
         "scripts/nebula_related_work_presentation.mjs",
