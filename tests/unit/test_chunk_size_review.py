@@ -5,6 +5,7 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
+from statistics import median
 import tempfile
 import unittest
 from unittest import mock
@@ -84,7 +85,7 @@ class ChunkSizeReviewTests(unittest.TestCase):
                 checked_chunk_sizes(root)
 
     @unittest.skipUnless(importlib.util.find_spec("matplotlib"), "Analysis extra")
-    def test_plots_keep_all_timings_and_paired_effects_without_oom_substitution(self):
+    def test_plots_summarize_accepted_timings_and_pairs_without_oom_substitution(self):
         from matplotlib import pyplot as plt
 
         captured = []
@@ -98,18 +99,30 @@ class ChunkSizeReviewTests(unittest.TestCase):
             ):
                 ChunkSizeAssets(ROOT, output).render()
 
-            runtime_axis, speedup_axis = captured[0].axes
-            for axis, count in ((runtime_axis, 27), (speedup_axis, 12)):
-                points = [
-                    point
-                    for series in axis.collections
-                    for point in series.get_offsets()
-                ]
-                self.assertEqual(len(points), count)
-                lower, upper = axis.get_ylim()
-                self.assertTrue(all(lower <= value <= upper for _, value in points))
-
             payload = json.loads((output / "data/chunk_size_data.json").read_text())
+            runtime_axis, speedup_axis = captured[0].axes
+            runtime = payload["runtime_series"]
+            groups = (runtime[:3], runtime[3:], payload["paired_series"])
+            plots = [*runtime_axis.containers, *speedup_axis.containers]
+            for plot, rows, count in zip(plots, groups, (5, 4, 4), strict=True):
+                line, _, (whiskers,) = plot.lines
+                cells = list(zip(*(row["values"] for row in rows), strict=True))
+                self.assertEqual(len(cells), count)
+                self.assertEqual(list(line.get_ydata()), [median(cell) for cell in cells])
+                for segment, cell in zip(whiskers.get_segments(), cells, strict=True):
+                    self.assertAlmostEqual(segment[0][1], min(cell))
+                    self.assertAlmostEqual(segment[1][1], max(cell))
+
+            for axis in (runtime_axis, speedup_axis):
+                lower, upper = axis.get_ylim()
+                self.assertTrue(all(
+                    lower <= value <= upper
+                    for plot in axis.containers
+                    for segment in plot.lines[2][0].get_segments()
+                    for _, value in segment
+                ))
+
+            self.assertEqual(runtime[3]["xValues"], [2, 4, 8, 12])
             baseline = {run["run_id"]: run for run in self.data["observations"]}
             for repetition, series in enumerate(payload["paired_series"], 1):
                 for size, ratio in zip(

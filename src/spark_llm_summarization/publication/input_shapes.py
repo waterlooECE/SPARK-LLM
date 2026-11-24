@@ -8,7 +8,7 @@ from statistics import median
 
 from spark_llm_summarization.artifacts import file_sha256
 from spark_llm_summarization.experiments.sensitivity import chunk_batch_evidence
-from .style import BRAND_COLORS, save_plot
+from .style import BRAND_COLORS, plot_observed_range, save_plot
 
 
 CAMPAIGN_ID = "a29b08707fe3b39580df"
@@ -20,8 +20,6 @@ CONTRASTS = (
     ("wider_batch", 16, SHAPES[0], SHAPES[1]),
     ("equal_source_tokens", 32000, SHAPES[2], SHAPES[1]),
 )
-SHAPE_COLORS = tuple(BRAND_COLORS[name] for name in ("blue", "orange", "green"))
-MARKERS = ("o", "s", "^")
 
 
 def _same_number(actual: float, expected: float) -> bool:
@@ -421,7 +419,6 @@ class InputShapeAssets:
 
     def render(self) -> None:
         import matplotlib.pyplot as plt
-        from matplotlib.lines import Line2D
 
         data = checked_input_shapes(self.root)
         runs = {
@@ -431,7 +428,7 @@ class InputShapeAssets:
         contrasts = {contrast["kind"]: contrast for contrast in data["contrasts"]}
         figure, axes = plt.subplots(1, 2, figsize=(7.1, 3.2), layout="constrained")
         runtime_series, paired_series = [], []
-        for repetition, marker in zip(REPETITIONS, MARKERS, strict=True):
+        for repetition in REPETITIONS:
             values = [
                 runs[*shape, repetition]["complete_job_seconds"] for shape in SHAPES
             ]
@@ -444,19 +441,6 @@ class InputShapeAssets:
                 for kind, *_ in CONTRASTS
             ]
             ratios = [pair["speedup"] for pair in paired]
-            positions = [index + (repetition - 2) * 0.13 for index in range(3)]
-            for axis, observations in zip(axes, (values, ratios), strict=True):
-                axis.scatter(
-                    positions,
-                    observations,
-                    c=SHAPE_COLORS,
-                    marker=marker,
-                    s=33,
-                    edgecolors="white",
-                    linewidths=0.35,
-                    zorder=3,
-                )
-
             runtime_series.append(
                 dict(
                     name=f"R{repetition}",
@@ -475,60 +459,37 @@ class InputShapeAssets:
                 )
             )
 
-        for axis, series in zip(axes, (runtime_series, paired_series), strict=True):
-            for index, color in enumerate(SHAPE_COLORS):
-                values = [row["values"][index] for row in series]
-                axis.plot(
-                    [index, index],
-                    [min(values), max(values)],
-                    color=color,
-                    alpha=0.55,
-                    linewidth=1.1,
-                    zorder=1,
+        comparisons = (
+            (axes[0], runtime_series, ("2,000 × 1", "2,000 × 16", "32,000 × 1"),
+             "(a) Complete-job time", "Seconds", "{:.0f} s"),
+            (axes[1], paired_series,
+             ("Short scalar to long scalar", "Short scalar to short batch",
+              "Long scalar to short batch"),
+             "(b) Paired time ratios", "Baseline / candidate time", "{:.2f}×"),
+        )
+        for axis, series, labels, title, xlabel, value_format in comparisons:
+            positions = range(len(labels))
+            repetitions = [row["values"] for row in series]
+            plot_observed_range(
+                axis, positions, repetitions, color=BRAND_COLORS["teal"],
+                line="none", horizontal=True,
+            )
+            for position, values in enumerate(zip(*repetitions, strict=True)):
+                axis.annotate(
+                    value_format.format(median(values)), (max(values), position),
+                    xytext=(7, 0), textcoords="offset points", va="center", fontsize=8,
                 )
-            axis.set_xlim(-0.4, 2.4)
-            axis.grid(axis="y", alpha=0.18)
+            axis.set(title=title, xlabel=xlabel, yticks=positions, yticklabels=labels,
+                     ylim=(2.55, -0.55))
+            axis.grid(axis="x", alpha=0.2)
             axis.tick_params(labelsize=8)
 
-        axes[0].set(
-            title="(a) Complete-job time",
-            ylabel="Complete-job time (s)",
-            xticks=range(3),
-            xticklabels=("2,000 × 1", "2,000 × 16", "32,000 × 1"),
-            xlabel="Source tokens per chunk × requested width",
-            ylim=(0, max(run["complete_job_seconds"] for run in runs.values()) * 1.17),
-        )
-        axes[1].axhline(1, color=BRAND_COLORS["gray"], linestyle=":", linewidth=1)
-        axes[1].set(
-            title="(b) Paired complete-job time ratios",
-            ylabel="Baseline / candidate time",
-            xticks=range(3),
-            xticklabels=(
-                "2,000 × 1 /\n32,000 × 1",
-                "2,000 × 1 /\n2,000 × 16",
-                "32,000 × 1 /\n2,000 × 16",
-            ),
-            xlabel="Baseline shape / candidate shape",
-        )
-        handles = [
-            Line2D(
-                [],
-                [],
-                color=BRAND_COLORS["black"],
-                linestyle="none",
-                marker=marker,
-                markersize=4,
-                label=f"R{repetition}",
-            )
-            for repetition, marker in zip(REPETITIONS, MARKERS, strict=True)
-        ]
-        axes[0].legend(
-            handles=handles, ncol=3, fontsize=8, frameon=False, loc="upper right"
-        )
-        for axis in axes:
-            axis.set_title(axis.get_title(), fontsize=10)
-            axis.xaxis.label.set_size(8)
-            axis.yaxis.label.set_size(9)
+        axes[0].set_xlim(0, 1.18 * max(
+            value for row in runtime_series for value in row["values"]
+        ))
+        ratios = [value for row in paired_series for value in row["values"]]
+        axes[1].set_xlim(min(0.55, 0.9 * min(ratios)), max(1, max(ratios)) * 1.16)
+        axes[1].axvline(1, color=BRAND_COLORS["gray"], linestyle=":", linewidth=1)
 
         for name in ("figures", "tables", "data"):
             (self.output / name).mkdir(parents=True, exist_ok=True)

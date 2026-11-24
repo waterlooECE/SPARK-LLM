@@ -3,7 +3,7 @@
 This map describes the [paper source](report.tex) and
 [presentation](../presentation/presentation.pptx). The
 [figure selection guide](how-to.md) explains the editorial decisions.
-E01–E27 identify findings. F labels below identify the earlier figure assets;
+E01–E28 identify findings. F labels below identify the earlier figure assets;
 printed caption numbers can change as figures are added. Use asset names and
 LaTeX labels to locate figures in the current paper. These references do not
 replace original campaign or run IDs.
@@ -23,7 +23,9 @@ adds 33 jobs on 500 reports and one GPU, bringing the nine-cohort inventory to
 252 accepted runs. The separate [1,024-token cohort](../../evidence/nebula-input-shape-1024/README.md)
 adds 33, bringing ten cohorts to 285 accepted runs. The completed matched 7B
 cohort adds 33 more, for 318 across eleven cohorts; E26 reuses the existing
-1.5B observations and does not count them twice. Earlier
+1.5B observations and does not count them twice. E28 compares the 14B results
+with the checked 1.5B and 7B records, bringing the inventory to 351 jobs.
+Earlier
 84-, 120-, 129-, 156- and 165-run records retain their original scopes.
 
 The map distinguishes execution acceptance from output preservation. Batching
@@ -112,6 +114,104 @@ E02's percentages in the table are displayed only to sufficient precision for
 identification; full precision is retained in the run-level records and source
 analysis. No inference is based on rounded values.
 
+
+## Experiment 1 on 500 reports per profile
+
+E29 covers all 54 successful Experiment 1 run IDs in shared campaign
+`0fb6d67b6c0f8f2fac30`. The [analysis data](data/study-1-ecetesla.json) retain
+the audited plan, accepted archive and configuration hashes, paired run IDs,
+timing observations, partition-load and native-tail measures, and output hash
+comparisons. Each same-policy scaling pair uses its own one-GPU baseline.
+The A/B contrast uses the same profile, GPU count and repetition. The
+three figures and the corresponding technical slides identify the observed
+minima and maxima from three repetitions. The comparison is descriptive for
+the selected host sets and workload profiles.
+
+## Experiment 2 on 500 reports per profile
+
+E30 covers all 24 accepted Experiment 2 run IDs in shared campaign
+`0fb6d67b6c0f8f2fac30`, including 12 scalar controls shared with E29.
+The [analysis data](data/study-2-ecetesla.json) retain the audited plan and
+archive hashes, job times, physical chunk batch counts, generation timers,
+output comparisons and matched run IDs. For each repetition, width-one and
+width-four runs hold the profile and placement fixed. The placement interaction
+subtracts the width-one A-minus-B time gap from the width-four gap in seconds.
+Unchanged logical call counts and small ROUGE-L shifts accompany substantial
+changes in final text. Repeated timings and their observed ranges provide
+descriptive comparisons for the selected workloads and hosts.
+
+## Experiment 3 on 500 high-variability reports
+
+E31 covers all 12 accepted Experiment 3 runs in shared campaign
+`0fb6d67b6c0f8f2fac30`. Six of the runs at K=12 also support E29 and
+E30. The [analysis data](data/study-3-ecetesla.json) retain archive hashes,
+matched run IDs, actual worker assignments and timing and output diagnostics.
+Within each repetition, the partition comparison uses the policy's own K=3
+baseline. The placement comparison holds K fixed, and the interaction
+subtracts the K=3 A-minus-B time gap from its K=12 counterpart in seconds.
+The timing estimates are descriptive for the retained repetitions and hosts.
+The final summary hashes and logical generation counts agree across all
+four conditions.
+
+## Experiment 4 on 500 natural reports
+
+E32 covers all 12 accepted jobs on the uniform AF01 subset in shared campaign
+`0fb6d67b6c0f8f2fac30`. The [analysis data](data/study-4-ecetesla.json)
+retain archive hashes, matched run IDs, physical batch counts, generation
+timers and text and ROUGE-L comparisons. Width-one and width-four runs
+are paired within each policy and repetition. A/B pairs hold width fixed.
+The interaction compares the A-minus-B job-time gap in seconds across widths.
+The subset shares 500 reports with the AF01 draw from E20–E21. The 54-job AF
+campaign continues to supply the fixed-width placement and partition-count
+comparisons on the three 1,000-report draws.
+
+## Experiment 5 on 500 high-variability reports
+
+E33 covers three matched execution-policy pairs in shared campaign
+`0fb6d67b6c0f8f2fac30`. The [analysis data](data/study-5-ecetesla.json)
+retain accepted attempt hashes, job times, native Spark task and shuffle
+measurements, output and merge-graph hashes, and paired savings. The three
+document-owned baselines also appear in the scaling, batching and partition
+studies. Native regrouping counters describe shuffle bytes and elapsed time
+between inference stages. They do not measure network latency separately.
+The three pairs share the same reports, merge assignments and final text.
+The E11 campaign uses a separate 48-report workload.
+
+## Experiment 6 on 500 to 1,500 reports
+
+E34 covers all 18 fixed-three-GPU runs in shared campaign `0fb6d67b6c0f8f2fac30`.
+The [analysis data](data/study-6-ecetesla.json) retain the accepted archive
+hashes, workload nesting, job and driver-phase timings, and the nine matched
+pairs. The 1,500-report runs also serve as the endpoint of the separate
+weak-scaling comparison. The complete-job contrast includes assignment
+and preparation. The additional assignment cost compares the full B and A
+assignment phases, while B's sorting and greedy steps have their own timers.
+The paired seconds match the [team figure data](data/study-6-time-saved.json).
+
+## Experiment 7 at 500 reports per GPU
+
+E35 covers all 18 weak-scaling runs in shared campaign `0fb6d67b6c0f8f2fac30`.
+The [analysis data](data/study-7-ecetesla.json) retain checked archive hashes,
+the 500/1,000/1,500-report workload series and its one-/two-/three-GPU
+runs, the accepted one-GPU baseline for each policy and repetition, and
+whole-job throughput and efficiency at both timing boundaries. All six three-GPU
+runs are also in E34. Relative efficiency uses the same-policy one-GPU
+time divided by the matching job time. The absolute throughput rates
+include startup, preparation and assignment. Both placement policies
+produce identical final text at each size, and hashes also match for
+reports shared across sizes.
+
+## Experiment 8 on 500 high-variability reports
+
+E36 covers all nine A/B/C runs in shared campaign `0fb6d67b6c0f8f2fac30`.
+The [analysis data](data/study-8-ecetesla.json) retain checked archive hashes,
+the disjoint calibration screen, paired whole-job effects, assignment phase
+times and native partition-task and worker finish measurements. The six A/B
+controls also support the earlier placement and scaling comparisons in this
+campaign. The longest-to-median duration ratio is a per-run task statistic.
+The driver finish gap uses the last two distinct workers. The final summary
+hashes match across every policy and repetition. E15 retains the separate
+48-report campaign.
 
 ## Source-checked summary counterexamples
 
@@ -432,7 +532,7 @@ The original benchmark verdict remains inconclusive. The scoring method is
 scientific-document evaluation does not calibrate a quality threshold for this
 GovReport pilot.
 
-## Matched Nebula model cohorts (E26)
+## Retained Nebula comparison and driver-phase evidence (E26)
 
 The [model-comparison manifest](../../evidence/nebula-model-comparison/manifest.json)
 binds the [66 checked observations](../../evidence/nebula-model-comparison/comparison.json),
@@ -441,49 +541,87 @@ binds the [66 checked observations](../../evidence/nebula-model-comparison/compa
 and both final-call stopping screens. Campaigns are `16a2a67dfd6595ad7b6f`
 and `cb10535052329e0c6f11`; each has eleven conditions and 33 first-attempt successes.
 
-| Finding | Checked publication assets | Interpretation limits |
-|---|---|---|
-| Job time and own-model speedup | `model-comparison-performance`; native M01/M02; checked [shared data](data/model_comparison_data.json) | Same-repetition baseline within each model. Separate model cohorts and architectures do not isolate parameter count. All timings retained; observed ranges are not confidence intervals. |
-| Generated work and memory | `model-comparison-work-memory`; native M03/M04; M07 endpoint table | Longer scalar input changes calls, output work and graph. Reserved allocator peaks differ from sampled device memory. Batch-slot counters are not physical GPU idle time. |
-| Reference overlap and final stopping | `model-comparison-output`; native M05/M06; separate 5,500-row stopping screens per model | Identical timing outputs counted once. Cap hits and ROUGE do not rank factuality or coverage. Both preservation verdicts remain inconclusive; the separate automated factuality pilot covers only 1.5B. |
-
 The local comparison verifies ordered source/reference hashes, every frozen
 control except model identity, original accepted records and analysis provenance,
-and the shared GPU UUID. Publication adapter `publication/model_comparison.py`
-rechecks scope, own-model ratios and final stopping counts. Raw campaign source
-and accepted results remain unchanged. Reproduction commands and conclusions are
+and the shared GPU UUID. Its timings and stopping records supply two of the
+three matched cohorts in E28. Reproduction commands for E26 are
 in the [comparison guide](../guides/compare-nebula-models.md) and
 [findings](../findings.md#matched-15b-and-7b-model-cohorts).
 
 ## Source-length and batching traces (E27)
 
-The [trace-analysis manifest](../../evidence/nebula-trace-analysis/manifest.json)
-binds the reused 66 accepted jobs, 198 raw traces, 33,000 report timings and
-11,000 report/condition medians. No new benchmark observation is added to the
-318-job inventory. The [analysis](../../evidence/nebula-trace-analysis/analysis.json)
-records the 974 used-input hashes and unchanged quality verdicts. Publication
+The [trace-analysis manifest](../../evidence/nebula-trace-analysis-three-models/manifest.json)
+binds the 99 accepted jobs, 297 raw traces, 49,500 report timings and
+16,500 report/condition medians. The
+[analysis](../../evidence/nebula-trace-analysis-three-models/analysis.json)
+records used-input hashes and all three quality verdicts. Publication
 adapter `publication/trace_analysis.py` checks retained bytes, accepted run and
 call counts, width histograms and source-group summaries against report medians.
 
 | Finding | Checked publication assets | Interpretation limits |
 |---|---|---|
-| Report latency and generated work across source length | `trace-source-length`; native T01/T02 latency and T05/T06 generated work; [shared trace data](data/trace_analysis_data.json) | Three timings collapsed per report. Ten source-only bins of 50 reports. Report quartiles in the paper are descriptive, not confidence intervals; native slide charts show medians only. Overlapping report latencies are not complete-job runtime. |
-| Observed batch fill and scalar work | `trace-batching`; native T03/T04 fill and merge share; T07/T08 unique generation timers | Each tensor batch counted once, with scalar merges separate. Source-length and timer associations do not isolate a causal mechanism. EOS-inactive slots do not measure hardware idle time. |
-| Long-input graph change | Both figures, [batch records](../../evidence/nebula-trace-analysis/batch-runs.csv) and report medians | Reports needing merges fall from 494 to 14, alongside 79–81% less generated work. Changed graphs and outputs prevent fixed-work throughput or equivalent-quality claims. |
+| Report latency and generated work across source length | `trace-source-length`; native T01/T02/T09 latency and T05/T06/T10 generated work; [shared trace data](data/trace_analysis_data.json) | Three timings collapsed per report. Ten source-length bins of 50 reports. The paper shows report quartiles and the native slide charts show medians. Overlapping report latencies use a separate timing boundary from complete-job runtime. |
+| Observed batch fill and scalar work | `trace-batching`; native T03/T04 fill and merge share; T07/T08/T11 unique generation timers | One shared fill curve for all three models. Separate chunk and scalar-merge timers show where generation time differs by model. Each tensor batch contributes once. |
+| Long-input graph change | Both figures, [batch records](../../evidence/nebula-trace-analysis-three-models/batch-runs.csv) and report medians | Reports needing merges fall from 494 to 14, alongside 79–83% less generated work. The changed graph and outputs limit comparisons of fixed-work throughput and output preservation. |
 
-Both quality-preservation verdicts remain inconclusive. Trace analysis does not
-rate unsupported claims, content coverage or complete endings, and does not
-replace the separate source-grounded review. See the
+Relative output preservation was inconclusive for all three models.
+Source-grounded factuality, coverage and endings require a separate review. See the
 [local reproduction procedure](../guides/analyze-nebula-traces.md).
 
-## Experiment 9 related-work interpretation of E26 and E27
+## Matched 1.5B, 7B and 14B results (E28)
+
+The [compact comparison](../../evidence/nebula-14b-comparison-run33/comparison.json)
+binds all 33 accepted 14B attempts to the
+[transfer manifest](../../evidence/nebula-14b-comparison-run33/manifest.json).
+The 99 timings include E26's two smaller-model cohorts. The comparison validates the same
+ordered source and reference pairs, frozen controls and physical GPU. The
+retained retry history stays outside the successful-job timing comparison.
+
+| Figure | Native slide charts | Data |
+|---|---|---|
+| `nebula-14b-performance` | P01/P02 | Complete-job times and paired speedups use each model and repetition's own scalar baseline. |
+| `nebula-14b-work-memory` | P03/P04 | Generated tokens and PyTorch peak reserved memory. |
+| `nebula-14b-output` | P05/P06 | Reference overlap and final-call cap hits across matched shapes. |
+| `nebula-three-model-endpoints.tex` | P07 | Medians and final cap counts for three endpoint shapes per model. |
+| `nebula-flop-estimates` | P08–P11 | Estimated generation rate and logical arithmetic per job across the width and chunk-size sweeps. |
+
+The paper figures use condition medians and observed ranges. The slides
+display medians. The [shared data](data/nebula_14b_data.json) bind plotted
+values, range endpoints and table rows to all 99 timings.
+
+The [FLOP estimate receipt](../../evidence/nebula-flop-estimates/verification.json)
+binds the [per-run estimates](../../evidence/nebula-flop-estimates/runs.csv)
+to pinned checkpoint configs and the accepted trace analysis. The
+[shared chart data](data/nebula_flop_data.json) retain the medians and observed
+ranges. Work is estimated from logical operations. Generation clocks count
+each physical tensor batch once.
+
+The 14B cap counts use final logical calls, which can be chunk or merge calls.
+ROUGE-L F1 and final cap counts describe reference overlap and stopping.
+All 45 declared 14B output comparisons passed structural validation, and
+relative output preservation was inconclusive. The
+[run 33 analysis](../../evidence/nebula-14b-comparison-run33/README.md) records
+the effect of the final timing on the comparison.
+
+## Source review of the longest 1.5B reports (E37)
+
+The [compact review data](data/nebula-source-review.json) retain source
+lengths, output hashes, rating categories and hashes of the review inputs.
+The 14 reports include every benchmark input above 30,720 source tokens.
+Coverage uses three shared source findings per report. Claim ratings use
+two selected claims per output. The run IDs link to six accepted scalar
+timings already in E28. The summary hashes match across timing repetitions.
+The ratings come from a single assistant and describe only the reviewed
+findings and claims.
+
+## Experiment 9 related-work interpretation of E28 and E27
 
 The reviewed [scope](../../research/experiment9-nebula/scope.md),
 [experiment matrix](../../research/experiment9-nebula/experiment-matrix.md),
 [comparison](../../research/experiment9-nebula/comparison.md) and
 [conclusions](../../research/experiment9-nebula/conclusions.md) map the completed
-1.5B/7B evidence to four selected works. This interpretation adds no accepted
-timings to the 318-job inventory and changes no original measurement or verdict.
+1.5B/7B evidence to four selected works. The report and deck use the full
+matched three-model comparison for their Nebula numerical results.
 
 | Source and retained version | Experimental locations | Publication use and limit |
 |---|---|---|
@@ -495,8 +633,8 @@ timings to the 318-job inventory and changes no original measurement or verdict.
 The report adds a scoped related-work table and a discussion of the observed
 plateau, checkpoint response and changed generated work. The deck adds two
 main-talk slides and one supporting references slide, with editable text/table
-content and source URLs in speaker notes. E26/E27 provide the numerical
-conclusions. Existing native charts and embedded workbooks remain unchanged.
+content and source URLs in speaker notes. E28 and E27 provide the numerical
+conclusions.
 The [paper collection](../../research/experiment9-nebula/collection.md) records
 original PDFs, download dates, pinned versions and checksums; local analysis
 and claim-level records remain outside Git. The report bibliography retains the

@@ -1,8 +1,9 @@
 \documentclass[conference,letterpaper]{IEEEtran}
 \usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
-\usepackage{graphicx}
 \pdftrailerid{}
 
 \definecolor{ownerhighlight}{HTML}{F5D775}
@@ -28,17 +29,49 @@ for Distributed Long-Document Summarization}
 
 \begin{document}
 \maketitle
+\raggedbottom
 
 \begin{abstract}
 \unassigned{88}
 \end{abstract}
 
 \section{Introduction}
-\unassigned{80}
 
 \subsection{Problem and motivation}
 
+Government reports can be highly token intensive~\cite{huang2021govreport}.
+In a Spark cluster, the work involved in summarising a set of government
+reports can differ between partitions. Large reports can be split into chunks
+and each of these can be summarised. One strategy is to split the reports so
+that each Spark partition contains approximately the same number. However,
+this can result in an unbalanced workload. As all Spark partitions must
+complete, the overall summarisation will be impacted by the slowest
+partitions.
+
+An offline Spark-based summarisation system is used. Each GPU in the cluster
+has a full model replica. Reports are allocated to particular partitions and
+then Spark allocates work to the workers~\cite{zaharia2012rdd}. A GPU can
+summarise up to a defined number of chunks at one time. The source chunk size
+also influences both the quantity of partial summaries and the number of
+subsequent merge operations that must be carried out to generate a full
+summary.
+
 \subsection{Research questions and contributions}
+
+Two document allocation strategies are analysed. Firstly, an even allocation
+of reports to partitions. Secondly, a strategy that balances the total number
+of source tokens across partitions. We assess how these strategies perform
+under different levels of workload, report length variability and numbers of
+GPUs. Further enhancements are also explored through increasing the number of
+partitions, allocating chunks independently across partitions and by
+predicting the time taken to summarise reports.
+
+Independently, we explore the influence of GPU batch size and source chunk
+size for three Qwen2.5 models~\cite{qwen2025technical}. The duration of the
+total Spark job is analysed and the quality of the summaries is assessed.
+This helps to determine whether gains in performance are achieved by
+optimising chunk summarisation or by reducing partial summary and merge
+operations.
 
 \section{Related Work}
 \assigned{Seamus Munkholm (Study 1, \#74)}{74}
@@ -58,7 +91,23 @@ Resource scaling does not guarantee efficient distributed execution. Will et al.
 
 Arango et al. study data-parallel LLM inference, where each GPU runs a separate copy of the model and processes different requests \cite{arango2025prefix}. Their study examines system performance with increasing GPU and incoming requests for online inference. In contrast, our study considers weak scaling of offline workloads. As the documents are available before execution, we compare two predefined placement policies. This comparison examines which policies maintain stable complete-job execution time as document volume and GPU count increase together.
 
-\assigned{Igor Tiapkin (Study 9, \#79)}{79}
+Parrot~\cite{lin2024parrot} arranges work for applications according to the
+relationships between requests. Parallel sub-requests summarise chunks of a
+document and then a further request is used to merge these together. Different
+chunk and output sizes are tested and the time taken to process a document is
+analysed alongside a vLLM baseline. Our study of chunk length and GPU batching
+uses a similar process with multiple merging steps. Here we maintain the same
+inference engine and adjust the chunk size at a batch width of one. We measure
+the number of chunk and merge calls, the number of generated tokens, and the
+time to complete the Spark job.
+
+Multi-Bin Batching~\cite{guldogan2026multibin} investigates the effects of
+asynchronous request completion within a static batch. Requests are binned
+together according to an estimated output size and this is compared with both
+batching in arrival order and continuous batching. In the batch-size sweep of
+our study, the source chunk size is held constant and differing desired
+batch sizes are investigated. The number of requests within each batch and the
+number of slots left inactive by completed requests are analysed.
 
 \section{System Design}
 \unassigned{82}
@@ -76,7 +125,14 @@ Arango et al. study data-parallel LLM inference, where each GPU runs a separate 
 \subsection{Experimental Methodology}
 \unassigned{89}
 
-\subsubsection{Platform, model and calibration}
+\subsubsection{Output calibration}
+
+The initial experiments were set to limit outputs to 256 tokens. Within a
+further experiment, of 144 end summaries from 24 reports, 105 were at the 256
+token limit. This reduced to 48 summaries at 512 and 11 summaries at 1024. To
+decrease the number of end summaries that hit the limit we set a 1024 token
+limit for the GPU batching study
+(see Appendix~\ref{app:nebula-support}).
 
 \subsubsection{Workload construction}
 
@@ -118,24 +174,112 @@ Arango et al. study data-parallel LLM inference, where each GPU runs a separate 
   \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
+\begin{figure*}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/comparison-workload_size-workload-scaling-workload-size-edit.png}
+  \includegraphics[width=0.72\textwidth]{figures/study-6-time-saved.pdf}
   \caption{Time saved by token balancing (B) compared with equal count (A)
   on three GPUs.}
   \label{fig:study6-saving}
-\end{figure}
+\end{figure*}
 
-Policy B outperformed Policy A in all the benchmark runs across three workload sizes. As shown in \colorbox{yellow}{Figure X} time saved was approximately 188 seconds for 500 documents and 198 seconds for 1,000 documents. It increased substantially to 600 seconds for 1,500 documents. However, the relative improvement remained modest, ranging from approximately 2.6% to 5.1% of total execution time.
+Policy B outperformed Policy A in all the benchmark runs across three workload sizes. As shown in Figure~\ref{fig:study6-saving} time saved was approximately 188 seconds for 500 documents and 198 seconds for 1,000 documents. It increased substantially to 600 seconds for 1,500 documents. However, the relative improvement remained modest, ranging from approximately 2.6% to 5.1% of total execution time.
 
-Token-balanced partitioning is influenced by both workload imbalance and differences in GPU performance. Policy A’s relative partition imbalance reduces as collection size increases. \colorbox{yellow}{Table A} shows that Policy A’s excess workload on its busiest GPU grew from 0.09 million tokens at 500 documents to 0.18 million at 1,000 and 0.34 million at 1,500 documents. This shows that smaller imbalance can cause a larger amount of additional processing as workload grows.
+Token-balanced partitioning is influenced by both workload imbalance and differences in GPU performance. Policy A’s relative partition imbalance reduces as collection size increases. Table~\ref{tab:study6-why} shows that Policy A’s excess workload on its busiest GPU grew from 0.09 million tokens at 500 documents to 0.18 million at 1,000 and 0.34 million at 1,500 documents. This shows that smaller imbalance can cause a larger amount of additional processing as workload grows.
 
 Execution time is also affected by which GPU is assigned the excessive workload. In our setting, ecetesla4 is the slowest GPU. Assigning the heaviest partition of Policy A to ecetesla4 resulted in the largest saving for each collection size. At 1,000 documents, this occurred in only one of three runs, while at 1,500 documents it occurred in two of three runs. Hence, time savings remained nearly unchanged between 500 and 1,000 documents. This increased considerably at 1,500 documents.
 
 These results indicate that token-balanced partitioning can reduce complete-job execution time. However, the magnitude of the improvement depends on both workload distribution and worker performance.
 
-\subsubsection{Input shape and batching on Nebula}
-\resultowner{Igor Tiapkin}{79}
+\subsubsection{Chunk length and GPU batching}
+
+Our pipeline summarizes different chunks of each report independently and
+if necessary merges their summaries. We altered the token limit per chunk
+as well as the maximum number of chunks that could be sent to a GPU in one
+`batch'. At any one time, each worker only accessed chunks from up to two
+reports. Each merge was also processed individually. Each of the 11
+configurations was trialled 3 times for each Qwen2.5 model (1.5B, 7B and
+14B)~\cite{qwen2025technical}. All our 99 jobs summarized 500 GovReport
+documents on one Nebula GPU, using 12 token-balanced Spark
+partitions~\cite{huang2021govreport}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/nebula-two-sweeps.pdf}
+  \caption{Performance of three models in two comparisons with 500 reports.
+    The figure demonstrates (a) end-to-end
+    job speedup for different GPU batch sizes with a constant 2048 token chunk
+    size. And (b) document throughput for varying chunk sizes at a single
+    batch size.}
+  \label{fig:human-nebula-performance}
+\end{figure*}
+
+\paragraph{Batching the same short chunks}
+With a 2048 token chunk, widths of 15 provided median job accelerations of
+$1.46\times$, $1.75\times$ and $1.77\times$ for 1.5B, 7B and 14B respectively.
+The number of generated tokens stayed approximately the same, changing by
+less than 1\%. The primary source of acceleration was from using a width
+of 12 (see Figure~\ref{fig:human-nebula-performance}(a)). Further increasing
+width from 12 to 15 chunks provided a small reduction of the median value
+of job duration by up to 0.55\%. On 14B, this also raised the maximum
+PyTorch memory allocation to 39.26~GiB from 36.59~GiB. The average number
+of chunks per batch was 9.36 for width 15. As previously, merging was
+performed sequentially and comprised 36--46\% of generation time.
+
+\paragraph{Chunk size}
+All three models achieved peak throughput when using a 30,720 token chunk
+limit and processing one chunk per call
+(Figure~\ref{fig:human-nebula-performance}(b)). Throughput for 1.5B, 7B and
+14B increased respectively from 250, 125 and 93 reports per hour to 826,
+393 and 286. Median job speedups were $3.30\times$, $3.15\times$ and
+$3.08\times$. The number of chunk summaries was reduced to 515 from 2,837
+and the number of reports requiring a merge was reduced to 14 from 494.
+Across chunk and merge calls, the models produced 79--83\% fewer tokens.
+
+\paragraph{Streaming}
+For the 1.5B model, we removed the two-report limit but maintained a
+2,048 token chunk size and a batch width of 15. Streaming increased the
+average number of chunks per batch from 9.36 to 14.78 for a total of 2,837
+chunks. Median job duration was 82.4 minutes for the two-report limit and
+86.1 minutes for streaming. Median time spent on summarization dropped by
+96 seconds and increased by 307 seconds for chunk merges.
+
+\paragraph{Final summary length}
+All primary experiments were done with a 1,024 token output restriction.
+Table~\ref{tab:human-nebula-quality} illustrates the comparison of the
+lengths of the final summaries and their overlap with the reference
+summaries across three input settings. Greater chunk sizes led to more
+compact summaries. There was also a marginal increase in mean ROUGE-L F1.
+Although precision increased, our generated summaries matched less of the
+reference text. When we compared different batch sizes, mean ROUGE-L F1
+changed by less than 0.001 for each model. But increasing the batch size
+from 1 to 15 produced different text in hundreds of individual summaries.
+All 135 comparisons successfully completed our structural validation.
+
+\begin{table}[!t]
+  \centering
+  \setlength{\abovecaptionskip}{2pt}
+  \caption{Results of summarising 500 reports for the three different
+    configurations. In the Short configuration, a maximum of 2048 tokens is
+    analysed in a single chunk request. In Batched, up to 15 chunks of up to
+    2048 tokens each are summarised in one batch. The Long configuration
+    analyses a single chunk of up to 30,720 tokens for each request.}
+  \label{tab:human-nebula-quality}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{0.9}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    & \multicolumn{3}{c}{Median length (tokens)}
+    & \multicolumn{3}{c}{Mean ROUGE-L F1} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    Model & Short & Batched & Long & Short & Batched & Long \\
+    \midrule
+    1.5B & 539 & 557 & 391 & 0.2068 & 0.2071 & 0.2132 \\
+    7B   & 464 & 464 & 340 & 0.2049 & 0.2044 & 0.2091 \\
+    14B  & 260 & 257 & 193 & 0.1877 & 0.1869 & 0.1920 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \section{Discussion and Future Work}
 
@@ -154,6 +298,37 @@ These results indicate that token-balanced partitioning can reduce complete-job 
 
 \section{Conclusion}
 \unassigned{87}
+
+\clearpage
+\appendices
+\section{Calibration for chunk length and GPU batching}
+\label{app:nebula-support}
+
+\paragraph{Output length}
+Extending the maximum output token count from 256 to 512 led to an improvement
+in all three ROUGE F1 scores for all six settings. Further increasing the
+output limit to 1024 resulted in a reduction in ROUGE-L F1 score for five of
+the six settings compared to 512. Processing time was also higher by 7-41\%.
+
+\begin{table}[!hb]
+  \centering
+  \caption{Output calibration data is shown for two models and three input
+    configurations. Each row contains 144 end summaries. Summary lengths and
+    output limits are specified in tokens. At Cap is the number of end summaries
+    that hit the maximum output token limit. Mean F1 scores are given for ROUGE.}
+  \label{tab:human-output-cap}
+  \footnotesize
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    Cap & Median length & At cap & ROUGE-1 & ROUGE-2 & ROUGE-L \\
+    \midrule
+    256   & 256 & 105 & 0.3779 & 0.1330 & 0.1959 \\
+    512   & 380 & 48  & 0.4409 & 0.1491 & 0.2086 \\
+    1,024 & 396 & 11  & 0.4393 & 0.1476 & 0.2052 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

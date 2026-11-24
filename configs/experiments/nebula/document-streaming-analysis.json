@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "primary_endpoint": "complete_job_seconds",
+  "timing_unit": "complete_job",
+  "question": "Does streaming reports through fixed GPU chunk batches shorten the complete job?",
+  "baseline_condition": "s2048-b15 in the saved 1.5B fixed-window cohort",
+  "controls": [
+    "Use the same 500 GovReport reports and keep their twelve token-balanced Spark partitions and report order within each partition.",
+    "Use the pinned Qwen2.5-1.5B-Instruct checkpoint in FP16 with SDPA, 2,048-token chunks, width-15 GPU batches, scalar merges and a 1,024-token output cap.",
+    "Keep the source-derived merge graph and use one physical Nebula GPU. The streaming scheduler fills chunk batches in order and merges completed reports between GPU calls."
+  ],
+  "analysis": [
+    "Report all complete-job times and the ratio of the saved fixed-window median to the streaming median. The cohorts ran at different times.",
+    "Report realized GPU batch widths, generated work, padding, report and merge waits, and memory. Confirm batch membership, GPU identity and source coverage from the saved evidence.",
+    "Check all three streaming output sets against the frozen representative fixed-window output, which is identical across the three saved baseline timings. Report changed summaries, paired document-level ROUGE-L and final generated lengths."
+  ],
+  "interpretation": [
+    "The comparison tests one streaming policy against the original report windows. Any difference includes changes in chunk batch membership and in when merges run.",
+    "CPU replay checks call coverage and batch packing. Speed, memory and summary quality use the measured GPU runs."
+  ]
+}

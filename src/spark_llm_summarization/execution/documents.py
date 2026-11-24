@@ -77,14 +77,26 @@ def _execute_partition(
                 from spark_llm_summarization.summarization.batching import (
                     summarize_partition,
                 )
+                from spark_llm_summarization.summarization.streaming import (
+                    summarize_streaming_partition,
+                )
+
+                batching = config["batching"]
+                if batching.get("document_schedule") == "streaming":
+                    execute_reports = partial(
+                        summarize_streaming_partition, merge_width=batching["merge_width"]
+                    )
+                else:
+                    execute_reports = partial(
+                        summarize_partition, admission=batching["max_inflight_documents"]
+                    )
 
                 executions.extend(
-                    summarize_partition(
+                    execute_reports(
                         [by_id[key] for key in expected],
                         summarizer,
                         plans=plans,
-                        width=config["batching"]["chunk_width"],
-                        admission=config["batching"]["max_inflight_documents"],
+                        width=batching["chunk_width"],
                         max_source_tokens=config["chunking"]["max_source_tokens"],
                         trace=trace,
                     )

@@ -5,6 +5,12 @@ from copy import deepcopy
 import re
 
 from spark_llm_summarization.experiments.sensitivity import KINDS, validate_sensitivity
+from spark_llm_summarization.experiments.admission_window import (
+    HISTORICAL_KIND,
+    KINDS as DOCUMENT_SCHEDULE_KINDS,
+    document_schedule_conditions,
+    validate_historical_streaming,
+)
 from spark_llm_summarization.experiments.chunk_sizes import (
     KIND as CHUNK_SIZE_KIND,
     INPUT_VOLUME_KIND,
@@ -47,6 +53,7 @@ def validate_comparisons(groups, conditions, read):
                 SCALAR_KIND,
             }
             | KINDS
+            | DOCUMENT_SCHEDULE_KINDS
         ):
             raise ValueError("Declare a supported comparison kind")
 
@@ -69,6 +76,16 @@ def validate_comparisons(groups, conditions, read):
             raise ValueError("Comparison contains missing or duplicate condition IDs")
 
         selected = [by_id[identifier] for identifier in identifiers]
+
+        if group["kind"] == HISTORICAL_KIND:
+            validate_historical_streaming(selected, read)
+            result.append(deepcopy(group))
+            continue
+
+        if group["kind"] in DOCUMENT_SCHEDULE_KINDS:
+            document_schedule_conditions(group["kind"], selected, read)
+            result.append(deepcopy(group))
+            continue
 
         if group["kind"] == SCALAR_KIND:
             validate_scalar_sizes(selected, read)

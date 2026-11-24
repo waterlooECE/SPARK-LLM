@@ -17,6 +17,7 @@ from .nebula import (
     checked_nebula,
     nebula_chart_data,
     nebula_slide_tables,
+    plot_input_arms,
 )
 from .style import BRAND_COLORS, save_plot
 from .nebula_quality import (
@@ -183,7 +184,6 @@ class Nebula1024Assets(NebulaAssets):
 
     def render(self) -> None:
         import matplotlib.pyplot as plt
-        from matplotlib.lines import Line2D
 
         data = checked_followup(self.root)
         super().render()
@@ -201,18 +201,7 @@ class Nebula1024Assets(NebulaAssets):
             )
             for axis, identifier in zip(axes[0], identifiers, strict=True):
                 chart = charts[identifier]
-                for index, series in enumerate(chart["series"]):
-                    color = BRAND_COLORS[
-                        "blue" if series["arm"] == "batch" else "orange"
-                    ]
-                    axis.plot(
-                        series["xValues"],
-                        series["values"],
-                        color=color,
-                        marker=("o", "s", "^")[index % 3],
-                        markersize=4,
-                        linewidth=1.2,
-                    )
+                plot_input_arms(axis, chart)
                 axis.set(
                     xticks=WIDTHS,
                     xlabel="Nominal source tokens / 2,048",
@@ -223,6 +212,9 @@ class Nebula1024Assets(NebulaAssets):
                     axis.set_ylim(0, 25)
                 if identifier == "Q07":
                     axis.set_ylim(0, 3.5)
+                    axis.axhline(
+                        1, color=BRAND_COLORS["gray"], linestyle=":", linewidth=1,
+                    )
                 if identifier == "Q03":
                     axis.plot(
                         WIDTHS,
@@ -232,20 +224,13 @@ class Nebula1024Assets(NebulaAssets):
                         label="Requested width",
                     )
                     axis.set_xlabel("Requested chunk width")
-                    axis.legend(fontsize=8)
                 axis.tick_params(labelsize=8)
                 axis.xaxis.label.set_size(8)
                 axis.yaxis.label.set_size(8)
                 axis.title.set_size(9)
                 axis.grid(axis="y", alpha=0.18)
-            legend_entries = [("blue", "Short batches")]
-            if identifiers != ("Q03",):
-                legend_entries.append(("orange", "Long scalar"))
             figure.legend(
-                handles=[
-                    Line2D([], [], color=BRAND_COLORS[color], label=label)
-                    for color, label in legend_entries
-                ],
+                *axes[0, 0].get_legend_handles_labels(),
                 loc="outside upper center",
                 ncol=2,
                 frameon=False,

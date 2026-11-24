@@ -6,9 +6,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { addAFResults } from "./af_presentation.mjs";
 import { addNebulaResults } from "./nebula_presentation.mjs";
 import { addNebula1024Results } from "./nebula_1024_presentation.mjs";
-import { addModelComparison } from "./nebula_model_comparison_presentation.mjs";
 import { addTraceAnalysis } from "./nebula_trace_presentation.mjs";
 import { addNebulaRelatedWork } from "./nebula_related_work_presentation.mjs";
+import { addNebula14BSnapshot, addNebulaFlopEstimates } from "./update_nebula_14b_presentation.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = path.join(root, "docs/presentation/presentation.pptx");
@@ -57,9 +57,16 @@ async function main() {
   const existing = inspection.ndjson.split("\n").filter(Boolean).map(JSON.parse);
   const replacementPrefixes = ["supporting-results-", "af-results-", "nebula-results-",
     "nebula1024-results-", "model-comparison-results-", "trace-analysis-",
-    "nebula-related-work-"];
+    "nebula-related-work-", "matched-nebula-", "nebula-flops-"];
   const replaced = new Set(existing.filter(item => replacementPrefixes.some(
     prefix => item.name?.startsWith(prefix))).map(item => item.slideIndex));
+  for (const slide of manifest.slides) {
+    if (slide.charts.some(identifier => /^P0[1-6]$/.test(identifier))
+        || slide.charts.some(identifier => /^(P08|P09|P10|P11)$/.test(identifier))
+        || slide.native_table === "P07") {
+      replaced.add(slide.number - 1);
+    }
+  }
   const proto = imported.toProto();
   const throughputTitle = existing.find(item => item.name === "slide-title"
     && ["Three-GPU throughput per allocated GPU-hour", "Throughput per GPU and scaling efficiency"].includes(item.text));
@@ -164,7 +171,7 @@ async function main() {
 
   const styledSlides = new Set([12]);
   for (const [identifier, meta] of Object.entries(chartData.charts)) {
-    if (!["N06", "N07", "N08", "N09", "C06", "C07", "C08"].includes(identifier)) continue;
+    if (!["N06", "N07", "N08", "N09"].includes(identifier)) continue;
 
     const owner = manifest.slides.find(slide => slide.charts.includes(identifier));
     const originalIndex = owner.number - 1;
@@ -172,12 +179,9 @@ async function main() {
     const chartIndex = owner.charts.indexOf(identifier);
     const chart = presentation.slides.items[destination].charts.items[chartIndex];
     meta.series.forEach((series, index) => {
-      if (identifier.startsWith("C") && series.kind !== "median") return;
       const colors = identifier === "N06" ? ["#003599", "#D93F00", "#607000", "#7E00B5"]
         : ["#003599", "#D93F00"];
-      const color = identifier.startsWith("C")
-        ? (series.policy === "equal_count" ? colors[0] : colors[1]) : colors[index];
-      chart.series.getItemAt(index).line = { fill: color, width: identifier.startsWith("C") ? 1.8 : 3, style: "solid" };
+      chart.series.getItemAt(index).line = { fill: colors[index], width: 3, style: "solid" };
     });
     styledSlides.add(destination + 1);
   }
@@ -378,11 +382,6 @@ async function main() {
   presentation = followup.presentation;
   order = followup.order;
 
-  const models = await addModelComparison({ presentation, manifest, order, root, Presentation,
-    applyPresentationChartFont, style });
-  presentation = models.presentation;
-  order = models.order;
-
   const traces = await addTraceAnalysis({ presentation, manifest, order, root, Presentation,
     applyPresentationChartFont, style });
   presentation = traces.presentation;
@@ -392,6 +391,15 @@ async function main() {
     Presentation, style });
   presentation = related.presentation;
   order = related.order;
+
+  const matched14B = await addNebula14BSnapshot({
+    presentation, manifest, order, Presentation, style, applyChartFont: applyPresentationChartFont,
+  });
+  const flops = await addNebulaFlopEstimates({
+    ...matched14B, Presentation, style, applyChartFont: applyPresentationChartFont,
+  });
+  presentation = flops.presentation;
+  order = flops.order;
 
   await fs.mkdir(path.join(build, "output"), { recursive: true });
   await fs.mkdir(path.join(build, "renders"));
@@ -414,8 +422,8 @@ async function main() {
     if (current.charts.items.length) chartOwners.push(index + 1);
     if (current.tables.items.length) tableOwners.push(index + 1);
   });
-  const final = path.join(build, "output/presentation.pptx");
-  await finalizePresentation({ workspaceDir: build, candidatePath: native, finalPath: final,
+  const checked = path.join(build, "checked.pptx");
+  await finalizePresentation({ workspaceDir: build, candidatePath: native, finalPath: checked,
     explicitTotalSlideCount: presentation.slides.items.length, pythonExecutable: python,
     materializeLiteralChartWorkbooks: true,
     nativeChartTargetApplication: "portable",
@@ -428,6 +436,14 @@ async function main() {
     fontPolicy: { basis: "reference", families: [style.font_family],
       referencePath: source, referenceSha256: digest(originalBytes) },
     verifyArtifactToolImport: true, receiptPath: path.join(build, "validation.json") });
+
+  const final = path.join(build, "output/presentation.pptx");
+  const candidateManifest = path.join(build, "slide-manifest.json");
+  await fs.writeFile(candidateManifest, JSON.stringify(manifest, null, 2) + "\n");
+  execFileSync(path.join(root, ".venv/bin/python"), [
+    path.join(root, "scripts/update_publication_chart_design.py"),
+    "--source", checked, "--output", final, "--manifest", candidateManifest,
+  ], { stdio: "inherit" });
   const completed = await PresentationFile.importPptx(await FileBlob.load(final));
   for (let index = 0; index < completed.slides.items.length; index++) {
     const image = await completed.export({ slide: completed.slides.items[index], format: "png", scale: 1 });
@@ -437,7 +453,9 @@ async function main() {
   if (digest(await fs.readFile(source)) !== digest(originalBytes)) throw new Error("Presentation changed during the update");
   await fs.copyFile(final, source);
   await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
-  execFileSync(path.join(root, ".venv/bin/python"), [path.join(root, "scripts/check_publication.py"), "--write-register"], { stdio: "inherit" });
+  execFileSync(path.join(root, ".venv/bin/python"), [
+    path.join(root, "scripts/check_publication.py"), "--write-register", "--chart-display",
+  ], { stdio: "inherit" });
   console.log(JSON.stringify({ output: source, build, slides: completed.slides.items.length }));
 }
 

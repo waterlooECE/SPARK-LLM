@@ -6,6 +6,7 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
+from statistics import median
 import tempfile
 import unittest
 from unittest import mock
@@ -21,7 +22,11 @@ from spark_llm_summarization.publication.input_shapes import (
     checked_input_shapes,
     input_shape_throughput,
 )
+from spark_llm_summarization.publication.nebula_14b import EVIDENCE as NEBULA_14B_EVIDENCE
+from spark_llm_summarization.publication.nebula_flops import EVIDENCE as FLOP_EVIDENCE
+from spark_llm_summarization.publication.trace_analysis import DIRECTORY as TRACE_EVIDENCE
 from spark_llm_summarization.publication.validation import (
+    SHARED_STUDIES,
     _input_shape_slide_assets,
     refresh_calibration_slide_data,
 )
@@ -381,7 +386,7 @@ class InputShapePublicationTests(unittest.TestCase):
                     checked_input_shapes(root)
 
     @unittest.skipUnless(importlib.util.find_spec("matplotlib"), "Analysis extra")
-    def test_all_repetitions_and_work_are_visible_and_native_series_are_exact(self):
+    def test_figure_ranges_and_retained_repetitions_match_work_and_timings(self):
         from matplotlib import pyplot as plt
 
         figures = []
@@ -400,21 +405,18 @@ class InputShapePublicationTests(unittest.TestCase):
             for axis, series_name in zip(
                 figures[0].axes, ("runtime_series", "paired_series"), strict=True
             ):
-                values = [
-                    float(value)
-                    for collection in axis.collections
-                    for _, value in collection.get_offsets()
-                ]
-                expected = [
-                    value
-                    for series in payload[series_name]
-                    for value in series["values"]
-                ]
-                self.assertEqual(values, expected)
-                self.assertEqual(len(values), 9)
-                self.assertEqual(len(axis.containers), 0)
-                lower, upper = axis.get_ylim()
-                self.assertTrue(all(lower <= value <= upper for value in values))
+                runs = payload[series_name]
+                self.assertEqual(sum(len(row["values"]) for row in runs), 9)
+                cells = list(zip(*(row["values"] for row in runs), strict=True))
+                (plot,) = axis.containers
+                line, _, (whiskers,) = plot.lines
+                self.assertEqual(list(line.get_xdata()), [median(cell) for cell in cells])
+                lower, upper = axis.get_xlim()
+                for segment, cell in zip(whiskers.get_segments(), cells, strict=True):
+                    self.assertAlmostEqual(segment[0][0], min(cell))
+                    self.assertAlmostEqual(segment[1][0], max(cell))
+                    self.assertLessEqual(lower, segment[0][0])
+                    self.assertLessEqual(segment[1][0], upper)
             self.assertEqual(payload["acceptance"], data["acceptance"])
             self.assertEqual(len(payload["source_runs"]), 9)
             self.assertEqual(payload["table"][1][1:4], ["340.00", "330.00", "350.00"])
@@ -539,19 +541,30 @@ class InputShapePublicationTests(unittest.TestCase):
                 ROOT / "evidence/nebula-model-comparison",
                 root / "evidence/nebula-model-comparison",
             )
-            shutil.copytree(
-                ROOT / "evidence/nebula-trace-analysis",
-                root / "evidence/nebula-trace-analysis",
-            )
+            shutil.copytree(ROOT / NEBULA_14B_EVIDENCE, root / NEBULA_14B_EVIDENCE)
+            shutil.copytree(ROOT / TRACE_EVIDENCE, root / TRACE_EVIDENCE)
+            shutil.copytree(ROOT / FLOP_EVIDENCE, root / FLOP_EVIDENCE)
             data = dict(charts=preserved, tables={}, source_sha256={})
             directory = root / "docs/presentation/data"
             _write_json(directory / "chart-data.json", data)
+            shared_study_sources = [
+                name
+                for _, data_source, figures in SHARED_STUDIES
+                for name in (
+                    data_source,
+                    *(f"docs/report/figures/{figure}.png" for figure in figures),
+                )
+            ]
+
             for name in (
+                *shared_study_sources,
                 "docs/report/data/calibration_data.json",
                 "docs/report/data/af_data.json",
                 "docs/report/data/nebula_data.json",
                 "docs/report/data/nebula_1024_data.json",
                 "docs/report/data/model_comparison_data.json",
+                "docs/report/data/nebula_14b_data.json",
+                "docs/report/data/nebula_flop_data.json",
                 "docs/report/data/trace_analysis_data.json",
                 "docs/report/data/chunk_size_data.json",
                 "scripts/af_presentation.mjs",
@@ -562,6 +575,7 @@ class InputShapePublicationTests(unittest.TestCase):
                 "scripts/update_trace_presentation.mjs",
                 "scripts/nebula_related_work_presentation.mjs",
                 "scripts/update_related_work_presentation.mjs",
+                "scripts/update_nebula_14b_presentation.mjs",
                 "research/experiment9-nebula/experiment-matrix.md",
                 "research/experiment9-nebula/comparison.md",
                 "research/experiment9-nebula/conclusions.md",
@@ -605,5 +619,9 @@ class InputShapePublicationTests(unittest.TestCase):
                 provenance["output_files"]["docs/presentation/data/chart-data.json"],
                 file_sha256(directory / "chart-data.json"),
             )
+            for name in shared_study_sources:
+                self.assertEqual(
+                    provenance["input_files"][name], file_sha256(ROOT / name)
+                )
             for name, digest in actual["source_sha256"].items():
                 self.assertEqual(provenance["input_files"][name], digest)

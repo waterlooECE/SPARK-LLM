@@ -1,6 +1,7 @@
 """Shared University of Waterloo colours for publication figures and slides."""
 
 from pathlib import Path
+from statistics import median
 
 PALETTE_SOURCE = "https://uwaterloo.ca/brand/how-express-our-brand/colour"
 BRAND_COLORS = {
@@ -36,6 +37,33 @@ POLICY_MEDIAN_COLORS = {
     "equal_count": BRAND_COLORS["black"],
     "token_balanced": BRAND_COLORS["gray"],
 }
+
+
+def observed_range(repetitions):
+    """Summarize matched settings across runs in the supplied series order."""
+    cells = list(zip(*repetitions, strict=True))
+    return (
+        [median(values) for values in cells],
+        [min(values) for values in cells],
+        [max(values) for values in cells],
+    )
+
+
+def plot_observed_range(axis, positions, repetitions, *, color, line="-",
+                        marker="o", horizontal=False, **options):
+    """Show the median and the observed minimum and maximum of each setting."""
+    centers, minima, maxima = observed_range(repetitions)
+    distances = [
+        [center - low for center, low in zip(centers, minima, strict=True)],
+        [high - center for center, high in zip(centers, maxima, strict=True)],
+    ]
+    coordinates = (centers, positions) if horizontal else (positions, centers)
+    errors = {"xerr" if horizontal else "yerr": distances}
+
+    return axis.errorbar(
+        *coordinates, **errors, color=color, linestyle=line, marker=marker,
+        markersize=4, linewidth=1.5, elinewidth=1, capsize=2.5, **options,
+    )
 
 
 def save_plot(figure, output: Path, name: str) -> None:

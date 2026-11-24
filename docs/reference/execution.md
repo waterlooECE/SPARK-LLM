@@ -177,7 +177,7 @@ Submissions use one CPU core and GPU per executor/task, fixed CPU-library thread
 limits and a total executor-core limit of `p`. Speculation, dynamic allocation
 and automatic task/stage retries are disabled for this controlled path. Unexpected
 attempts, changed graphs, missing/duplicate outputs or missing required calls
-cannot produce an accepted run. Chunk requests use [tensor batching](../guides/tensor-batching.md); merges retain width one.
+cannot produce an accepted run. Chunk requests use [tensor batching](../guides/tensor-batching.md).
 
 ## Tensor batching
 
@@ -193,6 +193,13 @@ those merges finish. Both partitioning policies use this window barrier for
 width-one and batched runs; traces record the resulting admission/dependency
 delay.
 
+With `batching.document_schedule = "streaming"`, chunk batches continue across
+report boundaries within each Spark partition. Between chunk calls the worker
+merges the reports whose final chunks have just finished. With `merge_width`
+above one, a tensor batch can take one ready merge per report, in queue order.
+Later merge nodes wait for their predecessors. Partial batches run immediately,
+and `max_inflight_documents` is omitted.
+
 Each group is a real two-dimensional tensor passed to one Qwen `generate()`.
 Exact formatted token IDs are left padded, with explicit attention masks; no
 source or intermediate text is re-tokenized or truncated. Output slicing starts
@@ -200,8 +207,8 @@ after the padded input width. Each row is counted through its first EOS;
 subsequent filler slots count as EOS-inactive waste. See the pinned
 [Transformers generation guidance](https://huggingface.co/docs/transformers/v4.51.3/llm_tutorial).
 
-Set chunk width in the configuration while keeping `merge_width=1`, FIFO order
-and `formation_wait_ms=0`. The runner does not support intentional
+Set the stage widths in the configuration with FIFO order and
+`formation_wait_ms=0`. Fixed windows require `merge_width=1`. The runner does not support intentional
 batch-formation waits. Calibrate width two before testing width four, which
 requires a separate memory check. The configured width is a maximum; actual
 occupancy is measured during execution. Capacity evidence must cover all three
@@ -344,8 +351,17 @@ seeds apply only to standalone preparation.
 
 A condition identifies its workload manifest. It can override GPU count and
 partition settings, including partition count, policy and scheduling mode.
-Inference overrides include chunk width, source chunk limit
-(`chunk_source_tokens`) and weight format (`weight_format`: `fp16` or `nf4`).
+Inference overrides include chunk width, fixed report-window size
+(`max_inflight_documents`), source chunk limit (`chunk_source_tokens`) and
+weight format (`weight_format`: `fp16` or `nf4`). An `admission_window`
+comparison holds the manifest, assignments and other controls fixed and pairs
+each larger window with the smallest window in the same timing repetition.
+A `document_streaming` comparison instead pairs one stream with one fixed-window
+baseline. Set `document_schedule = "streaming"` for the streaming condition.
+A `historical_document_streaming` comparison schedules only the three stream
+timings. Its `historical_baseline` file supplies the saved fixed-window timings
+and reference output. The runner checks matching controls and assignments,
+then retains the reference along with the measurement plan.
 Calibration and evaluation sources remain disjoint. See the
 [quantization guide](../guides/quantization.md).
 

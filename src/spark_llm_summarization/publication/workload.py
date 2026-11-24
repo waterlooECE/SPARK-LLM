@@ -7,7 +7,77 @@ from pathlib import Path
 
 from statistics import median
 
-from .style import REPETITION_COLORS, save_plot
+from .style import BRAND_COLORS, REPETITION_COLORS, plot_observed_range, save_plot
+
+
+STUDY6_FIGURE = "study-6-time-saved"
+STUDY6_DATA = f"docs/report/data/{STUDY6_FIGURE}.json"
+STUDY6_ORIGINAL = (
+    "docs/report/figures/comparison-workload_size-workload-scaling-workload-size-edit.png"
+)
+
+
+def render_study6_time_saved(root: Path, output: Path) -> None:
+    """Redraw the three-GPU workload comparison with paired runs and their range."""
+    import matplotlib as mpl
+    from matplotlib import pyplot as plt
+
+    data = json.loads((root / STUDY6_DATA).read_text())
+    workloads = data["values"]
+    documents = [row["reports"] for row in workloads]
+    savings_by_workload = [row["paired_savings_seconds"] for row in workloads]
+    repetitions = list(zip(*savings_by_workload, strict=True))
+    expected_repetitions = len(data["repetitions"])
+    color = BRAND_COLORS["blue"]
+
+    settings = {
+        **mpl.rcParamsDefault,
+        "pdf.fonttype": 42,
+        "svg.hashsalt": "llm-summarization-publication",
+    }
+    with mpl.rc_context(settings):
+        figure, axis = plt.subplots(figsize=(6.3, 2.85))
+        figure.subplots_adjust(left=0.14, right=0.97, bottom=0.2, top=0.79)
+
+        for offset, values in zip((-18, 0, 18), repetitions, strict=True):
+            axis.scatter(
+                [count + offset for count in documents],
+                values,
+                color=color,
+                alpha=0.45,
+                s=16,
+                zorder=3,
+            )
+
+        summary = plot_observed_range(
+            axis, documents, repetitions, color=color, marker="o", zorder=4
+        )
+        for count, values in zip(documents, savings_by_workload, strict=True):
+            axis.annotate(
+                f"{len(values)}/{expected_repetitions}",
+                (count, max(values)),
+                xytext=(4, 6),
+                textcoords="offset points",
+                fontsize=8,
+            )
+
+        axis.set(
+            xlabel="Documents",
+            ylabel="Seconds saved, including overhead",
+            xticks=documents,
+            xlim=(400, 1600),
+            yticks=range(100, 701, 100),
+            ylim=(15, 740),
+        )
+        axis.spines[["top", "right"]].set_visible(False)
+        axis.grid(axis="y", color="#e5e5e5", linewidth=0.7)
+        axis.set_axisbelow(True)
+        axis.tick_params(labelsize=9)
+        figure.legend(
+            [summary.lines[0]], ["B versus A"], loc="upper center", frameon=False
+        )
+
+        save_plot(figure, output, STUDY6_FIGURE)
 
 
 def execution_weak_pairs(analysis: dict) -> list[dict]:
@@ -270,13 +340,25 @@ class WorkloadAssets:
         fig, axes = plt.subplots(1, 3, figsize=(9.5, 3.2), layout="constrained")
         markers = ("o", "s", "^")
 
+        size_repetitions = [series["values"] for series in size_series]
+        plot_observed_range(
+            axes[0], range(3), size_repetitions, color=BRAND_COLORS["black"],
+            line="none", marker="D", label="Median", zorder=4,
+        )
+        for position, values in enumerate(zip(*size_repetitions, strict=True)):
+            center = median(values)
+            axes[0].annotate(
+                f"{center:+.1%}", (position, center), xytext=(6, -10),
+                textcoords="offset points", fontsize=7,
+            )
+
         for index, series in enumerate(size_series):
             axes[0].scatter(
                 [position + (index - 1) * 0.09 for position in range(3)],
                 series["values"],
                 color=REPETITION_COLORS[index],
                 marker=markers[index],
-                s=35,
+                s=21,
                 label=series["name"],
                 zorder=3,
             )
@@ -290,34 +372,18 @@ class WorkloadAssets:
             title="(a) Workload size",
             ylim=(-0.05, 0.16),
         )
-        axes[0].legend(frameon=False, ncol=3, fontsize=8, loc="upper right")
+        axes[0].legend(frameon=False, ncol=2, fontsize=7, loc="upper right")
 
         for axis, policy, label in zip(
             axes[1:], ("equal_count", "token_balanced"), ("A", "B")
         ):
             selected = [series for series in weak_series if series["policy"] == policy]
 
-            for index, series in enumerate(selected):
-                if series["kind"] == "median":
-                    axis.plot(
-                        range(3),
-                        series["values"],
-                        color="#111111",
-                        marker="D",
-                        markersize=4,
-                        linewidth=1.4,
-                        label="Median",
-                        zorder=3,
-                    )
-                else:
-                    axis.scatter(
-                        [position + (index - 1) * 0.07 for position in range(3)],
-                        series["values"],
-                        color=REPETITION_COLORS[index],
-                        marker=markers[index],
-                        s=24,
-                        zorder=4,
-                    )
+            plot_observed_range(
+                axis, range(3),
+                [series["values"] for series in selected if series["kind"] != "median"],
+                color=BRAND_COLORS["black"], marker="D", label="Median",
+            )
 
             axis.axhline(1, color="#777777", linewidth=1, linestyle=":")
             axis.set(

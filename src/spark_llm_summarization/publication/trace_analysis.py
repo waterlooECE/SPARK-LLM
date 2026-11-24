@@ -10,9 +10,11 @@ from statistics import median
 
 from ..artifacts import file_sha256
 from ..measurement.nebula_trace_analysis import FOCUS_SHAPES, grouped_reports
-from .model_comparison import CAMPAIGNS, MODELS, checked_model_comparison
+from .model_comparison import CAMPAIGNS, checked_model_comparison
+from .nebula_14b import MODELS, SOURCE, checked_snapshot
+from .style import save_plot
 
-DIRECTORY = "evidence/nebula-trace-analysis"
+DIRECTORY = "evidence/nebula-trace-analysis-three-models"
 FIGURES = ("trace-source-length", "trace-batching")
 PAYLOADS = (
     "README.md",
@@ -32,7 +34,8 @@ PAYLOADS = (
 INPUT_FILES = tuple(f"{DIRECTORY}/{name}" for name in (*PAYLOADS, "manifest.json"))
 WIDTHS = (1, 2, 4, 8, 12, 15)
 SHAPE_LABELS = ("2,048 × 1", "2,048 × 15", "30,720 × 1")
-COLORS = ("#003599", "#D93F00", "#607000")
+SHAPE_COLORS = ("#003599", "#D93F00", "#607000")
+MODEL_COLORS = ("#003599", "#D93F00", "#00765B")
 
 
 def checked_trace_analysis(root: Path) -> dict:
@@ -46,25 +49,30 @@ def checked_trace_analysis(root: Path) -> dict:
         if file_sha256(directory / name) != checksum:
             raise ValueError(f"Changed trace-analysis evidence: {name}")
 
-    comparison_path = root / "evidence/nebula-model-comparison/comparison.json"
+    comparison_path = root / SOURCE
     if file_sha256(comparison_path) != manifest["source_comparison"]["sha256"]:
         raise ValueError("Trace analysis uses a different completed model comparison")
 
-    comparison = checked_model_comparison(root)
+    comparison = checked_snapshot(root)
+    quality = {
+        **checked_model_comparison(root)["quality_verdicts"],
+        "14B": comparison["quality"]["full_preservation_verdict"],
+    }
     report = json.loads((directory / "analysis.json").read_text())
     if (
         report["state"] != "complete"
-        or report["accepted_runs"] != 66
+        or report["accepted_runs"] != 99
         or report["unique_reports"] != 500
-        or report["report_timing_observations"] != 33000
-        or report["distinct_report_condition_observations"] != 11000
-        or report["quality_verdicts"] != comparison["quality_verdicts"]
+        or report["report_timing_observations"] != 49500
+        or report["distinct_report_condition_observations"] != 16500
+        or report["quality_verdicts"] != quality
+        or report["campaign_ids"] != {**CAMPAIGNS, "14B": comparison["campaign_id"]}
     ):
-        raise ValueError("Trace analysis must reuse the completed 66-run cohort")
+        raise ValueError("Trace analysis must reuse the completed 99-run cohort")
 
     references = {(row["model"], row["run_id"]): row for row in comparison["runs"]}
     runs = {(row["model"], row["run_id"]): row for row in report["runs"]}
-    if len(report["runs"]) != 66 or runs.keys() != references.keys():
+    if len(report["runs"]) != 99 or runs.keys() != references.keys():
         raise ValueError("Trace analysis omits or duplicates accepted runs")
 
     for key, row in runs.items():
@@ -115,10 +123,10 @@ def checked_trace_analysis(root: Path) -> dict:
     }
     counts = Counter((row["model"], row["condition_id"]) for row in medians)
     if (
-        len(medians) != 11000
-        or len(identities) != 11000
+        len(medians) != 16500
+        or len(identities) != 16500
         or set(counts.values()) != {500}
-        or len(counts) != 22
+        or len(counts) != 33
         or any(row["timing_repetitions"] != 3 for row in medians)
     ):
         raise ValueError("Need 500 distinct report medians for every model and shape")
@@ -133,14 +141,15 @@ def checked_trace_analysis(root: Path) -> dict:
 def trace_charts(report: dict) -> dict:
     """Keep source-length medians distinct from job timings and hardware samples."""
     charts = {}
-    for prefix, quantity, units in [
-        (1, "report_elapsed_seconds", "seconds"),
-        (5, "generated_tokens", "thousand tokens"),
+    campaigns = report["campaign_ids"]
+    for identifiers, quantity, units in [
+        (("T01", "T02", "T09"), "report_elapsed_seconds", "seconds"),
+        (("T05", "T06", "T10"), "generated_tokens", "thousand tokens"),
     ]:
-        for index, model in enumerate(MODELS):
+        for identifier, model in zip(identifiers, MODELS, strict=True):
             series = []
             for condition, label, color in zip(
-                FOCUS_SHAPES, SHAPE_LABELS, COLORS, strict=True
+                FOCUS_SHAPES, SHAPE_LABELS, SHAPE_COLORS, strict=True
             ):
                 rows = sorted(
                     (
@@ -159,13 +168,13 @@ def trace_charts(report: dict) -> dict:
                         color=color,
                     )
                 )
-            charts[f"T{prefix + index:02d}"] = dict(
+            charts[identifier] = dict(
                 title=f"Qwen2.5-{model}",
                 units=units,
                 categories=[],
                 series=series,
                 source_runs=[
-                    dict(campaign_id=CAMPAIGNS[model], run_id=row["run_id"])
+                    dict(campaign_id=campaigns[model], run_id=row["run_id"])
                     for row in report["runs"]
                     if row["model"] == model and row["condition_id"] in FOCUS_SHAPES
                 ],
@@ -182,7 +191,7 @@ def trace_charts(report: dict) -> dict:
         ]
 
     sources = [
-        dict(campaign_id=CAMPAIGNS[row["model"]], run_id=row["run_id"])
+        dict(campaign_id=campaigns[row["model"]], run_id=row["run_id"])
         for row in report["runs"]
         if row["chunk_source_tokens"] == 2048
     ]
@@ -199,16 +208,18 @@ def trace_charts(report: dict) -> dict:
                 dotted=True,
             ),
             dict(
-                name="Observed, both models",
+                name="Observed, all models",
                 xValues=list(WIDTHS),
                 values=values("1.5B", "mean_chunk_batch_width"),
-                color=COLORS[0],
+                color=SHAPE_COLORS[0],
             ),
         ],
         source_runs=sources,
     )
-    if values("1.5B", "mean_chunk_batch_width") != values(
-        "7B", "mean_chunk_batch_width"
+    if any(
+        values("1.5B", "mean_chunk_batch_width")
+        != values(model, "mean_chunk_batch_width")
+        for model in MODELS[1:]
     ):
         raise ValueError(
             "The shared observed-width line requires identical model values"
@@ -225,12 +236,12 @@ def trace_charts(report: dict) -> dict:
                 values=values(model, "scalar_merge_generate_percent"),
                 color=color,
             )
-            for model, color in zip(MODELS, COLORS)
+            for model, color in zip(MODELS, MODEL_COLORS, strict=True)
         ],
         source_runs=sources,
     )
-    for index, model in enumerate(MODELS):
-        charts[f"T{7 + index:02d}"] = dict(
+    for identifier, model in zip(("T07", "T08", "T11"), MODELS, strict=True):
+        charts[identifier] = dict(
             title=f"Qwen2.5-{model}",
             units="minutes",
             categories=[str(width) for width in WIDTHS],
@@ -241,15 +252,82 @@ def trace_charts(report: dict) -> dict:
                     color=color,
                 )
                 for field, label, color in [
-                    ("chunk_generate_seconds", "Chunk batches", COLORS[0]),
+                    ("chunk_generate_seconds", "Chunk batches", SHAPE_COLORS[0]),
                     ("merge_generate_seconds", "Scalar merges", "#EAAB00"),
                 ]
             ],
             source_runs=[
-                row for row in sources if row["campaign_id"] == CAMPAIGNS[model]
+                row for row in sources if row["campaign_id"] == campaigns[model]
             ],
         )
     return charts
+
+
+def _batching_figure(charts: dict, output: Path) -> None:
+    """Show shared batch fill and compare model-specific timers in one figure."""
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+
+    figure, (fill_axis, timer_axis) = plt.subplots(
+        1, 2, figsize=(10.5, 3.85), layout="constrained"
+    )
+    for series in charts["T03"]["series"]:
+        requested = series.get("dotted", False)
+        fill_axis.plot(
+            series["xValues"],
+            series["values"],
+            color=series["color"],
+            linestyle="--" if requested else "-",
+            marker=None if requested else "o",
+            markersize=4,
+            label="Requested" if requested else "Observed (all three models)",
+        )
+
+    fill_axis.set_title("(a) Shared chunk-batch fill")
+    fill_axis.set_ylabel("Chunk calls per tensor batch")
+    fill_axis.set_ylim(0, 16)
+    fill_axis.legend(loc="upper left", frameon=False, fontsize=9)
+
+    timer_styles = ("-", "--")
+    for identifier, color in zip(("T07", "T08", "T11"), MODEL_COLORS, strict=True):
+        for series, linestyle in zip(
+            charts[identifier]["series"], timer_styles, strict=True
+        ):
+            timer_axis.plot(
+                WIDTHS,
+                series["values"],
+                color=color,
+                linestyle=linestyle,
+                marker="o" if linestyle == "-" else None,
+                markersize=4,
+            )
+
+    timer_axis.set_title("(b) Generation time by model and stage")
+    timer_axis.set_ylabel("Generation timers (min)")
+    timer_axis.set_ylim(bottom=0)
+    legend = [
+        Line2D([], [], color=color, label=model)
+        for model, color in zip(MODELS, MODEL_COLORS, strict=True)
+    ]
+    legend.extend(
+        Line2D([], [], color="#555555", linestyle=linestyle, label=series["name"])
+        for series, linestyle in zip(
+            charts["T07"]["series"], timer_styles, strict=True
+        )
+    )
+    timer_axis.legend(
+        handles=legend, loc="upper right", frameon=False, fontsize=9, ncols=2
+    )
+
+    for axis in (fill_axis, timer_axis):
+        axis.set_xlabel("Requested chunk batch width")
+        axis.set_xticks(WIDTHS)
+        axis.spines[["top", "right"]].set_visible(False)
+        axis.grid(True, axis="y", color="#e4e4e4", linewidth=0.6)
+        axis.xaxis.grid(False)
+        axis.set_axisbelow(True)
+
+    save_plot(figure, output, "trace-batching")
 
 
 class TraceAnalysisAssets:
@@ -259,19 +337,20 @@ class TraceAnalysisAssets:
 
     def render(self) -> None:
         report = checked_trace_analysis(self.root)
-        for name in FIGURES:
-            for extension in ("pdf", "png", "svg"):
-                filename = f"{name}.{extension}"
-                shutil.copy2(
-                    self.root / DIRECTORY / "figures" / filename,
-                    self.output / "figures" / filename,
-                )
+        charts = trace_charts(report)
+        for extension in ("pdf", "png", "svg"):
+            filename = f"trace-source-length.{extension}"
+            shutil.copy2(
+                self.root / DIRECTORY / "figures" / filename,
+                self.output / "figures" / filename,
+            )
 
+        _batching_figure(charts, self.output)
         payload = dict(
-            charts=trace_charts(report),
-            accepted_timings=66,
-            report_timing_observations=33000,
-            unique_reports=500,
+            charts=charts,
+            accepted_timings=report["accepted_runs"],
+            report_timing_observations=report["report_timing_observations"],
+            unique_reports=report["unique_reports"],
             quality_verdicts=report["quality_verdicts"],
             source_sha256={name: file_sha256(self.root / name) for name in INPUT_FILES},
         )

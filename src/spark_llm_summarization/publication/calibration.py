@@ -146,23 +146,28 @@ class CalibrationAssets:
             marker="D",
             label="Shared baseline",
             s=30,
+            zorder=4,
         )
         for width_one, label, colour, marker in (
             (True, "One longer input", "blue", "o"),
             (False, "Several short inputs", "orange", "^"),
         ):
-            runs = [
+            runs = [baseline] + [
                 run
                 for run in volume["observations"]
                 if (run["chunk_width"] == 1) == width_one and run != baseline
             ]
+            runs.sort(key=lambda run: run["chunk_source_tokens"] * run["chunk_width"])
+            source_tokens = [run["chunk_source_tokens"] * run["chunk_width"] for run in runs]
+            timings = [run["complete_job_seconds"] for run in runs]
+            axes[0].plot(
+                source_tokens, timings, color=BRAND_COLORS[colour],
+                linestyle="-" if width_one else "--",
+                linewidth=1.5,
+            )
             axes[0].scatter(
-                [run["chunk_source_tokens"] * run["chunk_width"] for run in runs],
-                [run["complete_job_seconds"] for run in runs],
-                color=BRAND_COLORS[colour],
-                marker=marker,
-                s=30,
-                label=label,
+                source_tokens[1:], timings[1:], color=BRAND_COLORS[colour],
+                marker=marker, s=18, label=label,
             )
         axes[0].set(
             title="(a) Input-shape calibration",
@@ -175,12 +180,17 @@ class CalibrationAssets:
         runs = sorted(
             scalar["observations"], key=lambda run: run["chunk_source_tokens"]
         )
+        source_tokens = [run["chunk_source_tokens"] for run in runs]
+        timings = [run["complete_job_seconds"] for run in runs]
+        axes[1].plot(
+            source_tokens, timings, color=BRAND_COLORS["blue"], linewidth=1.5,
+        )
         axes[1].scatter(
-            [run["chunk_source_tokens"] for run in runs],
-            [run["complete_job_seconds"] for run in runs],
-            color=BRAND_COLORS["blue"],
-            marker="o",
-            s=30,
+            source_tokens[1:], timings[1:], color=BRAND_COLORS["blue"], s=18,
+        )
+        axes[1].scatter(
+            source_tokens[0], timings[0],
+            color=BRAND_COLORS["black"], marker="D", s=30, zorder=4,
         )
         axes[1].set(
             title="(b) Separate larger-input calibration",

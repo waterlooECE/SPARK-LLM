@@ -12,6 +12,7 @@ from .style import (
     REPETITION_COLORS,
     POLICY_COLORS,
     WORKLOAD_COLORS,
+    plot_observed_range,
     save_plot,
 )
 
@@ -48,7 +49,6 @@ class ComparisonAssets:
 
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
-        from matplotlib.lines import Line2D
 
         source = self.root / "evidence/full-study/study.json"
         study = json.loads(source.read_text())
@@ -379,24 +379,17 @@ class ComparisonAssets:
             ),
         ):
             axis.axhline(reference, color="#777777", ls=":", lw=1)
+            plot_observed_range(
+                axis, range(len(cells)), list(zip(*cells, strict=True)),
+                color="#111111", line="none",
+            )
 
             for position, values in enumerate(cells):
-                for rep, value in enumerate(values):
-                    axis.plot(
-                        position + (rep - 1) * 0.08,
-                        value,
-                        marker=MARKERS[rep],
-                        color=REPETITION_COLORS[rep],
-                        ms=6,
-                        ls="none",
+                if min(values) < reference < max(values):
+                    axis.scatter(
+                        [position + 0.12] * len(values), values,
+                        color="#777777", s=13, zorder=3,
                     )
-
-                axis.plot(
-                    [position - 0.18, position + 0.18],
-                    [median(values)] * 2,
-                    color="#111111",
-                    lw=1.5,
-                )
 
             axis.set_xticks(range(len(names)), names, fontsize=9.5)
             axis.set_ylabel(label)
@@ -405,16 +398,6 @@ class ComparisonAssets:
         axes[0].set_ylim(0.95, 1.8)
         axes[0].set_title("(a) Paired batching speedup")
         axes[1].set_title("(b) Placement-by-batching interaction")
-        fig.legend(
-            [
-                Line2D([], [], ls="none", marker=marker, color=REPETITION_COLORS[rep])
-                for rep, marker in enumerate(MARKERS)
-            ],
-            ["R1", "R2", "R3"],
-            loc="outside lower center",
-            ncol=3,
-            frameon=False,
-        )
         self.save(fig, "batching-effects")
         fig, axis = plt.subplots(figsize=(6.5, 3.5), layout="constrained")
 
@@ -488,6 +471,12 @@ class ComparisonAssets:
 
         for axis, identifier in zip(axes, ("N04", "N05"), strict=True):
             spec = charts[identifier]
+            repetitions = [row["values"] for row in spec["series"]]
+            for position, values in enumerate(zip(*repetitions, strict=True)):
+                axis.hlines(
+                    position, min(values), max(values), color="#9caab3",
+                    linewidth=1, label="Observed min–max" if position == 0 else None,
+                )
 
             for rep, series in enumerate(spec["series"]):
                 axis.scatter(
@@ -511,7 +500,7 @@ class ComparisonAssets:
         axes[0].set_title("Scalar K=12 conditions")
         axes[1].set_title("K=3 control, batching and natural conditions")
         axes[1].set_xlabel("Deviation from own condition median (%)")
-        axes[0].legend(frameon=False, ncol=3, loc="lower right")
+        axes[0].legend(frameon=False, ncol=2, loc="lower right")
         self.save(fig, "all-run-variation")
         fig, axis = plt.subplots(figsize=(6.5, 3.25), layout="constrained")
         bottom = [0.0] * 6

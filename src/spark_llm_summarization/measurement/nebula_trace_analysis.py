@@ -6,8 +6,10 @@ import json
 import math
 from pathlib import Path
 from statistics import mean, median
+import tarfile
 
 from ..artifacts import file_sha256
+from ..experiments.bundles import verify_bundle
 from .metrics import interval_union_ns
 from .nebula_comparison import frozen_cohort, match_cohorts
 from .traces import validate_call_traces
@@ -306,14 +308,95 @@ def _write_csv(path: Path, rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
+def _read_json(path: Path) -> dict:
+    return json.loads(path.read_text())
+
+
+def _fourteen_trace_hashes(snapshot: Path, comparison: dict) -> dict[str, str]:
+    """Recover every accepted trace digest from the verified transfer archives."""
+    campaign = snapshot / "verified-study/input-shape"
+    current = snapshot
+    expected = comparison["transfer"]
+    hashes = {}
+    runs = set()
+    while "added_run" in expected:
+        run = expected["added_run"]
+        checkpoint = current / f"run{len(expected['accepted_run_ids'])}-checkpoint"
+        (name,) = (
+            key
+            for key in expected["checkpoint_archive_sha256"]
+            if key.endswith("-attempt.tar.gz")
+        )
+        archive = checkpoint / name
+        if file_sha256(archive) != expected["checkpoint_archive_sha256"][name]:
+            raise ValueError(f"Transferred attempt archive changed: {run}")
+
+        members = verify_bundle(archive)["files"]
+        hashes.update(
+            {
+                str(campaign / "attempts" / run / "attempt-0001" / member): entry[
+                    "sha256"
+                ]
+                for member, entry in members.items()
+            }
+        )
+        runs.add(run)
+        current = snapshot.parent / Path(expected["previous_snapshot"]).name
+        verification = current / "transfer-verification.json"
+        if (
+            file_sha256(verification)
+            != expected["previous_transfer_verification_sha256"]
+        ):
+            raise ValueError("The previous 14B transfer receipt changed")
+
+        expected = _read_json(verification)
+
+    archive = current / "accepted-evidence.tar.gz"
+    if file_sha256(archive) != expected["archive_sha256"]:
+        raise ValueError("The base 14B transfer archive changed")
+
+    with tarfile.open(archive, "r|gz") as stream:
+        member = stream.next()
+        if (
+            member is None
+            or member.name != "transfer-manifest.json"
+            or not member.isfile()
+        ):
+            raise ValueError("The verified 14B transfer lacks its file inventory")
+
+        inventory = json.load(stream.extractfile(member))
+
+    if (
+        inventory["frozen_plan_sha256"] != comparison["transfer"]["frozen_plan_sha256"]
+        or inventory["accepted_run_ids"] != expected["accepted_run_ids"]
+        or set(inventory["accepted_run_ids"]) | runs
+        != set(comparison["transfer"]["accepted_run_ids"])
+    ):
+        raise ValueError(
+            "14B transfer inventories differ from the completed comparison"
+        )
+
+    prefix = "runs/input-shape/attempts/"
+    hashes.update(
+        {
+            str(campaign / "attempts" / name.removeprefix(prefix)): entry["sha256"]
+            for name, entry in inventory["files"].items()
+            if name.startswith(prefix)
+        }
+    )
+    return hashes
+
+
 def analyze_saved_traces(
     root: Path,
     comparison_path: Path,
     protocol_path: Path,
     studies: dict[str, Path],
     output: Path,
+    *,
+    fourteen_snapshot: Path | None = None,
 ) -> dict:
-    """Analyze all 66 accepted local runs into a new directory, preserving inputs."""
+    """Analyze the accepted matched cohorts into a new local directory."""
     root, output = root.resolve(), output.resolve()
     if output.exists() or not output.is_relative_to(root / "results"):
         raise ValueError("Use a new local results directory")
@@ -342,10 +425,47 @@ def analyze_saved_traces(
         for label, path in studies.items()
     }
     match_cohorts(cohorts["1.5B"], cohorts["7B"])
+    accepted_runs = comparison["runs"]
+    quality_verdicts = comparison["quality_verdicts"]
+    input_hashes = dict(comparison["input_sha256"])
+    if fourteen_snapshot is not None:
+        snapshot = fourteen_snapshot.resolve()
+        study = snapshot / "verified-study"
+        if output.is_relative_to(snapshot):
+            raise ValueError("Analysis output must be outside retained evidence")
+
+        matched_path = snapshot / "comparison/comparison.json"
+        matched = _read_json(matched_path)
+        plan = _read_json(study / "input-shape/plan.json")
+        config_path = study / "input-shape" / plan["conditions"][0]["config"]
+        model = _read_json(config_path)["model"]
+        cohorts["14B"] = frozen_cohort(
+            study,
+            {
+                "campaign_id": matched["campaign_id"],
+                "plan_sha256": matched["transfer"]["frozen_plan_sha256"],
+                "name": model["name"],
+                "revision": model["revision"],
+            },
+            protocol,
+            sources,
+        )
+        match_cohorts(cohorts["1.5B"], cohorts["14B"])
+
+        sources[str(matched_path)] = file_sha256(matched_path)
+        input_hashes.update(_fourteen_trace_hashes(snapshot, matched))
+        accepted_runs = [
+            *accepted_runs,
+            *(row for row in matched["runs"] if row["model"] == "14B"),
+        ]
+        quality_verdicts = {
+            **quality_verdicts,
+            "14B": matched["quality"]["full_preservation_verdict"],
+        }
 
     def bound(path: Path) -> dict | None:
         name = str(path.resolve())
-        expected = comparison["input_sha256"].get(name)
+        expected = input_hashes.get(name)
         if expected is None or file_sha256(path) != expected:
             raise ValueError(f"Missing or changed comparison-bound input: {path}")
 
@@ -354,7 +474,7 @@ def analyze_saved_traces(
 
     reports, runs, widths = [], [], []
     for model, cohort in cohorts.items():
-        observed = [row for row in comparison["runs"] if row["model"] == model]
+        observed = [row for row in accepted_runs if row["model"] == model]
         if len(observed) != 33 or {row["run_id"] for row in observed} != set(
             cohort["runs"]
         ):
@@ -452,7 +572,10 @@ def analyze_saved_traces(
         report_timing_observations=len(reports),
         distinct_report_condition_observations=len(medians),
         unique_reports=500,
-        quality_verdicts=comparison["quality_verdicts"],
+        quality_verdicts=quality_verdicts,
+        campaign_ids={
+            label: cohort["model"]["campaign_id"] for label, cohort in cohorts.items()
+        },
         runs=runs,
         batch_widths=widths,
         strata=grouped_reports(medians, "length_stratum"),

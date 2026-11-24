@@ -1,4 +1,4 @@
-"""Analyze copied 1.5B/7B traces locally without models or server access."""
+"""Analyze copied Nebula traces locally without models or server access."""
 
 import argparse
 import json
@@ -28,6 +28,7 @@ def main() -> None:
     )
     parser.add_argument("--small-study", type=Path, required=True)
     parser.add_argument("--large-study", type=Path, required=True)
+    parser.add_argument("--fourteen-snapshot", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--plots", action="store_true")
     args = parser.parse_args()
@@ -38,6 +39,7 @@ def main() -> None:
             args.protocol,
             {"1.5B": args.small_study, "7B": args.large_study},
             args.output,
+            fourteen_snapshot=args.fourteen_snapshot,
         )
         if args.plots:
             os.environ.setdefault(

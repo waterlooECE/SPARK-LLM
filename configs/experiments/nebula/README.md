@@ -29,6 +29,48 @@ personal `.env` and Ecetesla settings. The SSH alias supplies each teammate's
 identity. Direct Spark submission is disabled for this queued preset; use the
 [Nebula queue contract](../../../docs/cluster.md#nebula) for its execution rules.
 
+## Fixed document-window follow-up
+
+The [document-window specification](document-window.toml) compares fixed windows
+of 2, 4, 8 and 42 reports with Qwen2.5-1.5B, 2,048-token chunks, width 15 and
+the 1,024-token output cap. The same 500 reports keep their twelve token-balanced
+Spark partitions. The largest partition holds 42 reports, so that setting batches
+chunks across each entire partition before scalar merges. The chunk batch limit
+stays at 15 for all four settings.
+
+Three fresh timings per setting give twelve benchmark jobs and nine same-round
+output pairs with the two-report baseline. The [analysis plan](document-window-analysis.json)
+defines job time, batch fill, generated work, memory, merge wait and summary
+checks. A separate disjoint calibration pilot for each setting precedes the
+benchmark along with capacity and actual-input checks.
+
+The 24 calibration reports occupy at most three reports per partition, so the
+pilots check execution and output coverage on a small input. The separate
+capacity diagnostic tests full and padded width-15 tensors. The benchmark
+measures memory and merge wait with the full report windows.
+
+Freeze locally with `./scripts/study prepare nebula-document-window --local-only`.
+Use the [Nebula workflow](../../../docs/guides/reproducing-experiments.md#run-study-9-on-nebula)
+for later installation, admission and measurement.
+
+## Streaming report follow-up
+
+The [streaming specification](document-streaming.toml) uses Qwen2.5-1.5B on the
+same 500 reports and twelve Spark partitions. Each partition yields 2,048-token
+chunks in report order and fills GPU batches of up to 15 across report
+boundaries. When a batch returns, the worker runs the scalar merges for each
+report whose source chunks are complete. The next chunk batch then continues
+from the same stream. The final batch of each partition can be partial.
+
+The campaign runs the streaming condition three times. It uses the three saved
+width-15 timings and the shared fixed-window output as the
+[historical baseline](../../../evidence/nebula-streaming-baseline/reference.json).
+The [analysis plan](document-streaming-analysis.json) defines the timing, batch
+fill, memory and output measurements. Use
+`./scripts/study prepare nebula-document-streaming --local-only` to freeze the
+inputs and [the Nebula workflow](../../../docs/guides/reproducing-experiments.md#run-study-9-on-nebula)
+for queued admission and measurement.
+
 ## Optional 7B comparison
 
 The `nebula-input-shape-7b` preset uses a separate

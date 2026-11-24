@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "purpose": "descriptive_offline_analysis_of_existing_accepted_traces",
+  "accepted_runs": 99,
+  "trace_files": 297,
+  "original_quality_verdicts": {
+    "1.5B": "inconclusive",
+    "7B": "inconclusive",
+    "14B": "inconclusive"
+  },
+  "source_comparison": {
+    "path": "evidence/nebula-14b-comparison-run33/comparison.json",
+    "sha256": "42213d0970f0513eef8ee8370af99be96023d2f5558f730ec57150c9a3334d06"
+  },
+  "files": {
+    "README.md": "b958a485230c7f74a6809b76964d9efca18e8b3e9ed47ac10ce902a74f6a7ba5",
+    "analysis.json": "f96b398db088a7e355ca68a3366815d34272f1d7764bead2aa1cd2eefb1e86ab",
+    "batch-runs.csv": "34da1c2a06f8b8d51428b94a0e312e1ade0811d89bf173d29c839f13603a1023",
+    "batch-widths.csv": "f3ca41ad83e344bc9bdb5bed4cf2a780a74e48758b9c32e3f70ee3b48fe2c72e",
+    "figures/trace-batching.pdf": "35bf938f0783c3fbe87cf80feaa2b1a332eba513314cab84a0f8d5f78c94e172",
+    "figures/trace-batching.png": "a38f0f49a236a4da4c318bf16cb3cc0344f853417fd4b3808f1d36ab43dc8305",
+    "figures/trace-batching.svg": "ee88c0858bfb8712cbe6538395f77f2149d21f0870b32152ad853ce07d982ebd",
+    "figures/trace-source-length.pdf": "5adf5fefce2a0198efed7d20fb9b19379a7283789dd36fb66197f8980e2d5e87",
+    "figures/trace-source-length.png": "f1141eacbf567381261f3bd2714c169d2436dcc9db36ec53815bbb8765f1f0d4",
+    "figures/trace-source-length.svg": "4d24e9cd1168cec883538e16aab2b5092aa62760ec1bb0410c7ada725e887af0",
+    "length-bins.csv": "31db024edd45b376bf6d25c4aae150243940d83e6e0b90b9ad069a62334630bf",
+    "length-strata.csv": "ae1e310e9e6b26b90404a414ffdb23e5edaac8ad91c898d38f989a95a1825689",
+    "plot-provenance.json": "dad581b5a3427191be9098c0147989259254dd12cd434134e474395b09f68e53",
+    "report-medians.csv": "acad8f04d5324aa24fe56ce1964874a05b518f18fa1b60e3fc1b90d3c7d8028b"
+  }
+}

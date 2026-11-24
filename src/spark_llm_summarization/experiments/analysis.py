@@ -6,6 +6,16 @@ import math
 from pathlib import Path
 
 from spark_llm_summarization.artifacts import fingerprint, json_bytes, read_json
+from spark_llm_summarization.experiments.admission_window import (
+    HISTORICAL_KIND,
+    KIND as ADMISSION_WINDOW_KIND,
+    KINDS as DOCUMENT_SCHEDULE_KINDS,
+    MERGE_BATCHING_KIND,
+    STREAMING_KIND,
+    admission_window_evidence,
+    document_schedule_reports,
+    historical_streaming_performance,
+)
 from spark_llm_summarization.experiments.runner import (
     attempt_state,
     attempts_for,
@@ -48,7 +58,7 @@ def _load_run_records(directory, plan, conditions) -> tuple[list[dict], list[dic
             SCALAR_KIND,
             QUANTIZATION_KIND,
             EXECUTION_POLICY_KIND,
-        }
+        } | DOCUMENT_SCHEDULE_KINDS
         for identifier in group["conditions"]
     }
     batching_conditions = {
@@ -62,7 +72,7 @@ def _load_run_records(directory, plan, conditions) -> tuple[list[dict], list[dic
             SCALAR_KIND,
             QUANTIZATION_KIND,
             EXECUTION_POLICY_KIND,
-        }
+        } | DOCUMENT_SCHEDULE_KINDS
         for identifier in group["conditions"]
     }
     batched_partition_conditions = set()
@@ -81,6 +91,18 @@ def _load_run_records(directory, plan, conditions) -> tuple[list[dict], list[dic
         identifier
         for group in plan.get("comparisons", [])
         if group["kind"] == EXECUTION_POLICY_KIND
+        for identifier in group["conditions"]
+    }
+    document_schedule_conditions = {
+        identifier
+        for group in plan.get("comparisons", [])
+        if group["kind"] in DOCUMENT_SCHEDULE_KINDS
+        for identifier in group["conditions"]
+    }
+    merge_batching_conditions = {
+        identifier
+        for group in plan.get("comparisons", [])
+        if group["kind"] == MERGE_BATCHING_KIND
         for identifier in group["conditions"]
     }
 
@@ -175,6 +197,12 @@ def _load_run_records(directory, plan, conditions) -> tuple[list[dict], list[dic
                 if condition["id"] in execution_conditions:
                     run_record["execution_policy_evidence"] = execution_evidence(
                         attempt / "result", metrics
+                    )
+
+                if condition["id"] in document_schedule_conditions:
+                    run_record["admission_window_evidence"] = admission_window_evidence(
+                        attempt / "result",
+                        merge_batching=condition["id"] in merge_batching_conditions,
                     )
             except (ValueError, KeyError, OSError, TypeError, ArithmeticError) as exc:
                 run_record.update(state="invalid", error=str(exc))
@@ -591,6 +619,18 @@ def summarize_campaign(directory):
 
     if input_volume:
         result["input_volume"] = input_volume
+
+    for kind in (ADMISSION_WINDOW_KIND, STREAMING_KIND, MERGE_BATCHING_KIND):
+        scheduling_reports = document_schedule_reports(
+            kind, plan, run_records, lambda path: read_json(directory / path)
+        )
+        if scheduling_reports:
+            result[f"{kind}_comparisons"] = scheduling_reports
+
+    if any(group["kind"] == HISTORICAL_KIND for group in plan.get("comparisons", [])):
+        result["historical_document_streaming"] = historical_streaming_performance(
+            plan, run_records, directory
+        )
 
     scalar_sizes = scalar_size_reports(
         plan, run_records, lambda path: read_json(directory / path)

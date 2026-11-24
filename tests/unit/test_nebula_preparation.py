@@ -12,6 +12,8 @@ from unittest.mock import patch
 from spark_llm_summarization.artifacts import file_sha256, read_json
 from spark_llm_summarization.config import load_config
 from spark_llm_summarization.experiments import cli
+from spark_llm_summarization.experiments.analysis import summarize_campaign
+from spark_llm_summarization.experiments.nebula_admission import admission_inputs
 from spark_llm_summarization.experiments.catalog import (
     load_catalog,
     make_fields,
@@ -20,6 +22,7 @@ from spark_llm_summarization.experiments.catalog import (
 )
 from spark_llm_summarization.experiments.preparation import load_instances
 from spark_llm_summarization.experiments.runner import freeze_campaign, load_campaign
+from spark_llm_summarization.measurement.summary_validation import _acceptance_decisions
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,6 +81,89 @@ class NebulaPreparationTests(unittest.TestCase):
         self.assertNotEqual(nebula.local_study, af.local_study)
         self.assertEqual(study_settings(profiles["af"], personal), personal)
         self.assertEqual(make_fields(ROOT, PRESET), "- - - -")
+
+    def test_document_window_followup_freezes_matched_conditions_and_queue_inputs(self):
+        with patch.object(cli, "project_command") as remote:
+            status = self.invoke("prepare", "nebula-document-window", "--local-only")
+
+        self.assertEqual(status, 0, self.errors.getvalue())
+        remote.assert_not_called()
+
+        (study,) = (self.root / "results/experiments").glob("nebula-document-window-*")
+        campaign = study / "input-shape"
+        plan, identity = admission_inputs(study)
+        requirements = read_json(study / "checks/input-shape-required-pairs.json")
+
+        self.assertEqual(len(plan["order"]), 12)
+        self.assertEqual(identity["campaign_id"], plan["campaign_id"])
+        self.assertEqual(
+            len({row["assignments_sha256"] for row in plan["conditions"]}), 1
+        )
+        self.assertEqual(
+            requirements["comparisons"],
+            [
+                [f"r{rep:03d}-window-2", f"r{rep:03d}-window-{window}"]
+                for window in (4, 8, 42)
+                for rep in (1, 2, 3)
+            ],
+        )
+
+        windows, controls = [], []
+        for condition in plan["conditions"]:
+            config = read_json(campaign / condition["config"])
+            windows.append(config["batching"].pop("max_inflight_documents"))
+            controls.append(config)
+
+        self.assertEqual(windows, [2, 4, 8, 42])
+        self.assertTrue(all(config == controls[0] for config in controls))
+        (comparison,) = summarize_campaign(campaign)["admission_window_comparisons"]
+        self.assertFalse(comparison["complete"])
+        self.assertEqual(comparison["windows"], windows)
+        self.assertEqual(
+            [row["completed_repetitions"] for row in comparison["contrasts"]],
+            [0, 0, 0],
+        )
+
+    def test_document_streaming_freezes_three_jobs_with_saved_reference(self):
+        (self.root / "evidence").symlink_to(ROOT / "evidence", target_is_directory=True)
+        with patch.object(cli, "project_command") as remote:
+            status = self.invoke("prepare", "nebula-document-streaming", "--local-only")
+
+        self.assertEqual(status, 0, self.errors.getvalue())
+        remote.assert_not_called()
+
+        (study,) = (self.root / "results/experiments").glob("nebula-document-streaming-*")
+        campaign = study / "input-shape"
+        plan, _ = admission_inputs(study)
+        pairs = read_json(study / "checks/input-shape-required-pairs.json")
+        (condition,) = plan["conditions"]
+        streaming = read_json(campaign / condition["config"])["batching"]
+        reference = read_json(campaign / plan["historical_baseline"]["path"])
+
+        self.assertEqual(len(plan["order"]), 3)
+        self.assertEqual(
+            pairs["comparisons"],
+            [["r001-s2048-b15", f"r{rep:03d}-report-stream"] for rep in (1, 2, 3)],
+        )
+        self.assertEqual(streaming["chunk_width"], 15)
+        self.assertEqual(streaming["document_schedule"], "streaming")
+        self.assertNotIn("max_inflight_documents", streaming)
+        self.assertEqual(len(reference["timings"]), 3)
+        comparison = summarize_campaign(campaign)["historical_document_streaming"]
+        self.assertFalse(comparison["complete"])
+
+        output = reference["reference_output"]
+        runs = [dict(output, run_id=row["run_id"], repetition=row["repetition"])
+                for row in plan["order"]]
+        report = dict(runs=runs, comparisons=[])
+        validation = dict(runs=[dict(run_id=row["run_id"], state="success") for row in runs])
+        acceptance = _acceptance_decisions(
+            pairs, plan, validation, report, lambda path: read_json(campaign / path)
+        )
+
+        self.assertEqual(acceptance["status"], "pass")
+        self.assertEqual(acceptance["assessed_comparisons"], 3)
+        self.assertEqual(report["historical_reference"]["run_id"], "r001-s2048-b15")
 
     def test_local_preparation_freezes_every_shape_and_quality_partner_without_ssh(
         self,

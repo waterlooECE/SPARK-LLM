@@ -40,20 +40,32 @@ full-precision measurements remain in the evidence records.
 It is not a generator for the complete talk; edit the remaining slides in the
 saved PowerPoint.
 
-The completed model comparison adds four slides through
-[nebula_model_comparison_presentation.mjs](../../scripts/nebula_model_comparison_presentation.mjs).
-Native M01–M06 charts and M07's endpoint table use the checked
-[shared comparison data](../report/data/model_comparison_data.json). The
-corresponding [retained evidence](../../evidence/nebula-model-comparison/README.md)
-keeps each model's baseline, all timings and unchanged quality verdicts.
+The updater applies the presentation's median and observed-range design with
+`scripts/update_publication_chart_design.py`. Summarized charts keep the
+original run values in their editable workbooks and use additional cells for
+the displayed medians and whiskers. The register retains individual runs, and
+the checker verifies the displayed coordinates and whisker bounds.
 
-The [trace analysis](../../evidence/nebula-trace-analysis/README.md) adds two
+The matched model comparison presents 1.5B, 7B and 14B together. The editable
+P01–P06 charts cover job time, paired speedup, generated work, reserved GPU
+memory, reference overlap and final token-cap hits. P07 shows representative
+endpoints for each model. All seven assets use the
+[checked shared comparison](../report/data/nebula_14b_data.json).
+Use `scripts/update_nebula_14b_presentation.mjs NEW_BUILD_DIRECTORY` with the
+authoring runtime below for a candidate deck and its slide manifest.
+
+P08–P11 show estimated generation TFLOP/s and estimated arithmetic per job
+for the same three models across batch widths and scalar chunk sizes. The
+[shared chart data](../report/data/nebula_flop_data.json) retain the medians
+and observed ranges. Pass `--flops-only` to update just these two slides.
+
+The [trace analysis](../../evidence/nebula-trace-analysis-three-models/README.md) adds two
 main-talk slides on report latency, batch fill and scalar work, plus two
 supporting slides on generated work and unique generation timers. Native
-T01–T08 charts use [shared trace data](../report/data/trace_analysis_data.json)
-and E27's reused jobs. Source-length charts show bin medians; the paper also
-shows report quartiles. Report latency overlaps across in-flight reports and
-is not job time. Both quality verdicts remain inconclusive.
+T01–T11 charts use [shared trace data](../report/data/trace_analysis_data.json)
+from the 99 accepted jobs. The source-length panels use bin medians and common
+axes. The paper also shows report quartiles. Report latency can overlap across
+in-flight reports. Relative output preservation is inconclusive for all models.
 
 After regenerating selected assets, update only this part of the deck with
 `scripts/update_trace_presentation.mjs` using the authoring environment below.
@@ -66,7 +78,7 @@ experiment", plus a supporting references slide. The editable table and
 speaker notes distinguish the four papers' hardware, baselines, batching
 controls, clocks and retained versions. The Ifath/Haque reference uses the
 full arXiv v1 rather than an asserted copy of the ACM article. Numerical
-conclusions reuse E26/E27 and add no accepted timings or charts.
+conclusions use the full matched E28 comparison and its E27 trace summaries.
 The [comparison](../../research/experiment9-nebula/comparison.md),
 [conclusions](../../research/experiment9-nebula/conclusions.md) and
 [bibliography](../report/references.bib) retain the reviewed wording and sources.

@@ -1,0 +1,1437 @@
+{
+  "charts": {
+    "P08": {
+      "title": "Batch width at 2,048 tokens",
+      "units": "TFLOP/s during generation",
+      "series": [
+        {
+          "name": "1.5B",
+          "model": "1.5B",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            3.0583813799724373,
+            3.5753724376642246,
+            3.979923603216963,
+            4.347702072234954,
+            4.447062406428058,
+            4.45938566825529
+          ],
+          "low": [
+            3.028337903927363,
+            3.5595754939952,
+            3.974139789956519,
+            4.337762837853096,
+            4.407466791696874,
+            4.450772540431458
+          ],
+          "high": [
+            3.0672781213740263,
+            3.576279152948985,
+            3.987623236212479,
+            4.351491796695118,
+            4.454860197891254,
+            4.4649927963723135
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "name": "7B",
+          "model": "7B",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            6.758256764404761,
+            8.773200761283206,
+            10.587521006112762,
+            11.459973054734057,
+            11.859265992654963,
+            11.885728932679086
+          ],
+          "low": [
+            6.751799143639945,
+            8.772043716892696,
+            10.587150220558296,
+            11.449849875188859,
+            11.851204665425998,
+            11.86967997259158
+          ],
+          "high": [
+            6.760751363187248,
+            8.785545449012083,
+            10.591994137225889,
+            11.462636429022282,
+            11.860327486269862,
+            11.896095214757157
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "name": "14B",
+          "model": "14B",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            9.422550025187222,
+            12.64800019762858,
+            15.107110186142124,
+            16.030298385918403,
+            16.56941941477641,
+            16.658066891865325
+          ],
+          "low": [
+            9.421792248429618,
+            12.44544920814165,
+            14.921559929833354,
+            16.000847700838953,
+            16.401097706400385,
+            16.49844754808927
+          ],
+          "high": [
+            9.431168828073645,
+            12.649727155459734,
+            15.126010616919181,
+            16.04461109448754,
+            16.585328625529737,
+            16.67272076607567
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b8"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b8"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b15"
+        }
+      ]
+    },
+    "P09": {
+      "title": "Chunk size at width one",
+      "units": "TFLOP/s during generation",
+      "series": [
+        {
+          "name": "1.5B",
+          "model": "1.5B",
+          "xValues": [
+            2,
+            4,
+            8,
+            16,
+            24,
+            30
+          ],
+          "values": [
+            3.0583813799724373,
+            4.166288676515899,
+            5.222078561069411,
+            8.58835690999467,
+            9.40513276745723,
+            10.304803264145702
+          ],
+          "low": [
+            3.028337903927363,
+            4.141277175739835,
+            5.2129873654595285,
+            8.586325404654591,
+            9.389203989538778,
+            10.281792318046975
+          ],
+          "high": [
+            3.0672781213740263,
+            4.16934034833257,
+            5.233283152962405,
+            8.603418461502068,
+            9.409874629012089,
+            10.313101194120446
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "name": "7B",
+          "model": "7B",
+          "xValues": [
+            2,
+            4,
+            8,
+            16,
+            24,
+            30
+          ],
+          "values": [
+            6.758256764404761,
+            8.712830707986127,
+            11.707114200228116,
+            16.12751860474653,
+            18.560552803987104,
+            19.631102806966776
+          ],
+          "low": [
+            6.751799143639945,
+            8.709345770145418,
+            11.702787487505582,
+            16.088922536425816,
+            18.5337442787205,
+            19.620846901982528
+          ],
+          "high": [
+            6.760751363187248,
+            8.737119262069186,
+            11.707662290238897,
+            16.12900492300264,
+            18.562885990336866,
+            19.667026080051333
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "name": "14B",
+          "model": "14B",
+          "xValues": [
+            2,
+            4,
+            8,
+            16,
+            24,
+            30
+          ],
+          "values": [
+            9.422550025187222,
+            13.622957209104062,
+            18.712034026439184,
+            25.68684113029116,
+            28.414262151565328,
+            29.449401278488548
+          ],
+          "low": [
+            9.421792248429618,
+            13.622501517873397,
+            18.66583477316892,
+            25.638777605061648,
+            28.373295565131716,
+            29.43597075500991
+          ],
+          "high": [
+            9.431168828073645,
+            13.627423642390681,
+            18.872736016900202,
+            25.72992687226034,
+            28.550591336734602,
+            29.467384850780174
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s4096-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s4096-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s4096-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s8192-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s8192-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s8192-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s16384-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s16384-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s16384-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s24576-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s24576-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s24576-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s30720-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s30720-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s30720-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s4096-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s4096-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s4096-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s8192-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s8192-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s8192-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s16384-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s16384-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s16384-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s24576-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s24576-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s24576-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s30720-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s30720-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s30720-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s4096-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s4096-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s4096-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s8192-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s8192-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s8192-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s16384-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s16384-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s16384-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s24576-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s24576-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s24576-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s30720-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s30720-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s30720-b1"
+        }
+      ]
+    },
+    "P10": {
+      "title": "Batch width at 2,048 tokens",
+      "units": "Work (% of own baseline)",
+      "series": [
+        {
+          "name": "1.5B",
+          "model": "1.5B",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            100.0,
+            99.98917293149574,
+            99.96246133888977,
+            100.10519349486023,
+            99.95205020766218,
+            100.02278797704538
+          ],
+          "low": [
+            100.0,
+            99.98917293149574,
+            99.96246133888977,
+            100.10519349486023,
+            99.95205020766218,
+            100.02278797704538
+          ],
+          "high": [
+            100.0,
+            99.98917293149574,
+            99.96246133888977,
+            100.10519349486023,
+            99.95205020766218,
+            100.02278797704538
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "name": "7B",
+          "model": "7B",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            100.0,
+            99.98440072484395,
+            100.01284616301051,
+            99.97325337059593,
+            99.93225852887117,
+            99.97091029766348
+          ],
+          "low": [
+            100.0,
+            99.98440072484395,
+            100.01284616301051,
+            99.97325337059593,
+            99.93225852887117,
+            99.97091029766348
+          ],
+          "high": [
+            100.0,
+            99.98440072484395,
+            100.01284616301051,
+            99.97325337059593,
+            99.93225852887117,
+            99.97091029766348
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "name": "14B",
+          "model": "14B",
+          "xValues": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            15
+          ],
+          "values": [
+            100.0,
+            99.99256265472258,
+            99.93998374236948,
+            99.95928428117757,
+            99.91561195168939,
+            99.8954190720853
+          ],
+          "low": [
+            100.0,
+            99.99256265472258,
+            99.93998374236948,
+            99.95928428117757,
+            99.91561195168939,
+            99.8954190720853
+          ],
+          "high": [
+            100.0,
+            99.99256265472258,
+            99.93998374236948,
+            99.95928428117757,
+            99.91561195168939,
+            99.8954190720853
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b8"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b8"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b2"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b4"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b8"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b12"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b15"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b15"
+        }
+      ]
+    },
+    "P11": {
+      "title": "Chunk size at width one",
+      "units": "Work (% of own baseline)",
+      "series": [
+        {
+          "name": "1.5B",
+          "model": "1.5B",
+          "xValues": [
+            2,
+            4,
+            8,
+            16,
+            24,
+            30
+          ],
+          "values": [
+            100.0,
+            92.14600524800849,
+            93.05122884457116,
+            95.09461380161787,
+            99.51605860939753,
+            100.87399052769321
+          ],
+          "low": [
+            100.0,
+            92.14600524800849,
+            93.05122884457116,
+            95.09461380161787,
+            99.51605860939753,
+            100.87399052769321
+          ],
+          "high": [
+            100.0,
+            92.14600524800849,
+            93.05122884457116,
+            95.09461380161787,
+            99.51605860939753,
+            100.87399052769321
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "name": "7B",
+          "model": "7B",
+          "xValues": [
+            2,
+            4,
+            8,
+            16,
+            24,
+            30
+          ],
+          "values": [
+            100.0,
+            92.72162533375243,
+            89.56974285588538,
+            89.71478017066775,
+            91.04146765083595,
+            91.67277741854134
+          ],
+          "low": [
+            100.0,
+            92.72162533375243,
+            89.56974285588538,
+            89.71478017066775,
+            91.04146765083595,
+            91.67277741854134
+          ],
+          "high": [
+            100.0,
+            92.72162533375243,
+            89.56974285588538,
+            89.71478017066775,
+            91.04146765083595,
+            91.67277741854134
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "name": "14B",
+          "model": "14B",
+          "xValues": [
+            2,
+            4,
+            8,
+            16,
+            24,
+            30
+          ],
+          "values": [
+            100.0,
+            93.85804658650294,
+            93.51453591614522,
+            96.78345476765134,
+            99.61696654662171,
+            100.8254478534555
+          ],
+          "low": [
+            100.0,
+            93.85804658650294,
+            93.51453591614522,
+            96.78345476765134,
+            99.61696654662171,
+            100.8254478534555
+          ],
+          "high": [
+            100.0,
+            93.85804658650294,
+            93.51453591614522,
+            96.78345476765134,
+            99.61696654662171,
+            100.8254478534555
+          ],
+          "repetitions": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "source_runs": [
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s4096-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s4096-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s4096-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s8192-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s8192-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s8192-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s16384-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s16384-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s16384-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s24576-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s24576-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s24576-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r001-s30720-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r002-s30720-b1"
+        },
+        {
+          "campaign_id": "16a2a67dfd6595ad7b6f",
+          "run_id": "r003-s30720-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s4096-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s4096-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s4096-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s8192-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s8192-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s8192-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s16384-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s16384-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s16384-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s24576-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s24576-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s24576-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r001-s30720-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r002-s30720-b1"
+        },
+        {
+          "campaign_id": "cb10535052329e0c6f11",
+          "run_id": "r003-s30720-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s2048-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s4096-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s4096-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s4096-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s8192-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s8192-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s8192-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s16384-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s16384-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s16384-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s24576-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s24576-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s24576-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r001-s30720-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r002-s30720-b1"
+        },
+        {
+          "campaign_id": "f5caaa567bca0c46f485",
+          "run_id": "r003-s30720-b1"
+        }
+      ]
+    }
+  },
+  "source_sha256": {
+    "evidence/nebula-flop-estimates/manifest.json": "37aa70b708d20b1fa9ab79234ab9906b6c4682575882a034aba5377b216369cf",
+    "evidence/nebula-flop-estimates/runs.csv": "21d34a12893816e3e88e2e747cbf76379ba1a2a5d250f5601633c1750c1d855c",
+    "evidence/nebula-flop-estimates/verification.json": "cc29f53d0f02cd1f83396a447eb87ec6bbd46b164df8e40dc824cd5c04dd4c36",
+    "evidence/nebula-flop-estimates/model-configs/1.5B.json": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+    "evidence/nebula-flop-estimates/model-configs/7B.json": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c",
+    "evidence/nebula-flop-estimates/model-configs/14B.json": "0f2085dbbe2ee251bd6a6a0797d84a6ce34436044d629aa3cba793b43d311a9e",
+    "evidence/nebula-trace-analysis-three-models/manifest.json": "89e03f72fa2ac5693d0505b932c202899e9371761bd6f43247c3b3646a089b5f"
+  }
+}

@@ -104,6 +104,8 @@ def validate_capacity(proof, config):
 
     version = proof.get("format_version", 1)
     validate_capacity_widths(proof["widths"], format_version=version)
+    if config.get("batching", {}).get("merge_width", 1) > 1 and version < 6:
+        raise ValueError("Capacity proof predates batched merge shapes")
 
     workers = proof["workers"]
     pool = {
@@ -147,7 +149,7 @@ def validate_capacity(proof, config):
             raise ValueError("Capacity records incomplete")
 
         for (kind, width), record in records.items():
-            stage = "merge" if kind == "longest_merge" else "chunk"
+            stage = "merge" if "merge" in kind else "chunk"
             payload_lengths = cases[kind, width]
             wrapper = row["formatter"]["wrapper_tokens"][stage]
             input_lengths = [length + wrapper for length in payload_lengths]
@@ -417,7 +419,12 @@ def calibration_report(
                     proof["config"][name] == config[name]
                     for name in scientific_controls
                 )
-                width_proven = config["batching"]["chunk_width"] in proof["widths"]
+                merge_width = config["batching"]["merge_width"]
+                width_proven = (
+                    config["batching"]["chunk_width"] in proof["widths"]
+                    and merge_width in proof["widths"]
+                    and merge_width <= proof["config"]["batching"]["merge_width"]
+                )
 
                 if same_runtime and same_threads and same_inference and width_proven:
                     compatible.update(proof["hosts"])

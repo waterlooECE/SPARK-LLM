@@ -392,7 +392,7 @@ def collect_export_data(campaign):
             precision=config["model"]["precision"],
             weight_format=weight_format(config),
             startup_mode=config["startup"]["mode"],
-            max_inflight_documents=config["batching"]["max_inflight_documents"],
+            max_inflight_documents=config["batching"].get("max_inflight_documents"),
             source_length_cv=manifest["statistics"]["length_cv"],
         )
 

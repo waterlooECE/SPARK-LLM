@@ -1,0 +1,491 @@
+{
+  "campaign_id": "16a2a67dfd6595ad7b6f",
+  "model": "1.5B",
+  "experiment": 9,
+  "review_sha256": "443496888f56aef009abe7ec071ccd61265c1537a7fa37540b8d74b8f2186ca7",
+  "input_hashes": {
+    "anchor-correction.json": "57c32fb6bc4ef4c8c31e407c726fa3fcd3f90b54aef892e19b165e76a8f9c9b6",
+    "anchors.json": "b65374fb49dd705b3f64063b22f2c34abb3410c733c90ab8a51c2c3ee6bda1c8",
+    "annotations/01.json": "f9d43d7f75e06a150b75c940b15318348e6b8a40fd59f7ba39df0d60190c9e55",
+    "annotations/02.json": "033535d9e16e576732860be0717663ac59525c1548749758892434be40dc1612",
+    "annotations/03.json": "1fd6e149d006405347bb5738c229e47ead9606bc63deb03f89c15e52308ec1b5",
+    "annotations/04.json": "80c398f6d239589f59cc3daa262fc77e20e9b8c405e1d63d5263401c5db2187d",
+    "answer-key.json": "696ec52d968eaa709c8c1937c319aac149bbd67980f1014aedf5b0ed56047ba7",
+    "masked-summaries.json": "062e0767958cf7692d38ff3d90b293ce6a7c1d28bce3e65d77be24567ff8aa82",
+    "output-metrics.json": "8ab4b3e914346e939d3539da3a5baa69a39189dd6c65d0115222b7b9f72a300a",
+    "run-verification.json": "5926831368bf46abbe71695c87e128fb824e719fb23108d8037a1847f040e6b8",
+    "selection.json": "651f5ba24bdb03ac771ea2cfa3b14b4fa5bdaafeed699ee32b5804210774745e"
+  },
+  "source_review": "Single assistant review of selected findings and claims in all 14 benchmark reports above 30,720 source tokens. No independent human ratings.",
+  "selection_source_token_cutoff": 30720,
+  "settings": [
+    "s8192-b1",
+    "s30720-b1"
+  ],
+  "runs": [
+    {
+      "run_id": "r001-s8192-b1",
+      "condition_id": "s8192-b1",
+      "model": "1.5B",
+      "accepted_sha256": "2d987d11a7beec8f9b5f410ab64a260fb4c35158bd1d8e6bf3d426192ee3f5a3",
+      "repetition": 1
+    },
+    {
+      "run_id": "r002-s8192-b1",
+      "condition_id": "s8192-b1",
+      "model": "1.5B",
+      "accepted_sha256": "2d987d11a7beec8f9b5f410ab64a260fb4c35158bd1d8e6bf3d426192ee3f5a3",
+      "repetition": 2
+    },
+    {
+      "run_id": "r003-s8192-b1",
+      "condition_id": "s8192-b1",
+      "model": "1.5B",
+      "accepted_sha256": "2d987d11a7beec8f9b5f410ab64a260fb4c35158bd1d8e6bf3d426192ee3f5a3",
+      "repetition": 3
+    },
+    {
+      "run_id": "r001-s30720-b1",
+      "condition_id": "s30720-b1",
+      "model": "1.5B",
+      "accepted_sha256": "87d152b2633bce5edd66b7d655a2b0ad6e60666f690e46842de55d379387b925",
+      "repetition": 1
+    },
+    {
+      "run_id": "r002-s30720-b1",
+      "condition_id": "s30720-b1",
+      "model": "1.5B",
+      "accepted_sha256": "87d152b2633bce5edd66b7d655a2b0ad6e60666f690e46842de55d379387b925",
+      "repetition": 2
+    },
+    {
+      "run_id": "r003-s30720-b1",
+      "condition_id": "s30720-b1",
+      "model": "1.5B",
+      "accepted_sha256": "87d152b2633bce5edd66b7d655a2b0ad6e60666f690e46842de55d379387b925",
+      "repetition": 3
+    }
+  ],
+  "reports": [
+    {
+      "document_id": "CRS_97-1025",
+      "source_tokens": 38558,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "7eeeee891982304038079eabd386e4c3661ed46a0b2b52c3b7801062d200ebfd",
+          "coverage": [
+            "full",
+            "partial",
+            "full"
+          ],
+          "claim_support": [
+            "supported",
+            "supported"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "99fe1e6c29c02fdbf3d7e5cfdda25849e1c93dc68571f4d7a1ba882b5d895076",
+          "coverage": [
+            "full",
+            "partial",
+            "absent"
+          ],
+          "claim_support": [
+            "supported",
+            "qualified"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "CRS_R41250",
+      "source_tokens": 39960,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "7561f9701c0b0c3ac3f8c47f82070cd4a94cbf46412293e7dbf17049485341a7",
+          "coverage": [
+            "partial",
+            "full",
+            "partial"
+          ],
+          "claim_support": [
+            "supported",
+            "contradicted"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "1c56d239689c8779fd079d04a96a157e3567f5f0edbe6b00aad640ebeccc2a1f",
+          "coverage": [
+            "partial",
+            "absent",
+            "absent"
+          ],
+          "claim_support": [
+            "supported",
+            "qualified"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "CRS_R42455",
+      "source_tokens": 50459,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "95dc12e8e3f678bf2a6124fbb7e2c84250e37eaa554aa3e9a3af72cd1edbfc39",
+          "coverage": [
+            "partial",
+            "full",
+            "absent"
+          ],
+          "claim_support": [
+            "qualified",
+            "contradicted"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "80acbabe0b0b2ef21c4e13130dc651a50e0c770021db98846263afd8c42d3ee7",
+          "coverage": [
+            "absent",
+            "partial",
+            "absent"
+          ],
+          "claim_support": [
+            "supported",
+            "qualified"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "CRS_RL31005",
+      "source_tokens": 43018,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "44c04f9a8c8f6ce2e834a74e0f7e4218935408e41b0f6c33f196f88f358e9da3",
+          "coverage": [
+            "partial",
+            "full",
+            "partial"
+          ],
+          "claim_support": [
+            "supported",
+            "contradicted"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "fb18dbb1f8578ee896bc7cdeea6d0d6636227f8dc0270ae0d10be7965d026686",
+          "coverage": [
+            "partial",
+            "partial",
+            "partial"
+          ],
+          "claim_support": [
+            "contradicted",
+            "supported"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "CRS_RL32056",
+      "source_tokens": 41525,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "86ab8de12ae8420422e900735bf299bcdd44f56d0c48c53d202e0d16c9723a69",
+          "coverage": [
+            "partial",
+            "partial",
+            "partial"
+          ],
+          "claim_support": [
+            "supported",
+            "contradicted"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "4802e45dcdfc07f66ac206356cd3a797f3498db3061c6b1e9be3db50f5b3cd27",
+          "coverage": [
+            "partial",
+            "absent",
+            "partial"
+          ],
+          "claim_support": [
+            "contradicted",
+            "contradicted"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "CRS_RL33153",
+      "source_tokens": 64246,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "35526ec438db5883dd8c797eeec6292bc946c44b2feeb2f93495d36c91bf0174",
+          "coverage": [
+            "absent",
+            "partial",
+            "full"
+          ],
+          "claim_support": [
+            "qualified",
+            "supported"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "871d0f98da0445306967380cb562965b80214132b0228bbb3390f44688260df1",
+          "coverage": [
+            "absent",
+            "partial",
+            "full"
+          ],
+          "claim_support": [
+            "qualified",
+            "qualified"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "CRS_RL33332",
+      "source_tokens": 33603,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "102d360ddbc222e8bca528207b99da92faa5aaf5445fc13302362f41a3bb80c8",
+          "coverage": [
+            "partial",
+            "partial",
+            "full"
+          ],
+          "claim_support": [
+            "supported",
+            "supported"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "460336136b7183a133615cb911eaae7b573a585ab301b89cb6a1a732f05b10ab",
+          "coverage": [
+            "partial",
+            "absent",
+            "full"
+          ],
+          "claim_support": [
+            "supported",
+            "contradicted"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "CRS_RL33877",
+      "source_tokens": 42107,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "e1900e9262e3228608181268009f3a3043096d23a17e8d3d8747070589610025",
+          "coverage": [
+            "full",
+            "partial",
+            "absent"
+          ],
+          "claim_support": [
+            "supported",
+            "supported"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "757b4d302f16704e2f4b9fb65e08c5c07b55c7034f5032911f62ff5a7da3b2ef",
+          "coverage": [
+            "full",
+            "partial",
+            "absent"
+          ],
+          "claim_support": [
+            "supported",
+            "qualified"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "GAO_GAO-04-409",
+      "source_tokens": 41412,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "d8303974a5409351c6bcfdcfc419c991d175c1ebea7c326f6f3fb82e211f9109",
+          "coverage": [
+            "partial",
+            "full",
+            "full"
+          ],
+          "claim_support": [
+            "supported",
+            "qualified"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "8a320be1ce1423a8dc0934a65a6897f6f355afb589eb230addc6e423393fb703",
+          "coverage": [
+            "partial",
+            "partial",
+            "absent"
+          ],
+          "claim_support": [
+            "qualified",
+            "supported"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "GAO_GAO-07-454",
+      "source_tokens": 34078,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "b5784620cbf24a42791bb4a424d3e7fee213256d6a59d122d0a55cb0924a5843",
+          "coverage": [
+            "full",
+            "full",
+            "full"
+          ],
+          "claim_support": [
+            "contradicted",
+            "contradicted"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "099aa68c4a9bf410cb8352f754270ee2f632b9baeaf4f2ceee86af1124a2a233",
+          "coverage": [
+            "partial",
+            "full",
+            "partial"
+          ],
+          "claim_support": [
+            "contradicted",
+            "contradicted"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "GAO_GAO-07-863",
+      "source_tokens": 54977,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "6c7ee5e2e66ec416d1e3d8b3c8d4524e24977ab2cc154c570c999cf6a9a1df99",
+          "coverage": [
+            "full",
+            "full",
+            "absent"
+          ],
+          "claim_support": [
+            "supported",
+            "unresolved"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "eaf28ddb06f282e46bd897dfa11e20226210ebb2e57e25b08edc1e001deca93a",
+          "coverage": [
+            "full",
+            "partial",
+            "absent"
+          ],
+          "claim_support": [
+            "supported",
+            "supported"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "GAO_GAO-11-26",
+      "source_tokens": 31772,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "ef8993869bf2c0558847ae4bb74c5fb166ceacf470894f52c27cc92640f378f9",
+          "coverage": [
+            "absent",
+            "absent",
+            "absent"
+          ],
+          "claim_support": [
+            "qualified",
+            "contradicted"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "a55bfaa350f3c386a705f19725e43b9d03adbae94b9761310a9dd931cacaa3c1",
+          "coverage": [
+            "absent",
+            "absent",
+            "partial"
+          ],
+          "claim_support": [
+            "supported",
+            "supported"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "GAO_GAO-17-240",
+      "source_tokens": 31202,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "0e62b9e1f9d5aaeff03178d71e383019f6c15b810376fe9ea9a4a34a5c13d9fc",
+          "coverage": [
+            "partial",
+            "partial",
+            "absent"
+          ],
+          "claim_support": [
+            "supported",
+            "supported"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "4febec7c826a2e359bf74a530e4ce862968207e0fde09377875a0d18a5264bc4",
+          "coverage": [
+            "partial",
+            "partial",
+            "partial"
+          ],
+          "claim_support": [
+            "supported",
+            "supported"
+          ]
+        }
+      }
+    },
+    {
+      "document_id": "GAO_RCED-97-63",
+      "source_tokens": 35041,
+      "outputs": {
+        "s8192-b1": {
+          "summary_sha256": "1fffd1a90360c8f74b888245635f01871148bcf76275a165015893901c0eebbf",
+          "coverage": [
+            "partial",
+            "partial",
+            "full"
+          ],
+          "claim_support": [
+            "contradicted",
+            "contradicted"
+          ]
+        },
+        "s30720-b1": {
+          "summary_sha256": "bbaee4528d959b585085e4ce207f23ac66a127438389527bfb3b758297c1e8fb",
+          "coverage": [
+            "partial",
+            "partial",
+            "full"
+          ],
+          "claim_support": [
+            "supported",
+            "qualified"
+          ]
+        }
+      }
+    }
+  ]
+}

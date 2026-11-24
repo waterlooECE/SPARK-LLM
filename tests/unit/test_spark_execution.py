@@ -365,7 +365,7 @@ class PipelineStartupTests(unittest.TestCase):
                 ),
             ),
             patch(
-                "spark_llm_summarization.execution.pipeline.validate_call_traces",
+                "spark_llm_summarization.execution.pipeline.validate_run_call_traces",
                 side_effect=ValueError("missing call trace") if trace_fail else None,
             ),
             patch("spark_llm_summarization.measurement.metrics.analyze_run"),
