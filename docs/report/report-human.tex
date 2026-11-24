@@ -176,19 +176,32 @@ limit for the GPU batching study
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.72\textwidth]{figures/study-6-time-saved.pdf}
+  \includegraphics[width=0.72\textwidth]{figures/comparison-workload_size-workload-scaling-workload-size-edit.png}
   \caption{Time saved by token balancing (B) compared with equal count (A)
   on three GPUs.}
   \label{fig:study6-saving}
 \end{figure*}
 
-Policy B outperformed Policy A in all the benchmark runs across three workload sizes. As shown in Figure~\ref{fig:study6-saving} time saved was approximately 188 seconds for 500 documents and 198 seconds for 1,000 documents. It increased substantially to 600 seconds for 1,500 documents. However, the relative improvement remained modest, ranging from approximately 2.6% to 5.1% of total execution time.
+Policy B outperformed Policy A in all the benchmark runs across three workload sizes. As shown in Figure~\ref{fig:study6-saving} time saved was approximately 188 seconds for 500 documents and 198 seconds for 1,000 documents. It increased substantially to 600 seconds for 1,500 documents. However, the relative improvement remained modest, ranging from approximately 2.6\% to 5.1\% of total execution time.
 
 Token-balanced partitioning is influenced by both workload imbalance and differences in GPU performance. Policy A’s relative partition imbalance reduces as collection size increases. Table~\ref{tab:study6-why} shows that Policy A’s excess workload on its busiest GPU grew from 0.09 million tokens at 500 documents to 0.18 million at 1,000 and 0.34 million at 1,500 documents. This shows that smaller imbalance can cause a larger amount of additional processing as workload grows.
 
 Execution time is also affected by which GPU is assigned the excessive workload. In our setting, ecetesla4 is the slowest GPU. Assigning the heaviest partition of Policy A to ecetesla4 resulted in the largest saving for each collection size. At 1,000 documents, this occurred in only one of three runs, while at 1,500 documents it occurred in two of three runs. Hence, time savings remained nearly unchanged between 500 and 1,000 documents. This increased considerably at 1,500 documents.
 
 These results indicate that token-balanced partitioning can reduce complete-job execution time. However, the magnitude of the improvement depends on both workload distribution and worker performance.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figures/comparison-workload-scaling-weak-scaling-edit.png}
+  \caption{Weak-scaling efficiency of equal-count (Policy A) and token-balanced (Policy B) placement across GPUs}
+  \label{fig:study7-weak-scaling}
+\end{figure*}
+
+Figure~\ref{fig:study7-weak-scaling} illustrates the weak scaling efficiency of equal-count (Policy A) and token-balanced (Policy B) placement. In this experiment, workload size increases with GPU count. The goal is to determine whether the system can process a larger collection of documents without increasing overall execution time.
+
+At two GPUs, both policies performed similarly. Policy A achieved 99.1\% efficiency while Policy B reached 99.4\% efficiency. In contrast, Policy A efficiency dropped to 94.4\% with workload distributed on three GPUs. In a similar setting, Policy B maintained 99.5\% efficiency. It is also observed that token-balanced placement completes the job approximately 154 seconds faster than equal count distribution. This difference increased to around 596 seconds for three GPUs. More importantly, Policy B's average execution time remains almost unchanged, at approximately 11,186 seconds along the experiment, even though the total workload increases threefold.
+
+Policy A assigns an equal number of documents to each partition irrespective of lengths. Hence, some partitions may receive longer documents and require more processing time. Instead, Policy B distributes documents based on their source-token counts, maintaining a balanced workload. These results show that token-balanced placement supports better weak scaling. Although increasing the number of GPUs does not guarantee constant execution time, distributing documents based on their lengths helps the system process larger workloads more consistently.
 
 \subsubsection{Chunk length and GPU batching}
 
