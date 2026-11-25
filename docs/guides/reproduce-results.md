@@ -34,6 +34,26 @@ optional updater. Figure generation does not rebuild the deck.
 To replace maintained publication assets, follow
 [Generate figures and tables](result-exports.md#regenerate-the-selected-publication-assets).
 
+## Export compact experiment summaries
+
+Run the export from the repository root.
+
+```bash
+.venv/bin/python scripts/export_experiment_summaries.py
+```
+
+The script prints a new directory under the Git-ignored
+`results/experiment-summaries/`. Use `--output results/my-export` to give the
+directory a name. The export includes the compact measurements, timing and
+configuration receipts, and saved quality results in `inputs/`. It builds
+`assets/figures/`, `assets/tables/` and `assets/data/` from that snapshot. The
+figure PDFs and PNGs are ready to use in the report and slides.
+
+`manifest.json` records the exported files and their hashes. It also lists the
+local streaming follow-up if its verified results are missing. The export can
+reproduce the publication figures and support review of the recorded results.
+Fresh trace validation and summary rescoring still require the raw results.
+
 ## Run your own experiments
 
 Use [experiment preparation](prepare-experiment.md) to create a separate instance

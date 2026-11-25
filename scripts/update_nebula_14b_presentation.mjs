@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { addTraceAnalysis } from "./nebula_trace_presentation.mjs";
-import { addNebulaRelatedWork } from "./nebula_related_work_presentation.mjs";
+import { addNebulaRelatedWork, isNebulaRelatedWorkComparison } from "./nebula_related_work_presentation.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const deck = path.join(root, "docs/presentation/presentation.pptx");
@@ -242,7 +242,7 @@ export async function addNebulaFlopEstimates({
   const specifications = [
     {
       title: "Estimated generation throughput",
-      before: "GPU batching in related experiments",
+      before: isNebulaRelatedWorkComparison,
       charts: ["P08", "P09"],
       axis: { label: "Generation rate (TFLOP/s)", max: 35, step: 5, format: "0" },
       result: "At 30,720 tokens, estimates reach 10.3, 19.6 and 29.4 TFLOP/s, respectively.",
@@ -259,7 +259,11 @@ export async function addNebulaFlopEstimates({
   ];
   const existing = manifest.slides;
   const template = existing.findIndex(item => item.title === "Interpreting the complete-job effects");
-  const anchors = specifications.map(item => existing.findIndex(slide => slide.title === item.before));
+  const anchors = specifications.map(spec => existing.findIndex(slide => {
+    if (typeof spec.before === "function") return spec.before(slide.title);
+
+    return slide.title === spec.before;
+  }));
   if (template < 0 || anchors.some(index => index < 0)) {
     throw new Error("The FLOP estimate slide template or insertion points are missing");
   }

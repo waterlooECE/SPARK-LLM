@@ -3,39 +3,45 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 
 const GROUP = "nebula-related-work";
+export const NEBULA_RELATED_WORK_TITLE = "Related work on chunking and batching";
+const EARLIER_RELATED_WORK_TITLE = "GPU batching in related experiments";
+const BENCHMARK_DATA = "docs/report/data/nebula_14b_data.json";
 const SOURCES = [
-  "research/experiment9-nebula/comparison.md",
-  "research/experiment9-nebula/conclusions.md",
+  "docs/report/evidence-map.md",
   "docs/report/references.bib",
-  "docs/report/data/nebula_14b_data.json",
+  BENCHMARK_DATA,
   "docs/report/data/trace_analysis_data.json",
 ];
 const REFERENCES = [
   {
     key: "lin2024parrot",
     citation: "Lin et al. Parrot: Efficient Serving of LLM-based Applications with Semantic Variable.",
-    location: "OSDI 2024. Section 8.2, Figures 11 and 14.",
+    location: "OSDI 2024. Section 8.2, Figure 14.",
     url: "https://www.usenix.org/conference/osdi24/presentation/lin-chaofan",
   },
   {
-    key: "fernandez2025energy",
-    citation: "Fernandez et al. Energy Considerations of Large Language Model Inference and Efficiency Optimizations.",
-    location: "ACL 2025. Sections 2 and 3, Appendix E.",
-    url: "https://aclanthology.org/2025.acl-long.1563/",
+    key: "dundar2025chunking",
+    citation: "Dündar et al. Performance Analysis of Text Chunking Methods for LLM-Based Document Summarization.",
+    location: "IEEE UBMK 2025. Sections III–IV, Table I.",
+    url: "https://doi.org/10.1109/UBMK67458.2025.11206896",
   },
   {
-    key: "zheng2026batchllm",
-    citation: "Zheng et al. BatchLLM: Optimizing Large Batched LLM Inference with Global Prefix Sharing and Throughput-oriented Token Batching.",
-    location: "MLSys 2026 Industry Track. Sections 4.1 to 4.3.2.",
-    url: "https://proceedings.mlsys.org/paper_files/paper/2026/hash/5b7ae1758452854dee4e962207d38304-Abstract-Conference.html",
+    key: "guldogan2026multibin",
+    citation: "Guldogan et al. Multi-Bin Batching for Increasing LLM Inference Throughput.",
+    location: "ACM TOMPECS 2026. Section 7, Figure 8.",
+    url: "https://doi.org/10.1145/3843225",
   },
   {
-    key: "ifath2026multirequestv1",
-    citation: "Ifath and Haque. Characterizing Performance-Energy Trade-offs of Large Language Models in Multi-Request Workflows.",
-    location: "Full arXiv:2604.09611v1, 2026. Sections 4 and 5, Figure 5.",
-    url: "https://arxiv.org/abs/2604.09611v1",
+    key: "recasens2025memorygap",
+    citation: "Recasens et al. Mind the Memory Gap: Unveiling GPU Bottlenecks in Large-Batch LLM Inference.",
+    location: "IEEE CLOUD 2025. Sections IV–V, Figures 2 and 7.",
+    url: "https://doi.org/10.1109/CLOUD67622.2025.00036",
   },
 ];
+
+export function isNebulaRelatedWorkComparison(title) {
+  return title === NEBULA_RELATED_WORK_TITLE || title === EARLIER_RELATED_WORK_TITLE;
+}
 
 function median(values) {
   const ordered = [...values].sort((left, right) => left - right);
@@ -65,7 +71,7 @@ function modelSummary(runs, model) {
 
 export async function addNebulaRelatedWork({ presentation, manifest, order, root,
   Presentation, style }) {
-  const payload = JSON.parse(await fs.readFile(path.join(root, SOURCES[3]), "utf8"));
+  const payload = JSON.parse(await fs.readFile(path.join(root, BENCHMARK_DATA), "utf8"));
 
   for (const [name, expected] of Object.entries(payload.source_sha256)) {
     const bytes = await fs.readFile(path.join(root, name));
@@ -105,16 +111,17 @@ export async function addNebulaRelatedWork({ presentation, manifest, order, root
     .ndjson.split("\n").filter(Boolean).map(JSON.parse);
   const citations = REFERENCES.map(reference => `${reference.citation} ${reference.location} ${reference.url}`).join("\n");
   const notes = `Sources: ${SOURCES.join(", ")}. ${citations}\n`
-    + "Scope: 99 accepted jobs across 1.5B, 7B and 14B, on the same 500 reports and one physical GPU. "
-    + "Each speedup uses its own model's same-repetition 2048x1 baseline. "
-    + "Complete-job time includes preparation, initialization/warmup, execution, output writing and acceptance/trace checks; queue wait, offline ROUGE and transfer are excluded. "
-    + "The four papers have different workloads, engines, hardware, baselines and clocks. No cross-system speedup ranking is supported. "
-    + "Parrot's published map-reduce evaluation favors Parrot over its vLLM baseline, while the inspected Ifath/Haque version favors vLLM over Parrot in a different setup. "
-    + "Energy plots are not numerical runtime effects. BatchLLM's full-engine heavy-tail ratio is distinct from its token-batching ablation; Table 1/4 units and Table 2/4 GPU details retain their extraction limits. "
-    + "Ifath/Haque is the full arXiv v1; Listing 1 and Section 4.3 give ambiguous throughput clocks. It is not asserted identical to the ACM article or conference abstract. "
-    + "Application source chunks differ from engine prefill chunks. Same source volume and output allowance do not fix generated work or merge topology. "
-    + "Trace associations do not isolate causes, logical inactive slots do not measure physical GPU idle time, and generation-time shares are not critical-path fractions. "
-    + "ROUGE remains supporting output context and both original output-preservation verdicts remain inconclusive. This comparison adds no distributed-scaling result.";
+    + "Parrot identifies a document’s parallel chunk requests as a group and schedules "
+    + "them before the dependent merge. Dündar et al. compare four segmentation methods "
+    + "on GovReport and Bill Summary US, concatenating partial summaries. Our scalar "
+    + "sweep changes the nonoverlapping chunk limit and uses model-based merges. "
+    + "Multi-Bin Batching groups requests by predicted output length. On Dolly, it "
+    + "improves generated-token throughput over fixed batching in request order, while "
+    + "the continuous baseline stays faster. Recasens et al. identify memory-bandwidth "
+    + "saturation with GPU profiling. Our measured plateau is a complete-job effect. "
+    + "Peak reserved memory measures allocator capacity, and our experiment did not "
+    + "measure bandwidth. "
+    + "Different workloads, hardware, and timing methods limit direct numerical comparisons.";
 
   function text(slide, value, top, options = {}) {
     const shape = slide.shapes.add({ geometry: "textbox",
@@ -138,18 +145,30 @@ export async function addNebulaRelatedWork({ presentation, manifest, order, root
     return slide;
   }
 
-  let slide = body(0, "GPU batching in related experiments",
-    "Four selected works compared with the matched Nebula experiment");
+  let slide = body(0, NEBULA_RELATED_WORK_TITLE,
+    "How four studies relate to Experiment 9");
   const values = [
-    ["Work", "Published experiment", "Nebula comparison"],
-    ["Parrot\nOSDI 2024", "10 long documents\nA100 and LLaMA 13B\nMap-reduce latency",
-      "500 GovReport reports\nFixed Transformers width sweep\nScalar recursive merges"],
-    ["Energy\nConsiderations\nACL 2025", "Controlled input/output lengths\nBF16, PyTorch and vLLM\nEnergy and feasible batches",
-      "FP16 and natural EOS\nComplete-job time and work\nEnergy remains unmeasured"],
-    ["BatchLLM\nMLSys 2026\nIndustry Track", "Offline prefix sharing\nRequest reordering\nContinuous token batching",
-      "FIFO and fixed membership\nObserved fill and inactive slots\nNo matched engine substitution"],
-    ["Multi-Request\nWorkflows\narXiv v1, 2026", "10 long documents\nA100 and Llama-2-7B\nChain workflow latency",
-      "Parallel maps and scalar merges\nObserved width plateau\nThree timings per condition"],
+    ["Work", "What the paper studies", "What Experiment 9 measures"],
+    [
+      "Parrot\nOSDI 2024",
+      "Schedules parallel chunks as a group\nTimes map–reduce per document",
+      "Fixed engine and ordered merges\nTime for a complete Spark job",
+    ],
+    [
+      "Dündar et al.\nIEEE UBMK 2025",
+      "Compares chunking methods on GovReport\nConcatenates partial summaries",
+      "Varies the nonoverlapping chunk limit\nMeasures chunk and merge work",
+    ],
+    [
+      "Multi-Bin Batching\nACM TOMPECS 2026",
+      "Groups by predicted output length\nCompares with FIFO and continuous batching",
+      "Keeps request order fixed\nMeasures batch fill and inactive slots",
+    ],
+    [
+      "Mind the Memory Gap\nIEEE CLOUD 2025",
+      "Profiles decode in large GPU batches\nFinds memory-bandwidth saturation",
+      "Measures job time and reserved memory\nHardware cause remains open",
+    ],
   ];
   const table = slide.tables.add({ rows: values.length, columns: 3, left: 66, top: 205,
     width: 1148, height: 405, columnWidths: [230, 420, 498], values });
@@ -167,7 +186,7 @@ export async function addNebulaRelatedWork({ presentation, manifest, order, root
   }
   table.cells.block({ row: 0, column: 0, rowCount: values.length, columnCount: 3 })
     .assign({ margins: { left: 10, right: 8, top: 5, bottom: 5 } });
-  text(slide, "Different baselines, hardware and timing clocks prevent a cross-system speedup ranking.", 625,
+  text(slide, "Different workloads, hardware, and timing methods limit direct numerical comparisons.", 625,
     { size: 22, height: 46 });
 
   slide = body(1, "Conclusions for the Nebula experiment",
@@ -186,21 +205,28 @@ export async function addNebulaRelatedWork({ presentation, manifest, order, root
     { size: 22, height: 65 });
 
   slide = body(2, "Sources for the Nebula comparison",
-    "Retained versions and experimental locations");
+    "Papers on summarization, chunking, and GPU batching");
   REFERENCES.forEach((reference, index) => {
     text(slide, `${reference.citation}\n${reference.location}`, 195 + index * 103,
       { size: 23, height: 98, name: reference.key });
   });
-  text(slide, "Ifath/Haque: full arXiv v1, kept separate from the published ACM article.", 625,
+  text(slide, "Each paper measures performance using its own workload and baseline.", 625,
     { size: 21, height: 45 });
 
-  const titles = ["GPU batching in related experiments", "Conclusions for the Nebula experiment",
+  const titles = [NEBULA_RELATED_WORK_TITLE, "Conclusions for the Nebula experiment",
     "Sources for the Nebula comparison"];
-  const additions = titles.map((title, index) => ({ title, publication_group: GROUP,
-    finding_ids: index < 2 ? ["E28", "E27"] : [], charts: [], diagrams: [],
-    evidence_sources: SOURCES, citation_keys: REFERENCES.map(reference => reference.key),
-    external_sources: REFERENCES.map(reference => ({ key: reference.key, url: reference.url,
-      location: reference.location })) }));
+  const additions = titles.map((title, index) => {
+    const slide = { title, publication_group: GROUP,
+      finding_ids: index < 2 ? ["E28", "E27"] : [], charts: [], diagrams: [] };
+
+    if (index === 1) {
+      return { ...slide, evidence_sources: [BENCHMARK_DATA, "docs/report/data/trace_analysis_data.json"] };
+    }
+
+    return { ...slide, evidence_sources: SOURCES,
+      citation_keys: REFERENCES.map(reference => reference.key),
+      external_sources: REFERENCES.map(({ key, url, location }) => ({ key, url, location })) };
+  });
   const indices = [...Array(insertion).keys(), count, count + 1,
     ...Array.from({ length: count - insertion }, (_, index) => insertion + index), count + 2];
   const final = updated.toProto();

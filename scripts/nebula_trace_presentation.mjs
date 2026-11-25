@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { isNebulaRelatedWorkComparison } from "./nebula_related_work_presentation.mjs";
+
 export async function addTraceAnalysis({ presentation, manifest, order, root,
   Presentation, applyPresentationChartFont, style }) {
   const source = "docs/report/data/trace_analysis_data.json";
@@ -124,7 +126,7 @@ export async function addTraceAnalysis({ presentation, manifest, order, root,
   const additions = titles.map((title, index) => ({ title, finding_ids: ["E27"],
     charts: [["T01", "T02", "T09"], ["T03", "T04"], ["T05", "T06", "T10"], ["T07", "T08", "T11"]][index],
     diagrams: [], evidence_sources: [source] }));
-  const related = entries.findIndex(item => item.title === "GPU batching in related experiments");
+  const related = entries.findIndex(item => isNebulaRelatedWorkComparison(item.title));
   const insertion = related >= 0 ? related : entries.findIndex(item => item.title === "Limitations and follow-up questions");
   if (insertion < 0) throw new Error("The main talk's limitations boundary is missing");
   const indices = [...Array(insertion).keys(), count, count + 1,

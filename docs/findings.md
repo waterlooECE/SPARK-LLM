@@ -84,11 +84,8 @@ account for the additional attention work on longer inputs.
 
 Execution checks establish output and call coverage. ROUGE-L measures reference
 overlap. In Experiment 9, all 135 declared output pairs pass structural checks.
-Text changes leave quality preservation inconclusive. With 1.5B, the focused
-[source review](report/evidence-map.md#source-review-of-the-longest-15b-reports-e37)
-finds full coverage of 16 of 42 selected findings at 8,192 tokens and 7 of 42
-at 30,720. Both settings fully support 14 of 28 selected claims. The review
-uses selected content from 14 long reports and one reviewer.
+Text changes and small shifts in ROUGE-L leave quality preservation
+inconclusive.
 
 ## Supporting and historical comparisons
 

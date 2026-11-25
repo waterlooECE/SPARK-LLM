@@ -26,7 +26,6 @@ from .shared_execution import DATA as STUDY5_DATA, FIGURES as STUDY5_FIGURES
 from .shared_size import DATA as STUDY6_SHARED_DATA, FIGURES as STUDY6_SHARED_FIGURES
 from .shared_weak import DATA as STUDY7_DATA, FIGURES as STUDY7_FIGURES
 from .shared_compute import DATA as STUDY8_DATA, FIGURES as STUDY8_FIGURES
-from .nebula_source_review import DATA as SOURCE_REVIEW_DATA, FIGURES as SOURCE_REVIEW_FIGURES
 from .nebula_14b import DATA as NEBULA_14B_DATA
 from .nebula_14b import EVIDENCE as NEBULA_14B_EVIDENCE
 from .nebula_14b import checked_snapshot, snapshot_charts, snapshot_table
@@ -49,7 +48,6 @@ SHARED_STUDIES = (
     ("E34", STUDY6_SHARED_DATA, STUDY6_SHARED_FIGURES),
     ("E35", STUDY7_DATA, STUDY7_FIGURES),
     ("E36", STUDY8_DATA, STUDY8_FIGURES),
-    ("E37", SOURCE_REVIEW_DATA, SOURCE_REVIEW_FIGURES),
 )
 
 NS = {
