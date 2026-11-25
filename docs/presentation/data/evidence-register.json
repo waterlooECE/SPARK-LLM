@@ -29924,7 +29924,7 @@
           "run_id": "r003-s2048-b15"
         }
       ],
-      "slide_number": 36,
+      "slide_number": 35,
       "report_finding_ids": [
         "E27"
       ]
@@ -30057,7 +30057,7 @@
           "run_id": "r003-s30720-b1"
         }
       ],
-      "slide_number": 36,
+      "slide_number": 35,
       "report_finding_ids": [
         "E27"
       ]
@@ -30190,7 +30190,7 @@
           "run_id": "r003-s30720-b1"
         }
       ],
-      "slide_number": 36,
+      "slide_number": 35,
       "report_finding_ids": [
         "E27"
       ]
@@ -30460,7 +30460,7 @@
           "run_id": "r003-s2048-b8"
         }
       ],
-      "slide_number": 37,
+      "slide_number": 36,
       "report_finding_ids": [
         "E27"
       ]
@@ -30749,7 +30749,7 @@
           "run_id": "r003-s2048-b8"
         }
       ],
-      "slide_number": 37,
+      "slide_number": 36,
       "report_finding_ids": [
         "E27"
       ]
@@ -31109,7 +31109,7 @@
           "run_id": "r003-s2048-b15"
         }
       ],
-      "slide_number": 38,
+      "slide_number": 37,
       "report_finding_ids": [
         "E28"
       ]
@@ -31469,7 +31469,7 @@
           "run_id": "r003-s30720-b1"
         }
       ],
-      "slide_number": 38,
+      "slide_number": 37,
       "report_finding_ids": [
         "E28"
       ]
@@ -31853,7 +31853,7 @@
       "formula": "Candidate minus baseline, paired on the same 1000 documents",
       "units": "documents per 1000",
       "evidence_status": "execution complete; output preservation inconclusive",
-      "slide_number": 43,
+      "slide_number": 42,
       "report_finding_ids": [
         "E21"
       ]
@@ -32237,7 +32237,7 @@
       "formula": "Candidate minus baseline, paired on the same 1000 documents",
       "units": "F1 difference",
       "evidence_status": "execution complete; output preservation inconclusive",
-      "slide_number": 43,
+      "slide_number": 42,
       "report_finding_ids": [
         "E21"
       ]
@@ -32370,7 +32370,7 @@
           "run_id": "r003-s2048-b15"
         }
       ],
-      "slide_number": 44,
+      "slide_number": 43,
       "report_finding_ids": [
         "E27"
       ]
@@ -32503,7 +32503,7 @@
           "run_id": "r003-s30720-b1"
         }
       ],
-      "slide_number": 44,
+      "slide_number": 43,
       "report_finding_ids": [
         "E27"
       ]
@@ -32636,7 +32636,7 @@
           "run_id": "r003-s30720-b1"
         }
       ],
-      "slide_number": 44,
+      "slide_number": 43,
       "report_finding_ids": [
         "E27"
       ]
@@ -32752,7 +32752,7 @@
           "run_id": "r003-s2048-b15"
         }
       ],
-      "slide_number": 45,
+      "slide_number": 44,
       "report_finding_ids": [
         "E27"
       ]
@@ -32868,7 +32868,7 @@
           "run_id": "r003-s2048-b15"
         }
       ],
-      "slide_number": 45,
+      "slide_number": 44,
       "report_finding_ids": [
         "E27"
       ]
@@ -32984,7 +32984,7 @@
           "run_id": "r003-s2048-b8"
         }
       ],
-      "slide_number": 45,
+      "slide_number": 44,
       "report_finding_ids": [
         "E27"
       ]
@@ -33344,7 +33344,7 @@
           "run_id": "r003-s2048-b15"
         }
       ],
-      "slide_number": 46,
+      "slide_number": 45,
       "report_finding_ids": [
         "E28"
       ]
@@ -33704,7 +33704,7 @@
           "run_id": "r003-s30720-b1"
         }
       ],
-      "slide_number": 46,
+      "slide_number": 45,
       "report_finding_ids": [
         "E28"
       ]
@@ -33713,7 +33713,7 @@
   "slides": [
     {
       "number": 1,
-      "title": "Document Placement and GPU Batchingfor Distributed Long-DocumentSummarization",
+      "title": "Performance and Scalability of Long-Document Summarization with LLMs",
       "section": "main",
       "charts": [],
       "diagrams": [],
@@ -35295,31 +35295,6 @@
       ]
     },
     {
-      "number": 35,
-      "title": "Coverage on the 14 longest reports",
-      "section": "main",
-      "charts": [],
-      "diagrams": [],
-      "finding_ids": [
-        "E37"
-      ],
-      "evidence_sources": [
-        "docs/report/data/nebula-source-review.json",
-        "docs/report/figures/nebula-source-review.png"
-      ],
-      "report_finding_ids": [
-        "E37"
-      ],
-      "supporting_runs": [
-        "16a2a67dfd6595ad7b6f/r001-s8192-b1",
-        "16a2a67dfd6595ad7b6f/r002-s8192-b1",
-        "16a2a67dfd6595ad7b6f/r003-s8192-b1",
-        "16a2a67dfd6595ad7b6f/r001-s30720-b1",
-        "16a2a67dfd6595ad7b6f/r002-s30720-b1",
-        "16a2a67dfd6595ad7b6f/r003-s30720-b1"
-      ]
-    },
-    {
       "title": "Source length and report latency",
       "finding_ids": [
         "E27"
@@ -35333,7 +35308,7 @@
       "evidence_sources": [
         "docs/report/data/trace_analysis_data.json"
       ],
-      "number": 36,
+      "number": 35,
       "section": "main",
       "report_finding_ids": [
         "E27"
@@ -35453,7 +35428,7 @@
       "evidence_sources": [
         "docs/report/data/trace_analysis_data.json"
       ],
-      "number": 37,
+      "number": 36,
       "section": "main",
       "report_finding_ids": [
         "E27"
@@ -35574,7 +35549,7 @@
       "evidence_sources": [
         "docs/report/data/nebula_flop_data.json"
       ],
-      "number": 38,
+      "number": 37,
       "report_finding_ids": [
         "E28"
       ],
@@ -35681,7 +35656,7 @@
       ]
     },
     {
-      "title": "GPU batching in related experiments",
+      "title": "Related work on chunking and batching",
       "publication_group": "nebula-related-work",
       "finding_ids": [
         "E28",
@@ -35690,41 +35665,40 @@
       "charts": [],
       "diagrams": [],
       "evidence_sources": [
-        "research/experiment9-nebula/comparison.md",
-        "research/experiment9-nebula/conclusions.md",
+        "docs/report/evidence-map.md",
         "docs/report/references.bib",
         "docs/report/data/nebula_14b_data.json",
         "docs/report/data/trace_analysis_data.json"
       ],
       "citation_keys": [
         "lin2024parrot",
-        "fernandez2025energy",
-        "zheng2026batchllm",
-        "ifath2026multirequestv1"
+        "dundar2025chunking",
+        "guldogan2026multibin",
+        "recasens2025memorygap"
       ],
       "external_sources": [
         {
           "key": "lin2024parrot",
           "url": "https://www.usenix.org/conference/osdi24/presentation/lin-chaofan",
-          "location": "OSDI 2024. Section 8.2, Figures 11 and 14."
+          "location": "OSDI 2024. Section 8.2, Figure 14."
         },
         {
-          "key": "fernandez2025energy",
-          "url": "https://aclanthology.org/2025.acl-long.1563/",
-          "location": "ACL 2025. Sections 2 and 3, Appendix E."
+          "key": "dundar2025chunking",
+          "url": "https://doi.org/10.1109/UBMK67458.2025.11206896",
+          "location": "IEEE UBMK 2025. Sections III\u2013IV, Table I."
         },
         {
-          "key": "zheng2026batchllm",
-          "url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/5b7ae1758452854dee4e962207d38304-Abstract-Conference.html",
-          "location": "MLSys 2026 Industry Track. Sections 4.1 to 4.3.2."
+          "key": "guldogan2026multibin",
+          "url": "https://doi.org/10.1145/3843225",
+          "location": "ACM TOMPECS 2026. Section 7, Figure 8."
         },
         {
-          "key": "ifath2026multirequestv1",
-          "url": "https://arxiv.org/abs/2604.09611v1",
-          "location": "Full arXiv:2604.09611v1, 2026. Sections 4 and 5, Figure 5."
+          "key": "recasens2025memorygap",
+          "url": "https://doi.org/10.1109/CLOUD67622.2025.00036",
+          "location": "IEEE CLOUD 2025. Sections IV\u2013V, Figures 2 and 7."
         }
       ],
-      "number": 39,
+      "number": 38,
       "section": "main",
       "report_finding_ids": [
         "E27",
@@ -35842,41 +35816,11 @@
       "charts": [],
       "diagrams": [],
       "evidence_sources": [
-        "research/experiment9-nebula/comparison.md",
-        "research/experiment9-nebula/conclusions.md",
-        "docs/report/references.bib",
         "docs/report/data/nebula_14b_data.json",
-        "docs/report/data/trace_analysis_data.json"
+        "docs/report/data/trace_analysis_data.json",
+        "evidence/nebula-streaming-baseline/reference.json"
       ],
-      "citation_keys": [
-        "lin2024parrot",
-        "fernandez2025energy",
-        "zheng2026batchllm",
-        "ifath2026multirequestv1"
-      ],
-      "external_sources": [
-        {
-          "key": "lin2024parrot",
-          "url": "https://www.usenix.org/conference/osdi24/presentation/lin-chaofan",
-          "location": "OSDI 2024. Section 8.2, Figures 11 and 14."
-        },
-        {
-          "key": "fernandez2025energy",
-          "url": "https://aclanthology.org/2025.acl-long.1563/",
-          "location": "ACL 2025. Sections 2 and 3, Appendix E."
-        },
-        {
-          "key": "zheng2026batchllm",
-          "url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/5b7ae1758452854dee4e962207d38304-Abstract-Conference.html",
-          "location": "MLSys 2026 Industry Track. Sections 4.1 to 4.3.2."
-        },
-        {
-          "key": "ifath2026multirequestv1",
-          "url": "https://arxiv.org/abs/2604.09611v1",
-          "location": "Full arXiv:2604.09611v1, 2026. Sections 4 and 5, Figure 5."
-        }
-      ],
-      "number": 40,
+      "number": 39,
       "section": "main",
       "report_finding_ids": [
         "E27",
@@ -35985,7 +35929,7 @@
       ]
     },
     {
-      "number": 41,
+      "number": 40,
       "title": "Limits of the comparisons",
       "section": "main",
       "charts": [],
@@ -35995,7 +35939,7 @@
       "supporting_runs": []
     },
     {
-      "number": 42,
+      "number": 41,
       "title": "Conclusions for the measured workloads",
       "section": "main",
       "charts": [],
@@ -36017,7 +35961,7 @@
       "evidence_sources": [
         "docs/report/data/af_data.json"
       ],
-      "number": 43,
+      "number": 42,
       "section": "appendix",
       "report_finding_ids": [
         "E21"
@@ -36093,7 +36037,7 @@
       "evidence_sources": [
         "docs/report/data/trace_analysis_data.json"
       ],
-      "number": 44,
+      "number": 43,
       "section": "appendix",
       "report_finding_ids": [
         "E27"
@@ -36214,7 +36158,7 @@
       "evidence_sources": [
         "docs/report/data/trace_analysis_data.json"
       ],
-      "number": 45,
+      "number": 44,
       "section": "appendix",
       "report_finding_ids": [
         "E27"
@@ -36335,7 +36279,7 @@
       "evidence_sources": [
         "docs/report/data/nebula_flop_data.json"
       ],
-      "number": 46,
+      "number": 45,
       "report_finding_ids": [
         "E28"
       ],
@@ -36448,41 +36392,40 @@
       "charts": [],
       "diagrams": [],
       "evidence_sources": [
-        "research/experiment9-nebula/comparison.md",
-        "research/experiment9-nebula/conclusions.md",
+        "docs/report/evidence-map.md",
         "docs/report/references.bib",
         "docs/report/data/nebula_14b_data.json",
         "docs/report/data/trace_analysis_data.json"
       ],
       "citation_keys": [
         "lin2024parrot",
-        "fernandez2025energy",
-        "zheng2026batchllm",
-        "ifath2026multirequestv1"
+        "dundar2025chunking",
+        "guldogan2026multibin",
+        "recasens2025memorygap"
       ],
       "external_sources": [
         {
           "key": "lin2024parrot",
           "url": "https://www.usenix.org/conference/osdi24/presentation/lin-chaofan",
-          "location": "OSDI 2024. Section 8.2, Figures 11 and 14."
+          "location": "OSDI 2024. Section 8.2, Figure 14."
         },
         {
-          "key": "fernandez2025energy",
-          "url": "https://aclanthology.org/2025.acl-long.1563/",
-          "location": "ACL 2025. Sections 2 and 3, Appendix E."
+          "key": "dundar2025chunking",
+          "url": "https://doi.org/10.1109/UBMK67458.2025.11206896",
+          "location": "IEEE UBMK 2025. Sections III\u2013IV, Table I."
         },
         {
-          "key": "zheng2026batchllm",
-          "url": "https://proceedings.mlsys.org/paper_files/paper/2026/hash/5b7ae1758452854dee4e962207d38304-Abstract-Conference.html",
-          "location": "MLSys 2026 Industry Track. Sections 4.1 to 4.3.2."
+          "key": "guldogan2026multibin",
+          "url": "https://doi.org/10.1145/3843225",
+          "location": "ACM TOMPECS 2026. Section 7, Figure 8."
         },
         {
-          "key": "ifath2026multirequestv1",
-          "url": "https://arxiv.org/abs/2604.09611v1",
-          "location": "Full arXiv:2604.09611v1, 2026. Sections 4 and 5, Figure 5."
+          "key": "recasens2025memorygap",
+          "url": "https://doi.org/10.1109/CLOUD67622.2025.00036",
+          "location": "IEEE CLOUD 2025. Sections IV\u2013V, Figures 2 and 7."
         }
       ],
-      "number": 47,
+      "number": 46,
       "section": "appendix",
       "report_finding_ids": [],
       "supporting_runs": []

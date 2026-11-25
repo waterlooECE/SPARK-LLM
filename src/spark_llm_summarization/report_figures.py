@@ -25,7 +25,6 @@ from .publication.shared_execution import DATA as STUDY5_DATA, FIGURES as STUDY5
 from .publication.shared_size import DATA as STUDY6_SHARED_DATA, FIGURES as STUDY6_SHARED_FIGURES
 from .publication.shared_weak import DATA as STUDY7_DATA, FIGURES as STUDY7_FIGURES
 from .publication.shared_compute import DATA as STUDY8_DATA, FIGURES as STUDY8_FIGURES
-from .publication.nebula_source_review import DATA as SOURCE_REVIEW_DATA, FIGURES as SOURCE_REVIEW_FIGURES
 from .publication.workload import STUDY6_DATA, STUDY6_FIGURE, STUDY6_ORIGINAL
 
 FIGURE_DIRECTORY = "docs/report/figures"
@@ -74,7 +73,6 @@ FIGURE_NAMES = (
     *STUDY6_SHARED_FIGURES,
     *STUDY7_FIGURES,
     *STUDY8_FIGURES,
-    *SOURCE_REVIEW_FIGURES,
     STUDY6_FIGURE,
 )
 FIGURE_INPUTS = (
@@ -111,7 +109,6 @@ FIGURE_INPUTS = (
     STUDY6_SHARED_DATA,
     STUDY7_DATA,
     STUDY8_DATA,
-    SOURCE_REVIEW_DATA,
     STUDY6_DATA,
     STUDY6_ORIGINAL,
     "evidence/all-study-review/review.json",
@@ -136,7 +133,6 @@ FIGURE_INPUTS = (
             "shared_size",
             "shared_weak",
             "shared_compute",
-            "nebula_source_review",
             "system",
             "comparisons",
             "workload",
@@ -221,7 +217,6 @@ def render_report_figures(root: Path, output: Path) -> dict:
     from .publication.shared_size import SharedSizeAssets
     from .publication.shared_weak import SharedWeakAssets
     from .publication.shared_compute import SharedComputeAssets
-    from .publication.nebula_source_review import NebulaSourceReviewAssets
     from .publication.system import SystemAssets
     from .publication.comparisons import ComparisonAssets
     from .publication.workload import WorkloadAssets, render_study6_time_saved
@@ -269,7 +264,6 @@ def render_report_figures(root: Path, output: Path) -> dict:
             SharedSizeAssets,
             SharedWeakAssets,
             SharedComputeAssets,
-            NebulaSourceReviewAssets,
             SystemAssets,
             ComparisonAssets,
             WorkloadAssets,

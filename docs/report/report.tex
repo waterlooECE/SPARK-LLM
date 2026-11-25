@@ -20,8 +20,9 @@
 \renewcommand{\floatpagefraction}{0.75}
 \raggedbottom
 
-\title{Document Placement and GPU Batching\\
-for Distributed Long-Document Summarization}
+\title{Performance and Scalability of\\
+Long-Document Summarization with LLMs}
+\hypersetup{pdftitle={Performance and Scalability of Long-Document Summarization with LLMs}}
 \author{Igor Tiapkin, Zifan Si, Muhammad Masood ur Rehman,\\
 Seamus Munkholm, Guneet Matharu, and Syed Khaja Ikramuddin\\[0.4em]
 \small University of Waterloo}
@@ -120,25 +121,41 @@ summaries in order~\cite{qwen2025technical}. Holding the reports and merge
 graph fixed in the placement experiments lets us compare execution choices on
 the same summarization workload.
 
-Orca schedules at generation-iteration granularity, and $S^3$ uses predicted
-output lengths to manage inference resources~\cite{yu2022orca,jin2023s3}.
-Parrot exposes application request dependencies to the serving engine,
-including the requests in map--reduce summarization~\cite{lin2024parrot}.
-BatchLLM combines prefix sharing with continuous token
-scheduling~\cite{zheng2026batchllm}. The matched input-shape comparisons keep
-the inference engine and two-report window fixed while varying tensor batch
-width or source chunk size. A separate follow-up varies the admission rule
-within the same engine.
-Fernandez et al. study input and output shapes under controlled inference
-conditions~\cite{fernandez2025energy}. Ifath and Haque examine chained requests
-and serving concurrency~\cite{ifath2026multirequestv1}. Differences in hardware,
-workload and timing boundaries limit the comparison to mechanisms.
+Parrot uses dependencies among application requests to schedule related
+work. In its map--reduce summarization experiment, the serving engine
+treats a document's parallel chunk requests as a group before a dependent
+merge~\cite{lin2024parrot}. D\"undar et al.\ compare fixed-length,
+recursive, overlapping and semantic chunking on GovReport and a
+legislative dataset~\cite{dundar2025chunking}. Their pipeline concatenates
+the partial summaries, and the highest-scoring chunking method varies
+with the model and dataset. Experiment~9 varies the length of
+nonoverlapping chunks and uses ordered model calls to merge partial
+summaries. This lets us track how chunk length changes the number of
+summaries and merges the application must generate.
+
+Multi-Bin Batching groups requests by predicted output length so fewer
+slots wait for the longest request in a fixed batch. On the authors'
+Dolly workload, predicted-length grouping improves generated-token
+throughput over fixed batching in arrival order, while the continuous
+baseline remains faster~\cite{guldogan2026multibin}. Our width sweep
+keeps the existing request order and records actual batch fill and
+slots that become inactive after generation ends. Recasens et al.\ use
+GPU profiling to identify memory-bandwidth saturation during attention
+in large decode batches~\cite{recasens2025memorygap}. In our sweep,
+larger widths near the throughput plateau increase peak reserved GPU
+memory. Reserved memory measures capacity held by the allocator.
+Identifying the hardware bottleneck would require GPU profiling.
+
+Experiment~9 keeps the inference engine fixed and varies batch width
+or chunk length in a complete Spark job on 500 GovReport documents.
+The published studies help interpret different parts of that job.
+Their workloads, hardware and timing boundaries differ from our own.
 
 We follow systems evaluation guidance by retaining paired timings with their
 observed ranges and reporting the timing boundary for each
 metric~\cite{ousterhout2015,kalibera2013}. ROUGE measures overlap with reference
-summaries~\cite{lin2004rouge}. A source-grounded review is needed to judge
-whether specific claims are supported or central findings are covered.
+summaries~\cite{lin2004rouge}. Factual support and coverage of source
+findings require separate evaluation.
 
 \section{System design and implementation}
 \label{sec:system}
@@ -335,9 +352,7 @@ we count reports whose final text changes and average per-report ROUGE-L F1
 against GovReport references. Experiment~9 also reports how often final
 generation reaches the token cap. The preservation check confirms identical text where observed
 and classifies changed text as inconclusive. Repeating the same outputs
-does not add independent quality observations. The targeted source review
-in Experiment~9 separately checks whether selected findings were covered
-and whether selected claims were supported.
+does not add independent quality observations.
 
 \section{Results and analysis}
 \label{sec:results}
@@ -972,27 +987,6 @@ factual accuracy and coverage unresolved.
   \label{fig:model-output}
 \end{figure}
 
-\paragraph{Source review of the longest 1.5B reports.}
-A single assistant reviewed the saved scalar summaries for all 14 benchmark
-reports above 30,720 source tokens. The review scored coverage of three
-preselected findings per report and checked two selected claims from each
-summary against its source. The 8,192-token setting fully covers 16 of 42
-findings, compared with 7 at 30,720. Each setting has 14 of 28 selected claims
-fully supported. Sources contradict 9 selected claims at 8,192 and 6 at
-30,720 (Figure~\ref{fig:nebula-source-review}). The review describes these
-selected findings and claims from one model. It has no independent human
-ratings and supplies no factual error rate for the benchmark.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\linewidth]{figures/nebula-source-review.pdf}
-  \caption{Targeted source review of 1.5B scalar outputs for the 14 reports
-  above 30,720 source tokens. Panel (a) uses the same 42 source findings
-  for both settings. Panel (b) rates selected claims from each setting's
-  outputs. The scope is the reviewed reports and claims.}
-  \label{fig:nebula-source-review}
-\end{figure}
-
 \subsubsection{Source length and batching traces}
 \label{sec:trace-analysis}
 
@@ -1127,11 +1121,8 @@ Estimated arithmetic depends on prompt length and generation and only partly
 tracks the reduction in generated tokens.
 
 Text differences and small changes in aggregate ROUGE cannot establish
-equivalent output quality. The targeted review shows that coverage of
-selected findings and support for individual claims can move differently.
-The review uses only the longest inputs for one model and one assistant's
-judgments. Broader factual and coverage evaluation would need independent
-ratings and a representative set of reports.
+equivalent output quality. Evaluating factual support and coverage of source
+findings would require independent ratings on a representative set of reports.
 
 \subsection{Scope and reproducibility}
 
@@ -1168,8 +1159,7 @@ ranges with the earlier fixed-window runs. At width one, the longest
 chunks give 3.08--3.30 times the short-chunk throughput and generate
 79--83\% fewer tokens as the merge graph changes. The timed gains and the
 changes in summary content are separate outcomes. Small ROUGE shifts leave
-quality preservation unresolved, and the targeted source review shows that
-greater speed can come with reduced coverage of selected findings.
+quality preservation unresolved.
 
 \bibliographystyle{unsrt}
 \begingroup

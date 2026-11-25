@@ -1,0 +1,35 @@
+name: Build human presentation
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: presentation-html-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install presentation renderers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-impress poppler-utils fonts-liberation fonts-crosextra-carlito
+      - name: Export the 4K browser deck and PDF
+        run: python3 scripts/export_presentation_html.py --output results/presentation-html
+      - name: Upload the browser deck and PDF
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: human-presentation
+          path: results/presentation-html/
+          if-no-files-found: error
+          retention-days: 30

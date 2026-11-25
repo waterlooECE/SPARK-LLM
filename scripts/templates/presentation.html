@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPARK-LLM presentation</title>
+  <style>
+    :root { color-scheme: dark; font: 1rem/1.4 system-ui, sans-serif; }
+    body { margin: 0; background: #151719; color: #f5f5f5; }
+    [hidden] { display: none; }
+    .slide { width: min(100%, 1200px); margin: 1rem auto; }
+    .slide img { display: block; width: 100%; height: auto; }
+    body.presenting {
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+    }
+    .presenting main {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background: #151719;
+    }
+    .presenting .slide { position: absolute; inset: 0; width: 100%; margin: 0; }
+    .presenting .slide img { height: 100%; object-fit: contain; }
+    nav:not([hidden]) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+      padding: .6rem;
+      border-top: 1px solid #4c5053;
+      background: #24272a;
+    }
+    button, select {
+      font: inherit;
+      color: inherit;
+      background: #303438;
+      border: 1px solid #656b71;
+      border-radius: .3rem;
+      padding: .35rem .65rem;
+    }
+    select { min-width: 0; max-width: min(100%, 30rem); }
+    button:disabled { opacity: .5; }
+    :focus-visible { outline: 2px solid #f4d069; outline-offset: 2px; }
+    output { min-width: 5ch; text-align: center; font-variant-numeric: tabular-nums; }
+    main:fullscreen { width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+<main id="presentation">
+  <!-- SLIDE_IMAGES -->
+</main>
+<nav id="controls" aria-label="Presentation controls" hidden>
+  <button id="previous" type="button">Previous</button>
+  <select id="slides" aria-label="Jump to a slide">
+    <!-- SLIDE_OPTIONS -->
+  </select>
+  <button id="next" type="button">Next</button>
+  <output id="position" aria-live="polite"></output>
+  <button id="fullscreen" type="button" aria-keyshortcuts="F" hidden>Full screen</button>
+</nav>
+<script>
+  const stage = document.getElementById("presentation");
+  const slides = [...stage.querySelectorAll(".slide")];
+  const picker = document.getElementById("slides");
+  const position = document.getElementById("position");
+  const previous = document.getElementById("previous");
+  const next = document.getElementById("next");
+  const fullscreen = document.getElementById("fullscreen");
+  const last = slides.length - 1;
+
+  function showSlide(index) {
+    index = Math.min(last, Math.max(0, index));
+    slides.forEach((slide, position) => { slide.hidden = position !== index; });
+    picker.selectedIndex = index;
+    position.value = (index + 1) + " / " + (last + 1);
+    previous.disabled = index === 0;
+    next.disabled = index === last;
+  }
+
+  function showLinkedSlide() {
+    const match = location.hash.match(/^#slide-([1-9][0-9]*)$/);
+    showSlide(match ? Number(match[1]) - 1 : 0);
+  }
+
+  async function toggleFullscreen() {
+    if (!document.fullscreenEnabled) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await stage.requestFullscreen();
+    } catch {
+      fullscreen.textContent = "Full screen unavailable";
+    }
+  }
+
+  previous.addEventListener("click", () => showSlide(picker.selectedIndex - 1));
+  next.addEventListener("click", () => showSlide(picker.selectedIndex + 1));
+  picker.addEventListener("change", () => showSlide(picker.selectedIndex));
+  fullscreen.hidden = !document.fullscreenEnabled;
+  fullscreen.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) fullscreen.focus();
+  });
+  window.addEventListener("hashchange", showLinkedSlide);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target === picker) return;
+    if (event.key === " " && event.target.closest?.("button")) return;
+    const current = picker.selectedIndex;
+    switch (event.key) {
+      case "ArrowRight":
+      case "PageDown":
+      case " ":
+        showSlide(current + 1);
+        break;
+      case "ArrowLeft":
+      case "PageUp":
+        showSlide(current - 1);
+        break;
+      case "Home":
+        showSlide(0);
+        break;
+      case "End":
+        showSlide(last);
+        break;
+      case "f":
+      case "F":
+        toggleFullscreen();
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+  });
+
+  showLinkedSlide();
+  document.body.classList.add("presenting");
+  document.getElementById("controls").hidden = false;
+</script>
+</body>
+</html>

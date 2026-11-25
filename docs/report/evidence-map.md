@@ -47,23 +47,23 @@ is retained under `results/analysis/nebula-document-streaming-20261123T015500843
 Its `verified-outcome.json` records the accepted timings and original output
 checks. The complete-job comparison uses earlier window runs as controls.
 
-## Source review of the longest 1.5B reports (E37)
-
-The [compact review](data/nebula-source-review.json) covers all 14 benchmark
-reports above 30,720 source tokens. The width-one settings use limits of 8,192
-and 30,720 tokens. One reviewer rated the same three findings per report and
-two selected claims per output. The findings describe coverage and support in
-these texts. Repeated timings on identical outputs add no independent reviews.
-
 <a id="experiment-9-related-work-interpretation-of-e26-and-e27"></a>
 
 ## Experiment 9 related work
 
-The [experiment matrix](../../research/experiment9-nebula/experiment-matrix.md),
-[comparison](../../research/experiment9-nebula/comparison.md) and
-[conclusions](../../research/experiment9-nebula/conclusions.md) document which
-published mechanisms are comparable and where workloads and timing boundaries
-differ. The [bibliography](references.bib) retains the cited publication versions.
+The report and deck use four comparisons. Each paper isolates a different
+part of the application.
+
+| Study and source location | Link to Experiment 9 |
+|---|---|
+| [Lin et al., Parrot](https://www.usenix.org/conference/osdi24/presentation/lin-chaofan), §8.2 and Fig. 14 | Schedules parallel chunk requests as a group before the dependent merge. Its latency is per document. We time the complete Spark job with a fixed engine. |
+| [Dündar et al., Performance Analysis of Text Chunking Methods](https://doi.org/10.1109/UBMK67458.2025.11206896), §§III–IV and Table I | Compares segmentation methods on GovReport and Bill Summary US and concatenates the partial summaries. We vary the limit of nonoverlapping chunks and measure the work of ordered model-based merges. |
+| [Guldogan et al., Multi-Bin Batching](https://doi.org/10.1145/3843225), §7 and Fig. 8 | Groups fixed batches by predicted output length and compares with request-order and continuous batching. We keep request order fixed and observe batch fill and inactive slots after requests finish. |
+| [Recasens et al., Mind the Memory Gap](https://doi.org/10.1109/CLOUD67622.2025.00036), §§IV–V and Figs. 2 and 7 | Uses H100/vLLM profiling to identify memory-bandwidth limits during large-batch decoding. We observe little throughput gain at wider settings alongside higher reserved memory. Our experiment did not measure bandwidth. |
+
+The [bibliography](references.bib) gives the publication details. The earlier
+[paper-screening records](../../research/experiment9-nebula/experiment-matrix.md)
+retain their original scope.
 
 ## Earlier evidence and supporting checks
 

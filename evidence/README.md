@@ -12,7 +12,7 @@ under the ignored `results/` directory.
 |---|---|
 | Experiments 1–8 on Ecetesla | The [experiment-to-run map](../docs/experiment-runs.md) lists the shared 120 accepted jobs and their controls. Each study's checked data are linked in the [evidence map](../docs/report/evidence-map.md#distributed-experiments). Use the [result guide](../docs/guides/find-results.md) to locate the original shared archives. |
 | Experiment 4 on natural draws | The [AF checkpoint](af-natural/README.md) retains the 54 accepted jobs, 63 declared output comparisons and final audit. The shared 500-report subset uses its own matched timing pairs. |
-| Experiment 9 on Nebula | The [final comparison](nebula-14b-comparison-run33/README.md) retains all 99 jobs across 1.5B, 7B and 14B. The [three-model trace analysis](nebula-trace-analysis-three-models/README.md), [FLOP estimates](nebula-flop-estimates/verification.json) and [targeted source review](../docs/report/evidence-map.md#source-review-of-the-longest-15b-reports-e37) support its interpretation. |
+| Experiment 9 on Nebula | The [final comparison](nebula-14b-comparison-run33/README.md) retains all 99 jobs across 1.5B, 7B and 14B. The [three-model trace analysis](nebula-trace-analysis-three-models/README.md) and [FLOP estimates](nebula-flop-estimates/verification.json) support its interpretation. |
 | Report streaming | The [historical window control](nebula-streaming-baseline/reference.json) binds the fixed-window observations. The [streaming evidence entry](../docs/report/evidence-map.md#matched-15b-7b-and-14b-results-e28) locates the local verification record. |
 
 ## Earlier results and calibration

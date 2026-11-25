@@ -27,6 +27,26 @@ The checker compares native chart coordinates and worksheet cells with the
 checked data. It also checks tables, supporting input hashes and slide
 ownership. Rendering is a separate check.
 
+## Present in a browser
+
+The **Build human presentation** workflow exports the team-authored PowerPoint
+after each push to `main`, including merges. You can also start it from Actions.
+Download the **human-presentation** artifact, extract it, and open `index.html`
+in a browser. The HTML works offline as a single file and embeds each
+widescreen slide at 4K (3840 × 2160 pixels).
+Use the slide picker, arrow keys, and **F** for full screen. When scripting is
+disabled, scroll through the slides.
+
+The artifact includes the PDF for sharing or printing. The browser deck shows
+rendered slides. Use the PowerPoint for presenter notes and animations.
+
+To build the same preview locally, install LibreOffice Impress and Poppler
+with `soffice` and `pdftoppm` on your PATH, then run:
+
+```bash
+python3 scripts/export_presentation_html.py --output results/presentation-html
+```
+
 ## Optional updates for individual results
 
 The supporting scripts under `scripts/` update individual result groups.
