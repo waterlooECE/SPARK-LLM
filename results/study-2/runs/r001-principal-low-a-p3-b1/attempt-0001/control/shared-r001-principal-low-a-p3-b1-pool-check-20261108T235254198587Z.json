@@ -1,0 +1,53 @@
+{
+  "campaign_id": "0fb6d67b6c0f8f2fac30",
+  "checked_utc": "2026-11-08T23:52:54.198587+00:00",
+  "hosts": [
+    {
+      "active_applications": [],
+      "gpu_applications": "",
+      "host": "ecetesla1",
+      "workers": [
+        {
+          "cores_used": 0,
+          "host": "ecetesla2.uwaterloo.ca",
+          "state": "ALIVE"
+        },
+        {
+          "cores_used": 0,
+          "host": "ecetesla1.uwaterloo.ca",
+          "state": "ALIVE"
+        },
+        {
+          "cores_used": 0,
+          "host": "ecetesla4.uwaterloo.ca",
+          "state": "ALIVE"
+        }
+      ]
+    },
+    {
+      "gpu_applications": "",
+      "host": "ecetesla2"
+    },
+    {
+      "gpu_applications": "",
+      "host": "ecetesla4"
+    }
+  ],
+  "run_id": "r001-principal-low-a-p3-b1",
+  "upload_queue": {
+    "active_run": null,
+    "completed_operations": 20,
+    "completed_runs": 19,
+    "failed_requests": {},
+    "integrity_error": null,
+    "last_archive_cleanup": null,
+    "last_raw_cleanup": null,
+    "max_pending_archive_bytes": null,
+    "pending_archive_bytes": 0,
+    "pending_operations": 0,
+    "pending_runs": 0,
+    "reserve_bytes": 10737418240,
+    "scheduling": "between_jobs",
+    "waiting_for_storage": false
+  }
+}

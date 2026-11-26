@@ -1,0 +1,62 @@
+{
+  "start_monotonic_ns": 1518002243906807,
+  "finish_monotonic_ns": 1521771741911414,
+  "start_wall_time_ns": 1794902786453195426,
+  "finish_wall_time_ns": 1794906555952444461,
+  "complete_job_seconds": 3769.498004607,
+  "includes_configuration_loading": true,
+  "phases": {
+    "configuration_loading": {
+      "start_monotonic_ns": 1518002243906807,
+      "finish_monotonic_ns": 1518002244295952,
+      "seconds": 0.000389145
+    },
+    "corpus_preparation": {
+      "start_monotonic_ns": 1518002352742190,
+      "finish_monotonic_ns": 1518020921919407,
+      "seconds": 18.569177217,
+      "components_seconds": {
+        "raw_resolution_and_checksums_seconds": 0.618028433,
+        "tokenizer_initialization_seconds": 0.691923074,
+        "source_tokenization_seconds": 7.623410272000005,
+        "raw_read_and_canonicalization_seconds": 9.56844867899998,
+        "selection_and_verification_other_seconds": 0.04156418800001482,
+        "chunk_and_merge_planning_seconds": 0.023747461
+      }
+    },
+    "partition_assignment": {
+      "start_monotonic_ns": 1518020922288554,
+      "finish_monotonic_ns": 1518020926011572,
+      "seconds": 0.003723018,
+      "components_seconds": {
+        "sort_seconds": 0.000122662,
+        "greedy_assignment_seconds": 0.00039182
+      }
+    },
+    "spark_context_startup": {
+      "start_monotonic_ns": 1518021051891903,
+      "finish_monotonic_ns": 1518021829568554,
+      "seconds": 0.777676651
+    },
+    "allocation_model_initialization_and_warmup": {
+      "start_monotonic_ns": 1518021829868931,
+      "finish_monotonic_ns": 1518046382920907,
+      "seconds": 24.553051976
+    },
+    "spark_repartition_and_document_execution": {
+      "start_monotonic_ns": 1518046383889285,
+      "finish_monotonic_ns": 1521770910912414,
+      "seconds": 3724.527023129
+    },
+    "write_outputs": {
+      "start_monotonic_ns": 1521770911404833,
+      "finish_monotonic_ns": 1521771175086550,
+      "seconds": 0.263681717
+    },
+    "flush_and_verify_traces": {
+      "start_monotonic_ns": 1521771175379903,
+      "finish_monotonic_ns": 1521771738246798,
+      "seconds": 0.562866895
+    }
+  }
+}

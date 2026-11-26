@@ -1,0 +1,1033 @@
+{
+  "driver_checkpoints": [
+    {
+      "checkpoint": "job_started",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592587686466564,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 207601664,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977371895754682
+    },
+    {
+      "checkpoint": "configuration_loaded",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592587687083778,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 207601664,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977371896371926
+    },
+    {
+      "checkpoint": "before_input_artifact_writes",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592587722533253,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 207601664,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977371931821381
+    },
+    {
+      "checkpoint": "after_input_artifact_writes",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592587792482943,
+      "outcome": "completed",
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 207601664,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977372001771091
+    },
+    {
+      "checkpoint": "before_corpus_preparation",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592587793486956,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 207601664,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977372002775064
+    },
+    {
+      "checkpoint": "after_corpus_preparation",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592606245903567,
+      "outcome": "completed",
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 384610304,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977390455191886
+    },
+    {
+      "checkpoint": "before_partition_assignment",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592606247666853,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 384610304,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977390456954931
+    },
+    {
+      "checkpoint": "after_partition_assignment",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592606249961831,
+      "outcome": "completed",
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 384806912,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977390459249959
+    },
+    {
+      "checkpoint": "before_spark_context_startup",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592606370024961,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 449294336,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977390579313109
+    },
+    {
+      "checkpoint": "after_spark_context_startup",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592607171714798,
+      "outcome": "completed",
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 449294336,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977391381003287
+    },
+    {
+      "checkpoint": "before_allocation_model_initialization_and_warmup",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592607173510875,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 449294336,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977391382799053
+    },
+    {
+      "checkpoint": "after_allocation_model_initialization_and_warmup",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592631982920016,
+      "outcome": "completed",
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 449294336,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977416192208605
+    },
+    {
+      "checkpoint": "before_spark_repartition_and_document_execution",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592631985212269,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 449294336,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977416194500427
+    },
+    {
+      "checkpoint": "before_document_rdd_construction",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592631999591558,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 449294336,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977416208879726
+    },
+    {
+      "checkpoint": "after_document_rdd_construction",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592632058923353,
+      "outcome": "completed",
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 449294336,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977416268212032
+    },
+    {
+      "checkpoint": "before_document_collect",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1592632060137793,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 449294336,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794977416269425911
+    },
+    {
+      "checkpoint": "after_document_collect",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1594962068016273,
+      "outcome": "completed",
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 449294336,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794979746277305093
+    },
+    {
+      "checkpoint": "after_spark_repartition_and_document_execution",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1594962071495875,
+      "outcome": "completed",
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 449294336,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794979746280784104
+    },
+    {
+      "checkpoint": "before_write_outputs",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1594962073170023,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 449294336,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794979746282458151
+    },
+    {
+      "checkpoint": "after_write_outputs",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1594962338506938,
+      "outcome": "completed",
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 458280960,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794979746547795407
+    },
+    {
+      "checkpoint": "before_flush_and_verify_traces",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1594962340084624,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 458280960,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794979746549372732
+    },
+    {
+      "checkpoint": "after_flush_and_verify_traces",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1594962869075009,
+      "outcome": "completed",
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 513339392,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794979747078364009
+    },
+    {
+      "checkpoint": "before_acceptance",
+      "host": "ecetesla1",
+      "inside_complete_job": true,
+      "monotonic_ns": 1594962871210868,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 513339392,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794979747080498976
+    },
+    {
+      "checkpoint": "after_acceptance",
+      "host": "ecetesla1",
+      "inside_complete_job": false,
+      "monotonic_ns": 1594962874441059,
+      "pid": 3559566,
+      "process_lifetime_max_rss_bytes": 513339392,
+      "scope": "driver_python",
+      "status": "available",
+      "wall_time_ns": 1794979747083729157
+    }
+  ],
+  "format_version": 1,
+  "method": "resource.getrusage(resource.RUSAGE_SELF).ru_maxrss",
+  "semantics": {
+    "measurement": "Process-lifetime RSS high-water marks at named checkpoints.",
+    "phase_scope": "Checkpoints bound operations but are not isolated phase peaks. Do not subtract or sum high-water marks across phases or processes.",
+    "process_scope": "One Python process, including its native host allocations; excludes children, JVM processes and GPU device memory.",
+    "serialization": "RDD construction and collect checkpoints cover driver serialization/deserialization boundaries without isolating their memory cost.",
+    "timing": "Checkpoints marked inside_complete_job include their collection and persistence overhead in job time. The after-acceptance checkpoint and final artifact persistence follow the unchanged acceptance clock endpoint.",
+    "worker_reuse": "Worker high-water marks may include model initialization and earlier tasks in the same Python process."
+  },
+  "unavailable": {
+    "combined_process_peak": "Not measured; process peaks have different times and must not be summed.",
+    "driver_jvm": "Not measured.",
+    "executor_jvm": "Not measured.",
+    "instantaneous_rss": "No periodic or current-RSS samples are collected."
+  },
+  "units": "bytes",
+  "worker_records": {
+    "checkpoints": [
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla1",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla1",
+          "monotonic_ns": 1592633003018655,
+          "pid": 3564987,
+          "process_lifetime_max_rss_bytes": 6843527168,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794977417212307004
+        },
+        "monotonic_ns": 1592633003028193,
+        "pid": 3564987,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+          ],
+          "host": "ecetesla1",
+          "partition_id": 0,
+          "pid": 3564987,
+          "stage_id": 3,
+          "task_attempt_id": 18
+        },
+        "wall_time_ns": 1794977417212316292
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla1",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla1",
+          "monotonic_ns": 1593225545172994,
+          "pid": 3564987,
+          "process_lifetime_max_rss_bytes": 6843527168,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794978009754461193
+        },
+        "monotonic_ns": 1593225545183885,
+        "outcome": "completed",
+        "pid": 3564987,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+          ],
+          "host": "ecetesla1",
+          "partition_id": 0,
+          "pid": 3564987,
+          "stage_id": 3,
+          "task_attempt_id": 18
+        },
+        "wall_time_ns": 1794978009754471973
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla1",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla1",
+          "monotonic_ns": 1593225671081519,
+          "pid": 3564987,
+          "process_lifetime_max_rss_bytes": 6843527168,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794978009880369687
+        },
+        "monotonic_ns": 1593225671091598,
+        "pid": 3564987,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+          ],
+          "host": "ecetesla1",
+          "partition_id": 5,
+          "pid": 3564987,
+          "stage_id": 3,
+          "task_attempt_id": 23
+        },
+        "wall_time_ns": 1794978009880379706
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla1",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla1",
+          "monotonic_ns": 1593743967561609,
+          "pid": 3564987,
+          "process_lifetime_max_rss_bytes": 6843527168,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794978528176849697
+        },
+        "monotonic_ns": 1593743967570806,
+        "outcome": "completed",
+        "pid": 3564987,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+          ],
+          "host": "ecetesla1",
+          "partition_id": 5,
+          "pid": 3564987,
+          "stage_id": 3,
+          "task_attempt_id": 23
+        },
+        "wall_time_ns": 1794978528176858884
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla1",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla1",
+          "monotonic_ns": 1593744094385299,
+          "pid": 3564987,
+          "process_lifetime_max_rss_bytes": 6843527168,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794978528303673417
+        },
+        "monotonic_ns": 1593744094393644,
+        "pid": 3564987,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+          ],
+          "host": "ecetesla1",
+          "partition_id": 6,
+          "pid": 3564987,
+          "stage_id": 3,
+          "task_attempt_id": 24
+        },
+        "wall_time_ns": 1794978528303681732
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla1",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla1",
+          "monotonic_ns": 1594283552051588,
+          "pid": 3564987,
+          "process_lifetime_max_rss_bytes": 6843527168,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794979067761339726
+        },
+        "monotonic_ns": 1594283552060324,
+        "outcome": "completed",
+        "pid": 3564987,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+          ],
+          "host": "ecetesla1",
+          "partition_id": 6,
+          "pid": 3564987,
+          "stage_id": 3,
+          "task_attempt_id": 24
+        },
+        "wall_time_ns": 1794979067761348412
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla1",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla1",
+          "monotonic_ns": 1594283672823685,
+          "pid": 3564987,
+          "process_lifetime_max_rss_bytes": 6843527168,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794979067882111793
+        },
+        "monotonic_ns": 1594283672831520,
+        "pid": 3564987,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+          ],
+          "host": "ecetesla1",
+          "partition_id": 9,
+          "pid": 3564987,
+          "stage_id": 3,
+          "task_attempt_id": 27
+        },
+        "wall_time_ns": 1794979067882119598
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla1",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla1",
+          "monotonic_ns": 1594825087577926,
+          "pid": 3564987,
+          "process_lifetime_max_rss_bytes": 6843527168,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794979609296866024
+        },
+        "monotonic_ns": 1594825087587354,
+        "outcome": "completed",
+        "pid": 3564987,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+          ],
+          "host": "ecetesla1",
+          "partition_id": 9,
+          "pid": 3564987,
+          "stage_id": 3,
+          "task_attempt_id": 27
+        },
+        "wall_time_ns": 1794979609296875432
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla2",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla2",
+          "monotonic_ns": 2289967413175377,
+          "pid": 1799533,
+          "process_lifetime_max_rss_bytes": 6858293248,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794977417208806849
+        },
+        "monotonic_ns": 2289967413184043,
+        "pid": 1799533,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+          ],
+          "host": "ecetesla2",
+          "partition_id": 1,
+          "pid": 1799533,
+          "stage_id": 3,
+          "task_attempt_id": 19
+        },
+        "wall_time_ns": 1794977417208815305
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla2",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla2",
+          "monotonic_ns": 2290525165202381,
+          "pid": 1799533,
+          "process_lifetime_max_rss_bytes": 6858293248,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794977974960833743
+        },
+        "monotonic_ns": 2290525165212620,
+        "outcome": "completed",
+        "pid": 1799533,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+          ],
+          "host": "ecetesla2",
+          "partition_id": 1,
+          "pid": 1799533,
+          "stage_id": 3,
+          "task_attempt_id": 19
+        },
+        "wall_time_ns": 1794977974960843872
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla2",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla2",
+          "monotonic_ns": 2290525285199135,
+          "pid": 1799533,
+          "process_lifetime_max_rss_bytes": 6858293248,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794977975080830397
+        },
+        "monotonic_ns": 2290525285207401,
+        "pid": 1799533,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+          ],
+          "host": "ecetesla2",
+          "partition_id": 4,
+          "pid": 1799533,
+          "stage_id": 3,
+          "task_attempt_id": 22
+        },
+        "wall_time_ns": 1794977975080838633
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla2",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla2",
+          "monotonic_ns": 2291098191289362,
+          "pid": 1799533,
+          "process_lifetime_max_rss_bytes": 6858293248,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794978547986920644
+        },
+        "monotonic_ns": 2291098191299932,
+        "outcome": "completed",
+        "pid": 1799533,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+          ],
+          "host": "ecetesla2",
+          "partition_id": 4,
+          "pid": 1799533,
+          "stage_id": 3,
+          "task_attempt_id": 22
+        },
+        "wall_time_ns": 1794978547986931174
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla2",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla2",
+          "monotonic_ns": 2291098322837634,
+          "pid": 1799533,
+          "process_lifetime_max_rss_bytes": 6858293248,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794978548118468917
+        },
+        "monotonic_ns": 2291098322847273,
+        "pid": 1799533,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+          ],
+          "host": "ecetesla2",
+          "partition_id": 7,
+          "pid": 1799533,
+          "stage_id": 3,
+          "task_attempt_id": 25
+        },
+        "wall_time_ns": 1794978548118478505
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla2",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla2",
+          "monotonic_ns": 2291653748570827,
+          "pid": 1799533,
+          "process_lifetime_max_rss_bytes": 6858293248,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794979103544202089
+        },
+        "monotonic_ns": 2291653748579393,
+        "outcome": "completed",
+        "pid": 1799533,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+          ],
+          "host": "ecetesla2",
+          "partition_id": 7,
+          "pid": 1799533,
+          "stage_id": 3,
+          "task_attempt_id": 25
+        },
+        "wall_time_ns": 1794979103544210635
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla2",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla2",
+          "monotonic_ns": 2291653868813913,
+          "pid": 1799533,
+          "process_lifetime_max_rss_bytes": 6858293248,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794979103664445185
+        },
+        "monotonic_ns": 2291653868821978,
+        "pid": 1799533,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+          ],
+          "host": "ecetesla2",
+          "partition_id": 10,
+          "pid": 1799533,
+          "stage_id": 3,
+          "task_attempt_id": 28
+        },
+        "wall_time_ns": 1794979103664453211
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla2",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla2",
+          "monotonic_ns": 2292151988643241,
+          "pid": 1799533,
+          "process_lifetime_max_rss_bytes": 6858293248,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794979601784274524
+        },
+        "monotonic_ns": 2292151988652068,
+        "outcome": "completed",
+        "pid": 1799533,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+          ],
+          "host": "ecetesla2",
+          "partition_id": 10,
+          "pid": 1799533,
+          "stage_id": 3,
+          "task_attempt_id": 28
+        },
+        "wall_time_ns": 1794979601784283320
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla4",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla4",
+          "monotonic_ns": 484912112152989,
+          "pid": 171904,
+          "process_lifetime_max_rss_bytes": 6842728448,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794977417209836905
+        },
+        "monotonic_ns": 484912112162958,
+        "pid": 171904,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+          ],
+          "host": "ecetesla4",
+          "partition_id": 2,
+          "pid": 171904,
+          "stage_id": 3,
+          "task_attempt_id": 20
+        },
+        "wall_time_ns": 1794977417209846653
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla4",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla4",
+          "monotonic_ns": 485437341995659,
+          "pid": 171904,
+          "process_lifetime_max_rss_bytes": 6842728448,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794977942439679484
+        },
+        "monotonic_ns": 485437342009164,
+        "outcome": "completed",
+        "pid": 171904,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+          ],
+          "host": "ecetesla4",
+          "partition_id": 2,
+          "pid": 171904,
+          "stage_id": 3,
+          "task_attempt_id": 20
+        },
+        "wall_time_ns": 1794977942439692919
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla4",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla4",
+          "monotonic_ns": 485437461868625,
+          "pid": 171904,
+          "process_lifetime_max_rss_bytes": 6842728448,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794977942559552330
+        },
+        "monotonic_ns": 485437461877581,
+        "pid": 171904,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+          ],
+          "host": "ecetesla4",
+          "partition_id": 3,
+          "pid": 171904,
+          "stage_id": 3,
+          "task_attempt_id": 21
+        },
+        "wall_time_ns": 1794977942559561267
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla4",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla4",
+          "monotonic_ns": 486111260128476,
+          "pid": 171904,
+          "process_lifetime_max_rss_bytes": 6842728448,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794978616357812182
+        },
+        "monotonic_ns": 486111260137694,
+        "outcome": "completed",
+        "pid": 171904,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+          ],
+          "host": "ecetesla4",
+          "partition_id": 3,
+          "pid": 171904,
+          "stage_id": 3,
+          "task_attempt_id": 21
+        },
+        "wall_time_ns": 1794978616357821369
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla4",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla4",
+          "monotonic_ns": 486111383487484,
+          "pid": 171904,
+          "process_lifetime_max_rss_bytes": 6842728448,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794978616481171179
+        },
+        "monotonic_ns": 486111383496240,
+        "pid": 171904,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+          ],
+          "host": "ecetesla4",
+          "partition_id": 8,
+          "pid": 171904,
+          "stage_id": 3,
+          "task_attempt_id": 26
+        },
+        "wall_time_ns": 1794978616481179936
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla4",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla4",
+          "monotonic_ns": 486676932480992,
+          "pid": 171904,
+          "process_lifetime_max_rss_bytes": 6842728448,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794979182030164777
+        },
+        "monotonic_ns": 486676932491722,
+        "outcome": "completed",
+        "pid": 171904,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+          ],
+          "host": "ecetesla4",
+          "partition_id": 8,
+          "pid": 171904,
+          "stage_id": 3,
+          "task_attempt_id": 26
+        },
+        "wall_time_ns": 1794979182030175407
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla4",
+        "memory": {
+          "checkpoint": "before_document_partition",
+          "host": "ecetesla4",
+          "monotonic_ns": 486677054505651,
+          "pid": 171904,
+          "process_lifetime_max_rss_bytes": 6842728448,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794979182152189326
+        },
+        "monotonic_ns": 486677054514527,
+        "pid": 171904,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+          ],
+          "host": "ecetesla4",
+          "partition_id": 11,
+          "pid": 171904,
+          "stage_id": 3,
+          "task_attempt_id": 29
+        },
+        "wall_time_ns": 1794979182152198192
+      },
+      {
+        "event": "host_memory_checkpoint",
+        "host": "ecetesla4",
+        "memory": {
+          "checkpoint": "after_document_partition",
+          "host": "ecetesla4",
+          "monotonic_ns": 487241112909292,
+          "pid": 171904,
+          "process_lifetime_max_rss_bytes": 6842728448,
+          "scope": "worker_python",
+          "status": "available",
+          "wall_time_ns": 1794979746210593007
+        },
+        "monotonic_ns": 487241112917477,
+        "outcome": "completed",
+        "pid": 171904,
+        "run_id": "6cf01979d92d4b9295116261ec521995",
+        "scope": "document",
+        "task": {
+          "attempt_number": 0,
+          "gpu_addresses": [
+            "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+          ],
+          "host": "ecetesla4",
+          "partition_id": 11,
+          "pid": 171904,
+          "stage_id": 3,
+          "task_attempt_id": 29
+        },
+        "wall_time_ns": 1794979746210601153
+      }
+    ],
+    "source": "raw/traces/*.jsonl, event=host_memory_checkpoint",
+    "status": "collected"
+  }
+}

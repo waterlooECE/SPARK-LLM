@@ -1,0 +1,267 @@
+{
+  "allocation": [
+    {
+      "task": {
+        "host": "ecetesla4",
+        "pid": 3155630,
+        "stage_id": 0,
+        "partition_id": 0,
+        "task_attempt_id": 0,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+        ]
+      },
+      "environment": {
+        "host": "ecetesla4",
+        "pid": 3155630,
+        "timestamp_utc": "2026-11-13T17:40:56.014981+00:00",
+        "python": "3.12.14",
+        "python_executable": "/tmp/itiapkin/spark-llm/venv/bin/python",
+        "architecture": "x86_64",
+        "cpu_count": 24,
+        "packages": {
+          "huggingface-hub": "0.30.2",
+          "jinja2": "3.1.6",
+          "numpy": "2.1.3",
+          "pyspark": "4.0.1",
+          "safetensors": "0.5.3",
+          "tokenizers": "0.21.1",
+          "torch": "2.6.0+cu124",
+          "transformers": "4.51.3"
+        },
+        "errors": [],
+        "java_executable": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "java_version": "openjdk version \"21.0.13.0.3\" 2026-10-24\nOpenJDK Runtime Environment (build 21.0.13.0.3+1-1-26.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 21.0.13.0.3+1-1-26.04.1-Ubuntu, mixed mode, sharing)",
+        "nvidia_uvm_device_exists": true,
+        "nvidia_uvm_module_loaded": true,
+        "nvidia_smi": "NVIDIA GeForce RTX 3070, GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17, 580.178.04, 8192",
+        "gpu_uuid": "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+      },
+      "trace_probe": "ecetesla4-3155630.json"
+    },
+    {
+      "task": {
+        "host": "ecetesla2",
+        "pid": 533950,
+        "stage_id": 0,
+        "partition_id": 1,
+        "task_attempt_id": 1,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+        ]
+      },
+      "environment": {
+        "host": "ecetesla2",
+        "pid": 533950,
+        "timestamp_utc": "2026-11-13T17:40:56.018682+00:00",
+        "python": "3.12.14",
+        "python_executable": "/tmp/itiapkin/spark-llm/venv/bin/python",
+        "architecture": "x86_64",
+        "cpu_count": 24,
+        "packages": {
+          "huggingface-hub": "0.30.2",
+          "jinja2": "3.1.6",
+          "numpy": "2.1.3",
+          "pyspark": "4.0.1",
+          "safetensors": "0.5.3",
+          "tokenizers": "0.21.1",
+          "torch": "2.6.0+cu124",
+          "transformers": "4.51.3"
+        },
+        "errors": [],
+        "java_executable": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "java_version": "openjdk version \"21.0.13.0.3\" 2026-10-24\nOpenJDK Runtime Environment (build 21.0.13.0.3+1-1-24.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 21.0.13.0.3+1-1-24.04.1-Ubuntu, mixed mode, sharing)",
+        "nvidia_uvm_device_exists": true,
+        "nvidia_uvm_module_loaded": true,
+        "nvidia_smi": "NVIDIA GeForce RTX 3070, GPU-d00dd644-76e0-7092-a76f-db22479362de, 580.178.04, 8192",
+        "gpu_uuid": "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+      },
+      "trace_probe": "ecetesla2-533950.json"
+    },
+    {
+      "task": {
+        "host": "ecetesla1",
+        "pid": 2306671,
+        "stage_id": 0,
+        "partition_id": 2,
+        "task_attempt_id": 2,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+        ]
+      },
+      "environment": {
+        "host": "ecetesla1",
+        "pid": 2306671,
+        "timestamp_utc": "2026-11-13T17:40:56.043148+00:00",
+        "python": "3.12.14",
+        "python_executable": "/tmp/itiapkin/spark-llm/venv/bin/python",
+        "architecture": "x86_64",
+        "cpu_count": 24,
+        "packages": {
+          "huggingface-hub": "0.30.2",
+          "jinja2": "3.1.6",
+          "numpy": "2.1.3",
+          "pyspark": "4.0.1",
+          "safetensors": "0.5.3",
+          "tokenizers": "0.21.1",
+          "torch": "2.6.0+cu124",
+          "transformers": "4.51.3"
+        },
+        "errors": [],
+        "java_executable": "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "java_version": "openjdk version \"21.0.13.0.3\" 2026-10-24\nOpenJDK Runtime Environment (build 21.0.13.0.3+1-1-24.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 21.0.13.0.3+1-1-24.04.1-Ubuntu, mixed mode, sharing)",
+        "nvidia_uvm_device_exists": true,
+        "nvidia_uvm_module_loaded": true,
+        "nvidia_smi": "NVIDIA GeForce RTX 3070, GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f, 580.178.04, 8192",
+        "gpu_uuid": "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+      },
+      "trace_probe": "ecetesla1-2306671.json"
+    }
+  ],
+  "replicas": [
+    {
+      "task": {
+        "host": "ecetesla4",
+        "pid": 3155630,
+        "stage_id": 1,
+        "partition_id": 0,
+        "task_attempt_id": 3,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17"
+        ]
+      },
+      "model_identity": {
+        "host": "ecetesla4",
+        "pid": 3155630,
+        "gpu_uuid": "GPU-01fc3472-4856-01fb-0d1d-dd85396dfb17",
+        "model_instance_id": "11d19b8818c640128153304bf469e2d1",
+        "model_load_count": 1,
+        "model_load_seconds": 3.1966882400010945,
+        "inference": {
+          "weight_format": "fp16",
+          "compute_dtype": "float16",
+          "device": "cuda:0",
+          "parameter_storage_dtypes": [
+            "float16"
+          ],
+          "quantized_linear_layers": 0,
+          "backend_packages": {},
+          "model_memory_footprint_bytes": 3087428864,
+          "kv_cache": {
+            "quantized": false,
+            "dtype_policy": "model_compute_dtype"
+          }
+        }
+      },
+      "warmup_measurements": [
+        {
+          "stage": "chunk",
+          "input_tokens": 58,
+          "generated_tokens": 8,
+          "generation_seconds": 0.26909754300140776,
+          "eos_reached": true,
+          "hit_token_cap": false,
+          "payload_tokens": 7
+        }
+      ]
+    },
+    {
+      "task": {
+        "host": "ecetesla2",
+        "pid": 533950,
+        "stage_id": 1,
+        "partition_id": 1,
+        "task_attempt_id": 4,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-d00dd644-76e0-7092-a76f-db22479362de"
+        ]
+      },
+      "model_identity": {
+        "host": "ecetesla2",
+        "pid": 533950,
+        "gpu_uuid": "GPU-d00dd644-76e0-7092-a76f-db22479362de",
+        "model_instance_id": "671251b9b21840d0b2b01b791a386b12",
+        "model_load_count": 1,
+        "model_load_seconds": 3.2363262900616974,
+        "inference": {
+          "weight_format": "fp16",
+          "compute_dtype": "float16",
+          "device": "cuda:0",
+          "parameter_storage_dtypes": [
+            "float16"
+          ],
+          "quantized_linear_layers": 0,
+          "backend_packages": {},
+          "model_memory_footprint_bytes": 3087428864,
+          "kv_cache": {
+            "quantized": false,
+            "dtype_policy": "model_compute_dtype"
+          }
+        }
+      },
+      "warmup_measurements": [
+        {
+          "stage": "chunk",
+          "input_tokens": 58,
+          "generated_tokens": 8,
+          "generation_seconds": 0.24850739096291363,
+          "eos_reached": true,
+          "hit_token_cap": false,
+          "payload_tokens": 7
+        }
+      ]
+    },
+    {
+      "task": {
+        "host": "ecetesla1",
+        "pid": 2306671,
+        "stage_id": 1,
+        "partition_id": 2,
+        "task_attempt_id": 5,
+        "attempt_number": 0,
+        "gpu_addresses": [
+          "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f"
+        ]
+      },
+      "model_identity": {
+        "host": "ecetesla1",
+        "pid": 2306671,
+        "gpu_uuid": "GPU-841e45a9-9dfd-4f2b-beb9-4fcca4f0c57f",
+        "model_instance_id": "ee8032c734934ec8978be34370f272dd",
+        "model_load_count": 1,
+        "model_load_seconds": 3.085394282825291,
+        "inference": {
+          "weight_format": "fp16",
+          "compute_dtype": "float16",
+          "device": "cuda:0",
+          "parameter_storage_dtypes": [
+            "float16"
+          ],
+          "quantized_linear_layers": 0,
+          "backend_packages": {},
+          "model_memory_footprint_bytes": 3087428864,
+          "kv_cache": {
+            "quantized": false,
+            "dtype_policy": "model_compute_dtype"
+          }
+        }
+      },
+      "warmup_measurements": [
+        {
+          "stage": "chunk",
+          "input_tokens": 58,
+          "generated_tokens": 8,
+          "generation_seconds": 0.26038465509191155,
+          "eos_reached": true,
+          "hit_token_cap": false,
+          "payload_tokens": 7
+        }
+      ]
+    }
+  ]
+}

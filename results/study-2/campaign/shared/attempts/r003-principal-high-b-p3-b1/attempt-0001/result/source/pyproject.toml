@@ -1,0 +1,65 @@
+[project]
+name = "spark-llm-summarization"
+version = "0.1.0"
+description = "Scalable Spark + LLM long document summarization (ECE 750 T39 course project)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pyspark==4.0.1",
+]
+
+[project.scripts]
+spark-study = "spark_llm_summarization.experiments.cli:main"
+
+[project.optional-dependencies]
+evaluation = ["rouge-score==0.1.2"]
+analysis = ["matplotlib==3.10.8"]
+quantization = [
+    "accelerate==1.6.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "bitsandbytes==0.45.5; sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+data = [
+    "jinja2==3.1.6",
+    "transformers==4.51.3",
+    "huggingface-hub==0.30.2",
+    "tokenizers==0.21.1",
+    "safetensors==0.5.3",
+    "numpy==2.1.3",
+]
+inference = [
+    "jinja2==3.1.6",
+    "torch==2.6.0",
+    "transformers==4.51.3",
+    "huggingface-hub==0.30.2",
+    "tokenizers==0.21.1",
+    "safetensors==0.5.3",
+    "numpy==2.1.3",
+]
+
+[build-system]
+requires = ["setuptools==75.8.0"]
+build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+lint = ["ruff==0.17.3"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+include = ["src/**/*.py", "scripts/**/*.py", "tests/**/*.py"]
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E731"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# The worker pool is Linux x86_64. Other platforms can run CPU-side development.
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu124", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]

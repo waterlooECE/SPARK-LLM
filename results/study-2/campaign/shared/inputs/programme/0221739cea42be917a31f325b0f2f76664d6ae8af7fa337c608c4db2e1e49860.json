@@ -1,0 +1,860 @@
+{
+  "bindings": [
+    {
+      "condition_id": "principal-low-a-p1-b1",
+      "controls_sha256": "04923ca91b1fc7f5b25822d06ec243dca614b456d53cfcd61ed6b6279a6145b3",
+      "manifest_sha256": "3c0290111e2398a2b613d6ecf9abae2cf9009206a621bc6155eb58e7c15d31e4",
+      "source": "principal",
+      "source_condition": "low-a-p1-b1"
+    },
+    {
+      "condition_id": "principal-low-b-p1-b1",
+      "controls_sha256": "9f89d74fd0e3da2e303137dead95731a90e1303d0f9ce6cfa7c7c5b4a6c7fa80",
+      "manifest_sha256": "3c0290111e2398a2b613d6ecf9abae2cf9009206a621bc6155eb58e7c15d31e4",
+      "source": "principal",
+      "source_condition": "low-b-p1-b1"
+    },
+    {
+      "condition_id": "principal-low-a-p2-b1",
+      "controls_sha256": "264c461c4aaa2aa06acd8e88614c4fd5347ceef726be863d36ed66de379d0aff",
+      "manifest_sha256": "3c0290111e2398a2b613d6ecf9abae2cf9009206a621bc6155eb58e7c15d31e4",
+      "source": "principal",
+      "source_condition": "low-a-p2-b1"
+    },
+    {
+      "condition_id": "principal-low-b-p2-b1",
+      "controls_sha256": "5430dfe6cfdda96fcbaa95223fd482d83cd80ec82526b0da081356754e56ec1e",
+      "manifest_sha256": "3c0290111e2398a2b613d6ecf9abae2cf9009206a621bc6155eb58e7c15d31e4",
+      "source": "principal",
+      "source_condition": "low-b-p2-b1"
+    },
+    {
+      "condition_id": "principal-low-a-p3-b1",
+      "controls_sha256": "10da3b12fa66d0b4e2940b27bbd8f3833ccaa1d593062841a6b8375b291d7baf",
+      "manifest_sha256": "3c0290111e2398a2b613d6ecf9abae2cf9009206a621bc6155eb58e7c15d31e4",
+      "source": "principal",
+      "source_condition": "low-a-p3-b1"
+    },
+    {
+      "condition_id": "principal-low-b-p3-b1",
+      "controls_sha256": "b1835bdb806883bcbe5cfd426cb122215646660c9e9f067186e0da9bf2a21fbd",
+      "manifest_sha256": "3c0290111e2398a2b613d6ecf9abae2cf9009206a621bc6155eb58e7c15d31e4",
+      "source": "principal",
+      "source_condition": "low-b-p3-b1"
+    },
+    {
+      "condition_id": "principal-moderate-a-p1-b1",
+      "controls_sha256": "04923ca91b1fc7f5b25822d06ec243dca614b456d53cfcd61ed6b6279a6145b3",
+      "manifest_sha256": "bfec1faba117d7b620e56e7250c8425bf14aec4ccd264a53af7147366c1a8cd2",
+      "source": "principal",
+      "source_condition": "moderate-a-p1-b1"
+    },
+    {
+      "condition_id": "principal-moderate-b-p1-b1",
+      "controls_sha256": "9f89d74fd0e3da2e303137dead95731a90e1303d0f9ce6cfa7c7c5b4a6c7fa80",
+      "manifest_sha256": "bfec1faba117d7b620e56e7250c8425bf14aec4ccd264a53af7147366c1a8cd2",
+      "source": "principal",
+      "source_condition": "moderate-b-p1-b1"
+    },
+    {
+      "condition_id": "principal-moderate-a-p2-b1",
+      "controls_sha256": "264c461c4aaa2aa06acd8e88614c4fd5347ceef726be863d36ed66de379d0aff",
+      "manifest_sha256": "bfec1faba117d7b620e56e7250c8425bf14aec4ccd264a53af7147366c1a8cd2",
+      "source": "principal",
+      "source_condition": "moderate-a-p2-b1"
+    },
+    {
+      "condition_id": "principal-moderate-b-p2-b1",
+      "controls_sha256": "5430dfe6cfdda96fcbaa95223fd482d83cd80ec82526b0da081356754e56ec1e",
+      "manifest_sha256": "bfec1faba117d7b620e56e7250c8425bf14aec4ccd264a53af7147366c1a8cd2",
+      "source": "principal",
+      "source_condition": "moderate-b-p2-b1"
+    },
+    {
+      "condition_id": "principal-moderate-a-p3-b1",
+      "controls_sha256": "10da3b12fa66d0b4e2940b27bbd8f3833ccaa1d593062841a6b8375b291d7baf",
+      "manifest_sha256": "bfec1faba117d7b620e56e7250c8425bf14aec4ccd264a53af7147366c1a8cd2",
+      "source": "principal",
+      "source_condition": "moderate-a-p3-b1"
+    },
+    {
+      "condition_id": "principal-moderate-b-p3-b1",
+      "controls_sha256": "b1835bdb806883bcbe5cfd426cb122215646660c9e9f067186e0da9bf2a21fbd",
+      "manifest_sha256": "bfec1faba117d7b620e56e7250c8425bf14aec4ccd264a53af7147366c1a8cd2",
+      "source": "principal",
+      "source_condition": "moderate-b-p3-b1"
+    },
+    {
+      "condition_id": "principal-high-a-p1-b1",
+      "controls_sha256": "04923ca91b1fc7f5b25822d06ec243dca614b456d53cfcd61ed6b6279a6145b3",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "principal",
+      "source_condition": "high-a-p1-b1"
+    },
+    {
+      "condition_id": "principal-high-b-p1-b1",
+      "controls_sha256": "9f89d74fd0e3da2e303137dead95731a90e1303d0f9ce6cfa7c7c5b4a6c7fa80",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "principal",
+      "source_condition": "high-b-p1-b1"
+    },
+    {
+      "condition_id": "principal-high-a-p2-b1",
+      "controls_sha256": "264c461c4aaa2aa06acd8e88614c4fd5347ceef726be863d36ed66de379d0aff",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "principal",
+      "source_condition": "high-a-p2-b1"
+    },
+    {
+      "condition_id": "principal-high-b-p2-b1",
+      "controls_sha256": "5430dfe6cfdda96fcbaa95223fd482d83cd80ec82526b0da081356754e56ec1e",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "principal",
+      "source_condition": "high-b-p2-b1"
+    },
+    {
+      "condition_id": "principal-high-a-p3-b1",
+      "controls_sha256": "10da3b12fa66d0b4e2940b27bbd8f3833ccaa1d593062841a6b8375b291d7baf",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "principal",
+      "source_condition": "high-a-p3-b1"
+    },
+    {
+      "condition_id": "principal-high-b-p3-b1",
+      "controls_sha256": "b1835bdb806883bcbe5cfd426cb122215646660c9e9f067186e0da9bf2a21fbd",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "principal",
+      "source_condition": "high-b-p3-b1"
+    },
+    {
+      "condition_id": "principal-low-a-p3-b4",
+      "controls_sha256": "b21c5d66bc9a2fe1334caef9d2f3f1a85b5f242ec9cc93c56489650a31d35b8f",
+      "manifest_sha256": "3c0290111e2398a2b613d6ecf9abae2cf9009206a621bc6155eb58e7c15d31e4",
+      "source": "principal",
+      "source_condition": "low-a-p3-b4"
+    },
+    {
+      "condition_id": "principal-low-b-p3-b4",
+      "controls_sha256": "96ff66e85b942ac71621fafe5059fe974b17ed1d5268a15d0ffe19a6a9cda3c4",
+      "manifest_sha256": "3c0290111e2398a2b613d6ecf9abae2cf9009206a621bc6155eb58e7c15d31e4",
+      "source": "principal",
+      "source_condition": "low-b-p3-b4"
+    },
+    {
+      "condition_id": "principal-high-a-p3-b4",
+      "controls_sha256": "b21c5d66bc9a2fe1334caef9d2f3f1a85b5f242ec9cc93c56489650a31d35b8f",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "principal",
+      "source_condition": "high-a-p3-b4"
+    },
+    {
+      "condition_id": "principal-high-b-p3-b4",
+      "controls_sha256": "96ff66e85b942ac71621fafe5059fe974b17ed1d5268a15d0ffe19a6a9cda3c4",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "principal",
+      "source_condition": "high-b-p3-b4"
+    },
+    {
+      "condition_id": "principal-high-a-p3-k3",
+      "controls_sha256": "6732177b1db6fc52dbc6e1465947ff7eddafb0053c1d0c548a9f5f0fce4ae008",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "principal",
+      "source_condition": "high-a-p3-k3"
+    },
+    {
+      "condition_id": "principal-high-b-p3-k3",
+      "controls_sha256": "3073a5711079fae6a9363b9336e521208f6f5b4e347ae9afe9ed6649f242242c",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "principal",
+      "source_condition": "high-b-p3-k3"
+    },
+    {
+      "condition_id": "principal-natural-a-p3-b1",
+      "controls_sha256": "10da3b12fa66d0b4e2940b27bbd8f3833ccaa1d593062841a6b8375b291d7baf",
+      "manifest_sha256": "96e0140d2d0cfb947ce0f554de46853e188be54de002b9bce9d113e402acf583",
+      "source": "principal",
+      "source_condition": "natural-a-p3-b1"
+    },
+    {
+      "condition_id": "principal-natural-b-p3-b1",
+      "controls_sha256": "b1835bdb806883bcbe5cfd426cb122215646660c9e9f067186e0da9bf2a21fbd",
+      "manifest_sha256": "96e0140d2d0cfb947ce0f554de46853e188be54de002b9bce9d113e402acf583",
+      "source": "principal",
+      "source_condition": "natural-b-p3-b1"
+    },
+    {
+      "condition_id": "principal-natural-a-p3-b4",
+      "controls_sha256": "b21c5d66bc9a2fe1334caef9d2f3f1a85b5f242ec9cc93c56489650a31d35b8f",
+      "manifest_sha256": "96e0140d2d0cfb947ce0f554de46853e188be54de002b9bce9d113e402acf583",
+      "source": "principal",
+      "source_condition": "natural-a-p3-b4"
+    },
+    {
+      "condition_id": "principal-natural-b-p3-b4",
+      "controls_sha256": "96ff66e85b942ac71621fafe5059fe974b17ed1d5268a15d0ffe19a6a9cda3c4",
+      "manifest_sha256": "96e0140d2d0cfb947ce0f554de46853e188be54de002b9bce9d113e402acf583",
+      "source": "principal",
+      "source_condition": "natural-b-p3-b4"
+    },
+    {
+      "condition_id": "principal-high-b-p3-b1",
+      "controls_sha256": "b1835bdb806883bcbe5cfd426cb122215646660c9e9f067186e0da9bf2a21fbd",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "execution-policy",
+      "source_condition": "document-owned"
+    },
+    {
+      "condition_id": "execution-policy-independent-chunks",
+      "controls_sha256": "7d4f66861935d44c0d2232d94ab56ea7437fc31c4eb98becdda207868ca127fc",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "execution-policy",
+      "source_condition": "independent-chunks"
+    },
+    {
+      "condition_id": "workload-scaling-n500-a-p3-b1",
+      "controls_sha256": "10da3b12fa66d0b4e2940b27bbd8f3833ccaa1d593062841a6b8375b291d7baf",
+      "manifest_sha256": "ebb6b9c12f271e97572d7dc60be80b6409123b0563b26099a8a98149914e2e0c",
+      "source": "workload-scaling",
+      "source_condition": "n500-a-p3-b1"
+    },
+    {
+      "condition_id": "workload-scaling-n500-b-p3-b1",
+      "controls_sha256": "b1835bdb806883bcbe5cfd426cb122215646660c9e9f067186e0da9bf2a21fbd",
+      "manifest_sha256": "ebb6b9c12f271e97572d7dc60be80b6409123b0563b26099a8a98149914e2e0c",
+      "source": "workload-scaling",
+      "source_condition": "n500-b-p3-b1"
+    },
+    {
+      "condition_id": "workload-scaling-n1000-a-p3-b1",
+      "controls_sha256": "10da3b12fa66d0b4e2940b27bbd8f3833ccaa1d593062841a6b8375b291d7baf",
+      "manifest_sha256": "f21449e0a9bfba92678432f876f19789859887a765096f7180637835bce6f8a5",
+      "source": "workload-scaling",
+      "source_condition": "n1000-a-p3-b1"
+    },
+    {
+      "condition_id": "workload-scaling-n1000-b-p3-b1",
+      "controls_sha256": "b1835bdb806883bcbe5cfd426cb122215646660c9e9f067186e0da9bf2a21fbd",
+      "manifest_sha256": "f21449e0a9bfba92678432f876f19789859887a765096f7180637835bce6f8a5",
+      "source": "workload-scaling",
+      "source_condition": "n1000-b-p3-b1"
+    },
+    {
+      "condition_id": "workload-scaling-n1500-a-p3-b1",
+      "controls_sha256": "10da3b12fa66d0b4e2940b27bbd8f3833ccaa1d593062841a6b8375b291d7baf",
+      "manifest_sha256": "a16c3eee25c7405dcfddff655dc5b7de99d193cc3aa8bc52e1e1293a7c146336",
+      "source": "workload-scaling",
+      "source_condition": "n1500-a-p3-b1"
+    },
+    {
+      "condition_id": "workload-scaling-n1500-b-p3-b1",
+      "controls_sha256": "b1835bdb806883bcbe5cfd426cb122215646660c9e9f067186e0da9bf2a21fbd",
+      "manifest_sha256": "a16c3eee25c7405dcfddff655dc5b7de99d193cc3aa8bc52e1e1293a7c146336",
+      "source": "workload-scaling",
+      "source_condition": "n1500-b-p3-b1"
+    },
+    {
+      "condition_id": "workload-scaling-n500-a-p1-b1",
+      "controls_sha256": "f2c4f6073c1ecce4d0b2e1c70be4694342c1d36900040babc9623f4a1fff961a",
+      "manifest_sha256": "ebb6b9c12f271e97572d7dc60be80b6409123b0563b26099a8a98149914e2e0c",
+      "source": "workload-scaling",
+      "source_condition": "n500-a-p1-b1"
+    },
+    {
+      "condition_id": "workload-scaling-n500-b-p1-b1",
+      "controls_sha256": "6161b3bccdd134f03b9eac98060007843c8db337ad117c45d74285b20ae1a19d",
+      "manifest_sha256": "ebb6b9c12f271e97572d7dc60be80b6409123b0563b26099a8a98149914e2e0c",
+      "source": "workload-scaling",
+      "source_condition": "n500-b-p1-b1"
+    },
+    {
+      "condition_id": "workload-scaling-n1000-a-p2-b1",
+      "controls_sha256": "2abb2f16d39fe7290f5c6c608c85a6937dc0f1adddd0fc30d75b5090a1aafb3e",
+      "manifest_sha256": "f21449e0a9bfba92678432f876f19789859887a765096f7180637835bce6f8a5",
+      "source": "workload-scaling",
+      "source_condition": "n1000-a-p2-b1"
+    },
+    {
+      "condition_id": "workload-scaling-n1000-b-p2-b1",
+      "controls_sha256": "76c4f35ab9d20206100af53844384ddf988b22fbcb05055579678dbc270c203c",
+      "manifest_sha256": "f21449e0a9bfba92678432f876f19789859887a765096f7180637835bce6f8a5",
+      "source": "workload-scaling",
+      "source_condition": "n1000-b-p2-b1"
+    },
+    {
+      "condition_id": "principal-high-a-p3-b1",
+      "controls_sha256": "10da3b12fa66d0b4e2940b27bbd8f3833ccaa1d593062841a6b8375b291d7baf",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "estimated-compute",
+      "source_condition": "equal-count"
+    },
+    {
+      "condition_id": "principal-high-b-p3-b1",
+      "controls_sha256": "b1835bdb806883bcbe5cfd426cb122215646660c9e9f067186e0da9bf2a21fbd",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "estimated-compute",
+      "source_condition": "token-balanced"
+    },
+    {
+      "condition_id": "estimated-compute-estimated-compute",
+      "controls_sha256": "fd1ab1676168c77723801f6a8d39d32bdf198739e6c77afd44dec626b6a5c2c8",
+      "manifest_sha256": "7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5",
+      "source": "estimated-compute",
+      "source_condition": "estimated-compute"
+    }
+  ],
+  "experiments": [
+    {
+      "comparisons": [],
+      "conditions": [
+        "principal-low-a-p1-b1",
+        "principal-low-b-p1-b1",
+        "principal-low-a-p2-b1",
+        "principal-low-b-p2-b1",
+        "principal-low-a-p3-b1",
+        "principal-low-b-p3-b1",
+        "principal-moderate-a-p1-b1",
+        "principal-moderate-b-p1-b1",
+        "principal-moderate-a-p2-b1",
+        "principal-moderate-b-p2-b1",
+        "principal-moderate-a-p3-b1",
+        "principal-moderate-b-p3-b1",
+        "principal-high-a-p1-b1",
+        "principal-high-b-p1-b1",
+        "principal-high-a-p2-b1",
+        "principal-high-b-p2-b1",
+        "principal-high-a-p3-b1",
+        "principal-high-b-p3-b1"
+      ],
+      "id": "length-scaling",
+      "number": 1,
+      "source": "principal",
+      "title": "Length variability and strong scaling"
+    },
+    {
+      "comparisons": [
+        "principal-low-batching",
+        "principal-high-batching"
+      ],
+      "conditions": [
+        "principal-low-a-p3-b1",
+        "principal-low-a-p3-b4",
+        "principal-low-b-p3-b1",
+        "principal-low-b-p3-b4",
+        "principal-high-a-p3-b1",
+        "principal-high-a-p3-b4",
+        "principal-high-b-p3-b1",
+        "principal-high-b-p3-b4"
+      ],
+      "id": "placement-batching",
+      "number": 2,
+      "source": "principal",
+      "title": "Placement and tensor batching"
+    },
+    {
+      "comparisons": [
+        "principal-high-partitions"
+      ],
+      "conditions": [
+        "principal-high-a-p3-b1",
+        "principal-high-a-p3-k3",
+        "principal-high-b-p3-b1",
+        "principal-high-b-p3-k3"
+      ],
+      "id": "partition-control",
+      "number": 3,
+      "source": "principal",
+      "title": "Spark partition-count control"
+    },
+    {
+      "comparisons": [
+        "principal-natural-batching"
+      ],
+      "conditions": [
+        "principal-natural-a-p3-b1",
+        "principal-natural-a-p3-b4",
+        "principal-natural-b-p3-b1",
+        "principal-natural-b-p3-b4"
+      ],
+      "id": "natural-batching",
+      "number": 4,
+      "source": "principal",
+      "title": "Natural-workload batching check"
+    },
+    {
+      "comparisons": [
+        "execution-policy-execution-policy"
+      ],
+      "conditions": [
+        "principal-high-b-p3-b1",
+        "execution-policy-independent-chunks"
+      ],
+      "id": "execution-policy",
+      "number": 5,
+      "source": "execution-policy",
+      "title": "Document-owned versus independent chunks"
+    },
+    {
+      "comparisons": [
+        "workload-scaling-workload-size"
+      ],
+      "conditions": [
+        "workload-scaling-n500-a-p3-b1",
+        "workload-scaling-n500-b-p3-b1",
+        "workload-scaling-n1000-a-p3-b1",
+        "workload-scaling-n1000-b-p3-b1",
+        "workload-scaling-n1500-a-p3-b1",
+        "workload-scaling-n1500-b-p3-b1"
+      ],
+      "id": "workload-size",
+      "number": 6,
+      "source": "workload-scaling",
+      "title": "Workload size and balancing overhead"
+    },
+    {
+      "comparisons": [
+        "workload-scaling-weak-scaling"
+      ],
+      "conditions": [
+        "workload-scaling-n500-a-p1-b1",
+        "workload-scaling-n500-b-p1-b1",
+        "workload-scaling-n1000-a-p2-b1",
+        "workload-scaling-n1000-b-p2-b1",
+        "workload-scaling-n1500-a-p3-b1",
+        "workload-scaling-n1500-b-p3-b1"
+      ],
+      "id": "weak-scaling",
+      "number": 7,
+      "source": "workload-scaling",
+      "title": "Reduced weak scaling"
+    },
+    {
+      "comparisons": [],
+      "conditions": [
+        "principal-high-a-p3-b1",
+        "principal-high-b-p3-b1",
+        "estimated-compute-estimated-compute"
+      ],
+      "id": "estimated-compute",
+      "number": 8,
+      "source": "estimated-compute",
+      "title": "Estimated-compute placement"
+    }
+  ],
+  "format_version": 1,
+  "kind": "shared_run_programme",
+  "planned_runs": 120,
+  "reused_runs": 9,
+  "sha256": "730680be723c0c6c87aaa9c3bad096ed2aa548a40d9a8a848442f1f2d716a5f8",
+  "source_conditions": 43,
+  "sources": {
+    "estimated-compute": {
+      "base_config": {
+        "batching": {
+          "chunk_width": 1,
+          "formation_wait_ms": 0,
+          "max_inflight_documents": 2,
+          "merge_width": 1,
+          "ready_order": "fifo"
+        },
+        "cache": {
+          "local_files_only": true,
+          "model_dir": "",
+          "reuse_completed_summaries": false,
+          "reuse_model": true,
+          "use_kv_cache": true
+        },
+        "chunking": {
+          "max_source_tokens": 2048
+        },
+        "dataset": {
+          "config": "plain_text",
+          "name": "launch/gov_report",
+          "revision": "32feeaede49fed993aef070bc4da09263fd0429a",
+          "split": "train"
+        },
+        "execution": {
+          "cpu_threads": 1,
+          "gpu_workers": 3,
+          "partition_policy": "equal_count",
+          "partitions": 12,
+          "scheduling_mode": "document_owned",
+          "seed": 42
+        },
+        "generation": {
+          "do_sample": false,
+          "max_new_tokens": 256,
+          "stop_at_eos": true
+        },
+        "instrumentation": {
+          "gpu_sample_interval_seconds": 1.0
+        },
+        "merge": {
+          "max_source_tokens": 32000,
+          "separator": "\n\n",
+          "singleton_policy": "carry",
+          "strategy": "fixed_recursive"
+        },
+        "model": {
+          "attention_implementation": "sdpa",
+          "context_window": 32768,
+          "name": "Qwen/Qwen2.5-1.5B-Instruct",
+          "precision": "float16",
+          "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+          "weight_format": "fp16"
+        },
+        "prompts": {
+          "chunk": "Summarize the following report excerpt. Preserve the main findings and key facts. Return only the summary.",
+          "merge": "Combine the following ordered summaries into one concise report summary. Preserve the main findings and key facts, and remove repetition. Return only the summary."
+        },
+        "quality": {
+          "review_sample_size": 5,
+          "review_seed": 42
+        },
+        "runtime": {
+          "cuda": "12.4",
+          "java_major": 21,
+          "packages": {
+            "huggingface-hub": "0.30.2",
+            "jinja2": "3.1.6",
+            "numpy": "2.1.3",
+            "pyspark": "4.0.1",
+            "safetensors": "0.5.3",
+            "tokenizers": "0.21.1",
+            "torch": "2.6.0+cu124",
+            "transformers": "4.51.3"
+          },
+          "python": "3.12.14"
+        },
+        "spark": {
+          "application_ui_port": 17384,
+          "driver_host": "ecetesla1.uwaterloo.ca",
+          "driver_port": 17379,
+          "expected_hosts": [
+            "ecetesla1",
+            "ecetesla2",
+            "ecetesla4"
+          ],
+          "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+          "master": "spark://ecetesla1.uwaterloo.ca:17377",
+          "master_ui": "http://ecetesla1.uwaterloo.ca:17380",
+          "worker_python": "/absolute/path/to/worker-venv/bin/python"
+        },
+        "startup": {
+          "mode": "warm",
+          "warmup_calls": 1
+        }
+      },
+      "evidence_sha256": {
+        "model": "052b04d23c16a90a4afcba5c66ff80aad892a5de883372a3def7f11fd3b43e8b",
+        "screen": "edcb32b4b5de07122abcb4c887d806bb4c8dd41087ad2a8e10e9c5d7e61c2d6a"
+      },
+      "sha256": "8902350637c83a7bbfb0a45a2f8749226bc78493814a6e1c95a2a40e54abd43a",
+      "specification": "format_version = 1\nbase_config = \"../../default.toml\"\npurpose = \"benchmark\"\nanalysis_plan = \"analysis.json\"\nrepetitions = 3\ncalibration_manifest = \"../../workloads/af/calibration-source-guard.json\"\nrun_order_seed = 845104\ncompute_cost_model = \"../../../evidence/compute-cost-calibration/model.json\"\ncompute_cost_screen = \"../../../evidence/workload-design/compute-cost-high-500/screen.json\"\n\n[exclusion_rules]\nexternal_workload = \"Documented unrelated resource activity; retain its evidence and exclusion reason.\"\n\n[[conditions]]\nid = \"equal-count\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"token-balanced\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"estimated-compute\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"estimated_compute\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n"
+    },
+    "execution-policy": {
+      "base_config": {
+        "batching": {
+          "chunk_width": 1,
+          "formation_wait_ms": 0,
+          "max_inflight_documents": 2,
+          "merge_width": 1,
+          "ready_order": "fifo"
+        },
+        "cache": {
+          "local_files_only": true,
+          "model_dir": "",
+          "reuse_completed_summaries": false,
+          "reuse_model": true,
+          "use_kv_cache": true
+        },
+        "chunking": {
+          "max_source_tokens": 2048
+        },
+        "dataset": {
+          "config": "plain_text",
+          "name": "launch/gov_report",
+          "revision": "32feeaede49fed993aef070bc4da09263fd0429a",
+          "split": "train"
+        },
+        "execution": {
+          "cpu_threads": 1,
+          "gpu_workers": 3,
+          "partition_policy": "equal_count",
+          "partitions": 12,
+          "scheduling_mode": "document_owned",
+          "seed": 42
+        },
+        "generation": {
+          "do_sample": false,
+          "max_new_tokens": 256,
+          "stop_at_eos": true
+        },
+        "instrumentation": {
+          "gpu_sample_interval_seconds": 1.0
+        },
+        "merge": {
+          "max_source_tokens": 32000,
+          "separator": "\n\n",
+          "singleton_policy": "carry",
+          "strategy": "fixed_recursive"
+        },
+        "model": {
+          "attention_implementation": "sdpa",
+          "context_window": 32768,
+          "name": "Qwen/Qwen2.5-1.5B-Instruct",
+          "precision": "float16",
+          "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+          "weight_format": "fp16"
+        },
+        "prompts": {
+          "chunk": "Summarize the following report excerpt. Preserve the main findings and key facts. Return only the summary.",
+          "merge": "Combine the following ordered summaries into one concise report summary. Preserve the main findings and key facts, and remove repetition. Return only the summary."
+        },
+        "quality": {
+          "review_sample_size": 5,
+          "review_seed": 42
+        },
+        "runtime": {
+          "cuda": "12.4",
+          "java_major": 21,
+          "packages": {
+            "huggingface-hub": "0.30.2",
+            "jinja2": "3.1.6",
+            "numpy": "2.1.3",
+            "pyspark": "4.0.1",
+            "safetensors": "0.5.3",
+            "tokenizers": "0.21.1",
+            "torch": "2.6.0+cu124",
+            "transformers": "4.51.3"
+          },
+          "python": "3.12.14"
+        },
+        "spark": {
+          "application_ui_port": 17384,
+          "driver_host": "ecetesla1.uwaterloo.ca",
+          "driver_port": 17379,
+          "expected_hosts": [
+            "ecetesla1",
+            "ecetesla2",
+            "ecetesla4"
+          ],
+          "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+          "master": "spark://ecetesla1.uwaterloo.ca:17377",
+          "master_ui": "http://ecetesla1.uwaterloo.ca:17380",
+          "worker_python": "/absolute/path/to/worker-venv/bin/python"
+        },
+        "startup": {
+          "mode": "warm",
+          "warmup_calls": 1
+        }
+      },
+      "evidence_sha256": {},
+      "sha256": "4e03544e2751f76ccde19cd83783d5dc8c2a1a8e8b25a554de476e891f701ba4",
+      "specification": "format_version = 1\nbase_config = \"../../default.toml\"\npurpose = \"benchmark\"\nanalysis_plan = \"analysis.json\"\nrepetitions = 3\ncalibration_manifest = \"../../workloads/af/calibration-source-guard.json\"\nrun_order_seed = 845102\n\n[exclusion_rules]\nexternal_workload = \"Documented unrelated resource activity; retain its evidence and exclusion reason.\"\n\n[[conditions]]\nid = \"document-owned\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"independent-chunks\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"independent_chunks\"\nweight_format = \"fp16\"\n\n[[comparisons]]\nid = \"execution-policy\"\nkind = \"execution_policy\"\nconditions = [\"document-owned\", \"independent-chunks\"]\n"
+    },
+    "principal": {
+      "base_config": {
+        "batching": {
+          "chunk_width": 1,
+          "formation_wait_ms": 0,
+          "max_inflight_documents": 2,
+          "merge_width": 1,
+          "ready_order": "fifo"
+        },
+        "cache": {
+          "local_files_only": true,
+          "model_dir": "",
+          "reuse_completed_summaries": false,
+          "reuse_model": true,
+          "use_kv_cache": true
+        },
+        "chunking": {
+          "max_source_tokens": 2048
+        },
+        "dataset": {
+          "config": "plain_text",
+          "name": "launch/gov_report",
+          "revision": "32feeaede49fed993aef070bc4da09263fd0429a",
+          "split": "train"
+        },
+        "execution": {
+          "cpu_threads": 1,
+          "gpu_workers": 3,
+          "partition_policy": "equal_count",
+          "partitions": 12,
+          "scheduling_mode": "document_owned",
+          "seed": 42
+        },
+        "generation": {
+          "do_sample": false,
+          "max_new_tokens": 256,
+          "stop_at_eos": true
+        },
+        "instrumentation": {
+          "gpu_sample_interval_seconds": 1.0
+        },
+        "merge": {
+          "max_source_tokens": 32000,
+          "separator": "\n\n",
+          "singleton_policy": "carry",
+          "strategy": "fixed_recursive"
+        },
+        "model": {
+          "attention_implementation": "sdpa",
+          "context_window": 32768,
+          "name": "Qwen/Qwen2.5-1.5B-Instruct",
+          "precision": "float16",
+          "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+          "weight_format": "fp16"
+        },
+        "prompts": {
+          "chunk": "Summarize the following report excerpt. Preserve the main findings and key facts. Return only the summary.",
+          "merge": "Combine the following ordered summaries into one concise report summary. Preserve the main findings and key facts, and remove repetition. Return only the summary."
+        },
+        "quality": {
+          "review_sample_size": 5,
+          "review_seed": 42
+        },
+        "runtime": {
+          "cuda": "12.4",
+          "java_major": 21,
+          "packages": {
+            "huggingface-hub": "0.30.2",
+            "jinja2": "3.1.6",
+            "numpy": "2.1.3",
+            "pyspark": "4.0.1",
+            "safetensors": "0.5.3",
+            "tokenizers": "0.21.1",
+            "torch": "2.6.0+cu124",
+            "transformers": "4.51.3"
+          },
+          "python": "3.12.14"
+        },
+        "spark": {
+          "application_ui_port": 17384,
+          "driver_host": "ecetesla1.uwaterloo.ca",
+          "driver_port": 17379,
+          "expected_hosts": [
+            "ecetesla1",
+            "ecetesla2",
+            "ecetesla4"
+          ],
+          "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+          "master": "spark://ecetesla1.uwaterloo.ca:17377",
+          "master_ui": "http://ecetesla1.uwaterloo.ca:17380",
+          "worker_python": "/absolute/path/to/worker-venv/bin/python"
+        },
+        "startup": {
+          "mode": "warm",
+          "warmup_calls": 1
+        }
+      },
+      "evidence_sha256": {},
+      "sha256": "38e3d269ab4d8e8720c6459f6ff6fa90c1fa13328cf0ee08aaad59f38578ae15",
+      "specification": "format_version = 1\nbase_config = \"../../default.toml\"\npurpose = \"benchmark\"\nanalysis_plan = \"analysis.json\"\nrepetitions = 3\ncalibration_manifest = \"../../workloads/af/calibration-source-guard.json\"\nrun_order_seed = 845101\n\n[exclusion_rules]\nexternal_workload = \"Documented unrelated resource activity; retain its evidence and exclusion reason.\"\n\n[[conditions]]\nid = \"low-a-p1-b1\"\nmanifest = \"../../workloads/reduced-500/low-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 1\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"low-b-p1-b1\"\nmanifest = \"../../workloads/reduced-500/low-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 1\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"low-a-p2-b1\"\nmanifest = \"../../workloads/reduced-500/low-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 2\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"low-b-p2-b1\"\nmanifest = \"../../workloads/reduced-500/low-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 2\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"low-a-p3-b1\"\nmanifest = \"../../workloads/reduced-500/low-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"low-b-p3-b1\"\nmanifest = \"../../workloads/reduced-500/low-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"moderate-a-p1-b1\"\nmanifest = \"../../workloads/reduced-500/moderate-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 1\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"moderate-b-p1-b1\"\nmanifest = \"../../workloads/reduced-500/moderate-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 1\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"moderate-a-p2-b1\"\nmanifest = \"../../workloads/reduced-500/moderate-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 2\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"moderate-b-p2-b1\"\nmanifest = \"../../workloads/reduced-500/moderate-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 2\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"moderate-a-p3-b1\"\nmanifest = \"../../workloads/reduced-500/moderate-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"moderate-b-p3-b1\"\nmanifest = \"../../workloads/reduced-500/moderate-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"high-a-p1-b1\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 1\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"high-b-p1-b1\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 1\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"high-a-p2-b1\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 2\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"high-b-p2-b1\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 2\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"high-a-p3-b1\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"high-b-p3-b1\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"low-a-p3-b4\"\nmanifest = \"../../workloads/reduced-500/low-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 4\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"low-b-p3-b4\"\nmanifest = \"../../workloads/reduced-500/low-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 4\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"high-a-p3-b4\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 4\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"high-b-p3-b4\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 4\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"high-a-p3-k3\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 3\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"high-b-p3-k3\"\nmanifest = \"../../workloads/reduced-500/high-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 3\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"natural-a-p3-b1\"\nmanifest = \"../../workloads/reduced-500/natural-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"natural-b-p3-b1\"\nmanifest = \"../../workloads/reduced-500/natural-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"natural-a-p3-b4\"\nmanifest = \"../../workloads/reduced-500/natural-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 4\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"natural-b-p3-b4\"\nmanifest = \"../../workloads/reduced-500/natural-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 4\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[comparisons]]\nid = \"low-batching\"\nkind = \"batching_interaction\"\nconditions = [\"low-a-p3-b1\", \"low-a-p3-b4\", \"low-b-p3-b1\", \"low-b-p3-b4\"]\n\n[[comparisons]]\nid = \"high-batching\"\nkind = \"batching_interaction\"\nconditions = [\"high-a-p3-b1\", \"high-a-p3-b4\", \"high-b-p3-b1\", \"high-b-p3-b4\"]\n\n[[comparisons]]\nid = \"natural-batching\"\nkind = \"batching_interaction\"\nconditions = [\"natural-a-p3-b1\", \"natural-a-p3-b4\", \"natural-b-p3-b1\", \"natural-b-p3-b4\"]\n\n[[comparisons]]\nid = \"high-partitions\"\nkind = \"partition_count\"\nconditions = [\"high-a-p3-b1\", \"high-a-p3-k3\", \"high-b-p3-b1\", \"high-b-p3-k3\"]\n"
+    },
+    "workload-scaling": {
+      "base_config": {
+        "batching": {
+          "chunk_width": 1,
+          "formation_wait_ms": 0,
+          "max_inflight_documents": 2,
+          "merge_width": 1,
+          "ready_order": "fifo"
+        },
+        "cache": {
+          "local_files_only": true,
+          "model_dir": "",
+          "reuse_completed_summaries": false,
+          "reuse_model": true,
+          "use_kv_cache": true
+        },
+        "chunking": {
+          "max_source_tokens": 2048
+        },
+        "dataset": {
+          "config": "plain_text",
+          "name": "launch/gov_report",
+          "revision": "32feeaede49fed993aef070bc4da09263fd0429a",
+          "split": "train"
+        },
+        "execution": {
+          "cpu_threads": 1,
+          "gpu_workers": 3,
+          "partition_policy": "equal_count",
+          "partitions": 12,
+          "scheduling_mode": "document_owned",
+          "seed": 42
+        },
+        "generation": {
+          "do_sample": false,
+          "max_new_tokens": 256,
+          "stop_at_eos": true
+        },
+        "instrumentation": {
+          "gpu_sample_interval_seconds": 1.0
+        },
+        "merge": {
+          "max_source_tokens": 32000,
+          "separator": "\n\n",
+          "singleton_policy": "carry",
+          "strategy": "fixed_recursive"
+        },
+        "model": {
+          "attention_implementation": "sdpa",
+          "context_window": 32768,
+          "name": "Qwen/Qwen2.5-1.5B-Instruct",
+          "precision": "float16",
+          "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+          "weight_format": "fp16"
+        },
+        "prompts": {
+          "chunk": "Summarize the following report excerpt. Preserve the main findings and key facts. Return only the summary.",
+          "merge": "Combine the following ordered summaries into one concise report summary. Preserve the main findings and key facts, and remove repetition. Return only the summary."
+        },
+        "quality": {
+          "review_sample_size": 5,
+          "review_seed": 42
+        },
+        "runtime": {
+          "cuda": "12.4",
+          "java_major": 21,
+          "packages": {
+            "huggingface-hub": "0.30.2",
+            "jinja2": "3.1.6",
+            "numpy": "2.1.3",
+            "pyspark": "4.0.1",
+            "safetensors": "0.5.3",
+            "tokenizers": "0.21.1",
+            "torch": "2.6.0+cu124",
+            "transformers": "4.51.3"
+          },
+          "python": "3.12.14"
+        },
+        "spark": {
+          "application_ui_port": 17384,
+          "driver_host": "ecetesla1.uwaterloo.ca",
+          "driver_port": 17379,
+          "expected_hosts": [
+            "ecetesla1",
+            "ecetesla2",
+            "ecetesla4"
+          ],
+          "java_home": "/usr/lib/jvm/java-21-openjdk-amd64",
+          "master": "spark://ecetesla1.uwaterloo.ca:17377",
+          "master_ui": "http://ecetesla1.uwaterloo.ca:17380",
+          "worker_python": "/absolute/path/to/worker-venv/bin/python"
+        },
+        "startup": {
+          "mode": "warm",
+          "warmup_calls": 1
+        }
+      },
+      "evidence_sha256": {},
+      "sha256": "55d366131dbde8413b75e7bf0822a55ecae084bb369dc5cad5d0b67b12efdc8f",
+      "specification": "format_version = 1\nbase_config = \"../../default.toml\"\npurpose = \"benchmark\"\nanalysis_plan = \"analysis.json\"\nrepetitions = 3\ncalibration_manifest = \"../../workloads/af/calibration-source-guard.json\"\nrun_order_seed = 845103\n\n[exclusion_rules]\nexternal_workload = \"Documented unrelated resource activity; retain its evidence and exclusion reason.\"\n\n[[conditions]]\nid = \"n500-a-p3-b1\"\nmanifest = \"../../workloads/reduced-500/weak-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"n500-b-p3-b1\"\nmanifest = \"../../workloads/reduced-500/weak-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"n1000-a-p3-b1\"\nmanifest = \"../../workloads/reduced-500/weak-1000.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"n1000-b-p3-b1\"\nmanifest = \"../../workloads/reduced-500/weak-1000.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"n1500-a-p3-b1\"\nmanifest = \"../../workloads/reduced-500/weak-1500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"n1500-b-p3-b1\"\nmanifest = \"../../workloads/reduced-500/weak-1500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 3\npartitions = 12\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"n500-a-p1-b1\"\nmanifest = \"../../workloads/reduced-500/weak-500.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 1\npartitions = 4\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"n500-b-p1-b1\"\nmanifest = \"../../workloads/reduced-500/weak-500.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 1\npartitions = 4\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"n1000-a-p2-b1\"\nmanifest = \"../../workloads/reduced-500/weak-1000.json\"\npartition_policy = \"equal_count\"\ngpu_workers = 2\npartitions = 8\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[conditions]]\nid = \"n1000-b-p2-b1\"\nmanifest = \"../../workloads/reduced-500/weak-1000.json\"\npartition_policy = \"token_balanced\"\ngpu_workers = 2\npartitions = 8\nchunk_source_tokens = 2048\nchunk_width = 1\nscheduling_mode = \"document_owned\"\nweight_format = \"fp16\"\n\n[[comparisons]]\nid = \"workload-size\"\nkind = \"workload_size\"\nconditions = [\n    \"n500-a-p3-b1\", \"n500-b-p3-b1\",\n    \"n1000-a-p3-b1\", \"n1000-b-p3-b1\",\n    \"n1500-a-p3-b1\", \"n1500-b-p3-b1\",\n]\n\n[[comparisons]]\nid = \"weak-scaling\"\nkind = \"weak_scaling\"\nconditions = [\n    \"n500-a-p1-b1\", \"n500-b-p1-b1\",\n    \"n1000-a-p2-b1\", \"n1000-b-p2-b1\",\n    \"n1500-a-p3-b1\", \"n1500-b-p3-b1\",\n]\n"
+    }
+  },
+  "specification": "format_version = 1\nkind = \"shared_run_programme\"\nrepetitions = 3\nrun_order_seed = 845110\n\n[sources]\nprincipal = \"principal.toml\"\nexecution-policy = \"execution-policy.toml\"\nworkload-scaling = \"workload-scaling.toml\"\nestimated-compute = \"estimated-compute.toml\"\n\n[[experiments]]\nnumber = 1\nid = \"length-scaling\"\ntitle = \"Length variability and strong scaling\"\nsource = \"principal\"\nconditions = [\n    \"low-a-p1-b1\", \"low-b-p1-b1\", \"low-a-p2-b1\", \"low-b-p2-b1\",\n    \"low-a-p3-b1\", \"low-b-p3-b1\", \"moderate-a-p1-b1\", \"moderate-b-p1-b1\",\n    \"moderate-a-p2-b1\", \"moderate-b-p2-b1\", \"moderate-a-p3-b1\", \"moderate-b-p3-b1\",\n    \"high-a-p1-b1\", \"high-b-p1-b1\", \"high-a-p2-b1\", \"high-b-p2-b1\",\n    \"high-a-p3-b1\", \"high-b-p3-b1\",\n]\n\n[[experiments]]\nnumber = 2\nid = \"placement-batching\"\ntitle = \"Placement and tensor batching\"\nsource = \"principal\"\ncomparisons = [\"low-batching\", \"high-batching\"]\n\n[[experiments]]\nnumber = 3\nid = \"partition-control\"\ntitle = \"Spark partition-count control\"\nsource = \"principal\"\ncomparisons = [\"high-partitions\"]\n\n[[experiments]]\nnumber = 4\nid = \"natural-batching\"\ntitle = \"Natural-workload batching check\"\nsource = \"principal\"\ncomparisons = [\"natural-batching\"]\n\n[[experiments]]\nnumber = 5\nid = \"execution-policy\"\ntitle = \"Document-owned versus independent chunks\"\nsource = \"execution-policy\"\ncomparisons = [\"execution-policy\"]\n\n[[experiments]]\nnumber = 6\nid = \"workload-size\"\ntitle = \"Workload size and balancing overhead\"\nsource = \"workload-scaling\"\ncomparisons = [\"workload-size\"]\n\n[[experiments]]\nnumber = 7\nid = \"weak-scaling\"\ntitle = \"Reduced weak scaling\"\nsource = \"workload-scaling\"\ncomparisons = [\"weak-scaling\"]\n\n[[experiments]]\nnumber = 8\nid = \"estimated-compute\"\ntitle = \"Estimated-compute placement\"\nsource = \"estimated-compute\"\nconditions = [\"equal-count\", \"token-balanced\", \"estimated-compute\"]\n",
+  "unique_conditions": 40
+}

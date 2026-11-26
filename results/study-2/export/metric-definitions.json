@@ -1,0 +1,43 @@
+{
+  "format_version": 1,
+  "interpretation": [
+    "Complete-job throughput includes preparation and startup; summed generation intervals are a different denominator.",
+    "Changing chunk size changes the prescribed graph and generated work. Its timing ratio is a pipeline configuration tradeoff.",
+    "Generated tokens measure execution work, not useful summary content or factual correctness.",
+    "Device samples cover initialization through completion and are device-wide; polling can miss instantaneous memory peaks.",
+    "PyTorch allocated and reserved peaks are distinct from sampled device memory; per-worker maxima need not occur together.",
+    "Worker drain intervals and no-generation windows do not establish physical GPU idleness or causal scheduling overhead.",
+    "Only validated successful runs have performance values. Missing or failed observations stay unavailable; a zero denominator is not reported as zero throughput."
+  ],
+  "metrics": {
+    "achieved_max_chunk_width": "Largest observed physical chunk batch width",
+    "average_worker_drain_seconds": "Mean worker last-task-finish gap to the final task finish; not GPU idle time",
+    "chunk_batch_histogram": "Physical chunk batch counts by actual width; scalar merges are excluded",
+    "chunk_generated_tokens": "Generated tokens from logical chunk calls",
+    "chunk_generated_tokens_per_generation_second": "Chunk generated tokens / summed chunk GPU interval seconds",
+    "chunk_requests_per_generation_second": "Logical chunk calls / summed chunk GPU interval seconds",
+    "complete_job_seconds": "Complete-job wall seconds, including preparation through accepted output; excludes Spark shutdown and offline scoring",
+    "documents_per_allocated_gpu_hour": "3600 * accepted documents / (allocated GPUs * complete-job wall seconds)",
+    "documents_per_second": "Accepted documents / complete-job wall seconds",
+    "final_worker_only_seconds": "Second-smallest worker drain, or zero for one worker; not GPU idle time",
+    "full_chunk_batch_percent": "100 * chunk batches at requested width / physical chunk batches",
+    "generated_tokens_per_allocated_gpu_second": "All generated tokens / (allocated GPUs * complete-job wall seconds)",
+    "generated_tokens_per_second": "All chunk and merge generated tokens / complete-job wall seconds",
+    "inactive_generation_slot_percent": "100 * chunk inactive EOS slots / (chunk generated tokens + inactive EOS slots)",
+    "log_time_ratio": "Natural logarithm ln(T_A / T_B), using matched complete-job times. Positive means B completed sooner; zero means equal time.",
+    "mean_chunk_batch_width": "Logical chunk calls / physical chunk batches",
+    "merge_generated_tokens": "Generated tokens from logical merge calls",
+    "padding_input_slot_percent": "100 * chunk padding tokens / (chunk input tokens + chunk padding tokens)",
+    "partial_chunk_batches": "Chunk batches below the requested width",
+    "peak_sampled_device_memory_bytes": "Maximum sampled whole-device memory use across workers, in bytes",
+    "physical_chunk_batches": "Number of chunk batches, excluding scalar merges",
+    "pytorch_peak_allocated_bytes": "Maximum recorded PyTorch allocated-memory peak across workers, in bytes",
+    "pytorch_peak_reserved_bytes": "Maximum recorded PyTorch reserved-memory peak across workers, in bytes",
+    "source_tokens_per_second": "Original source tokens / complete-job wall seconds",
+    "start_gap_seconds": "Absolute difference between the original A/B driver start wall timestamps, in seconds; not an idle interval.",
+    "summed_chunk_generation_seconds": "Sum across hosts of the union of observed chunk GPU intervals; not wall time",
+    "work_chunk_calls": "Logical source-chunk summarization requests; a tensor batch can contain several requests.",
+    "work_generated_tokens": "Generated tokens across all chunk and merge requests, including intermediate summaries.",
+    "work_merge_calls": "Logical merge requests; merges use width one."
+  }
+}

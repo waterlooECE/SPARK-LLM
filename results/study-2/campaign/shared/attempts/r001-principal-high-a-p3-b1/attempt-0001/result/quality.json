@@ -1,0 +1,4017 @@
+{
+  "metric": "rougeL",
+  "implementation": "rouge-score",
+  "version": "0.1.2",
+  "nltk_version": "3.10.4",
+  "use_stemmer": true,
+  "aggregation": "document_macro_mean",
+  "per_document": [
+    {
+      "document_id": "GAO_GAO-08-1123",
+      "precision": 0.390625,
+      "recall": 0.14258555133079848,
+      "fmeasure": 0.2089136490250696,
+      "summary_sha256": "39e361f647f8c4f6333f703edfce0656baf50d7084f0344eb58b0be0f7c7dbfd",
+      "reference_sha256": "85f5a83ac32b847777750388a273bb95148c7355424b6f2755b681b2dcf0227b"
+    },
+    {
+      "document_id": "GAO_GAO-07-616T",
+      "precision": 0.3177083333333333,
+      "recall": 0.13958810068649885,
+      "fmeasure": 0.19395866454689983,
+      "summary_sha256": "bcb332514a29c777fabb9a2973e964d22ee02af1126cde29664d5f16950bd0e5",
+      "reference_sha256": "613fe56f3e772ee03570d9aae024190bdcf96502598ed95a61c42703528c7a3e"
+    },
+    {
+      "document_id": "CRS_RS22930",
+      "precision": 0.3464566929133858,
+      "recall": 0.14715719063545152,
+      "fmeasure": 0.20657276995305165,
+      "summary_sha256": "e7b6c9b2b97ba4f7b21c400b6c6034381c9955cc8bae6b8a9f6fa11ee6d53be6",
+      "reference_sha256": "bf4f02c62f795c7bd1a4519cf62a928e41e82f4bc7aafb1f872929b985f1793d"
+    },
+    {
+      "document_id": "GAO_GAO-02-723T",
+      "precision": 0.23958333333333334,
+      "recall": 0.1554054054054054,
+      "fmeasure": 0.1885245901639344,
+      "summary_sha256": "96f02b6dee123ccd2b3b8da4323b9028d6882f65f9086ffdc768ce6c4dc23660",
+      "reference_sha256": "b25892d937709bbccd969f78ce8b216035e2f3ece225a215326293d3490c9c02"
+    },
+    {
+      "document_id": "CRS_RL32792",
+      "precision": 0.25842696629213485,
+      "recall": 0.17692307692307693,
+      "fmeasure": 0.21004566210045664,
+      "summary_sha256": "84cb02e44de67b738c341498357bad1313a186cb484764bcf012fd284ff6658c",
+      "reference_sha256": "b75b922b91e3e7fa9fd0ce0941b32c930ef6a368fce5bd742aaddad2ca8a7120"
+    },
+    {
+      "document_id": "CRS_RS22006",
+      "precision": 0.3374233128834356,
+      "recall": 0.12168141592920353,
+      "fmeasure": 0.17886178861788618,
+      "summary_sha256": "4013046751e360c696feebf14c814daab194d82cbbf55effab6f97ee1d660c73",
+      "reference_sha256": "f37428e0883db2f5b824a0a1b42b99aa527e53a520c0dcbbfd2935b15ac14fbf"
+    },
+    {
+      "document_id": "GAO_NSIAD-97-232",
+      "precision": 0.20786516853932585,
+      "recall": 0.16444444444444445,
+      "fmeasure": 0.1836228287841191,
+      "summary_sha256": "084a63788ac7391bf7aca05894937113d6b4f00f922ea44d5532dbe2c91d5b2e",
+      "reference_sha256": "94cf44748b540eda1c0d7ce8a07eadf6dc16dbd98b6999b4dd96e707bde6fab7"
+    },
+    {
+      "document_id": "GAO_GAO-10-659T",
+      "precision": 0.30337078651685395,
+      "recall": 0.09424083769633508,
+      "fmeasure": 0.14380825565912117,
+      "summary_sha256": "bc35edd8d2a564db9c9ef1f91c5362a081ab5c07eb76b2cd7a59b65eee201b02",
+      "reference_sha256": "80f2615c53762e5270106aae5dad8aa8f923b72dba432df99f479fc658838a8a"
+    },
+    {
+      "document_id": "CRS_RS22444",
+      "precision": 0.22058823529411764,
+      "recall": 0.14376996805111822,
+      "fmeasure": 0.17408123791102514,
+      "summary_sha256": "6f64876607a45e8a7da8cae21f57c4ec4c7c93b627abfd0486c23dfcb3f0acea",
+      "reference_sha256": "4a55488caedab52648e2789fb60e52937772150949422836fcad2594edad7dd7"
+    },
+    {
+      "document_id": "GAO_HEHS-99-17",
+      "precision": 0.29577464788732394,
+      "recall": 0.11886792452830189,
+      "fmeasure": 0.1695827725437416,
+      "summary_sha256": "5392067cf28c9282c4fc5e947c2ccfcaed010d9c5d34b752ad7bf4b3f2841a23",
+      "reference_sha256": "cd41e2a33e6b6409e9605667434842ef1c36fb2e801545861e380e0c22381417"
+    },
+    {
+      "document_id": "CRS_RS22446",
+      "precision": 0.20359281437125748,
+      "recall": 0.12686567164179105,
+      "fmeasure": 0.1563218390804598,
+      "summary_sha256": "37886c887118d37705c2cf7989294498cc2babb4bed28f83370b0e013b7986cc",
+      "reference_sha256": "39d0f32faf541e42d1dd7215b64acd0778183ba6cffc7c7eed6aaa12121c03d1"
+    },
+    {
+      "document_id": "GAO_GAO-16-179T",
+      "precision": 0.36507936507936506,
+      "recall": 0.10043668122270742,
+      "fmeasure": 0.15753424657534246,
+      "summary_sha256": "8eca44d1b7acea8833d93af8ab7adc9e687c7fb40e09dc23d111159346d0684a",
+      "reference_sha256": "35b108032079218d408debf4c4e3a79d88924d286d2e048193d533286d1b4d36"
+    },
+    {
+      "document_id": "GAO_GAO-08-31",
+      "precision": 0.34183673469387754,
+      "recall": 0.12959381044487428,
+      "fmeasure": 0.18793828892005612,
+      "summary_sha256": "86aa9fd8cc7d458fd1c785ad1f7689d6193867feb8c04df66e840c3eb3f7778f",
+      "reference_sha256": "8f07259e613dbd57e6fa13f2c754b34c954af069e5fc12cd9d0d122c4b15bb9f"
+    },
+    {
+      "document_id": "CRS_RL34720",
+      "precision": 0.19083969465648856,
+      "recall": 0.1736111111111111,
+      "fmeasure": 0.1818181818181818,
+      "summary_sha256": "60a5248208eb5722a809aef58ed5fa60a516402c46b39453ed0576d2bff09a69",
+      "reference_sha256": "e239e34524102cc4e6c6bcea781784d1fb91a8ad480dca951cb137e84c4bca02"
+    },
+    {
+      "document_id": "GAO_GAO-02-720",
+      "precision": 0.18055555555555555,
+      "recall": 0.21195652173913043,
+      "fmeasure": 0.195,
+      "summary_sha256": "57b02901a41b1d02d59a607cf10a63aaf8cdee61586eae6f7d049c8b0d864cc3",
+      "reference_sha256": "316ae7df2a684fdca28542efc1c39808e7c93246390080badb538482dd16f0ad"
+    },
+    {
+      "document_id": "GAO_GAO-02-712T",
+      "precision": 0.22282608695652173,
+      "recall": 0.19339622641509435,
+      "fmeasure": 0.20707070707070707,
+      "summary_sha256": "05ea1669df642032372e06bf3c54bdfe4d700459ddc0587403f66bb6104d0e0d",
+      "reference_sha256": "81d0f123b52b34d2c23a4ca38919a132a4c124d7c29bc4197f42b347c7429d76"
+    },
+    {
+      "document_id": "CRS_R44666",
+      "precision": 0.18620689655172415,
+      "recall": 0.05142857142857143,
+      "fmeasure": 0.08059701492537313,
+      "summary_sha256": "f21b2ed1a4733247ab8dd47c0ea8bb8f52f0a60dafcde3b7ed9fc2e3d9e9cc0d",
+      "reference_sha256": "a89dd3ebe4695a2c7548f0d4f4dd20de17e0c1e4b85d29854e5d63a3240e1a97"
+    },
+    {
+      "document_id": "CRS_RL31579",
+      "precision": 0.39664804469273746,
+      "recall": 0.2268370607028754,
+      "fmeasure": 0.2886178861788618,
+      "summary_sha256": "57b462c1d29259b0975fa2974556a9fe34b60c48fda357120e748adafd273448",
+      "reference_sha256": "46851344abd9085f9cbc6ef17bc75223501ba896cfdc8caf37d8832f964d0c65"
+    },
+    {
+      "document_id": "CRS_RL32618",
+      "precision": 0.2192513368983957,
+      "recall": 0.12576687116564417,
+      "fmeasure": 0.15984405458089668,
+      "summary_sha256": "02f84de08663f982abfde03bbeb52c3ced4c8f54e97179c7f5763194013b9271",
+      "reference_sha256": "010d9aeb351b94068d4029852f059d9dff202b8fb6e3d90d3ffe51e00e68aa5c"
+    },
+    {
+      "document_id": "GAO_GAO-07-1023T",
+      "precision": 0.35960591133004927,
+      "recall": 0.13984674329501914,
+      "fmeasure": 0.20137931034482756,
+      "summary_sha256": "8e40c22d1a7b34e5bfd3538d8779a4bacdb49deeaa0e85bd756ab4c4c4fa00c3",
+      "reference_sha256": "2a13ec2eee2540b590658cc50e3fd66b00f979a0238bd773badfef249ea981fa"
+    },
+    {
+      "document_id": "GAO_T-AIMD-96-10",
+      "precision": 0.14215686274509803,
+      "recall": 0.2457627118644068,
+      "fmeasure": 0.18012422360248445,
+      "summary_sha256": "7679e548a2acd70bfe2486e4bf994cc97eecfecb0be4b695ae50f6a98f2915e8",
+      "reference_sha256": "de89d416ff7e826836daef15b88e71059e528f44c5959b90662194df33ef0599"
+    },
+    {
+      "document_id": "CRS_R40764",
+      "precision": 0.4011627906976744,
+      "recall": 0.134765625,
+      "fmeasure": 0.20175438596491224,
+      "summary_sha256": "202db2980480d4b1a37c68409e1a4b9a5de520b8dd437b1ee97abd699559ebad",
+      "reference_sha256": "807ef7d809f92691e9e159792b11d35886c22fe950303e86287e80d140aeb376"
+    },
+    {
+      "document_id": "GAO_GAO-13-446",
+      "precision": 0.373134328358209,
+      "recall": 0.15527950310559005,
+      "fmeasure": 0.21929824561403508,
+      "summary_sha256": "cdca4268c5682e851b1d09c99eed1939f1efa203e0380b52c8cd29cfe71c10df",
+      "reference_sha256": "550d2637d431f84a644b06569d5e3488fb620166ac36556186070b6d019416d0"
+    },
+    {
+      "document_id": "GAO_GAO-11-475",
+      "precision": 0.2543352601156069,
+      "recall": 0.062146892655367235,
+      "fmeasure": 0.09988649262202044,
+      "summary_sha256": "d6e7e42ac1c3e772f309113ef1944ad5757df440d940f37b4e9daab305c8d078",
+      "reference_sha256": "45c2e4fcf9ee144a5518a4852708f52ced94156846773200603f177ce378e1ce"
+    },
+    {
+      "document_id": "CRS_RL34348",
+      "precision": 0.23671497584541062,
+      "recall": 0.10722100656455143,
+      "fmeasure": 0.14759036144578314,
+      "summary_sha256": "aa27d40e4a16f2277967c3963143bdf1a899ec4b1cfbc859f2d7294c719fc6e9",
+      "reference_sha256": "64de5e7080742308748a874fe752893f3b8ea046ed1a29d6b2f2f25ddd6e1501"
+    },
+    {
+      "document_id": "GAO_T-RCED-98-219",
+      "precision": 0.39436619718309857,
+      "recall": 0.1794871794871795,
+      "fmeasure": 0.24669603524229078,
+      "summary_sha256": "335dc2eb0163d66046f804ab3885dbce65a90da2986394cb4b7405a02cf149ad",
+      "reference_sha256": "bb961da8e5b4c0770c11567b8ec33420358f2109d111135116e9f3c20cc6d2f7"
+    },
+    {
+      "document_id": "GAO_RCED-95-74",
+      "precision": 0.17613636363636365,
+      "recall": 0.13656387665198239,
+      "fmeasure": 0.15384615384615385,
+      "summary_sha256": "a28053378986c1e75c56f78dffcb950bff88422250c177b193618da4374c3996",
+      "reference_sha256": "7f930f84a26821b90fc1175ecc8d67ab807a29fb0516183e1a5d41baa2661161"
+    },
+    {
+      "document_id": "CRS_RL31457",
+      "precision": 0.4129353233830846,
+      "recall": 0.24127906976744187,
+      "fmeasure": 0.30458715596330277,
+      "summary_sha256": "b6802075ad67068009840e6f5f04e890c0c4ee0634dda5ff5411b2465dd49997",
+      "reference_sha256": "e2008dab23d1dcec6da9b090c0f226af9809699962fb7b6038f21acdc3e54729"
+    },
+    {
+      "document_id": "GAO_GAO-03-173",
+      "precision": 0.29842931937172773,
+      "recall": 0.12258064516129032,
+      "fmeasure": 0.17378048780487804,
+      "summary_sha256": "0e59998c30e6a96ac6c0af4b7c92feae6e1743e3d5b92bfbbcb5ca64ed9248a1",
+      "reference_sha256": "e92fda18b7062d8f79a1040dcde301ff4d65a6bbf748d454704c4e0f0eb40c6f"
+    },
+    {
+      "document_id": "GAO_RCED-97-41",
+      "precision": 0.31343283582089554,
+      "recall": 0.13432835820895522,
+      "fmeasure": 0.1880597014925373,
+      "summary_sha256": "ff6a5580811d8acf188bc4efc9c67eb18d83e6f5d968f37e53ef4bea97fd1a62",
+      "reference_sha256": "3703d42f58fa969d5c183682be2c4540e0d7995a6237cbe2a31ea5fc9b85efeb"
+    },
+    {
+      "document_id": "GAO_GAO-03-1004",
+      "precision": 0.30057803468208094,
+      "recall": 0.081377151799687,
+      "fmeasure": 0.12807881773399013,
+      "summary_sha256": "beb79dbfa4de1d4dc8c6cb6bc29b74a002dc4c0d5d1a9fa1423414d4e1ddcaf6",
+      "reference_sha256": "5fdf0c23156a9c53270d9fb0dca79834e82e01052709c21092a4386708d7df98"
+    },
+    {
+      "document_id": "GAO_GAO-09-433T",
+      "precision": 0.34101382488479265,
+      "recall": 0.1260647359454855,
+      "fmeasure": 0.18407960199004975,
+      "summary_sha256": "fc3d54e795c9abdb6d16ebe4ae9fc02c8e7f5f430307b74bbb6d593c6330611c",
+      "reference_sha256": "34dce8de1268bc6fcffd396c2eb139d01952f33dc6e0694e75a78f99721b50e4"
+    },
+    {
+      "document_id": "GAO_T-AIMD-99-103",
+      "precision": 0.2524271844660194,
+      "recall": 0.14730878186968838,
+      "fmeasure": 0.18604651162790697,
+      "summary_sha256": "8504767a101e8dbb2cc801921f042dfa292a4a6130c71e6aef83ee505af67e58",
+      "reference_sha256": "807b37b2474c4878b5839d774249c79c5672d94c33779b0ae0253469aeb79a7f"
+    },
+    {
+      "document_id": "CRS_R41934",
+      "precision": 0.4396135265700483,
+      "recall": 0.17073170731707318,
+      "fmeasure": 0.24594594594594596,
+      "summary_sha256": "4c2e8bab7fb13420b9876e2aac54a67bcd0e07001278a06472b1e389d3c29f87",
+      "reference_sha256": "f0a63be1bd74466d80ac59298a0744955d02a281c4d2d08b44dcf2079c2f055a"
+    },
+    {
+      "document_id": "CRS_RL34734",
+      "precision": 0.3076923076923077,
+      "recall": 0.10968921389396709,
+      "fmeasure": 0.16172506738544476,
+      "summary_sha256": "90b820744c691c1594dbf930d29c9bf8613371f7c39a0816ecff97f258501769",
+      "reference_sha256": "c68af1ac8f25c79276ed7eda9f66e28e02263467a94764ed55edde24c090ef32"
+    },
+    {
+      "document_id": "GAO_GAO-02-426",
+      "precision": 0.23121387283236994,
+      "recall": 0.1095890410958904,
+      "fmeasure": 0.14869888475836432,
+      "summary_sha256": "60a87de54466ef762109835762c769a90fdf7b9178fd26ea6a1d85e88863fafa",
+      "reference_sha256": "c818812fc8540fa23dd3afdbb1824b9bf6540339de8923e5618699195b42ca2d"
+    },
+    {
+      "document_id": "CRS_R44783",
+      "precision": 0.29120879120879123,
+      "recall": 0.08153846153846153,
+      "fmeasure": 0.12740384615384615,
+      "summary_sha256": "7b70a3600545dfe9b95469abce16f1a517bee475ce4ff3ec3fed8c251c8425d9",
+      "reference_sha256": "d0bdd0daabe2df04f7828993e01b111b7c28fa796427e95679c2582a84eadc47"
+    },
+    {
+      "document_id": "GAO_NSIAD-98-34",
+      "precision": 0.3917525773195876,
+      "recall": 0.28044280442804426,
+      "fmeasure": 0.32688172043010755,
+      "summary_sha256": "cec7e92c1cd39ecd37540b991f19fb04582afdf764069eee4392cc1999188036",
+      "reference_sha256": "978c38ce97d6d55063b018e762a5e257376526eb653819f113162eb40dbabd9d"
+    },
+    {
+      "document_id": "GAO_GAO-07-806T",
+      "precision": 0.3333333333333333,
+      "recall": 0.1,
+      "fmeasure": 0.15384615384615383,
+      "summary_sha256": "9f27ca5258d1bba3c84e5a22d587cc2db0af3470dd5f2bc1a3ccc2af167891cb",
+      "reference_sha256": "1b3dc97c6274b6bee91513edd14ae324c8a4e1be0180f315d37f237e2e3aa18c"
+    },
+    {
+      "document_id": "GAO_GAO-13-150",
+      "precision": 0.4387755102040816,
+      "recall": 0.059722222222222225,
+      "fmeasure": 0.10513447432762837,
+      "summary_sha256": "42156969691abb5f0ac4d812c4cfae34c2a79df56943aba4df1c34a61a284183",
+      "reference_sha256": "60583fc06297bb0cfbf5b16299aba04ec587892b116a41172f38ca24b67bbab8"
+    },
+    {
+      "document_id": "GAO_GAO-08-877",
+      "precision": 0.3005181347150259,
+      "recall": 0.12108559498956159,
+      "fmeasure": 0.17261904761904764,
+      "summary_sha256": "b4a5089f6d78bbef69e50d1f08182f9e435dc9fa5f5fe13243e25f667ba682a5",
+      "reference_sha256": "7519609bca8c60b2814e73d17705b10e11e6b92d5c72facb2851c3ed565f7689"
+    },
+    {
+      "document_id": "CRS_R41259",
+      "precision": 0.2804878048780488,
+      "recall": 0.07290015847860538,
+      "fmeasure": 0.11572327044025157,
+      "summary_sha256": "a0fb09bac9ae5025219b69eb185a1ba844d8c0644bff3565f6ae09bdbd2ae499",
+      "reference_sha256": "ce23a22a777db45db169920934e0b7cce4aa0664e8658cf040e44c184ff33d46"
+    },
+    {
+      "document_id": "GAO_GAO-10-665T",
+      "precision": 0.30392156862745096,
+      "recall": 0.09702660406885759,
+      "fmeasure": 0.14709371293001186,
+      "summary_sha256": "b811667c1a8db57ad133245ddfc61344bcf082a8b19dbf12974e57c1b936bc63",
+      "reference_sha256": "8b314aa3b9f3b23c84d15c4dc70f85f93c4f62a8ccf2911f6fc1ae636f14eb6a"
+    },
+    {
+      "document_id": "CRS_RS22919",
+      "precision": 0.28272251308900526,
+      "recall": 0.09490333919156414,
+      "fmeasure": 0.14210526315789473,
+      "summary_sha256": "a2bdd585862219bc044364bd9bc8613ff5c73df6308b08a0d5b2c9c84bf2b0aa",
+      "reference_sha256": "7113a239a56d2c532c300cb3f6e9f1f9836b50acb4a9048ede8581056a6a7b08"
+    },
+    {
+      "document_id": "GAO_GAO-05-873",
+      "precision": 0.25766871165644173,
+      "recall": 0.08974358974358974,
+      "fmeasure": 0.13312202852614896,
+      "summary_sha256": "062894d8e021308ae07b5b47a0bdd4044ff21c866f9fd8a3eb6300c95ebbc95e",
+      "reference_sha256": "cc7216af70973134b0217c029aae90727bea1a24b206071c245574eea7367be9"
+    },
+    {
+      "document_id": "GAO_GAO-01-586",
+      "precision": 0.16129032258064516,
+      "recall": 0.0684931506849315,
+      "fmeasure": 0.09615384615384615,
+      "summary_sha256": "7fed7071f072765937bdbd2bd26ac1c78e49bafc3448b097c3aa898a6c7166ed",
+      "reference_sha256": "79ed4bc2ce3879ac76d8b19353a9082babd4989b2c9027c63d097cc3fa32feb8"
+    },
+    {
+      "document_id": "GAO_GAO-04-1004T",
+      "precision": 0.40268456375838924,
+      "recall": 0.1405152224824356,
+      "fmeasure": 0.2083333333333333,
+      "summary_sha256": "40129183f0e238a74045f7959f01a7915590fc2719af9cbe14cbbd8596535b86",
+      "reference_sha256": "cdc34fef30a9b093fef85372aafb6aeff0121a506e46bc4ea78184bbbfbbab7f"
+    },
+    {
+      "document_id": "GAO_GAO-16-740",
+      "precision": 0.3160621761658031,
+      "recall": 0.12551440329218108,
+      "fmeasure": 0.17967599410898383,
+      "summary_sha256": "f6f731324a58c757bf49e9965ee04915f29b69a63d80b73a3435a7971708bdf3",
+      "reference_sha256": "540f261802fd3bb23120f3267e0959de5821327c746f8e5ed225424e388ee6b6"
+    },
+    {
+      "document_id": "GAO_GAO-03-872T",
+      "precision": 0.2569444444444444,
+      "recall": 0.13553113553113552,
+      "fmeasure": 0.17745803357314147,
+      "summary_sha256": "53be69f31aea72bc512714ab72e40c526cf972d8a9f5749c5bbcbe18e6a3b468",
+      "reference_sha256": "84d78f4daf9d18ef1a0679ce8847b1c5b1320189dd0e74a72b3c4ed3433a9ff1"
+    },
+    {
+      "document_id": "CRS_R44433",
+      "precision": 0.3263888888888889,
+      "recall": 0.07833333333333334,
+      "fmeasure": 0.12634408602150538,
+      "summary_sha256": "ffd8d41ce82b24448d45dfd33b30930cf820cf1ce21372e0c56ec602dc16ebcd",
+      "reference_sha256": "8925829e5228f858de5c084bae084ef3df1a88d020d641e64957e712a6d614df"
+    },
+    {
+      "document_id": "GAO_NSIAD-95-33",
+      "precision": 0.2422680412371134,
+      "recall": 0.15210355987055016,
+      "fmeasure": 0.18687872763419483,
+      "summary_sha256": "d383f4db182310b8b79a5e0b1001ea1efd3f99a24c61877cc4c8d5b6873c778b",
+      "reference_sha256": "b4f665a3ff54255dff454fabb99ef8fb50f43dd6d5aef04ff265b61b62e7e8d2"
+    },
+    {
+      "document_id": "GAO_GAO-14-748T",
+      "precision": 0.35260115606936415,
+      "recall": 0.08802308802308802,
+      "fmeasure": 0.14087759815242493,
+      "summary_sha256": "afc65df9acb496f86a2dea0946795f0667530b08e6a8e622c90890fdf5fe0335",
+      "reference_sha256": "b6e50fe93ac07e3bb320817b62b15efca87e5c724809fda3e32e25151629fc84"
+    },
+    {
+      "document_id": "CRS_RS20985",
+      "precision": 0.10628019323671498,
+      "recall": 0.2018348623853211,
+      "fmeasure": 0.13924050632911392,
+      "summary_sha256": "e3db72da5c0ba074199a42a104eab0badfb7954ed2c62704bb375bc517e84d42",
+      "reference_sha256": "b19e14386b561b97996d7cd96199bf2df9ed92e316cba372deed84407568877a"
+    },
+    {
+      "document_id": "GAO_NSIAD-96-159",
+      "precision": 0.2780487804878049,
+      "recall": 0.1753846153846154,
+      "fmeasure": 0.21509433962264152,
+      "summary_sha256": "01feccf140144b3973938a9aa66811072a1f84254f746799ae694bc616d886b2",
+      "reference_sha256": "4eb6020db1fa0146c37ecf3cf551335d022de80ff278057d5da440f7027d4af1"
+    },
+    {
+      "document_id": "GAO_GAO-01-793",
+      "precision": 0.1625615763546798,
+      "recall": 0.17647058823529413,
+      "fmeasure": 0.16923076923076924,
+      "summary_sha256": "cbc506935bcd604bf74a6d1acc4bb16aece5dc1a290f066a701e1e3ecf69bd17",
+      "reference_sha256": "e8a5e25b0c8eb20b01744e6e456b8ee2ba960535685959b182633abadb432908"
+    },
+    {
+      "document_id": "GAO_GGD-96-172",
+      "precision": 0.3273809523809524,
+      "recall": 0.2696078431372549,
+      "fmeasure": 0.29569892473118276,
+      "summary_sha256": "563f7b28ba603648626d20bf35c2ec02c5abb0684b9a728d366db9fe89862461",
+      "reference_sha256": "56dd006c755d456cd0259ad48ee6e4aeef6348671fc059ea73583b704260a030"
+    },
+    {
+      "document_id": "GAO_GAO-16-99",
+      "precision": 0.34183673469387754,
+      "recall": 0.09476661951909476,
+      "fmeasure": 0.1483942414174972,
+      "summary_sha256": "1ab15015c2615f9f08b61549dc2e0d2a43bd94056bbda29137927b0c2ba5bbe7",
+      "reference_sha256": "049766996df320c312cf5076b4bb34050ebb3aa9bc9b09de7b7a9372971274ea"
+    },
+    {
+      "document_id": "CRS_RL33844",
+      "precision": 0.24193548387096775,
+      "recall": 0.08704061895551257,
+      "fmeasure": 0.12802275960170698,
+      "summary_sha256": "6acf5663bf4ba24a36078402e36dc555a64903bbb4154c2fc29a6b8fd2574844",
+      "reference_sha256": "6cc70b4ff400aa3b1bdf354004abf1b2a68f3abc6d1e4de8ee6cc751da81426e"
+    },
+    {
+      "document_id": "CRS_RL33802",
+      "precision": 0.36597938144329895,
+      "recall": 0.16473317865429235,
+      "fmeasure": 0.2272,
+      "summary_sha256": "7521aa01256b833e2887bdd9fe8b2293f5b218063b7f275e91fad90236c40f87",
+      "reference_sha256": "0efcd33881aebafb4e05bab1b8451e701c4a7a6ae3dd6a918ba5e6a06ca420f7"
+    },
+    {
+      "document_id": "GAO_GAO-08-622",
+      "precision": 0.35911602209944754,
+      "recall": 0.13626834381551362,
+      "fmeasure": 0.19756838905775076,
+      "summary_sha256": "e56890a98f4ad970260517f14d7cf447ca559922d8d5eb21149ace78ce38372d",
+      "reference_sha256": "cf606df24b94f414e1e9b1f2ef39151bb55da180c586ca94fcadc81dad771c67"
+    },
+    {
+      "document_id": "CRS_RL34004",
+      "precision": 0.3466666666666667,
+      "recall": 0.10116731517509728,
+      "fmeasure": 0.15662650602409642,
+      "summary_sha256": "1c27339fa78249f054347fab0020c2ff7c807eb8895cf2db810abe4a7ee95e61",
+      "reference_sha256": "e5206d22e85e9483d66d3d1d4a243aef09a36a06fe73c28f4b1a735ab1746e23"
+    },
+    {
+      "document_id": "GAO_GAO-01-35",
+      "precision": 0.1907514450867052,
+      "recall": 0.19411764705882353,
+      "fmeasure": 0.1924198250728863,
+      "summary_sha256": "3ab58c1647d2fe36f353fb1ce15baa61aec6c190cfd75a669208c71a740fc20e",
+      "reference_sha256": "6f0f0c0c0830fbc97bc2f675d8c55b53e7bc9d0736ae0f96df3c06453a40c30e"
+    },
+    {
+      "document_id": "GAO_GGD-98-204",
+      "precision": 0.2556818181818182,
+      "recall": 0.17647058823529413,
+      "fmeasure": 0.20881670533642693,
+      "summary_sha256": "54d303b50fb9fd98f3647bcc16ea85bd854cf4ccd24d6bbb51252d3b580446a7",
+      "reference_sha256": "336ba6a2db88ea0ac696d3009395755bd96a6c013a6e43bcebcf27fa22e31202"
+    },
+    {
+      "document_id": "CRS_R41531",
+      "precision": 0.38,
+      "recall": 0.14366729678638943,
+      "fmeasure": 0.2085048010973937,
+      "summary_sha256": "a0763bc49ebe687cee91210a77f1dc103f8a66d45822ee44c1bb102d0c93d52c",
+      "reference_sha256": "ee584541ab1db618553bad2811248d756bfb930fc43a87bab0e4e601b1afa6a3"
+    },
+    {
+      "document_id": "GAO_GAO-09-705T",
+      "precision": 0.32085561497326204,
+      "recall": 0.17391304347826086,
+      "fmeasure": 0.22556390977443608,
+      "summary_sha256": "aa1207bd76f0036aa510e94dac662bac210b0d5f492eaa38d94c83101ece4818",
+      "reference_sha256": "c01ca2fc2ff27383364ec3a24e1ba34a8fa130ea6af27f09d5cd7b53fc90e7a8"
+    },
+    {
+      "document_id": "CRS_RS21332",
+      "precision": 0.20958083832335328,
+      "recall": 0.2631578947368421,
+      "fmeasure": 0.2333333333333333,
+      "summary_sha256": "451ff18130ab0a0f0175ccff276f563b27b47e6392f3d0326c4e7775a3024072",
+      "reference_sha256": "a24567af454e1193fb0f70c21f5eeb3dd85519e8b227b69858dfb6c48faf672f"
+    },
+    {
+      "document_id": "GAO_GAO-04-796T",
+      "precision": 0.41935483870967744,
+      "recall": 0.156312625250501,
+      "fmeasure": 0.22773722627737225,
+      "summary_sha256": "51fedf876cb1e8b71ac9da3070d47854b905b5fb63b9e85b993f4e77d4132b73",
+      "reference_sha256": "a55be576a6a234ee60907ba3d3c6ae7d53a111c3e18637eb8f36454f8e9bb441"
+    },
+    {
+      "document_id": "CRS_R41622",
+      "precision": 0.24855491329479767,
+      "recall": 0.08067542213883677,
+      "fmeasure": 0.12181303116147309,
+      "summary_sha256": "2085b47e6680b7a5938f028ffc144d02a70d07beb6d9bdb0f614b37292a583df",
+      "reference_sha256": "957b25de9eb32731d8c1795609887a27ec21db3184145464dc490e716e06156f"
+    },
+    {
+      "document_id": "GAO_GAO-16-263",
+      "precision": 0.35964912280701755,
+      "recall": 0.06288343558282208,
+      "fmeasure": 0.10704960835509139,
+      "summary_sha256": "85b0cffa7dfe05185a7b2aecda20ddf64d401f10967a100bd1efb8f2b38a29f7",
+      "reference_sha256": "4fb50c25b1f5e86b700482491bcc1a99c30921504408bd8c99c3a17e034bb16f"
+    },
+    {
+      "document_id": "GAO_GAO-02-317",
+      "precision": 0.22674418604651161,
+      "recall": 0.23214285714285715,
+      "fmeasure": 0.22941176470588234,
+      "summary_sha256": "410e13d289c95b79c9e1db97fd7beea4fec74bf874e14fcd00c0cb0c2fd99407",
+      "reference_sha256": "da2c4d6bc52a7f183ff54342bd7fab6f9923453cd441d21603f3e3de64247445"
+    },
+    {
+      "document_id": "CRS_R43607",
+      "precision": 0.3380281690140845,
+      "recall": 0.11241217798594848,
+      "fmeasure": 0.16871704745166957,
+      "summary_sha256": "9ce8c6a2be835d91fdde6135224778e1eab7aa6c9a734b5f54808f2cfad3ed30",
+      "reference_sha256": "5ff6c3d94a03e4ef0d0ae939a40bd93c46903944641e38108e15d848ba0f242d"
+    },
+    {
+      "document_id": "CRS_RL34478",
+      "precision": 0.3850267379679144,
+      "recall": 0.1448692152917505,
+      "fmeasure": 0.21052631578947367,
+      "summary_sha256": "a39ba2c6bc7f8498b22a280cc4dfe13481a3e72e51ac140cb1f928b750debe66",
+      "reference_sha256": "12f5eaf5ea3fee04d80aa2264e5392b1dc7479358e5cbf55f12f35abb30bfef7"
+    },
+    {
+      "document_id": "CRS_96-769",
+      "precision": 0.35359116022099446,
+      "recall": 0.13852813852813853,
+      "fmeasure": 0.1990668740279938,
+      "summary_sha256": "5625d9aa95f3107bd553dda746cd7baea37f732abc5e54b827b45e03016627b1",
+      "reference_sha256": "a2019c7118ff9157259e18436db5fd5020c4fa6707cd1959e2a3846c06c1f372"
+    },
+    {
+      "document_id": "CRS_R42498",
+      "precision": 0.37267080745341613,
+      "recall": 0.13729977116704806,
+      "fmeasure": 0.2006688963210702,
+      "summary_sha256": "2d564dc5d0c12aef9e099cd99db93ce102d3582c7d1e145079f23b324ce8ebf6",
+      "reference_sha256": "9bb462691cb7d37d74b1dd48f81beb59a2a51588104a20b2463348c962750844"
+    },
+    {
+      "document_id": "GAO_GAO-02-1073",
+      "precision": 0.2413793103448276,
+      "recall": 0.16216216216216217,
+      "fmeasure": 0.19399538106235567,
+      "summary_sha256": "0a190eda11fa3f743dee62baf0e032d14d2f1cdff222865136c3023c157e7a5f",
+      "reference_sha256": "5884c9a2624e46c97b2c4cb2d5d0abe330e4ad87f1a5d96211763574940d7d54"
+    },
+    {
+      "document_id": "GAO_GAO-03-820T",
+      "precision": 0.39903846153846156,
+      "recall": 0.1751054852320675,
+      "fmeasure": 0.2434017595307918,
+      "summary_sha256": "ceb9093f73ac561e4c99696286dfe6ce40390593ff995f4d4ff6bcde09c341cd",
+      "reference_sha256": "56eb8c3ff143ca9df93df76a6fb9b6d3f2bd7adbbbca9a52a01d1679a91de8cd"
+    },
+    {
+      "document_id": "CRS_95-602",
+      "precision": 0.27522935779816515,
+      "recall": 0.10600706713780919,
+      "fmeasure": 0.15306122448979592,
+      "summary_sha256": "c04cc492a002a4d26de1bc2fe4bae44f46e4f097dc02935ac13961d0c83d1e9c",
+      "reference_sha256": "4e52ea80ad5276f94e020ceaadb96ae2babcb95df55839cfe35f237f1e930fb7"
+    },
+    {
+      "document_id": "GAO_GAO-16-589T",
+      "precision": 0.2804232804232804,
+      "recall": 0.09962406015037593,
+      "fmeasure": 0.14701803051317613,
+      "summary_sha256": "7ea02be1b3f151e79361f8c42145dd274d3460cd76e2dbee8985343a45e01ab5",
+      "reference_sha256": "d0589a310ad2739081b245cc3ce2f76cab0c7019f209f9ead3a1fad6a36a0eb7"
+    },
+    {
+      "document_id": "GAO_GAO-09-381T",
+      "precision": 0.47802197802197804,
+      "recall": 0.12,
+      "fmeasure": 0.19184123484013232,
+      "summary_sha256": "a8d953d9424ecdb51bfa026d882adbfc662c82715b5c3064aad7658d9d64f0fa",
+      "reference_sha256": "77a11c45609dbeb81e28cda6cc7c7b67fa933eda9a0734a029ff5767eebb5de8"
+    },
+    {
+      "document_id": "GAO_GAO-11-330T",
+      "precision": 0.5433526011560693,
+      "recall": 0.09152872444011685,
+      "fmeasure": 0.15666666666666668,
+      "summary_sha256": "a0d8b6460bc2c97510128389bcbe3770127cdf4739a2e0201b80b62273224eeb",
+      "reference_sha256": "3e2adb78ddeda8b10574f67e09888cc1440800d83419bfe9937ce4852f6da6c7"
+    },
+    {
+      "document_id": "CRS_RL32165",
+      "precision": 0.40804597701149425,
+      "recall": 0.11774461028192372,
+      "fmeasure": 0.18275418275418276,
+      "summary_sha256": "4b7d5085ca9e44fa37f89bc3d71a88ca3e3250e5ead1eb8527173025d65ab0b6",
+      "reference_sha256": "0894133671109bfc1efb30d6cb854ced64e08d9f6d99bfe7ddd70d092952eaeb"
+    },
+    {
+      "document_id": "CRS_R43085",
+      "precision": 0.3,
+      "recall": 0.16535433070866143,
+      "fmeasure": 0.2131979695431472,
+      "summary_sha256": "621fc42ababdf6548bf9294e380dad7d2b1a3286e6a716c1e8d66f0563b851be",
+      "reference_sha256": "49d03604e88263a493197b25286c053d02130b399afedb7007914337bfc3cd4e"
+    },
+    {
+      "document_id": "GAO_T-AIMD-96-169",
+      "precision": 0.25668449197860965,
+      "recall": 0.22857142857142856,
+      "fmeasure": 0.24181360201511337,
+      "summary_sha256": "de624e1004f80e32489590d742644ac5774675931508d3bfde8821c9b4448a1f",
+      "reference_sha256": "af9bc97b7f72e2a128770cc7004c94a68980c675add68cf149aeb827426768cf"
+    },
+    {
+      "document_id": "GAO_GAO-14-362",
+      "precision": 0.33640552995391704,
+      "recall": 0.10413694721825963,
+      "fmeasure": 0.15904139433551198,
+      "summary_sha256": "e1a67d0a6f00b77512aaaf370abd04dfa185245495aa55779c4d9a462904afa7",
+      "reference_sha256": "3036f3d6e1670c640ce3e9689e8338dceccce51def0c0e9e00144a9429aa5a09"
+    },
+    {
+      "document_id": "GAO_GAO-11-430T",
+      "precision": 0.42105263157894735,
+      "recall": 0.08472012102874432,
+      "fmeasure": 0.14105793450881612,
+      "summary_sha256": "fdfd37748c116665ce319680a00adadd0148da2dbc4fa15d160ee1eed45a92c6",
+      "reference_sha256": "f9362a01a13b290d6bb83f7a97e775d11c940b2574f8877327ab0459395e3f98"
+    },
+    {
+      "document_id": "CRS_RS22145",
+      "precision": 0.5955056179775281,
+      "recall": 0.2054263565891473,
+      "fmeasure": 0.30547550432276654,
+      "summary_sha256": "eabf6ccf93db3993bbdf1e22f5e0480fb77307207b3189a7c2c19493f9153859",
+      "reference_sha256": "813c90d294cab9cfb03139f278e9022491a570a6df4ad4a3a9041c3e916ac6a5"
+    },
+    {
+      "document_id": "GAO_GGD-98-4",
+      "precision": 0.29411764705882354,
+      "recall": 0.11853448275862069,
+      "fmeasure": 0.16897081413210444,
+      "summary_sha256": "b1a5f2afd6d160da0631240ab9f750c78b26d1747fd5daba6e08bc516cb0eddc",
+      "reference_sha256": "5bca67918b79988ba99107555cd7d149c221b10340665afb214f7acbed1858ce"
+    },
+    {
+      "document_id": "GAO_GAO-11-84",
+      "precision": 0.3392857142857143,
+      "recall": 0.08990536277602523,
+      "fmeasure": 0.14214463840399003,
+      "summary_sha256": "c7e5851b04cca5d4be7dba87b273ae50dbdda926052a28286acf7a86c2bfcabb",
+      "reference_sha256": "72ed8fb1dc3363a8fe39e47d39ce5a93dbaa60cbbab6cab6aa6e9edb791a2f86"
+    },
+    {
+      "document_id": "GAO_GAO-15-285",
+      "precision": 0.45226130653266333,
+      "recall": 0.13313609467455623,
+      "fmeasure": 0.2057142857142857,
+      "summary_sha256": "f1b4a2f18863dcae5be18d074856dd1211bd422c16102985a3455ab678bdce00",
+      "reference_sha256": "4a359ca8dde52ace6ff7aab98fc8151495f96a2eddb0478feed6967aea9e2a7c"
+    },
+    {
+      "document_id": "GAO_GAO-12-972",
+      "precision": 0.29651162790697677,
+      "recall": 0.11038961038961038,
+      "fmeasure": 0.1608832807570978,
+      "summary_sha256": "68f986447c229e86f03f2a6c18c44e54c0e497f3ab0e7f5406883838502abf4f",
+      "reference_sha256": "54a1eb00b667e816a307f840968d427b90229b0ef66026f299601b7de0530c4d"
+    },
+    {
+      "document_id": "GAO_GAO-04-528",
+      "precision": 0.3727810650887574,
+      "recall": 0.15217391304347827,
+      "fmeasure": 0.2161234991423671,
+      "summary_sha256": "40beb24428189920d893ecb19f28c0e8ae6b235175cd2c4e6b4b2c33e3fd7328",
+      "reference_sha256": "00b1922b4daff7a309c27846f22637d3ea63edb003100d2301d2d4cd30175224"
+    },
+    {
+      "document_id": "GAO_GAO-04-89",
+      "precision": 0.22164948453608246,
+      "recall": 0.1303030303030303,
+      "fmeasure": 0.16412213740458015,
+      "summary_sha256": "8f909d3ef4b48dfd8b99ec47a3ad9237ceff965f2184e630434de32bc8fc15cd",
+      "reference_sha256": "e8fc802d28db4410d862a6f187534057840cb585202f270589c5c5a19df163d8"
+    },
+    {
+      "document_id": "GAO_NSIAD-95-91",
+      "precision": 0.2323943661971831,
+      "recall": 0.11458333333333333,
+      "fmeasure": 0.15348837209302324,
+      "summary_sha256": "40f6d249a4f01c0f79141a1a5f91b47498a8fbd96ff2872d392db24ee587500c",
+      "reference_sha256": "3c1e43b429a71ae1fbd99d9623443811d47daba7d17183a185538d904fbb3824"
+    },
+    {
+      "document_id": "GAO_GAO-07-989T",
+      "precision": 0.44919786096256686,
+      "recall": 0.11634349030470914,
+      "fmeasure": 0.18481848184818483,
+      "summary_sha256": "4308e8a7af21387c6702d80d7fdfb6801e3e8b317c396e67e23ae02900b8d6e0",
+      "reference_sha256": "1f538feb4b24eb8d88dcbb9f26b249ae096196f2de1321efe8e16483f811904d"
+    },
+    {
+      "document_id": "CRS_RL31624",
+      "precision": 0.24598930481283424,
+      "recall": 0.09330628803245436,
+      "fmeasure": 0.13529411764705881,
+      "summary_sha256": "3921c35a7dd29ee68f14c2a272185acf97b6120b8e155191bfb98cd27328e101",
+      "reference_sha256": "12ecae52a2c589f3962bce54ecec746aabce0555f413e8c1593e43097a4903b8"
+    },
+    {
+      "document_id": "CRS_RS22731",
+      "precision": 0.24043715846994534,
+      "recall": 0.43564356435643564,
+      "fmeasure": 0.30985915492957744,
+      "summary_sha256": "75d01577c48b64e3936feb6b50f8b918dfa074167795075ba0ccc0d082a6d6c3",
+      "reference_sha256": "abdb6a244034d99ca0e67dd41a4a0fba091ed6b001aa4b1bba4ddce1155de518"
+    },
+    {
+      "document_id": "GAO_HEHS-95-121",
+      "precision": 0.1987179487179487,
+      "recall": 0.18562874251497005,
+      "fmeasure": 0.19195046439628483,
+      "summary_sha256": "2d8616da2ed1f7c638e20286c190f83dc47b6d2e499bde7580723837eb7b3d45",
+      "reference_sha256": "1dcc5487139d2c608c979852a335cbaa0128617ee4dbb9a9d5b9ebf11036138a"
+    },
+    {
+      "document_id": "CRS_RS22670",
+      "precision": 0.3069306930693069,
+      "recall": 0.1415525114155251,
+      "fmeasure": 0.19375,
+      "summary_sha256": "48c4fe731c0e8410eec5da011eebffb1460915cf2350881aabfe7ad7c0b5c833",
+      "reference_sha256": "2c51e28bd93e84d056cf0906467fd84cb08c41b3bf32d24c2fcc6cd3f9133846"
+    },
+    {
+      "document_id": "CRS_RL34479",
+      "precision": 0.39226519337016574,
+      "recall": 0.11007751937984496,
+      "fmeasure": 0.17191283292978207,
+      "summary_sha256": "8220b6d3c8afce4cf23e15c3e421795e51a5ec5ab296c19d4d4801bb80802f28",
+      "reference_sha256": "f2ea5ad82dd157d32c666165ba5e72a57aaa9d7b21eeb1d1d379a2c710bbaf76"
+    },
+    {
+      "document_id": "GAO_T-RCED-96-26",
+      "precision": 0.19469026548672566,
+      "recall": 0.1456953642384106,
+      "fmeasure": 0.16666666666666666,
+      "summary_sha256": "516611b2e8cb45425180b6644ca4d4fe002f7164fd1b87a4f8df032e81a140a1",
+      "reference_sha256": "94d90e17a806958ed517fabd099cd040eb840d7f36aab2e9aeed7468c6077bde"
+    },
+    {
+      "document_id": "CRS_RL32732",
+      "precision": 0.18848167539267016,
+      "recall": 0.10810810810810811,
+      "fmeasure": 0.13740458015267176,
+      "summary_sha256": "4211805763eeb8db174451c49ed059e68f9549cdf4706d5df60accd759892aa0",
+      "reference_sha256": "c93e92830e99a58282f9678b68792b418ad850c99995844aa66a0361ad4647b9"
+    },
+    {
+      "document_id": "GAO_GAO-11-591T",
+      "precision": 0.336283185840708,
+      "recall": 0.0815450643776824,
+      "fmeasure": 0.13126079447322972,
+      "summary_sha256": "4cdd9be105c30ab374e4887d4432ac6aea362ef5e3d829e409bbb7534211aaf0",
+      "reference_sha256": "d07ad44d3ee768aeeda8c8f69672369d1c8c091de70ad184c33e9227403f83ad"
+    },
+    {
+      "document_id": "GAO_GAO-16-80",
+      "precision": 0.4342105263157895,
+      "recall": 0.13043478260869565,
+      "fmeasure": 0.20060790273556228,
+      "summary_sha256": "c87f871bf2c0cbd41c5cd1720619125db584aff8d19dc1e80ea831614d4b79a0",
+      "reference_sha256": "7623f91862be4ed77a9ad803aaaa0e03f291a6adc1bd1bbfed4a6a97d1dd6a98"
+    },
+    {
+      "document_id": "GAO_GAO-12-51",
+      "precision": 0.44680851063829785,
+      "recall": 0.15700934579439252,
+      "fmeasure": 0.23236514522821577,
+      "summary_sha256": "1e53b3b8b07d53009d3778993bc6aa30154455cea7fe11b595d974a1e836890c",
+      "reference_sha256": "91a60ffcdbdb360aa18d84efe6ecd2e675ec99c01fe1835898e00168973cfbc7"
+    },
+    {
+      "document_id": "CRS_RL32858",
+      "precision": 0.2849462365591398,
+      "recall": 0.1308641975308642,
+      "fmeasure": 0.1793570219966159,
+      "summary_sha256": "b2c52b26bf28c7c36674bd7d5dcad62ee1f4990041dd26bc7be05ad7ba3a4e5b",
+      "reference_sha256": "ca9ae8bbb83fe8272ed7c6f8ba55b96dd083a965b9878c24c81af2f1e0e01b5b"
+    },
+    {
+      "document_id": "CRS_RS20458",
+      "precision": 0.13089005235602094,
+      "recall": 0.22123893805309736,
+      "fmeasure": 0.16447368421052633,
+      "summary_sha256": "034e3e92622689d1620b847df1ad546282081678b95b70a21eaecc6d291f5c18",
+      "reference_sha256": "01324e3b2e2efb6235e34e4908ca125ab477ce0811daa163ef28cbf1f5323290"
+    },
+    {
+      "document_id": "GAO_GAO-13-590T",
+      "precision": 0.4385026737967914,
+      "recall": 0.12832550860719874,
+      "fmeasure": 0.19854721549636803,
+      "summary_sha256": "83c07beb52a76d7ce17096e113b7c266ca3bdaac487227975f5041a858d73a93",
+      "reference_sha256": "4e48402a8e6439fcfe98c8062526d830cfd34b5aecd84dbb29b19ea73dd8929f"
+    },
+    {
+      "document_id": "GAO_GAO-06-774T",
+      "precision": 0.49640287769784175,
+      "recall": 0.12522686025408347,
+      "fmeasure": 0.19999999999999998,
+      "summary_sha256": "073aaf90ce792530466539a0f633d70e4d3281873ff3cb6a13597e16e7a0aae8",
+      "reference_sha256": "e2155853a1fca083436b258480f9062fca8954742193839bc2220bfd5302d409"
+    },
+    {
+      "document_id": "CRS_R40823",
+      "precision": 0.32432432432432434,
+      "recall": 0.11267605633802817,
+      "fmeasure": 0.16724738675958187,
+      "summary_sha256": "d3ead97cbcfdee28ca53bd480ca5baaba98f9c9a6bcc658660a6828c1806971f",
+      "reference_sha256": "f283092310c12fa9b6816dae96eed2559b284d675956de94e4d2bef1cf1f4774"
+    },
+    {
+      "document_id": "GAO_T-GGD-99-58",
+      "precision": 0.36,
+      "recall": 0.2589928057553957,
+      "fmeasure": 0.30125523012552297,
+      "summary_sha256": "bcf0e180ac037d0ab7d3a31936a17d017708578c152b10e39a7c5e283d7847d7",
+      "reference_sha256": "b96af3d0e483e94ceab1ee4f64a23fde92622a8d07780f7661479600be6876ea"
+    },
+    {
+      "document_id": "GAO_NSIAD-96-4",
+      "precision": 0.2780487804878049,
+      "recall": 0.2007042253521127,
+      "fmeasure": 0.23312883435582823,
+      "summary_sha256": "0c83ae9601d8acd7f4956bf9d8b2fd902991669ee7e00c61654ad99b7bc63682",
+      "reference_sha256": "4b4ee15e4cb305b6f8faf322f98df67686c24884b8cdfb8afff29d1aeced4167"
+    },
+    {
+      "document_id": "CRS_R42347",
+      "precision": 0.35714285714285715,
+      "recall": 0.13539651837524178,
+      "fmeasure": 0.19635343618513323,
+      "summary_sha256": "6c33d23f4c25925344eacc7ef69904d90de18b0ec103252a8f0c9eeb7a532411",
+      "reference_sha256": "f925581b417b8a120f63561a40042576643a6796557ef70196588867dd33a046"
+    },
+    {
+      "document_id": "CRS_R42444",
+      "precision": 0.22285714285714286,
+      "recall": 0.2215909090909091,
+      "fmeasure": 0.22222222222222224,
+      "summary_sha256": "31c2a505980a414d5bd648643a2d993adb0c5666d0679e5b70718e0d5d3c2cc6",
+      "reference_sha256": "f854acf110ba19e0281a0c9c0b247d612ab30f21ecaac2cc4cebe59f031b6a0e"
+    },
+    {
+      "document_id": "CRS_RL33209",
+      "precision": 0.2994350282485876,
+      "recall": 0.1582089552238806,
+      "fmeasure": 0.20703125,
+      "summary_sha256": "3f9dbbc630a87239bb1f3c5440de176957d8d806b17ba352fbcfd907a4a37adb",
+      "reference_sha256": "5505173d706e64f5ef2dd93e68a9f1795d83d03730d835f81b5ee3fad89a228f"
+    },
+    {
+      "document_id": "GAO_GAO-07-884T",
+      "precision": 0.23834196891191708,
+      "recall": 0.1050228310502283,
+      "fmeasure": 0.14580031695721074,
+      "summary_sha256": "da62c2dbf1c48f2b80be061330b7414df74e49f234f8f9e0faba1b9785c857a4",
+      "reference_sha256": "ed812ce3a17b06fd86ab59e7e2896413357b6155f5b380d6b05ed93530567bff"
+    },
+    {
+      "document_id": "GAO_GAO-12-481",
+      "precision": 0.4072164948453608,
+      "recall": 0.1408199643493761,
+      "fmeasure": 0.20927152317880796,
+      "summary_sha256": "b6cca8749e18eec8923763f5d658a59b730280019fd5744c2a5e8c952eb47f8a",
+      "reference_sha256": "7b3f4a39371cbc548c673a62c1747bd9385bec10b41fbddd6f195f7ad8a03332"
+    },
+    {
+      "document_id": "CRS_R43848",
+      "precision": 0.24752475247524752,
+      "recall": 0.09276437847866419,
+      "fmeasure": 0.1349527665317139,
+      "summary_sha256": "8938294266759d9fa2c40a6bef8ac7d9f6063cfc51d7b3603239397e1cea88bd",
+      "reference_sha256": "cda6dc653a4d783d5c95bc94ad5060bfeef8d3f859bfdca1606e16d879f1db24"
+    },
+    {
+      "document_id": "CRS_R42338",
+      "precision": 0.24757281553398058,
+      "recall": 0.0893169877408056,
+      "fmeasure": 0.13127413127413126,
+      "summary_sha256": "93f91e8818234061d1ebee683bcfeb5f96271a67d0817069607cb4cf609f1e6c",
+      "reference_sha256": "036d863ed5baf4d7a3db0863b2ba89020bcfe2793be0c849537455223991a867"
+    },
+    {
+      "document_id": "GAO_GAO-12-238T",
+      "precision": 0.5046296296296297,
+      "recall": 0.15797101449275364,
+      "fmeasure": 0.2406181015452539,
+      "summary_sha256": "827e998989befdc6a332616f2f9b534102705083e0d07ba72038cb346c3814a8",
+      "reference_sha256": "393930f2ebd872a1a30716e91008e0473f0bf53d12fc2d2733e35a79df0adb2d"
+    },
+    {
+      "document_id": "GAO_GAO-02-588",
+      "precision": 0.2549019607843137,
+      "recall": 0.2826086956521739,
+      "fmeasure": 0.26804123711340205,
+      "summary_sha256": "7b76f69dc441b55eb9499b5dd8c61b533db227f28cc68c1cef807ec19257dd49",
+      "reference_sha256": "76d1d8e44ce5881cd0e1ae123f3fdb1d9a811754e0862d908257c8d681f2ddec"
+    },
+    {
+      "document_id": "GAO_GAO-01-346",
+      "precision": 0.2222222222222222,
+      "recall": 0.16748768472906403,
+      "fmeasure": 0.19101123595505615,
+      "summary_sha256": "5685f0da3bd933151846eb75523df0f0e06eae5c4237a742957fc26ba4291e0f",
+      "reference_sha256": "866868365a69c3f925860854e3337b5d637211832b3fac8bc606430864fdd380"
+    },
+    {
+      "document_id": "GAO_GAO-01-545",
+      "precision": 0.17766497461928935,
+      "recall": 0.15418502202643172,
+      "fmeasure": 0.16509433962264153,
+      "summary_sha256": "0149609b6e63305277c826bff6ea3ace0bdf0a5e65699287b8456c72574687fc",
+      "reference_sha256": "788d6118d66d2b51365876ad248bba6739c79f262d0da0916bff2a1a9c81a8a9"
+    },
+    {
+      "document_id": "GAO_GAO-07-400T",
+      "precision": 0.3412322274881517,
+      "recall": 0.23003194888178913,
+      "fmeasure": 0.27480916030534347,
+      "summary_sha256": "11e900eada648173a804cbec8d00298d90951f81eeab8b8e7650513e9920839e",
+      "reference_sha256": "5d11273f2eb9ede96b8c9df9ef0c09f22016b9095f12523d90e0fb630a9f8011"
+    },
+    {
+      "document_id": "CRS_RL33551",
+      "precision": 0.31901840490797545,
+      "recall": 0.11791383219954649,
+      "fmeasure": 0.17218543046357615,
+      "summary_sha256": "e688c18fd949d7583a7f1a11c9c1b4883bf2878d03d93d474720d4b66f6c2e82",
+      "reference_sha256": "ce0afbb9bd19e5f7fe32c32b918bb2ca3773e52330331ea3512688aff523c3a3"
+    },
+    {
+      "document_id": "CRS_RS21855",
+      "precision": 0.37349397590361444,
+      "recall": 0.25833333333333336,
+      "fmeasure": 0.3054187192118227,
+      "summary_sha256": "9fd1052b6d16f7dd6d926ddf48793b6fff1314b5cb9b93ea4ec527194256dd99",
+      "reference_sha256": "4cabc57f35c54abe1863c89a69dad3141ab56e7cd84462a06553322fcded4577"
+    },
+    {
+      "document_id": "GAO_GAO-01-1139T",
+      "precision": 0.22826086956521738,
+      "recall": 0.1693548387096774,
+      "fmeasure": 0.19444444444444442,
+      "summary_sha256": "e52bb0fb8ce2bef5c8b4ef6d26b1328323164a7f6c7aa9f907d7a50a73b92778",
+      "reference_sha256": "14a3f2564ba42c801f655408a62b2291f16549ef306a4c5489de18d2068cb508"
+    },
+    {
+      "document_id": "CRS_R42674",
+      "precision": 0.543010752688172,
+      "recall": 0.20281124497991967,
+      "fmeasure": 0.2953216374269006,
+      "summary_sha256": "db0a6c0647fa740e92e4f30adb5ce32eb217e8e5b6a1972f1c12ba7a9265d603",
+      "reference_sha256": "e1c1e27d08395d940d3e5256daead0711d6e8b2adf56cf73d292ceb1af6ffec3"
+    },
+    {
+      "document_id": "GAO_GAO-08-522T",
+      "precision": 0.38219895287958117,
+      "recall": 0.12146422628951747,
+      "fmeasure": 0.18434343434343434,
+      "summary_sha256": "e87efbd6610ab4bf5d881d5f193e79f2ced1d63e297ffa53e6cc61c450797d21",
+      "reference_sha256": "fbed345c8cd7b581e050ead133a74183b6f21ec70d60d8ce9e5203eb5784f70c"
+    },
+    {
+      "document_id": "CRS_R41842",
+      "precision": 0.25268817204301075,
+      "recall": 0.08075601374570447,
+      "fmeasure": 0.12239583333333333,
+      "summary_sha256": "f3e67c90029a510dbe2d487cb76f60f8610a679cfca40c372c11c56b208dc60b",
+      "reference_sha256": "2f8b12e6d2977c483179c6d50278920b56d67f1c4f0f252ec1a20f962c3ae7d6"
+    },
+    {
+      "document_id": "GAO_GAO-02-129T",
+      "precision": 0.15517241379310345,
+      "recall": 0.18120805369127516,
+      "fmeasure": 0.16718266253869968,
+      "summary_sha256": "a5f81adbd0487a7037bb1b3869b17a2d1f597f14fc685441b84c26dddbf46355",
+      "reference_sha256": "a6ceb78cbee48704bb4a1f253c3469ec1abaeea7625cf8fd42c4b074e2f25a8f"
+    },
+    {
+      "document_id": "CRS_R40428",
+      "precision": 0.5172413793103449,
+      "recall": 0.19438444924406048,
+      "fmeasure": 0.282574568288854,
+      "summary_sha256": "ad8aaab7ab33706986cfeb0219bed64259fdde98156e9f52c4f406a71086ad2d",
+      "reference_sha256": "e0589b31c0ce5657c796141f3bdd2a63fc97ccacfb4e818e3393b2c777183a96"
+    },
+    {
+      "document_id": "GAO_GAO-15-687",
+      "precision": 0.422360248447205,
+      "recall": 0.08124253285543608,
+      "fmeasure": 0.13627254509018036,
+      "summary_sha256": "4d1de567169f139da1b52dcabf371e7ba60f0cbdcc43103648718335b6e935c0",
+      "reference_sha256": "6257cb000e0c090baec3b0a1a34c058e790115861221e352e701539c827f9366"
+    },
+    {
+      "document_id": "CRS_R42805",
+      "precision": 0.46,
+      "recall": 0.1678832116788321,
+      "fmeasure": 0.24598930481283424,
+      "summary_sha256": "c8f887ddb128b166fba6a3070c925ef19f96a52575a02b78d1681e003416239c",
+      "reference_sha256": "188f6844d4011eed9c8c3d539511f9ef2e61842b8dcecfabc221f6b70e5c1b1a"
+    },
+    {
+      "document_id": "GAO_GAO-07-737",
+      "precision": 0.32589285714285715,
+      "recall": 0.12310286677908938,
+      "fmeasure": 0.178702570379437,
+      "summary_sha256": "4ed2be0018c8e39267ddee19698b707667df9728998e7ca51651b30165ed5f64",
+      "reference_sha256": "ae59efdfc70ebe49e2af598ecb590a8ce0e1b77af5dd81298517e4ec72e3ea42"
+    },
+    {
+      "document_id": "GAO_NSIAD-98-26",
+      "precision": 0.3076923076923077,
+      "recall": 0.10126582278481013,
+      "fmeasure": 0.1523809523809524,
+      "summary_sha256": "e8fada4d8038daaca790b5615796c1a68e982047fc7383366e760b49e8fa9194",
+      "reference_sha256": "7c28ac04e69b326767cc6ab1054a6c4b6e65666b9ed4a919992caded7bc063ee"
+    },
+    {
+      "document_id": "GAO_GAO-05-351",
+      "precision": 0.2717391304347826,
+      "recall": 0.09345794392523364,
+      "fmeasure": 0.13908205841446453,
+      "summary_sha256": "acbdf20271f87738991155497799f5159526baab7be36814d1989584d9269534",
+      "reference_sha256": "bfbd462409f050ee3e6f02f8e0299861ef33fb26e86070bcfc5be4e1b178c0e1"
+    },
+    {
+      "document_id": "GAO_GAO-06-674",
+      "precision": 0.2623762376237624,
+      "recall": 0.11990950226244344,
+      "fmeasure": 0.16459627329192547,
+      "summary_sha256": "81beed22415a84708c793353ffe42075faa40473deaea6fde05b9249d7d52c2e",
+      "reference_sha256": "3c1e1a6f686699cda7bced964b1e31c7614cfe398ca96f46cbf0528e63c48079"
+    },
+    {
+      "document_id": "GAO_GAO-12-92",
+      "precision": 0.35175879396984927,
+      "recall": 0.10324483775811209,
+      "fmeasure": 0.15963511972633979,
+      "summary_sha256": "f4ade41f1a48f174b2badf061fe5b3978182990b93871d84231e19fc13cb963b",
+      "reference_sha256": "aff87123628cbd9a1c0407278c8764760f9c8f5e71e9a2dc8f0155fa64338a89"
+    },
+    {
+      "document_id": "GAO_GAO-03-1035T",
+      "precision": 0.460431654676259,
+      "recall": 0.10289389067524116,
+      "fmeasure": 0.16819973718791065,
+      "summary_sha256": "35bfba8f77c165fdd57128022b63f5c4d35c54c3f093279474575c6fb1c2e95b",
+      "reference_sha256": "619351e46468e7c4d7b748a0e40f26b29fe11aa4118653ad18deeba968c9fe96"
+    },
+    {
+      "document_id": "GAO_GAO-08-608T",
+      "precision": 0.35911602209944754,
+      "recall": 0.09923664122137404,
+      "fmeasure": 0.15550239234449761,
+      "summary_sha256": "73a4e6a57023814fbdbd30b7bc369a02841c0586a092059195df92f85f95e469",
+      "reference_sha256": "7b77a889bed21d2d35d6e7ca3d71276038db6bb043630ba5e367df6badfc2749"
+    },
+    {
+      "document_id": "CRS_R42432",
+      "precision": 0.38414634146341464,
+      "recall": 0.11886792452830189,
+      "fmeasure": 0.18155619596541786,
+      "summary_sha256": "914d68d79f7bbe8eaa14407007bf424a65fa649a5bb7f0e4507c1466d5d93ae0",
+      "reference_sha256": "bff97d5f009bf23c8e832dde4a460a4ac648eca6d24b2f51ccc7528aa9fc776d"
+    },
+    {
+      "document_id": "CRS_RL34652",
+      "precision": 0.40425531914893614,
+      "recall": 0.27941176470588236,
+      "fmeasure": 0.3304347826086957,
+      "summary_sha256": "56833c21779dc7367b355f6029e3a29bf3895288a3d703247075811544419b92",
+      "reference_sha256": "b486d0d772ce5118473f133509185b5e2c62bca303bab4a0a86aa2d439cd013d"
+    },
+    {
+      "document_id": "GAO_T-NSIAD-98-105",
+      "precision": 0.34,
+      "recall": 0.15632183908045977,
+      "fmeasure": 0.2141732283464567,
+      "summary_sha256": "4a44f15ec606bc6f793f00d3d3ca0cb86a2e46d72b134aa0fe75c28c80eb5cb8",
+      "reference_sha256": "cd6970ac2571ed2f793c83822b4c5fef76794313a107ec89e69dbbe6f905a46c"
+    },
+    {
+      "document_id": "CRS_R43237",
+      "precision": 0.3136094674556213,
+      "recall": 0.09217391304347826,
+      "fmeasure": 0.14247311827956988,
+      "summary_sha256": "d296539dfd66271cc2277e72465e5bdc76ae121626b74e7061ec138b82a42621",
+      "reference_sha256": "7f51b1a9f5eb64cb6e88902f5002409f2c886a67dd3ea10ce473f9814aba9b55"
+    },
+    {
+      "document_id": "CRS_RS22571",
+      "precision": 0.1691542288557214,
+      "recall": 0.265625,
+      "fmeasure": 0.2066869300911854,
+      "summary_sha256": "c152d882d0a3e202c84f7edb9a230f31c1b3f33c4f69d1fcd4ace28b56cddf04",
+      "reference_sha256": "9f0520416b9047505a5a541f3f5249fd225d4f95bfeacb5d8532e4f9c7d6a5d4"
+    },
+    {
+      "document_id": "GAO_GAO-08-775T",
+      "precision": 0.46153846153846156,
+      "recall": 0.055970149253731345,
+      "fmeasure": 0.09983361064891846,
+      "summary_sha256": "69ef6560010da44be3fc6706a6ec35151e807ca4a21e446d16dcc3e8596c50c7",
+      "reference_sha256": "dbda1ea560054061e01aa2232a9fc5c115de8007120bc61cd0709bc30932d716"
+    },
+    {
+      "document_id": "CRS_RL34042",
+      "precision": 0.48031496062992124,
+      "recall": 0.1367713004484305,
+      "fmeasure": 0.21291448516579406,
+      "summary_sha256": "973614931d4fe873315922b86f5c111185ce60066982402a25538754f2d7fa81",
+      "reference_sha256": "11171ca8c1d306b5e8a89aa09f7003d12526a7a01a09b8ca357fc9eef9ccd384"
+    },
+    {
+      "document_id": "CRS_RL30963",
+      "precision": 0.36548223350253806,
+      "recall": 0.14784394250513347,
+      "fmeasure": 0.2105263157894737,
+      "summary_sha256": "e77d70dbf0f1cbfe389f324b4db45e095a87dd9a7fe731d8f69d303d929f9f49",
+      "reference_sha256": "bf3fe07c31a51144306d5d5c2ca6aeaa2d75748991d4286227ba80e14ee7914a"
+    },
+    {
+      "document_id": "GAO_GAO-12-535",
+      "precision": 0.3492822966507177,
+      "recall": 0.09492847854356307,
+      "fmeasure": 0.1492842535787321,
+      "summary_sha256": "cd2f6b971ac8872f6f15af434e3344f66bf4144c38c592242ee19264db15384f",
+      "reference_sha256": "410bdaf1922e6af951c4912e5ed4ad3618e531dc0e90b6d2122d1d96b15b6195"
+    },
+    {
+      "document_id": "CRS_RL34581",
+      "precision": 0.3103448275862069,
+      "recall": 0.3515625,
+      "fmeasure": 0.3296703296703297,
+      "summary_sha256": "7ea7425b2d5a6cc9b706841ca2a2c5405e83880f661cf7a142cbdf180e89e895",
+      "reference_sha256": "4f1968adabb20564f81ff2dd01b1a60f158312352e371856dd1e5a978cc6ad50"
+    },
+    {
+      "document_id": "CRS_R43103",
+      "precision": 0.35714285714285715,
+      "recall": 0.1371308016877637,
+      "fmeasure": 0.19817073170731708,
+      "summary_sha256": "941c0b146aa5a67b3f06e7570cf9c518129852c02e032f510e5f26b3a571741b",
+      "reference_sha256": "b7c051e1dc83a7393507217dbcd39df35cdf137b8896b4574fb9a4fd07967300"
+    },
+    {
+      "document_id": "GAO_GAO-15-492T",
+      "precision": 0.28342245989304815,
+      "recall": 0.0848,
+      "fmeasure": 0.13054187192118227,
+      "summary_sha256": "4457c125084eeab980539a2bc61694887365086ab48fe08532627aba42142199",
+      "reference_sha256": "7f25852dd53a8d7d86966d41665ca60342677025c295c3853bd551a907221074"
+    },
+    {
+      "document_id": "GAO_GAO-09-447",
+      "precision": 0.4621212121212121,
+      "recall": 0.122,
+      "fmeasure": 0.1930379746835443,
+      "summary_sha256": "72abdc5493ede8c062950ec0e0e4b37245521bafef4574bdbc35787ccaee05d6",
+      "reference_sha256": "aa7385793f105e0262cc680223c055311eeb3105274718f006c4e39264251f23"
+    },
+    {
+      "document_id": "CRS_R43099",
+      "precision": 0.2789115646258503,
+      "recall": 0.1423611111111111,
+      "fmeasure": 0.18850574712643678,
+      "summary_sha256": "d93be91bde2f4a807336d9de7ca9c80c461e6ade12c9fcefada2f4e41747ffd1",
+      "reference_sha256": "661bfc67c67014d14ef55a8b9145da9cf438dde278ba4d53449e5ceaca80f2ce"
+    },
+    {
+      "document_id": "GAO_GAO-01-632",
+      "precision": 0.24806201550387597,
+      "recall": 0.17391304347826086,
+      "fmeasure": 0.20447284345047922,
+      "summary_sha256": "29e5a6be2c34cc76dc9ec4c0724ab9fce15e8f5722cd9226b5e4d2e5b3166342",
+      "reference_sha256": "03a2dd67ab74da9ff831f0bc98e9a3de3edcb7f8299742d5a0e70afb76dff457"
+    },
+    {
+      "document_id": "CRS_R44044",
+      "precision": 0.3146067415730337,
+      "recall": 0.10586011342155009,
+      "fmeasure": 0.1584158415841584,
+      "summary_sha256": "a33323e312c223a4e8d9ffdc41eb94f2ce61c0d22b6089c948701a0ae54a3dfc",
+      "reference_sha256": "1ccf224b7812909bd91c723c0652e3b6589e91790e8a9c859cf19876200d6886"
+    },
+    {
+      "document_id": "CRS_R44443",
+      "precision": 0.36507936507936506,
+      "recall": 0.09596662030598054,
+      "fmeasure": 0.15198237885462557,
+      "summary_sha256": "0752ed3a8aad35482741321f316554e6f1150594b7ced24d9f1ebbbb96aea40c",
+      "reference_sha256": "4f3234b971db05f1b2bbd2b5b8dd86fae9be1df819f969b0f9ab86cb9d0b853c"
+    },
+    {
+      "document_id": "GAO_GAO-13-610T",
+      "precision": 0.2534562211981567,
+      "recall": 0.14945652173913043,
+      "fmeasure": 0.18803418803418803,
+      "summary_sha256": "364b48a5b61257489d38f6cc7f703d00dced4f98bab0573d666572a811ff9d97",
+      "reference_sha256": "029cfe929a1067d3f8dc000901b641f76b363b1133db6d868f6216eec8678ea0"
+    },
+    {
+      "document_id": "GAO_GAO-10-436",
+      "precision": 0.5483870967741935,
+      "recall": 0.1513353115727003,
+      "fmeasure": 0.2372093023255814,
+      "summary_sha256": "1116cc1dfc6039ca01fd591d90a2ee01196bed70b30780ef16630a0dc14e45cb",
+      "reference_sha256": "82382553c587490acdc67e6f62bd885b3d3af605762f6dee8e8cd9779f49f6f2"
+    },
+    {
+      "document_id": "CRS_RL32897",
+      "precision": 0.2935323383084577,
+      "recall": 0.17002881844380405,
+      "fmeasure": 0.21532846715328469,
+      "summary_sha256": "b328f8b674f5014c5de0ef01cf0e11ecb1a6289b2b50f22f2ec7df347e29a466",
+      "reference_sha256": "b56d888ebddd6d91229771bad13b88d0fd6564149064d507e34c70ea561796ae"
+    },
+    {
+      "document_id": "GAO_GAO-16-748T",
+      "precision": 0.49122807017543857,
+      "recall": 0.0577319587628866,
+      "fmeasure": 0.1033210332103321,
+      "summary_sha256": "97eeab5cdb0676ee151047b3209066842e9b1a1f6a1a1e0b1ba3abecabdeaa91",
+      "reference_sha256": "a95f85ad8f7a867e06c46942abbaad53b32e72a755dab65c449907559b382c59"
+    },
+    {
+      "document_id": "GAO_GAO-08-435T",
+      "precision": 0.28936170212765955,
+      "recall": 0.10044313146233383,
+      "fmeasure": 0.14912280701754385,
+      "summary_sha256": "250afa7fbff36c21a50cf4150636706dcd0f2188aab4c6d89ccb82f0c6c3ffd6",
+      "reference_sha256": "c906c9e000514ca5e60ba53133d59f20c953be633ab90149e7e13440c097f1ee"
+    },
+    {
+      "document_id": "GAO_GAO-10-277",
+      "precision": 0.4411764705882353,
+      "recall": 0.08,
+      "fmeasure": 0.13544018058690746,
+      "summary_sha256": "d0d87de50c1dc84cc91e3e22befc576649acce81a4c3f03f848a384e3260dcc8",
+      "reference_sha256": "8a2c3649e9211a6e5988064c24e149ffa7b1b86f19cc5e909baee0cff1d96811"
+    },
+    {
+      "document_id": "CRS_RS21900",
+      "precision": 0.1179245283018868,
+      "recall": 0.2717391304347826,
+      "fmeasure": 0.1644736842105263,
+      "summary_sha256": "9f8ecbbf2445acd463d54cdc071f72d65a0421e7b3ca3301659d44958dc5ed99",
+      "reference_sha256": "992f9adb26b7af2cd5b40057122bfcf834b7b56a5ca86a7fdc63a326e670f89f"
+    },
+    {
+      "document_id": "CRS_RS22871",
+      "precision": 0.325,
+      "recall": 0.17747440273037543,
+      "fmeasure": 0.22958057395143489,
+      "summary_sha256": "754a11848220a35c29f2546cd0d5b18b7f64773144664f77f0e95764e70257a8",
+      "reference_sha256": "179016fa783127a094146ad231963a9a45f2a14262116ad227f55d05b6bb40c5"
+    },
+    {
+      "document_id": "GAO_GAO-08-100",
+      "precision": 0.3282051282051282,
+      "recall": 0.0963855421686747,
+      "fmeasure": 0.1490104772991851,
+      "summary_sha256": "1e25655c6fdb100f351e8114fc7147f9bf74b58ed1272a441148545c87745cd6",
+      "reference_sha256": "79bb75df5027f0aed78a2ebd51e9c17b1ae1ae8fc3ebd0eac3b944d31cd72881"
+    },
+    {
+      "document_id": "GAO_GAO-10-861",
+      "precision": 0.27717391304347827,
+      "recall": 0.0796875,
+      "fmeasure": 0.12378640776699028,
+      "summary_sha256": "73d78794a81a0dda3f0b115b9e8fbfc5f30ac1874cad35d994c344a27261dc8a",
+      "reference_sha256": "a0379dac63d6d44a56c65ff5da653066381db933df04661c17f9e873ae1c8559"
+    },
+    {
+      "document_id": "CRS_R43995",
+      "precision": 0.31794871794871793,
+      "recall": 0.1451990632318501,
+      "fmeasure": 0.19935691318327975,
+      "summary_sha256": "369905880dddf61998d440c5b5ebb2620321816817ad7fbcc4179cf731adade1",
+      "reference_sha256": "e69f6ec32416aa1b1f4b27302c687fcc74decbe07f4640ee0c35f1fcbefa751e"
+    },
+    {
+      "document_id": "CRS_R41429",
+      "precision": 0.5064935064935064,
+      "recall": 0.13612565445026178,
+      "fmeasure": 0.21458046767537825,
+      "summary_sha256": "fdfc940927165bed0aceebe2dd77ccf1c1ca4d66eca5193ca32e8cc367b74f52",
+      "reference_sha256": "adfe934de9ebd2fc1857df4298d598d9e07aebfc45c677fefc5659ce34e360a2"
+    },
+    {
+      "document_id": "CRS_95-717",
+      "precision": 0.26605504587155965,
+      "recall": 0.21561338289962825,
+      "fmeasure": 0.23819301848049285,
+      "summary_sha256": "377bceec31207093d6b58dbe4ff8f5b6cb6f4a101e1725834a4767b0e699891a",
+      "reference_sha256": "7d30c5b5bc15421a0f106a0cc35826b16bc5ec21697d33fb2c6670ba450e21e8"
+    },
+    {
+      "document_id": "GAO_GAO-11-260T",
+      "precision": 0.37593984962406013,
+      "recall": 0.06234413965087282,
+      "fmeasure": 0.10695187165775401,
+      "summary_sha256": "893180b2d7d950a8766120c4328f991612896cd46f5bc6b1b2a1e0256d7e12d2",
+      "reference_sha256": "d00b270c482b88234f6dc306eb75db04ff1131c2f79ec54046058ad7d123e8b5"
+    },
+    {
+      "document_id": "GAO_GAO-13-290",
+      "precision": 0.3553299492385787,
+      "recall": 0.09408602150537634,
+      "fmeasure": 0.14877789585547294,
+      "summary_sha256": "974b89cd1a102e588784545c9053cff89756fd5f02e8068a30729f2858c7c5d6",
+      "reference_sha256": "74a7f0b1886ad13082551c311be136efd4dc1e01eb71e997fbe58891636c9a31"
+    },
+    {
+      "document_id": "CRS_RS22984",
+      "precision": 0.2925531914893617,
+      "recall": 0.11247443762781185,
+      "fmeasure": 0.16248153618906944,
+      "summary_sha256": "74e94b973069e0fd9eaefc760a80193f7aa62ca80251ca8975807e98a953e152",
+      "reference_sha256": "f1386d4542083f299804a4cfcd2a2362d8f7d25e31315a07014145686bb152e5"
+    },
+    {
+      "document_id": "GAO_GAO-14-570",
+      "precision": 0.3081395348837209,
+      "recall": 0.10728744939271255,
+      "fmeasure": 0.15915915915915915,
+      "summary_sha256": "c0a37dc44b3e9bd87a871be796731cd65666300861c1e14140f85ebd3105624f",
+      "reference_sha256": "5e79a945d8773fd374808abc1d99a2b2f27228ae043155ad652b387fbfd548a7"
+    },
+    {
+      "document_id": "GAO_GAO-04-662",
+      "precision": 0.3161290322580645,
+      "recall": 0.10888888888888888,
+      "fmeasure": 0.16198347107438016,
+      "summary_sha256": "afb4a8ee989ce8b67bdfb5f461102eb5cce7273083e5847b795cef8a52472cc1",
+      "reference_sha256": "2fa0566258f5160e5610f055135a6e171816e7c4a09fc2dbf25def7a03b7f88c"
+    },
+    {
+      "document_id": "GAO_GAO-13-166T",
+      "precision": 0.4,
+      "recall": 0.008426966292134831,
+      "fmeasure": 0.016506189821182942,
+      "summary_sha256": "d3a864557307543d4ea66d72f61eeaf2cf08ddb39030309c24ae9819e085caac",
+      "reference_sha256": "22811fe6e61e31b569b25a29558ab1ea6ee9ef4c27253a086d8c441e5ba044b6"
+    },
+    {
+      "document_id": "CRS_RL33872",
+      "precision": 0.3712871287128713,
+      "recall": 0.10714285714285714,
+      "fmeasure": 0.1662971175166297,
+      "summary_sha256": "9de75f7f7f1af3de3fdbd166c01889ab0e283d2864e8b46d1d23988aba0de7c0",
+      "reference_sha256": "da265fc85a160d20271be4847d459000c2e0bfd9cc3efce33d32711352993c65"
+    },
+    {
+      "document_id": "GAO_GAO-04-559",
+      "precision": 0.3076923076923077,
+      "recall": 0.11811023622047244,
+      "fmeasure": 0.17069701280227598,
+      "summary_sha256": "21e742984d6bddfa72d0b1ab0c86865a71f35ba5d12aca7488675bf4d66c9ea0",
+      "reference_sha256": "75745b00d22d4adea8946178220800f59907a634bd3c2965ae10a4daf26468a7"
+    },
+    {
+      "document_id": "CRS_R41463",
+      "precision": 0.41262135922330095,
+      "recall": 0.14731369150779897,
+      "fmeasure": 0.21711366538952745,
+      "summary_sha256": "5ad6b434b5ceff827f4e6595acc78a21a62d3508466937e849198df8ecda6fca",
+      "reference_sha256": "b4649335321a3a363390c6b9872081b925c31e8d7699f25fc793889146561ddc"
+    },
+    {
+      "document_id": "GAO_GAO-10-12",
+      "precision": 0.2857142857142857,
+      "recall": 0.07536231884057971,
+      "fmeasure": 0.11926605504587157,
+      "summary_sha256": "626dc247bc4419b78684c36dbfb567a80470f11572e1d2e80dc3446b80cb021b",
+      "reference_sha256": "501e0a7fe1331ced5a597e735b403bb72976a3a6e6041d6e23b1bab859a76cef"
+    },
+    {
+      "document_id": "GAO_GGD-96-15",
+      "precision": 0.23076923076923078,
+      "recall": 0.17872340425531916,
+      "fmeasure": 0.2014388489208633,
+      "summary_sha256": "7a1d586fd3d73719c5792fd670fc093ed4f807b2618b6a608e44baa7988273e2",
+      "reference_sha256": "a70c14fc0f85f3a59eca8535b0638b18b39a4afc29fd58d22dc8f87964eeff77"
+    },
+    {
+      "document_id": "CRS_R41349",
+      "precision": 0.25853658536585367,
+      "recall": 0.08967851099830795,
+      "fmeasure": 0.13316582914572866,
+      "summary_sha256": "0c2f9cf7bdec841b4e78970eb08e4b51d930ffedcb3b1652425401e714a7eefd",
+      "reference_sha256": "d5ebe000a49721615136b330929b54f01b06f96f6c405d8cf13e3c5a074190f3"
+    },
+    {
+      "document_id": "GAO_GAO-14-84",
+      "precision": 0.41379310344827586,
+      "recall": 0.12334801762114538,
+      "fmeasure": 0.19004524886877827,
+      "summary_sha256": "960d9f95d591b8b7d0c4e9e003009fff22058ed02e97e0b681dcea01c2937dc9",
+      "reference_sha256": "8c1faa51018ccfaa0d1196c1d667a4798d1b005ae1246f13b86ca2782d639e86"
+    },
+    {
+      "document_id": "GAO_GGD-96-150",
+      "precision": 0.3048128342245989,
+      "recall": 0.3413173652694611,
+      "fmeasure": 0.3220338983050848,
+      "summary_sha256": "ca367641a951a87ce02d8252ee885799bf2b33aeb28be1f638c3a26e00edcc4e",
+      "reference_sha256": "455b0717a54050d8c485d68f763f240caad68c80ca2fa62fe44f0d73f0de865f"
+    },
+    {
+      "document_id": "CRS_R44077",
+      "precision": 0.3604060913705584,
+      "recall": 0.11059190031152648,
+      "fmeasure": 0.16924910607866508,
+      "summary_sha256": "4031e5fde97f4705e63b656a5c231a9f866f8f8d9f4c4f0e640ebd392be85d7e",
+      "reference_sha256": "585abc7e894810eafe001221b36742681590ce070836c03fd5d07903f4054ee6"
+    },
+    {
+      "document_id": "GAO_GAO-03-973",
+      "precision": 0.35353535353535354,
+      "recall": 0.16990291262135923,
+      "fmeasure": 0.2295081967213115,
+      "summary_sha256": "f3b7f65b67a20ddbc90c09c0460c593865d68721718af866fe21b3566bd4a80d",
+      "reference_sha256": "874168ab0fd3d0ade1be636010b2a268ebbde0080f2d60b03662749bf309188a"
+    },
+    {
+      "document_id": "GAO_GAO-10-999",
+      "precision": 0.35195530726256985,
+      "recall": 0.08725761772853186,
+      "fmeasure": 0.13984461709211987,
+      "summary_sha256": "98765c6c939a380044e7c197f33e9b38e2a0f2562468d96a0e3c364bcc538e54",
+      "reference_sha256": "4e3e6ac50b91498cc5e43b65c2b79a9f40b3182d90cc839cea97c3b14f41ac05"
+    },
+    {
+      "document_id": "GAO_GAO-10-29",
+      "precision": 0.43317972350230416,
+      "recall": 0.1340941512125535,
+      "fmeasure": 0.2047930283224401,
+      "summary_sha256": "4a686a77eaadf451806bf587975a2d31caafae16fe37990c83ddf1faaa233752",
+      "reference_sha256": "b64014b2ba61e33f0a7599e8f3bf2325fe7ce131bd89cc4a34bad62dae8466a9"
+    },
+    {
+      "document_id": "GAO_GAO-02-434",
+      "precision": 0.2887700534759358,
+      "recall": 0.23376623376623376,
+      "fmeasure": 0.25837320574162675,
+      "summary_sha256": "c31b7ed2d8691059ce64e80daee7b068809cac33bfdc58e483ca1c11f1c1aa07",
+      "reference_sha256": "c08e65bed528d1f3af1227de7b5456cd67320ea5530e4b3e7a58243917d6bd23"
+    },
+    {
+      "document_id": "CRS_RL32394",
+      "precision": 0.2727272727272727,
+      "recall": 0.14018691588785046,
+      "fmeasure": 0.18518518518518515,
+      "summary_sha256": "7563620822d68ce948399554c5b5db8ac908dcd80be7aabcee7f39c14b723918",
+      "reference_sha256": "16403ce5ccda33d9280311b52ab12cbf014a25c378072a224c9a6b693f9b53bc"
+    },
+    {
+      "document_id": "GAO_RCED-98-239",
+      "precision": 0.477124183006536,
+      "recall": 0.1483739837398374,
+      "fmeasure": 0.22635658914728682,
+      "summary_sha256": "8dd4078ddc5b888cc41accb5450d6e7038598b444bfc952d4ec1a8e201fd9d53",
+      "reference_sha256": "d9e94e035274d14c69fe514e9e2f60c5f298b051cc6b508a801b58d380e8efbf"
+    },
+    {
+      "document_id": "GAO_GAO-15-368",
+      "precision": 0.3146067415730337,
+      "recall": 0.08974358974358974,
+      "fmeasure": 0.1396508728179551,
+      "summary_sha256": "a35899c5a7b4747588abe714efdfad1988f40994b01adb0d403bee29be5de6f1",
+      "reference_sha256": "280b740d663737c5a9eb67eb86b4476d58747eb777b4ac40864ce1e8f917d88d"
+    },
+    {
+      "document_id": "GAO_GAO-02-499T",
+      "precision": 0.2523809523809524,
+      "recall": 0.2314410480349345,
+      "fmeasure": 0.24145785876993167,
+      "summary_sha256": "23eb4137af76fafa5fc11b0ef0a0568f0e7226d81271a938df05328e633afc4a",
+      "reference_sha256": "93c58ac639718ca51db023aab50c62f37fd340dd5d9bce0035f71909b56310e1"
+    },
+    {
+      "document_id": "CRS_R43149",
+      "precision": 0.4696132596685083,
+      "recall": 0.12686567164179105,
+      "fmeasure": 0.199764982373678,
+      "summary_sha256": "c8ceb38a5835501461a65266114b3f49c59511d5ab3409d65b72e963e1baf63e",
+      "reference_sha256": "aa7a1df9c8b7ff559e431ecb92598b710d2273fbdd84eab22326ad58f66daafc"
+    },
+    {
+      "document_id": "CRS_R41196",
+      "precision": 0.23170731707317074,
+      "recall": 0.06397306397306397,
+      "fmeasure": 0.10026385224274406,
+      "summary_sha256": "82a9b5cdeb09b8e2663004442bab4da70c8f1a180250911a11d6f10251d05371",
+      "reference_sha256": "2e1cc9f4f139b207e32819930a908e727610bc2646adb668c69891f785aab012"
+    },
+    {
+      "document_id": "CRS_R43060",
+      "precision": 0.35436893203883496,
+      "recall": 0.16441441441441443,
+      "fmeasure": 0.2246153846153846,
+      "summary_sha256": "3e1456f6c4c4bc4a051c1949564b0c256d443bcb696090582962db40758ada20",
+      "reference_sha256": "5839d8c77299ecd2e27e2538be815a9edde128e00d11d3f2173dd9a26b2b1e18"
+    },
+    {
+      "document_id": "CRS_RL33118",
+      "precision": 0.49523809523809526,
+      "recall": 0.09012131715771231,
+      "fmeasure": 0.15249266862170088,
+      "summary_sha256": "8f03be9420c2e30f7bab95527835e665932a3cb7bf7958e8dddaeed60cba6a0e",
+      "reference_sha256": "4e7f556ccf488e0aac88cf86bb8e7006d43e9981a8bc09909921dab6c4e3710c"
+    },
+    {
+      "document_id": "CRS_RS22055",
+      "precision": 0.28368794326241137,
+      "recall": 0.3076923076923077,
+      "fmeasure": 0.29520295202952035,
+      "summary_sha256": "c0113c9accc17d911c1977c8b6847c2c0ff5d6e970213b8c8011b7040d0a33d5",
+      "reference_sha256": "3fdf091aa2919c9d38ff1c4ca76ceec437b05267888bfc14bb64764c3c1a275c"
+    },
+    {
+      "document_id": "GAO_GAO-16-33",
+      "precision": 0.2621951219512195,
+      "recall": 0.07060755336617405,
+      "fmeasure": 0.11125485122897799,
+      "summary_sha256": "0a52c6430f99aa851904d57e3fc719c75a8656d40fb8a58cfbbda6bd222ffe45",
+      "reference_sha256": "0f7689b9f7cc6a157aee9a9e51de81fc2f25d085faabacb6f71eaec702907d4d"
+    },
+    {
+      "document_id": "CRS_R45205",
+      "precision": 0.40437158469945356,
+      "recall": 0.11229135053110774,
+      "fmeasure": 0.17577197149643706,
+      "summary_sha256": "6373851b56eced39b11f2f6b43d89a94fc8f2d426d8984754dc90fcd59a25d1e",
+      "reference_sha256": "c8ea7d8acdff8078f6da984cfbfe902fc74f7ba09a3a18a1b86b6209521e1cfc"
+    },
+    {
+      "document_id": "CRS_R43969",
+      "precision": 0.2935323383084577,
+      "recall": 0.3352272727272727,
+      "fmeasure": 0.3129973474801061,
+      "summary_sha256": "c12beb7350e86bfa4d9a7c2a8adc71b33557b9995adb1122d9fcad9a3802503c",
+      "reference_sha256": "2baa4c3d22c0e8f39441fc04b3e4b7de0a83307b19056179b4e153eac37fcdb0"
+    },
+    {
+      "document_id": "GAO_GAO-02-598T",
+      "precision": 0.15625,
+      "recall": 0.2158273381294964,
+      "fmeasure": 0.18126888217522658,
+      "summary_sha256": "444dbc4e0361e307cd24ac7d57f75440270b6b6178d021ec579bb13bd625e6d9",
+      "reference_sha256": "c84c7304d2602086100da7738d6205bc5bd14f25e8b900bdc5797398f713c355"
+    },
+    {
+      "document_id": "GAO_GAO-02-573",
+      "precision": 0.22631578947368422,
+      "recall": 0.14381270903010032,
+      "fmeasure": 0.17586912065439675,
+      "summary_sha256": "b47833c2544772b952e41cb403ce0394f8a0b816bc5d3abb3b0c85c746782453",
+      "reference_sha256": "54fbcbc89983ffb939c44a2c5c220641cfc13cd1076fd22cc67e24a65b8db19d"
+    },
+    {
+      "document_id": "CRS_RL34068",
+      "precision": 0.26744186046511625,
+      "recall": 0.09236947791164658,
+      "fmeasure": 0.1373134328358209,
+      "summary_sha256": "972981e9c3af27e36b35b85183e8c7dc116c207090620c5f981743ea344cb689",
+      "reference_sha256": "733c765482f3991edc6b728b9c22787eaeceee169c69e34b8bbd415c7d3dc754"
+    },
+    {
+      "document_id": "GAO_GAO-01-599",
+      "precision": 0.2727272727272727,
+      "recall": 0.16759776536312848,
+      "fmeasure": 0.20761245674740483,
+      "summary_sha256": "d7203bd6be87ca0e01ea7538dae8689958e57a767d069f89e6928655bb4fa613",
+      "reference_sha256": "93631ee35abac6fb51ac94883acc03d8c301e4cd6b95a8466a716f758430fa1a"
+    },
+    {
+      "document_id": "GAO_GAO-04-660",
+      "precision": 0.2923076923076923,
+      "recall": 0.09612141652613827,
+      "fmeasure": 0.14467005076142134,
+      "summary_sha256": "75c233adddd00e0e2f4cbb055f9eb0d8ba6483a6b2bbd2840e8155ac0c11c368",
+      "reference_sha256": "be607753b58db1e048b9c54767419b2349d75c8d39b7b6c0660bc5303ac43688"
+    },
+    {
+      "document_id": "CRS_RS22812",
+      "precision": 0.21830985915492956,
+      "recall": 0.21678321678321677,
+      "fmeasure": 0.21754385964912282,
+      "summary_sha256": "0f15c9d5b5d581d206e9b7ddcb0040be26a5e431178585d1d7a5baa71c2cd158",
+      "reference_sha256": "4a7f0e00e6ec6aecbda7005ba36b3b4cc98c711b6bd539150312a5cb5068c21a"
+    },
+    {
+      "document_id": "GAO_GAO-17-240",
+      "precision": 0.3218390804597701,
+      "recall": 0.0873634945397816,
+      "fmeasure": 0.1374233128834356,
+      "summary_sha256": "7761641811e6529c3aa92056ee584f4b7c68e2eea64d3a6a6f8c4f682abd28f2",
+      "reference_sha256": "a446e9815639ebb06e4eb5c9c337d668e7aa75b601bd1ed7aabf73c8811ad002"
+    },
+    {
+      "document_id": "CRS_R44025",
+      "precision": 0.43703703703703706,
+      "recall": 0.1359447004608295,
+      "fmeasure": 0.20738137082601055,
+      "summary_sha256": "bb97d518f2f7b1a7efa58fc8e182d282a71ce3b05b988c6cf2eacba63e31bbd6",
+      "reference_sha256": "087157bc24bcf0004401ee301133581bf84dd402d65eb19a19d4af0f12119aaf"
+    },
+    {
+      "document_id": "GAO_GAO-01-187",
+      "precision": 0.21025641025641026,
+      "recall": 0.1659919028340081,
+      "fmeasure": 0.18552036199095023,
+      "summary_sha256": "5890ad4b8d5743055c06fe3fbb7c9df71890d3030c848ab7ba607482fb6e5a08",
+      "reference_sha256": "78503a086c033cf8558fce1fb1218f58d27835da2be803aefdf547853f367af8"
+    },
+    {
+      "document_id": "GAO_HEHS-98-48",
+      "precision": 0.2620689655172414,
+      "recall": 0.0987012987012987,
+      "fmeasure": 0.14339622641509436,
+      "summary_sha256": "80764bb142b5ff09e4169bbefc09da5635c5e7e0c31eb27d6621fe7f276fb840",
+      "reference_sha256": "8551944e47d2ba8b6defe9e6d227939cea01a4bb1a6031700954682ffd4eb913"
+    },
+    {
+      "document_id": "GAO_GAO-10-829T",
+      "precision": 0.5049019607843137,
+      "recall": 0.10320641282565131,
+      "fmeasure": 0.1713810316139767,
+      "summary_sha256": "286d9b62895d4e6d75834a60261b9b0df4f28720d4666b91ab359da4db4019e9",
+      "reference_sha256": "b206214c2afba49f43cfdd454f79309f6c5bff5d290188492af10e6c3968829f"
+    },
+    {
+      "document_id": "CRS_RL34714",
+      "precision": 0.30434782608695654,
+      "recall": 0.15300546448087432,
+      "fmeasure": 0.20363636363636367,
+      "summary_sha256": "82ab2977e4f34a40691010027536b4700f15e4c5fc381f74c2e7b395fbe5b7e6",
+      "reference_sha256": "7a6aca3e9fea097931b01177978cd9a0f765408a6541f3b4f423f4861f4bf214"
+    },
+    {
+      "document_id": "GAO_GAO-16-62",
+      "precision": 0.2905027932960894,
+      "recall": 0.09219858156028368,
+      "fmeasure": 0.13997308209959622,
+      "summary_sha256": "fd3599f663db2a538eb394aac2df78a5b81d4ed6c950e0257bfc7c71d538871b",
+      "reference_sha256": "2fbaa4cab675db670e9c0481dae030f06180ac2ab39c1fdf87fdc12628134e24"
+    },
+    {
+      "document_id": "GAO_GAO-05-357T",
+      "precision": 0.30985915492957744,
+      "recall": 0.13441955193482688,
+      "fmeasure": 0.1875,
+      "summary_sha256": "13a973c2c460cf487cf24f5e01fc43c6bf15a4abe67e279f7326c3182305d66a",
+      "reference_sha256": "ceb3f3a4b45c5f8fc5fe5fc9d436775823745dbe9819f51b443658481d929610"
+    },
+    {
+      "document_id": "GAO_GAO-04-512T",
+      "precision": 0.2922077922077922,
+      "recall": 0.08364312267657993,
+      "fmeasure": 0.1300578034682081,
+      "summary_sha256": "054a6a69b9e28f5ae2b9018e40a9a259c3d23aba5e31093dc82a6650a36e99b1",
+      "reference_sha256": "10926908bc19ce2d81ede5602ab7c90ad11c8ca975a458ebbb13bf703401497c"
+    },
+    {
+      "document_id": "GAO_GAO-17-321",
+      "precision": 0.27411167512690354,
+      "recall": 0.1447721179624665,
+      "fmeasure": 0.1894736842105263,
+      "summary_sha256": "43fa464c6dcf9ab1bc975e98f39129a4cd9b0cfa3b0989cc5745bda455b9d614",
+      "reference_sha256": "da2864ee3873580d5efe5593b82dacad136cac00f66ef3b01605a37a06212ded"
+    },
+    {
+      "document_id": "GAO_GAO-17-457",
+      "precision": 0.3917525773195876,
+      "recall": 0.15139442231075698,
+      "fmeasure": 0.21839080459770113,
+      "summary_sha256": "23591dca434f7bdbc6380a4b5505d58784e1b2383ac2bd717d7ce4e1ce6c0c16",
+      "reference_sha256": "ab8edfc70118df86482fbdfcb309f7af931c30afcd2c0a550ffdb098eeba1aef"
+    },
+    {
+      "document_id": "GAO_GAO-07-863",
+      "precision": 0.2669902912621359,
+      "recall": 0.09615384615384616,
+      "fmeasure": 0.14138817480719795,
+      "summary_sha256": "08cd420e6832e3bead01ccb5d8b73a6a95f371891e5c0f6a3ac8aa1f1a60ea08",
+      "reference_sha256": "f72546042e4249145e16c7dec45b6527b46513d2098d9d19b7c7c0c1fbbb7b99"
+    },
+    {
+      "document_id": "CRS_RL32417",
+      "precision": 0.42142857142857143,
+      "recall": 0.1359447004608295,
+      "fmeasure": 0.20557491289198607,
+      "summary_sha256": "c6228c902540d703f3f060fc6c0394c614d8379d7c48fb199dfcbe5cc120c54f",
+      "reference_sha256": "6005f62e8e63c9ed4aeb24627cb921cbd11c437ea6ede1c9cbce4ab74c5a9e20"
+    },
+    {
+      "document_id": "GAO_GAO-10-292T",
+      "precision": 0.3888888888888889,
+      "recall": 0.10984308131241084,
+      "fmeasure": 0.17130144605116798,
+      "summary_sha256": "6eee18ac0e67d9a56d6ea08b0849162a3801da6d7e5b058942c1d7ed9e1431d8",
+      "reference_sha256": "f46ae5a2cc5d47681e0f7985fd84844e1ff36f36527571f1477d4632cd9577b3"
+    },
+    {
+      "document_id": "CRS_R41089",
+      "precision": 0.28994082840236685,
+      "recall": 0.08551483420593368,
+      "fmeasure": 0.1320754716981132,
+      "summary_sha256": "ac555ffb34a38dc25b4fe2d716a95a1fd4e091c44b2bd79e099f30a6507043e5",
+      "reference_sha256": "2af0b7c5866ac05ca0fcbd4690c1f024390f8e30ed174ca9a611e5f3f6109bec"
+    },
+    {
+      "document_id": "GAO_GAO-08-66",
+      "precision": 0.45588235294117646,
+      "recall": 0.13859910581222057,
+      "fmeasure": 0.21257142857142855,
+      "summary_sha256": "b31309f7d70c64b12d727dc96cb64d1c296cce3fa65b12eb9ef3620e3498f5e3",
+      "reference_sha256": "1e0f36a389045bac1392de2319baae3aecc2acc501852b089cb2e541be941ebb"
+    },
+    {
+      "document_id": "CRS_RS22867",
+      "precision": 0.3225806451612903,
+      "recall": 0.1986754966887417,
+      "fmeasure": 0.24590163934426232,
+      "summary_sha256": "16ee1e48988e3290427762ff76376f977fed8259877ebf8592fca1538b391769",
+      "reference_sha256": "14f0bf5515cb911f0ed62b202cbe1a2d386e72b1d86906566f3982a92de526d7"
+    },
+    {
+      "document_id": "GAO_GGD-00-69",
+      "precision": 0.4074074074074074,
+      "recall": 0.17782909930715934,
+      "fmeasure": 0.247588424437299,
+      "summary_sha256": "405de6840a4ddf5b3085c45c8c92edbfc251cf8ae835ad71552e6dc705f0d773",
+      "reference_sha256": "b8699d0ccdf84d40e5763c2cfce73ad65058e9f6b7575a938e2f000f8031ebe8"
+    },
+    {
+      "document_id": "GAO_PEMD-96-2",
+      "precision": 0.3333333333333333,
+      "recall": 0.24731182795698925,
+      "fmeasure": 0.28395061728395066,
+      "summary_sha256": "c6eb9bb7d8ac85e41189e76c3ad1131dcde5e600d4be9ffaec5901469589078e",
+      "reference_sha256": "6c5662237de5467d0ce25ea4248cb5c745c79548761f0a79d232b67d07cfff88"
+    },
+    {
+      "document_id": "CRS_RL32493",
+      "precision": 0.29743589743589743,
+      "recall": 0.09747899159663866,
+      "fmeasure": 0.1468354430379747,
+      "summary_sha256": "613c7a14b6dd28d77550c9d5b3cc23883f9aef705051a5798f97ad415e1aac18",
+      "reference_sha256": "5731c7bb1017f24b7fdcdd1aa9cea532730d8536ab186984e0382369f1c3c2f9"
+    },
+    {
+      "document_id": "GAO_GAO-05-185",
+      "precision": 0.2911392405063291,
+      "recall": 0.0749185667752443,
+      "fmeasure": 0.11917098445595856,
+      "summary_sha256": "0944803e613d8fd72124da95562a9da33c212566a5c6d574f2c11c6b6d337cee",
+      "reference_sha256": "4a428cd7ff2045573db8b76c7b4c05caaa989ff4df632cb7b260ac8be3bf333a"
+    },
+    {
+      "document_id": "GAO_GAO-07-16",
+      "precision": 0.3706293706293706,
+      "recall": 0.10728744939271255,
+      "fmeasure": 0.16640502354788067,
+      "summary_sha256": "fb0c6a11b92d2b36a39d27175fb6cbb3a89f6fe4c1c5accd76612569c067a946",
+      "reference_sha256": "ea1cf41da33a06d4067d682ef109783021e0f473efa6a2d216a248ee92e0ee91"
+    },
+    {
+      "document_id": "GAO_HEHS-98-119",
+      "precision": 0.2864864864864865,
+      "recall": 0.11546840958605664,
+      "fmeasure": 0.16459627329192547,
+      "summary_sha256": "e2780b25b27c720eb2761ac86871ce02aead2ecd98d1b4e6d33ada935e69ad7c",
+      "reference_sha256": "e2a599cfe30f1b22ee5f2da5c0c57ab46d4fb98218328211c15129aa5edd5b2e"
+    },
+    {
+      "document_id": "GAO_HEHS-98-130",
+      "precision": 0.372972972972973,
+      "recall": 0.13690476190476192,
+      "fmeasure": 0.2002902757619739,
+      "summary_sha256": "1815a4431545471df82abdc7d7e30257afb6cb9a5e5c82892626cda1cf7efbb8",
+      "reference_sha256": "a4700075cb39a22746e2cd4bfcee3b6391282c31de2c8c31862b264516e0bc60"
+    },
+    {
+      "document_id": "GAO_RCED-96-226",
+      "precision": 0.3145539906103286,
+      "recall": 0.23591549295774647,
+      "fmeasure": 0.26961770623742454,
+      "summary_sha256": "f9940d6db90a9e04d2c4cb29218b65165f044b2af26dc6783281204f4aaff067",
+      "reference_sha256": "d6ca325bd5dfdec233e652e01aba3b6ecf10ca1f80d5e825b526b74c6484daaf"
+    },
+    {
+      "document_id": "GAO_HEHS-95-69",
+      "precision": 0.19402985074626866,
+      "recall": 0.15294117647058825,
+      "fmeasure": 0.17105263157894737,
+      "summary_sha256": "4407a61a0086de896a7f22b6525fee1d468b26137b3daa3af3720ce260b7ebaa",
+      "reference_sha256": "f78e8118a7587e29e8a780d32ea58ed7603da91aeb9548a8d7c8e2b6cd71e8b8"
+    },
+    {
+      "document_id": "GAO_GAO-13-853T",
+      "precision": 0.5576923076923077,
+      "recall": 0.10564663023679417,
+      "fmeasure": 0.1776416539050536,
+      "summary_sha256": "5491a3d841e70d233c250f628e2d2c637ea0f1848d1139d169bcf5740ec780f9",
+      "reference_sha256": "897ca782c7490c7a671b143878aca5c8c0973e9faa22c7d6d2e31e0a2ae0deac"
+    },
+    {
+      "document_id": "CRS_R40618",
+      "precision": 0.2777777777777778,
+      "recall": 0.08488964346349745,
+      "fmeasure": 0.13003901170351104,
+      "summary_sha256": "63444c202beccbe2345036f8beb64bf2dbe20f9898d21c17ecb4f90b98fd36c6",
+      "reference_sha256": "582b93cf1771fd52c392f0837d15b7d8088cc89ce358226b29ef163878230c16"
+    },
+    {
+      "document_id": "GAO_RCED-99-111",
+      "precision": 0.2898550724637681,
+      "recall": 0.11811023622047244,
+      "fmeasure": 0.16783216783216784,
+      "summary_sha256": "2bb8e2571f86e6352a811e0e698ea1b476739fc5fabb6cff8dab723a4a4a38bf",
+      "reference_sha256": "5e281a2532f761ca03b9298ede8c19b2c07619119440804e8dfc7085335a082c"
+    },
+    {
+      "document_id": "CRS_RL31038",
+      "precision": 0.34328358208955223,
+      "recall": 0.14935064935064934,
+      "fmeasure": 0.2081447963800905,
+      "summary_sha256": "c3629f4c16a0bdeab95f9c5cca55be2d5b5f2fdd032eab0f41abaea4c37a7372",
+      "reference_sha256": "5df114f65ef137345e974f9f417358b0ef862e00f06edc38e767801d7929ffb9"
+    },
+    {
+      "document_id": "CRS_R43609",
+      "precision": 0.5104895104895105,
+      "recall": 0.0718503937007874,
+      "fmeasure": 0.1259706643658326,
+      "summary_sha256": "0f397d3fafb68c1273ebabee7efcfdfe6f8e8089e07daf1cfe18a995e0afd48a",
+      "reference_sha256": "0fc34cce071f9c1425a3ebb23f2799feae8223fb5b0d752614aef35d0ac35f7e"
+    },
+    {
+      "document_id": "GAO_GAO-15-390",
+      "precision": 0.30978260869565216,
+      "recall": 0.09076433121019108,
+      "fmeasure": 0.14039408866995073,
+      "summary_sha256": "b3d6e5d343d9cbd443bb5b604478bda2163aa0926aea57423c90abf3aa8d5d55",
+      "reference_sha256": "b9dfdf195416ae6d7229139d2903a9dc1abe1cc49128f76d6a1fbddc1c0f0ce9"
+    },
+    {
+      "document_id": "GAO_GAO-08-852",
+      "precision": 0.32,
+      "recall": 0.08763693270735524,
+      "fmeasure": 0.1375921375921376,
+      "summary_sha256": "e391b9d7b62e0e7d41a9caa2933d95f9a15bbb979f44b292da7d9b263d0327dc",
+      "reference_sha256": "13ae2869db19647c735428064729c9999b66866be2a6b6c5240d1344848a8a2a"
+    },
+    {
+      "document_id": "CRS_RS21989",
+      "precision": 0.25396825396825395,
+      "recall": 0.07643312101910828,
+      "fmeasure": 0.11750305997552019,
+      "summary_sha256": "0eaf00caa87e0b262158891623660bded685d39165b44780bb381cd771a22028",
+      "reference_sha256": "421840efd32ee3792bb4c37303b9622f4e892360dd793dd527048d639fb93107"
+    },
+    {
+      "document_id": "GAO_RCED-97-34",
+      "precision": 0.25471698113207547,
+      "recall": 0.23478260869565218,
+      "fmeasure": 0.24434389140271492,
+      "summary_sha256": "002a955d26e976b33faaa5938f5cb62db7c764bbdfe3ac179177a30ef97beb46",
+      "reference_sha256": "dfb899e76727e132cc8ea682ffc7b028ce957e754ac7792e3a874b016b9bd068"
+    },
+    {
+      "document_id": "GAO_GAO-03-169",
+      "precision": 0.29533678756476683,
+      "recall": 0.1503957783641161,
+      "fmeasure": 0.1993006993006993,
+      "summary_sha256": "915a2083c2137f95079be6e4b3b00b54642a19d4ec1603fcef20b7013e8911b4",
+      "reference_sha256": "e750b96eaff1e2fd712791673b9f0f7eef358ed9d14dc17002eff2873d669703"
+    },
+    {
+      "document_id": "CRS_R40828",
+      "precision": 0.22395833333333334,
+      "recall": 0.12573099415204678,
+      "fmeasure": 0.16104868913857678,
+      "summary_sha256": "7cc6fbfae2a7a6cfa00a42782ddf329adbb2bccb0fa6a30b27a5c972d726a574",
+      "reference_sha256": "7e0da07e9e3f9ba55b9cda2a6d8743b44ab98069d04421c62b9da5388b6f42e0"
+    },
+    {
+      "document_id": "GAO_GGD-99-80",
+      "precision": 0.366120218579235,
+      "recall": 0.16791979949874686,
+      "fmeasure": 0.2302405498281787,
+      "summary_sha256": "01362aa3f354fc49902011cf586c6361c469955ff4b2e7fe4da27b07e567349c",
+      "reference_sha256": "8a590c0db3b64a9719782aefe43d393e366a749a03b281b5113789964128bded"
+    },
+    {
+      "document_id": "CRS_R44141",
+      "precision": 0.5859375,
+      "recall": 0.11278195488721804,
+      "fmeasure": 0.18915510718789408,
+      "summary_sha256": "9a546b340a3084a2dfcfe826b681434fcc38d66d0e81570478af33e4f167b170",
+      "reference_sha256": "2445dd2633037eea9a708696f9c47210e29a8aa181a2ec7b1c50388c68f84cb4"
+    },
+    {
+      "document_id": "CRS_94-803",
+      "precision": 0.4236111111111111,
+      "recall": 0.20608108108108109,
+      "fmeasure": 0.2772727272727273,
+      "summary_sha256": "afe177d062c48f5f3b64fcd09b5e8eeb535eac690a2ecce2fef5f045412ad5a5",
+      "reference_sha256": "9676227385106e15f1ed08a480e5ce22b34a9ef5ef9bb0b4ce5cadf92b9b7abd"
+    },
+    {
+      "document_id": "CRS_RL33561",
+      "precision": 0.4946236559139785,
+      "recall": 0.18253968253968253,
+      "fmeasure": 0.2666666666666666,
+      "summary_sha256": "5df5e1b880cb7bd3a6531387937de96c87c1388d7af54ddf7a41708915f06df2",
+      "reference_sha256": "8b6cc1003a09756241a305b3d949088bc8d53285a29745eb0df2d5b791c3dbe8"
+    },
+    {
+      "document_id": "GAO_GAO-13-176",
+      "precision": 0.4067796610169492,
+      "recall": 0.09473684210526316,
+      "fmeasure": 0.15368196371398082,
+      "summary_sha256": "182dc0956341d298a77dd1d2e4e6b1392b657f0b255c10c4277d9b8d15f7027a",
+      "reference_sha256": "63e1502322a3dea60323d9c02c273236f01ef344b441ddbe2277c329d0c8a433"
+    },
+    {
+      "document_id": "CRS_RS20388",
+      "precision": 0.2872340425531915,
+      "recall": 0.46551724137931033,
+      "fmeasure": 0.35526315789473684,
+      "summary_sha256": "b137783e864d5805c24365486cdd4f53405ed533704dedea45f971a8cbd4699f",
+      "reference_sha256": "626e5aebddf683a81c32409de13c1762e2fb63e07c6058305cc2878f77c56ecf"
+    },
+    {
+      "document_id": "CRS_RS21176",
+      "precision": 0.4394904458598726,
+      "recall": 0.21362229102167182,
+      "fmeasure": 0.2875,
+      "summary_sha256": "fb8e3b2073ad54d9a93c33ca7d19f681067cb25af756eebd774fce94725acc8f",
+      "reference_sha256": "3fe37b662b4f289c7cf5a975d2fecc776b1c3ef686b26e6be3827c5b7ebf59e3"
+    },
+    {
+      "document_id": "GAO_GAO-15-56",
+      "precision": 0.3333333333333333,
+      "recall": 0.11256117455138662,
+      "fmeasure": 0.16829268292682922,
+      "summary_sha256": "2d32c747ad70e37d36ab523e502019e7cec911f2e78b6d2218ea1cb0ee51720a",
+      "reference_sha256": "063dc2997abc16037ab1bf8d305c246259f5a65c47bb8da5c7018052d8e3e1fb"
+    },
+    {
+      "document_id": "GAO_GAO-02-514T",
+      "precision": 0.17801047120418848,
+      "recall": 0.19540229885057472,
+      "fmeasure": 0.1863013698630137,
+      "summary_sha256": "506200cfd90397310868a8a522b4d42922f5cfea69684419c663a65d408d4e87",
+      "reference_sha256": "0d5a6feda7ed189bc5fba84f4db062be962a936939c3e9c7a92372302fba3535"
+    },
+    {
+      "document_id": "GAO_NSIAD-97-93",
+      "precision": 0.35428571428571426,
+      "recall": 0.1712707182320442,
+      "fmeasure": 0.23091247672253262,
+      "summary_sha256": "fc4fcd482b65b5eae49430ca1808cd51356a7fb539c6117f0a78736b676989e0",
+      "reference_sha256": "f8664b7ca68d7d0c1ae84fb7d41633422862b1e4249a42f7b55f7731397f406c"
+    },
+    {
+      "document_id": "GAO_GAO-06-15",
+      "precision": 0.32338308457711445,
+      "recall": 0.13211382113821138,
+      "fmeasure": 0.18759018759018758,
+      "summary_sha256": "36be80810bf79fd78db51eeab95a2a11fe3d7b5a0feb14c297eadf0508086342",
+      "reference_sha256": "0ac647d40b3947caf597d6026acab52f5b7ca47cbb35298bcbd10bbb44cbda05"
+    },
+    {
+      "document_id": "CRS_RS21412",
+      "precision": 0.21875,
+      "recall": 0.19886363636363635,
+      "fmeasure": 0.20833333333333334,
+      "summary_sha256": "5be2b3db60896493989ae88549ae295d708459209e373eed3ccd89e10c0db085",
+      "reference_sha256": "79ccd7522aa934ce19b4138dad0180450bbceb099acd0f8d01850b7e26af5e1a"
+    },
+    {
+      "document_id": "GAO_GAO-15-546T",
+      "precision": 0.328125,
+      "recall": 0.12650602409638553,
+      "fmeasure": 0.18260869565217389,
+      "summary_sha256": "d68e55f8a99519929cb9fb30257ebebd018dcf546b5665b838702506fdb68e96",
+      "reference_sha256": "0f139dbd388772d226b83b2887f98cf025f39be8463db6d8245ae9db7dc73786"
+    },
+    {
+      "document_id": "GAO_GAO-11-699",
+      "precision": 0.2994011976047904,
+      "recall": 0.10706638115631692,
+      "fmeasure": 0.15772870662460567,
+      "summary_sha256": "ba3098fa1f18518fd33f1ea545c72eed2b9fd5ba35c0c3a88f1f4215faca225b",
+      "reference_sha256": "a48a03c1d2aa69b344c92e24ccd5e233a73067dc937a45be3cd9bd09c6455f9a"
+    },
+    {
+      "document_id": "GAO_GAO-17-52",
+      "precision": 0.33519553072625696,
+      "recall": 0.08264462809917356,
+      "fmeasure": 0.13259668508287292,
+      "summary_sha256": "17fbaf0a1c5e3a68f747ddca98321b4a6afefdfd6bf320721b64b09ef2ec4395",
+      "reference_sha256": "b2aaf6d861426d3c797f1042eb7e150de8bd0b41201bea71d447d92c1cdaa7e3"
+    },
+    {
+      "document_id": "GAO_GAO-08-673T",
+      "precision": 0.4527027027027027,
+      "recall": 0.1554524361948956,
+      "fmeasure": 0.23143350604490498,
+      "summary_sha256": "14f300aa169133b1b7d51db724a9898a8286b3586755222530652e516f84e192",
+      "reference_sha256": "af2b1c798feffe16edef888aa734ac2efcdd862e3d0b90ea1a496cb0a3fb4f5c"
+    },
+    {
+      "document_id": "CRS_RS22790",
+      "precision": 0.336,
+      "recall": 0.1253731343283582,
+      "fmeasure": 0.18260869565217389,
+      "summary_sha256": "2836aaeb4b3ff01bb8635231b8f9b0ead7ba4387f77ea459e24ca314c2369fd4",
+      "reference_sha256": "8fbe498596e9cb9af65e18ab1c6362521c269fc54804cc5d1805c611ae4128fb"
+    },
+    {
+      "document_id": "GAO_GAO-15-212",
+      "precision": 0.44776119402985076,
+      "recall": 0.12968299711815562,
+      "fmeasure": 0.2011173184357542,
+      "summary_sha256": "fb0ec3431290a498254371cdae701354336085983f09caecd73456cb51faf565",
+      "reference_sha256": "f93e9cebaaa1d0f307b9d781ec87c40e36d6515eeb421497e05d62b02f52742d"
+    },
+    {
+      "document_id": "GAO_GAO-06-120T",
+      "precision": 0.2711864406779661,
+      "recall": 0.13559322033898305,
+      "fmeasure": 0.1807909604519774,
+      "summary_sha256": "abbd3a9e7a7f3c9e9a25e361708b92ed9562150be840c0a9d27a3e46361f0a73",
+      "reference_sha256": "bdf6c1e17608bfb5f44ce2226c2cdd8c412852fa61326f05aa26a3d2f728ff97"
+    },
+    {
+      "document_id": "GAO_GAO-08-6",
+      "precision": 0.43283582089552236,
+      "recall": 0.15316901408450703,
+      "fmeasure": 0.22626788036410922,
+      "summary_sha256": "0590332480cd1ca0463baf05bdaef1572298d0d51596acb5116c44223ed02ec0",
+      "reference_sha256": "51a4d9822d5e9b9cb135fb7f016d51f90c700aec4d9e111a4ef8b2c92d77341b"
+    },
+    {
+      "document_id": "GAO_NSIAD-93-231",
+      "precision": 0.2097560975609756,
+      "recall": 0.28289473684210525,
+      "fmeasure": 0.24089635854341734,
+      "summary_sha256": "a358197a54066b90c5bd65db2c13342dea7149867084157af0522c9ccb6d54bc",
+      "reference_sha256": "ca6c7c0b61a1c16092f5ea730abe0f25e32ce36e9873879ece5550f008b096ec"
+    },
+    {
+      "document_id": "GAO_GAO-02-793",
+      "precision": 0.29577464788732394,
+      "recall": 0.1496437054631829,
+      "fmeasure": 0.19873817034700314,
+      "summary_sha256": "682b32fbafddfc04e1968b31749f7f99aacebdc9188a743150718aeee3cd8abf",
+      "reference_sha256": "9f8d711740c90c787b78549ccc16a80bfa49ab28da6bd6e2fb4b40cd813684a1"
+    },
+    {
+      "document_id": "GAO_GAO-09-534T",
+      "precision": 0.4796380090497738,
+      "recall": 0.16614420062695925,
+      "fmeasure": 0.24679860302677534,
+      "summary_sha256": "1cb35e633651e94d1572a5003d68e82f7386697b133cc31848b4a344701e3741",
+      "reference_sha256": "6cd5e3a50d5fe5cb81a0cb22a9818b350fe442e3b6eae539eee25fa4024febf0"
+    },
+    {
+      "document_id": "GAO_RCED-99-74",
+      "precision": 0.42408376963350786,
+      "recall": 0.1683991683991684,
+      "fmeasure": 0.24107142857142858,
+      "summary_sha256": "e29428f6d821f203475dfcfc8518ec678003b2158c656ee87a6f2c3b033c439f",
+      "reference_sha256": "6d01815f1935cb05c106bd33b9fb00fdd942669204af4cab80d00f8d33ec0f76"
+    },
+    {
+      "document_id": "GAO_GAO-08-885",
+      "precision": 0.28804347826086957,
+      "recall": 0.08745874587458746,
+      "fmeasure": 0.1341772151898734,
+      "summary_sha256": "5a04994785eb7649a47ac25b3644e944e00bf9c6059726d05c1c31b9b4d4b467",
+      "reference_sha256": "cc7a9b9c5d58df32ef086e25ef2630800babc74c4595f29478274e0996536c8f"
+    },
+    {
+      "document_id": "CRS_R41673",
+      "precision": 0.5,
+      "recall": 0.13741721854304637,
+      "fmeasure": 0.2155844155844156,
+      "summary_sha256": "7c190ef73bbfcd3a598fb6a7ac4bfbce3398d266d2412c26da29e6f76d963e9a",
+      "reference_sha256": "2d94c24815cdb06d883e43ca50adafb0356098807ab517aca9e46dd3e0f08afb"
+    },
+    {
+      "document_id": "GAO_GAO-14-538",
+      "precision": 0.37244897959183676,
+      "recall": 0.11162079510703364,
+      "fmeasure": 0.17176470588235296,
+      "summary_sha256": "2b1e0bedda696c5755256ac1f62f9d9b8fd901b0d30d0d863d96c65115c8fb75",
+      "reference_sha256": "b5fe8bb918ffd967ccd7420484e2b1c9b415d0c7a9624773027061f044dfa56b"
+    },
+    {
+      "document_id": "CRS_R44661",
+      "precision": 0.39204545454545453,
+      "recall": 0.12190812720848057,
+      "fmeasure": 0.18598382749326145,
+      "summary_sha256": "582f9f9fda825e151a8a6e7f8d4dac8b6a7066b7062723a976ab40e15772edd2",
+      "reference_sha256": "08918aec82866fe8208411d15de8e796bb10e710916bdcdc8c334475ac87f066"
+    },
+    {
+      "document_id": "GAO_T-AIMD-00-171",
+      "precision": 0.2648648648648649,
+      "recall": 0.11556603773584906,
+      "fmeasure": 0.16091954022988506,
+      "summary_sha256": "c6856f56cf0fac02833bf4d96a86d3c3501b77497a54a3758a48ad4975142e03",
+      "reference_sha256": "d27ab9a5ed25c330a3933e100c1e0944def55bddf5cb2b29e6b947da022703b0"
+    },
+    {
+      "document_id": "GAO_GAO-06-740T",
+      "precision": 0.423728813559322,
+      "recall": 0.04208754208754209,
+      "fmeasure": 0.0765696784073507,
+      "summary_sha256": "6b30381b7d918e84df66cd5d43578e609d680f93848b8eb8ebf5446d7fac3f7e",
+      "reference_sha256": "bbea952d31624628ad1d3415a603c5c5c5f4c679a6db6d23ab845fc5d80abbc5"
+    },
+    {
+      "document_id": "GAO_RCED-99-135",
+      "precision": 0.3492822966507177,
+      "recall": 0.14341846758349705,
+      "fmeasure": 0.20334261838440112,
+      "summary_sha256": "cb480dff7e481b9fc8dc9fc1160eaaa981b04f75d9c9919b016f04db6112ff3f",
+      "reference_sha256": "5b3c7be75731633b10b3d199764eb0602adb03835757ee82bcc0b3baa1a5d543"
+    },
+    {
+      "document_id": "GAO_GAO-14-294",
+      "precision": 0.3888888888888889,
+      "recall": 0.10248901903367497,
+      "fmeasure": 0.16222479721900346,
+      "summary_sha256": "6694a2addd696d4317eb768fcaf05d0ded059149511add2d20de886f62dde03a",
+      "reference_sha256": "bab6e7d75dd2596b9f3c1b1885a297576617dd8938518373cee2e0ac817c3cbf"
+    },
+    {
+      "document_id": "CRS_R44846",
+      "precision": 0.395,
+      "recall": 0.12286158631415241,
+      "fmeasure": 0.1874258600237248,
+      "summary_sha256": "2d38fdee3858fc421394772cd1f80ec18b4f751090bcc95c312e08953554cd21",
+      "reference_sha256": "f587a6d7eea8bb27d713cfc7b465b4f4668232055b84990113b43a084320c872"
+    },
+    {
+      "document_id": "GAO_GAO-13-41",
+      "precision": 0.3673469387755102,
+      "recall": 0.09716599190283401,
+      "fmeasure": 0.15368196371398082,
+      "summary_sha256": "bd9a03783427c92311876b3e93e59c295424ed9a5acecba7897c886146852937",
+      "reference_sha256": "8788b9e372768442d14714355fb362aab746108cd5421b07a60f67f0c3ed5b5c"
+    },
+    {
+      "document_id": "CRS_R44890",
+      "precision": 0.6758620689655173,
+      "recall": 0.1331521739130435,
+      "fmeasure": 0.22247446083995465,
+      "summary_sha256": "126dc896c59add8bc4f5fdef830030472e987e5d4349b1fac430b24038bc589e",
+      "reference_sha256": "f5dff9bf05af35968996b95fbb0a2ead52845c100ca2fb79924850a510ab8f51"
+    },
+    {
+      "document_id": "CRS_RL34687",
+      "precision": 0.26666666666666666,
+      "recall": 0.09302325581395349,
+      "fmeasure": 0.13793103448275862,
+      "summary_sha256": "29073276fec1131179c8a338e8f0567fafe88bd75c24c49b187218f275b96110",
+      "reference_sha256": "5cbd987907dfd7db0dbe1e07a032d501194f4383d740cf444f494468f871c266"
+    },
+    {
+      "document_id": "CRS_R42368",
+      "precision": 0.4294117647058823,
+      "recall": 0.19414893617021275,
+      "fmeasure": 0.2673992673992674,
+      "summary_sha256": "7a1f0cf0c56cccec9306499edbcd617d5fa1a550ee6f51a976a0c0c8d9d54132",
+      "reference_sha256": "ffd7897eabf826d5a43fa85627d5c0e9790df1a3dfb5a5c2fc2760ae0f87aebe"
+    },
+    {
+      "document_id": "GAO_GAO-09-537",
+      "precision": 0.5228758169934641,
+      "recall": 0.1353637901861252,
+      "fmeasure": 0.21505376344086022,
+      "summary_sha256": "776063ee110dd111c86817899957a1d7c751d8e7c2f09660ea25a73bef3b6c0b",
+      "reference_sha256": "1db8fe6c24f762640646ec7197632c506dae701bc37e505fd852565b4f2bd9aa"
+    },
+    {
+      "document_id": "GAO_GAO-07-451",
+      "precision": 0.2583732057416268,
+      "recall": 0.1409921671018277,
+      "fmeasure": 0.18243243243243243,
+      "summary_sha256": "953cf5b0e13586edc91ec59e012b2df576b222cfd6e7647444402f8d0a96ea21",
+      "reference_sha256": "45556c37724bfd393a88a31ec94e242fced7e93c9cc1704a5e55e2d201a6ed96"
+    },
+    {
+      "document_id": "CRS_R43657",
+      "precision": 0.5423728813559322,
+      "recall": 0.1518987341772152,
+      "fmeasure": 0.23733003708281827,
+      "summary_sha256": "1f4e8fba48895101138f16626c631d8bcd0679585d8a6543bb2e855cf2f06daf",
+      "reference_sha256": "287bcdcf225e418340ce78b88bbecc676d6c1d04f532140a24c73f8c9e07af6d"
+    },
+    {
+      "document_id": "GAO_GAO-17-450",
+      "precision": 0.25842696629213485,
+      "recall": 0.09623430962343096,
+      "fmeasure": 0.14024390243902438,
+      "summary_sha256": "d74fbc826c817b10e341c56d90581d24df66b98e980efe8d6e5795b1b62e9955",
+      "reference_sha256": "2808bb4b6a21c1796fe03394aff97f28391a353c417f7704607f361d14acb3a2"
+    },
+    {
+      "document_id": "GAO_GAO-04-101",
+      "precision": 0.41379310344827586,
+      "recall": 0.1256544502617801,
+      "fmeasure": 0.1927710843373494,
+      "summary_sha256": "14212ebe345d4c7570b84ca01d9ab4e99dd14b47c20b308624b69963e2313b68",
+      "reference_sha256": "2c0f21f55b72e66d46327660cc280127264317f520424a49b02e8dbda6109870"
+    },
+    {
+      "document_id": "GAO_GAO-04-480",
+      "precision": 0.3392857142857143,
+      "recall": 0.09827586206896552,
+      "fmeasure": 0.15240641711229946,
+      "summary_sha256": "448ca2e251ad65317c1a71ad4ee4302d6b996f6b0df969df7a34da6dccb9475f",
+      "reference_sha256": "ee7c9e62d362416e12730434bf2b0dced9b064cff3c3481e8db182f4803d25a9"
+    },
+    {
+      "document_id": "GAO_GAO-08-850",
+      "precision": 0.4527363184079602,
+      "recall": 0.15992970123022848,
+      "fmeasure": 0.23636363636363636,
+      "summary_sha256": "b7f85e756559adb23df383833cec693df8fc1b12d00e404fcbacaa12b6592efc",
+      "reference_sha256": "54668b909c086b14c90682882688a309369488fb1c8c639602a448b984a752d9"
+    },
+    {
+      "document_id": "GAO_GAO-07-558T",
+      "precision": 0.32057416267942584,
+      "recall": 0.09824046920821114,
+      "fmeasure": 0.1503928170594837,
+      "summary_sha256": "e532c3116ec98b05267db8dadf8a34374e7a337dd626e3963e14b77f746652ca",
+      "reference_sha256": "97b7dfc0ff5d9770572c262bd9f59621196fa20c358354deebbbe649c3e1162f"
+    },
+    {
+      "document_id": "GAO_GAO-09-591",
+      "precision": 0.32673267326732675,
+      "recall": 0.16879795396419436,
+      "fmeasure": 0.22259696458684652,
+      "summary_sha256": "4cd71163342e1960d3e10c4f0c1fbbf3f0153b136b3fa35ceaa7027546e65e5b",
+      "reference_sha256": "e0e644e17f4a810826edc727be98d3a4ecef19525ba1fcce79fa7d6f347af9c2"
+    },
+    {
+      "document_id": "GAO_GAO-17-561",
+      "precision": 0.39896373056994816,
+      "recall": 0.10724233983286909,
+      "fmeasure": 0.1690450054884742,
+      "summary_sha256": "c998d0552897c8f44acda2ffc0c5f33aa553ecc270c4b56edc79e654a39cfb2c",
+      "reference_sha256": "e66c04a626e4ac6eff914231cdb3fe7160716ae256df6ed7ea53db92226b57c7"
+    },
+    {
+      "document_id": "CRS_RL31851",
+      "precision": 0.26881720430107525,
+      "recall": 0.10638297872340426,
+      "fmeasure": 0.1524390243902439,
+      "summary_sha256": "db5cf300838dd9cd964d2a3e0cb0f8e86fd9c28e5eb2972f0a96f246f12302d1",
+      "reference_sha256": "e6d20bdc081f49fcd4859dd61d501e343564bc24260328d884a29665f4016b16"
+    },
+    {
+      "document_id": "GAO_GAO-17-231",
+      "precision": 0.4024390243902439,
+      "recall": 0.08604954367666232,
+      "fmeasure": 0.14178302900107412,
+      "summary_sha256": "896477fa7105d6080b8d6faf7184825625ad7d31e6000befe3c4177d98cd221a",
+      "reference_sha256": "5436f05de9d82823d863254e6aa5376bed468403f96ca27cd89ae4b2b8da418a"
+    },
+    {
+      "document_id": "CRS_R42564",
+      "precision": 0.24736842105263157,
+      "recall": 0.1,
+      "fmeasure": 0.14242424242424243,
+      "summary_sha256": "7babcf696b2ed521f95fc5349fc6ac08000ad4b881e28bba9561db790fab8adc",
+      "reference_sha256": "94a59211b2420c39893e45f3fa5e65306859b755bafe2affb6a52214c82126f9"
+    },
+    {
+      "document_id": "GAO_GAO-16-506T",
+      "precision": 0.4425287356321839,
+      "recall": 0.13774597495527727,
+      "fmeasure": 0.21009549795361526,
+      "summary_sha256": "1216104f615c64aae43217cdac3a5a5b51784821b693539d6650af78c881fc04",
+      "reference_sha256": "92f35a4ebacafa075953dad8a5f6b46e34420348af81857b2bf6ddd31ef24eb1"
+    },
+    {
+      "document_id": "GAO_T-RCED-96-99",
+      "precision": 0.20689655172413793,
+      "recall": 0.2545454545454545,
+      "fmeasure": 0.22826086956521738,
+      "summary_sha256": "6b79499d5cb4789afa7bca881af0a37a89ae6b21a0930b957983d49b662e2b87",
+      "reference_sha256": "41e441e456c83ac91f51aaf54b06e41c736168e7da19f734cf858de5f7d80bbe"
+    },
+    {
+      "document_id": "CRS_R40711",
+      "precision": 0.16022099447513813,
+      "recall": 0.10902255639097744,
+      "fmeasure": 0.1297539149888143,
+      "summary_sha256": "e795821278c0410b273f3ef20aa66530b1f83597f2f0a98e2a89087d73d46f4c",
+      "reference_sha256": "a9c35621b875c20416bb221907d530f849047c4a1b587ba5f0f7701c00f2aa9a"
+    },
+    {
+      "document_id": "CRS_RL33969",
+      "precision": 0.31666666666666665,
+      "recall": 0.1565934065934066,
+      "fmeasure": 0.20955882352941177,
+      "summary_sha256": "6117df6afefde000450f17c3ed038af547e21639173cf24accbea70fd0fc8219",
+      "reference_sha256": "664ce275413088a58151dd9104d578beab280443006c2bd236cb4f1169a7a72e"
+    },
+    {
+      "document_id": "GAO_GAO-04-900",
+      "precision": 0.3712871287128713,
+      "recall": 0.1431297709923664,
+      "fmeasure": 0.20661157024793392,
+      "summary_sha256": "6b234f7574b6e0c0699390ee978fe44d0f0f8b3123ed9ff21b96a9920bcc242d",
+      "reference_sha256": "ad5675abea287b34c2eb9c7e3691e44852b69ddf88f8715845511999e7c77b26"
+    },
+    {
+      "document_id": "CRS_RL31012",
+      "precision": 0.40384615384615385,
+      "recall": 0.15217391304347827,
+      "fmeasure": 0.2210526315789474,
+      "summary_sha256": "5955b997af1fcf0e733782af342da5843c3487066460d4eef2044fcd47fdd3f5",
+      "reference_sha256": "aee862f1db19e211d241af453fe32f164c386aa57ee1addd63dd13f060268a38"
+    },
+    {
+      "document_id": "CRS_R40427",
+      "precision": 0.2927927927927928,
+      "recall": 0.17150395778364116,
+      "fmeasure": 0.21630615640599002,
+      "summary_sha256": "e887dc5462976e2a6339f61f33b3c581b88c01f113a1df496c114da9cf4ac756",
+      "reference_sha256": "c1308f188514894c4576d4d15e3d9accd4ac082030fce95c9b7370e9b7063c33"
+    },
+    {
+      "document_id": "CRS_RL32587",
+      "precision": 0.36923076923076925,
+      "recall": 0.13382899628252787,
+      "fmeasure": 0.19645293315143245,
+      "summary_sha256": "d5bbb17381258f13d75ea3049bebb7cf7c907d28bdc4928019fa7948c8adc3dd",
+      "reference_sha256": "4dec2f62a5db1c22552be176fbc3dcf2ac5d59b83f63290b6ac56a9c3c807e35"
+    },
+    {
+      "document_id": "GAO_T-AIMD-98-302",
+      "precision": 0.21182266009852216,
+      "recall": 0.19369369369369369,
+      "fmeasure": 0.20235294117647057,
+      "summary_sha256": "1eaa7137f364d6bdae4eeca881db9481442082b310ea5bbb12dfb60004a6cab4",
+      "reference_sha256": "70b5ef3c3552ddc1e8e8fe6221246ed7e15240c6cb25cd5b6b04cfa7cd130849"
+    },
+    {
+      "document_id": "GAO_GAO-15-561",
+      "precision": 0.391705069124424,
+      "recall": 0.13260530421216848,
+      "fmeasure": 0.19813519813519812,
+      "summary_sha256": "4ef314b4e5d5c3d17c40389a11e1806730d4333f14eca4a8abb0679153fa11d3",
+      "reference_sha256": "68b4dd631cc6d72e74c0b5f51dc983f1395fba83d157493289f536b8e2f10b03"
+    },
+    {
+      "document_id": "GAO_GAO-16-549",
+      "precision": 0.69,
+      "recall": 0.09556786703601108,
+      "fmeasure": 0.1678832116788321,
+      "summary_sha256": "95af54370c98ff857b1ab56c8afbe32a0dec10bbc3cf4c71ba70eb6fdb02f614",
+      "reference_sha256": "6b5de3d763ed463ec19b0f8fc4481b4bc7fe2dc444431215a9eeff3fa108e522"
+    },
+    {
+      "document_id": "GAO_GAO-07-1047T",
+      "precision": 0.3865546218487395,
+      "recall": 0.10672853828306264,
+      "fmeasure": 0.16727272727272727,
+      "summary_sha256": "0acc41e22f5c8bbbe145090c955ed487329a6ba211946cf34ab0dd164036baaf",
+      "reference_sha256": "69ebccd7fc6c398590b1bd8cced7fd68ef59b4627eeba1a5ebecddb1911575c7"
+    },
+    {
+      "document_id": "CRS_RL33808",
+      "precision": 0.31794871794871793,
+      "recall": 0.12350597609561753,
+      "fmeasure": 0.17790530846484937,
+      "summary_sha256": "f5c541515f04635b6ab7eb2536f6f0c17d7685ae7dee3d3152170ada560f2886",
+      "reference_sha256": "19dabab95b377cde9567fce9ddafd0cad50a5e72206020edd138f04246d33af7"
+    },
+    {
+      "document_id": "GAO_T-HEHS-99-111",
+      "precision": 0.27586206896551724,
+      "recall": 0.11839323467230443,
+      "fmeasure": 0.16568047337278105,
+      "summary_sha256": "5f8d45eb6465b05d99e3df308fa5a294862f888117329bacef3a22450f0cb3bc",
+      "reference_sha256": "1244fc3f0d21366ec7d873dc2f8e984b8a9d4325857b2842aafcac01ae3625b7"
+    },
+    {
+      "document_id": "CRS_R41524",
+      "precision": 0.22439024390243903,
+      "recall": 0.11794871794871795,
+      "fmeasure": 0.1546218487394958,
+      "summary_sha256": "df0eeb742e55f2891aec339eed1ae2e1cb6fd2da5f74f36c93ac60e5187b368a",
+      "reference_sha256": "c78f98614513632bb4e5a6033e2b28bb388daf695e24a7b0d51c349e164ea885"
+    },
+    {
+      "document_id": "GAO_GAO-12-73",
+      "precision": 0.6216216216216216,
+      "recall": 0.0638002773925104,
+      "fmeasure": 0.11572327044025157,
+      "summary_sha256": "127417285323ced2ff802d127857b9bf779a18ba895454d64cd3aa4a52c3dcb5",
+      "reference_sha256": "6c6646b0b8cf41c1af7154ecb3ce93610747e56277fca66618d96e882b4e4afb"
+    },
+    {
+      "document_id": "CRS_R44324",
+      "precision": 0.42613636363636365,
+      "recall": 0.16233766233766234,
+      "fmeasure": 0.23510971786833856,
+      "summary_sha256": "53828f33a10d0e33e6cfd21548295d9491086a5eb1984df52b6624658fd76b48",
+      "reference_sha256": "8a7d6a4af63bd85828e64e0a3276aea414c0e014feafbd6f1f1b41968d4f366d"
+    },
+    {
+      "document_id": "GAO_GAO-13-275",
+      "precision": 0.3553299492385787,
+      "recall": 0.12544802867383512,
+      "fmeasure": 0.18543046357615894,
+      "summary_sha256": "c4111d2beb79f3497caa7f4f706eaaf3bf5d2dcccc80b74faa3bf2e87f235958",
+      "reference_sha256": "802e2f23c639cb2e8ddd07aac05f53f5d4b563a820089a32f6f1f1e08c150518"
+    },
+    {
+      "document_id": "CRS_R44698",
+      "precision": 0.4533333333333333,
+      "recall": 0.15280898876404495,
+      "fmeasure": 0.22857142857142854,
+      "summary_sha256": "3a2198efea637f80f23df44a3d5852dc4471f48fe142b7c9bb120e1b7a18e2f6",
+      "reference_sha256": "bc68e601f66c2223305f9e7f1258a14c3638f7ba4006b5612fea9dd533e001c4"
+    },
+    {
+      "document_id": "GAO_T-GGD-00-24",
+      "precision": 0.34759358288770054,
+      "recall": 0.1536643026004728,
+      "fmeasure": 0.21311475409836067,
+      "summary_sha256": "4f44dccedd839871e79ec98507800d0f160575bce3fea0c3d4567834967bfa93",
+      "reference_sha256": "425d291632d7d034cc76f40b06d53679bc0032ab55289d231fbc635b392ec15f"
+    },
+    {
+      "document_id": "GAO_T-HEHS-98-194",
+      "precision": 0.3416666666666667,
+      "recall": 0.08779443254817987,
+      "fmeasure": 0.13969335604770017,
+      "summary_sha256": "e88fcf37fe36840ce6d11ed37cba181ba256e85004de9f7de2980163520899d6",
+      "reference_sha256": "4077c843fba8df533a44265542fba332eef27032a386603a8ef1a9d7de957aa4"
+    },
+    {
+      "document_id": "CRS_R43331",
+      "precision": 0.5234899328859061,
+      "recall": 0.13732394366197184,
+      "fmeasure": 0.2175732217573222,
+      "summary_sha256": "c44fa657650b906ec34babfa5ce97875e0ae8be94d17bd3e0d6362e51ea6425f",
+      "reference_sha256": "d7f83228ba4bf92df18db123b3a4b95f51ecc2cd792b3776e9c0b6f765eec205"
+    },
+    {
+      "document_id": "CRS_RS22131",
+      "precision": 0.2356020942408377,
+      "recall": 0.10843373493975904,
+      "fmeasure": 0.1485148514851485,
+      "summary_sha256": "23a76dd06c761dd5862b862f3c4a2b6069b6796464fe3ed78d7163459e48284e",
+      "reference_sha256": "86b0a3a0ae2ab483711fc95f3f501c15c0ce493c5b01bd2a7755f27f62561261"
+    },
+    {
+      "document_id": "CRS_R41390",
+      "precision": 0.3969465648854962,
+      "recall": 0.0912280701754386,
+      "fmeasure": 0.14835948644793154,
+      "summary_sha256": "04a78812f86a6f5908e10340ec44b87bedee409034963d51caf89d7dc5adf5fc",
+      "reference_sha256": "013db53a85c31c1f8c95382dd03efeab55ace28342b1583754cbf56b2dee25e2"
+    },
+    {
+      "document_id": "GAO_GAO-01-796",
+      "precision": 0.2613065326633166,
+      "recall": 0.1609907120743034,
+      "fmeasure": 0.1992337164750958,
+      "summary_sha256": "f41cb4526f8adfc0faaf1dab1933becac9c08b6f3b1164acf780dbdf004077ae",
+      "reference_sha256": "5469869c232f0496fd01ac62fc6f27530e8734317a924b0fac0f980dcf8c6845"
+    },
+    {
+      "document_id": "GAO_GAO-05-372",
+      "precision": 0.4125560538116592,
+      "recall": 0.15206611570247933,
+      "fmeasure": 0.22222222222222218,
+      "summary_sha256": "f4defb105474e7b95b9b13dba8dcb75f93ea96ea31dc96e0be073619657e7e0d",
+      "reference_sha256": "432edf3735d35e4072edc91ba55b4cefb394e054587c674c492b26830afec833"
+    },
+    {
+      "document_id": "CRS_R40472",
+      "precision": 0.2825112107623318,
+      "recall": 0.17597765363128492,
+      "fmeasure": 0.21686746987951808,
+      "summary_sha256": "4c61064cbc239422900361e2637b9a49af2031065a528da696d64b311be122a1",
+      "reference_sha256": "2732e2239de086ad34266947b0099ef7c018694122426720af3c30e51bc19060"
+    },
+    {
+      "document_id": "CRS_RL34598",
+      "precision": 0.3055555555555556,
+      "recall": 0.09799554565701558,
+      "fmeasure": 0.14839797639123103,
+      "summary_sha256": "45108eb55ae8050fdc6a29c6508ccda432c0090d50092385d0e7d21d52b3742e",
+      "reference_sha256": "29d443fe4a7ac0514b9253c195e36ff3139b0a9a18d91d8adcc5ba6f08b5109a"
+    },
+    {
+      "document_id": "GAO_GAO-04-904T",
+      "precision": 0.3238095238095238,
+      "recall": 0.22742474916387959,
+      "fmeasure": 0.2671905697445972,
+      "summary_sha256": "d0a5a4f81b3dfa70586d56bf46302afffada64d71491d2d3805df56fa8d2c2f0",
+      "reference_sha256": "18d22fc017cd9dbea142d8b313a54a00d61a9b3e2363e3c3408e0c9318f1ea3f"
+    },
+    {
+      "document_id": "CRS_R44993",
+      "precision": 0.4779874213836478,
+      "recall": 0.1256198347107438,
+      "fmeasure": 0.19895287958115185,
+      "summary_sha256": "4933f774b5ae95dd12e84f373a0a320ee11dc2a2fd651b0e8e5117c08ae60488",
+      "reference_sha256": "9cc35dcf91504b0da69d2f045caac9af4512a4f67c662b39146ec54fffc790fd"
+    },
+    {
+      "document_id": "GAO_GAO-07-9",
+      "precision": 0.2848101265822785,
+      "recall": 0.09554140127388536,
+      "fmeasure": 0.14308426073131955,
+      "summary_sha256": "a48f3108bf45d5d933c1949b22ad780830f3e6f589fbb9c16af7206a704a55d9",
+      "reference_sha256": "ef79f12263e185c49036b366d6ae32d5dccadcf836ef042e71fcbf896e94fe1d"
+    },
+    {
+      "document_id": "CRS_RL31837",
+      "precision": 0.24479166666666666,
+      "recall": 0.1309192200557103,
+      "fmeasure": 0.1705989110707804,
+      "summary_sha256": "f01f046b0d7054dac0688d662491829b024a78d7c36d100bb7328764cd77755d",
+      "reference_sha256": "d63d99bb06c84267b98bb538160b8fcc4b2e7c310c0a962ba6c37f85219e1e68"
+    },
+    {
+      "document_id": "GAO_GAO-11-319",
+      "precision": 0.5035971223021583,
+      "recall": 0.11513157894736842,
+      "fmeasure": 0.18741633199464525,
+      "summary_sha256": "f4aa8197ff4716769d934f474a1d526be80708cf8343678fd8ab241478de71f1",
+      "reference_sha256": "df01df758e5d0f4be86997f02fcfc61d7b0f9e89349c00923a123b75736499ba"
+    },
+    {
+      "document_id": "GAO_GAO-14-618T",
+      "precision": 0.328042328042328,
+      "recall": 0.12943632567849686,
+      "fmeasure": 0.18562874251497008,
+      "summary_sha256": "f1139a357a191cfdd7800a6de725b3f90166f84343535875c19ff6f13e4457f4",
+      "reference_sha256": "b3341793e317c366d557be15824e09e635c190529033af922c4965e5f03d2fc1"
+    },
+    {
+      "document_id": "GAO_AIMD-96-115",
+      "precision": 0.3127962085308057,
+      "recall": 0.2727272727272727,
+      "fmeasure": 0.2913907284768212,
+      "summary_sha256": "96e8d74247b69de1f7ad4bf06c7ea174e9473e650f2afbcea1fa43106cd9f599",
+      "reference_sha256": "f9bce2159575405a1aa6db9f786a4cec9e77e288c1250f637a3e8e4382ba9a8d"
+    },
+    {
+      "document_id": "CRS_R40001",
+      "precision": 0.47333333333333333,
+      "recall": 0.10973724884080371,
+      "fmeasure": 0.178168130489335,
+      "summary_sha256": "5bd22110ca2ae8343f9bf107ca3d765b95efbe9c86c99c7453bab2be40eefec2",
+      "reference_sha256": "242b8b730379478fec0cd8e2d869b1ccfc744bfa72323819c171610e5b1aabfa"
+    },
+    {
+      "document_id": "GAO_GAO-05-304",
+      "precision": 0.3719806763285024,
+      "recall": 0.15555555555555556,
+      "fmeasure": 0.21937321937321938,
+      "summary_sha256": "6afbb785d5d667a3700ae6a0aeeb802f53cd5cacd8fc0ea3da2298423e2714ed",
+      "reference_sha256": "e146539832286e46a8686c0a58a1dad63d6355f82a91819b2f007c247d3a1e86"
+    },
+    {
+      "document_id": "GAO_GAO-12-419T",
+      "precision": 0.34517766497461927,
+      "recall": 0.11202635914332784,
+      "fmeasure": 0.16915422885572137,
+      "summary_sha256": "5b65455158b5fb02828d8cb7e652b90043a46bd9faa6e89384873d5c795cd88b",
+      "reference_sha256": "528899ca8bde39d53eb6622af6be7584ee0d262e55c015477af72124023e0469"
+    },
+    {
+      "document_id": "GAO_NSIAD-96-173",
+      "precision": 0.3248407643312102,
+      "recall": 0.11778290993071594,
+      "fmeasure": 0.1728813559322034,
+      "summary_sha256": "1863e76606a4181c4158cb5faaad93b042c27ca214d791c72853337c47910e93",
+      "reference_sha256": "665edf19b0b397f4cc01417bd69d3782c41673fdd291ef6aeadf227d61b8b20a"
+    },
+    {
+      "document_id": "GAO_GGD-98-170",
+      "precision": 0.29545454545454547,
+      "recall": 0.10677618069815195,
+      "fmeasure": 0.15686274509803924,
+      "summary_sha256": "2d9df8fcec64e761f3c045edac98307d615ea3915ad5a7026092e595230ac9a2",
+      "reference_sha256": "1ddd6cc4a06ca049d07040b8f71af197078156b0d23c6ea9f5a661c5a130a331"
+    },
+    {
+      "document_id": "GAO_GAO-11-429T",
+      "precision": 0.29577464788732394,
+      "recall": 0.1048252911813644,
+      "fmeasure": 0.1547911547911548,
+      "summary_sha256": "8b3e3117aa5d456aec01e2eddd7b2cdce9ec31657557485ddcd9ac7545f8ae58",
+      "reference_sha256": "f63b16bbd8d743389f6bfca8c520d52f545582fa7cdeea636b6841553ff459af"
+    },
+    {
+      "document_id": "GAO_GAO-13-647T",
+      "precision": 0.5915492957746479,
+      "recall": 0.05675675675675676,
+      "fmeasure": 0.10357583230579534,
+      "summary_sha256": "0e8b782d7159f0767672b2c54b144e6a50c8b2b1f7aaba72040e0dcf1a2e694a",
+      "reference_sha256": "2b2f5478e21b8178d67fa950ac8009585500f263ec5438ae91e40b96cd6d3c65"
+    },
+    {
+      "document_id": "CRS_RL31284",
+      "precision": 0.8939393939393939,
+      "recall": 0.37579617834394907,
+      "fmeasure": 0.5291479820627802,
+      "summary_sha256": "ce5f0f1f68a78338d63ede2791a6b176332d4eb83f95812ecce9e4fea2322090",
+      "reference_sha256": "cffcc33ca81c3e7046986da5c93d4ebedb21e961a9855e50c3e3703c24f1f023"
+    },
+    {
+      "document_id": "GAO_GAO-11-418",
+      "precision": 0.26,
+      "recall": 0.11981566820276497,
+      "fmeasure": 0.1640378548895899,
+      "summary_sha256": "b0105ae8245e63f1153f54fb185af2b6490906c2e80b0280e4444eb087051443",
+      "reference_sha256": "3e9ef3d8d8069795f7dbc7af28d43999cbefba63a9dbcab1fb5b70d6db777b53"
+    },
+    {
+      "document_id": "GAO_GAO-11-438T",
+      "precision": 0.23595505617977527,
+      "recall": 0.038181818181818185,
+      "fmeasure": 0.06572769953051644,
+      "summary_sha256": "645256c504dbe6b940946fa140557a6dcc9abd52fa62feaac139894e4bbf9b50",
+      "reference_sha256": "186156ad671862b91166997fefa2c2acec290b6a6165d31626a6b504aad4a9ad"
+    },
+    {
+      "document_id": "GAO_GAO-05-223",
+      "precision": 0.324468085106383,
+      "recall": 0.13990825688073394,
+      "fmeasure": 0.1955128205128205,
+      "summary_sha256": "a4df58e5e019c12ce81fe58148937e091400c85e79c07ccb2ae425c14b4db911",
+      "reference_sha256": "90bee30104dea1cc7aa0ba387b01341229f322cff4a076b17da28f0521bc2209"
+    },
+    {
+      "document_id": "CRS_RL33256",
+      "precision": 0.27807486631016043,
+      "recall": 0.11206896551724138,
+      "fmeasure": 0.1597542242703533,
+      "summary_sha256": "7c3b7089b040f189d6e2daff9ac394f7b39c1c1b778d095188fa549bb3f59776",
+      "reference_sha256": "92ece3124d538a1462db6eba5ea26aa10bb55daba5b5c08e140139bae6ca2733"
+    },
+    {
+      "document_id": "CRS_RL31967",
+      "precision": 0.4430379746835443,
+      "recall": 0.10174418604651163,
+      "fmeasure": 0.16548463356973997,
+      "summary_sha256": "ad295d8ffa14efe93270bc154c68aa0035cec685ca2269748d2422a112726c8a",
+      "reference_sha256": "b86fec56f2a1a67aef8ea576f87aff5f8133054d31995c62c7647de78cc7512d"
+    },
+    {
+      "document_id": "GAO_T-HEHS-96-102",
+      "precision": 0.20207253886010362,
+      "recall": 0.20526315789473684,
+      "fmeasure": 0.20365535248041772,
+      "summary_sha256": "ca7f3b1bf815eccbf1b613241bbe3c414fb07dcaaea8bc6a2dafa7829f0a730c",
+      "reference_sha256": "acebe1f90a5d6b084f7ed5baa78cad7062b361ce67b3d695dc93f4332b4a3a94"
+    },
+    {
+      "document_id": "GAO_T-HEHS-97-204",
+      "precision": 0.21393034825870647,
+      "recall": 0.172,
+      "fmeasure": 0.19068736141906875,
+      "summary_sha256": "41cee7be93fd9a6da01c4b3aca9a47125a27eb3846769c9619e2c262320dbe23",
+      "reference_sha256": "22ad83fa6e5038dabf3fd7fd27241a3a89dce20013503dbc0e87ac4bb9b60323"
+    },
+    {
+      "document_id": "GAO_NSIAD-97-82",
+      "precision": 0.2676767676767677,
+      "recall": 0.11228813559322035,
+      "fmeasure": 0.15820895522388062,
+      "summary_sha256": "ddf74847ee517ff387991a518a665b4f25438f6997d87603e3e0ad6d2cee250d",
+      "reference_sha256": "a857c3853b5d64f0af2bce4a64cf0575985589114887b5c40bec8dc1ee5f7d3c"
+    },
+    {
+      "document_id": "GAO_GAO-05-90",
+      "precision": 0.34299516908212563,
+      "recall": 0.138671875,
+      "fmeasure": 0.19749652294853964,
+      "summary_sha256": "1929c81b3124e15d0aedf4fed3db615b925aac6fc6ab1dce9cd83a7b2e76de1e",
+      "reference_sha256": "aebdd5d9dbfc7e405431b1c62ffe736d72f485c9915ee5e6c570ea8265ac578a"
+    },
+    {
+      "document_id": "GAO_GAO-12-79",
+      "precision": 0.39267015706806285,
+      "recall": 0.1485148514851485,
+      "fmeasure": 0.21551724137931033,
+      "summary_sha256": "d611559dddff3b1d4b3646295c0ef9302dadc3fd5d1d95edf9fb6a223a5a8e34",
+      "reference_sha256": "c70dad0ebe9bf5ee409b474e0bd2102811ec3a0790a7c320a399d415ab7dfbb4"
+    },
+    {
+      "document_id": "CRS_R45160",
+      "precision": 0.2019704433497537,
+      "recall": 0.18807339449541285,
+      "fmeasure": 0.19477434679334918,
+      "summary_sha256": "c58dd3762b611c1638bdfd388246263a6c13f4f56f27098377271b3fc1b59f4c",
+      "reference_sha256": "adf935163ad762e75342ea33ea3a4456d8f129929340724b2448a312577d5447"
+    },
+    {
+      "document_id": "GAO_GAO-06-312",
+      "precision": 0.26666666666666666,
+      "recall": 0.10569105691056911,
+      "fmeasure": 0.15138282387190682,
+      "summary_sha256": "1c60c57fb87fb0111b634677e4ff3d8f7d2794aadb162d332a570b70b68d501e",
+      "reference_sha256": "847312fb312a0e01e2a8f1a93971192f5bea854e11edc45fec929840e040053b"
+    },
+    {
+      "document_id": "GAO_GAO-03-951",
+      "precision": 0.28426395939086296,
+      "recall": 0.15598885793871867,
+      "fmeasure": 0.2014388489208633,
+      "summary_sha256": "69e208d5ea3102993d3b10d03fe2fe5553b20c1bbffe8c67a87330bcfc15befc",
+      "reference_sha256": "c282c32b7ab83f8b5ac3415c766d911911f32a0b0529823efceff9b38e3a56c9"
+    },
+    {
+      "document_id": "GAO_GAO-07-436T",
+      "precision": 0.3584905660377358,
+      "recall": 0.13080895008605853,
+      "fmeasure": 0.19167717528373268,
+      "summary_sha256": "bafe8be22d263b4f3f147f85eedd5714cca8d0bb98f77c88191d815e6b440417",
+      "reference_sha256": "f42219e3d7032315cbcabb5204004794d96163469af4c0b73fabc21e7b6dcb62"
+    },
+    {
+      "document_id": "GAO_GAO-02-21",
+      "precision": 0.21568627450980393,
+      "recall": 0.2619047619047619,
+      "fmeasure": 0.23655913978494625,
+      "summary_sha256": "9a026c1ad107334b508dc5f14cb286f727538e2da1065382bbf448c7d60704f5",
+      "reference_sha256": "b668e0cc283e158b3e0bb16a113d84ec41bead5f25bd160f14f0235de80406ab"
+    },
+    {
+      "document_id": "GAO_GAO-11-114",
+      "precision": 0.28205128205128205,
+      "recall": 0.09274873524451939,
+      "fmeasure": 0.13959390862944163,
+      "summary_sha256": "fb5648236210ccc2edae36ea1fd0361c80bfc1d4aa360edec78892d4ab23ea07",
+      "reference_sha256": "c1115361f46e4f2ce0f2272d6c940072f2884c57b3c3ed21a09c32e5366c2f40"
+    },
+    {
+      "document_id": "CRS_R41340",
+      "precision": 0.16770186335403728,
+      "recall": 0.0944055944055944,
+      "fmeasure": 0.12080536912751678,
+      "summary_sha256": "2abf2c0f00be5768e89c1c01db06739d0e22f6b25b8ce43b72c4cabc3c72594b",
+      "reference_sha256": "5cc080e05a133e5bc0250176ceaa12ab6d89c9d20a807411ea812a285ab1a025"
+    },
+    {
+      "document_id": "CRS_RL31605",
+      "precision": 0.2857142857142857,
+      "recall": 0.05591397849462366,
+      "fmeasure": 0.09352517985611511,
+      "summary_sha256": "661eb749ede2f7ea0a2b3fd87e2e6a90dc311e2636bbdeb2b199e2eae9f0cec7",
+      "reference_sha256": "7c3aaa8618bd0711f4ff68f36a7b1e4d423f5830137bed818c25f1c5fc055887"
+    },
+    {
+      "document_id": "GAO_GAO-12-889T",
+      "precision": 0.4230769230769231,
+      "recall": 0.11940298507462686,
+      "fmeasure": 0.18624338624338624,
+      "summary_sha256": "831087bff9f64e3fb779fd06815b18bdfb3f55e5a863c9bd4c5ff633a30ecc24",
+      "reference_sha256": "20d38643fb8fd42ccec8b771b63135d11101eee031450120a8e35cecd91b25c0"
+    },
+    {
+      "document_id": "GAO_GAO-03-578",
+      "precision": 0.2824858757062147,
+      "recall": 0.09157509157509157,
+      "fmeasure": 0.13831258644536654,
+      "summary_sha256": "75457cec776c13b15089f151122c6cc3eeb4d5cb9106859d041faf81418f041c",
+      "reference_sha256": "dff68f40adf45c9ddb5e2dd5a704e5525f0f6e871994e5e1a03731d527ae1166"
+    },
+    {
+      "document_id": "GAO_GAO-16-556T",
+      "precision": 0.29608938547486036,
+      "recall": 0.07560627674750357,
+      "fmeasure": 0.12045454545454545,
+      "summary_sha256": "c897081b217bd1dd14099b16d383c27252bf117c7f17e66fe00cc6e54484fab8",
+      "reference_sha256": "3f5975066e07120ec10e2df29b14e2054d3b4ea102f8d726c20ac5843aecbaff"
+    },
+    {
+      "document_id": "CRS_R43387",
+      "precision": 0.3476190476190476,
+      "recall": 0.16331096196868009,
+      "fmeasure": 0.2222222222222222,
+      "summary_sha256": "14efde6590c168148d7d712eb5660cff6180b964db38ae3aa39c8e241c260c4c",
+      "reference_sha256": "5b6bd752364c7fc4ed8f150641c134664c8ae3de4f4215b22b73fb5dc876f122"
+    },
+    {
+      "document_id": "CRS_R43249",
+      "precision": 0.47,
+      "recall": 0.1724770642201835,
+      "fmeasure": 0.2523489932885906,
+      "summary_sha256": "04d135393eacb621e192ab8067be2d9d16dd23d773b74dd0be72b69875226b28",
+      "reference_sha256": "961c202ff30cd42a3075f95e5d51e2ebad18b226da456d1515588d0dc0ee6519"
+    },
+    {
+      "document_id": "GAO_GAO-11-411",
+      "precision": 0.2976190476190476,
+      "recall": 0.07961783439490445,
+      "fmeasure": 0.12562814070351758,
+      "summary_sha256": "93d3fbe8d6b6b7c4f493b0c582a5f3bb79bae5c6c7378f16b9614639da84dbda",
+      "reference_sha256": "484414569b68026ffa514fca3228b79f5ec397dbd63ef31e843f2bb4eff440b9"
+    },
+    {
+      "document_id": "GAO_GAO-02-765T",
+      "precision": 0.19069767441860466,
+      "recall": 0.23976608187134502,
+      "fmeasure": 0.21243523316062174,
+      "summary_sha256": "536effbc6a0d484adb728421217c14695f2f28114e24b11fbd20d0869aa54531",
+      "reference_sha256": "9c977cceab5deb80091348e7e519f9738b11f5a3762bd743d5972ebb9895d277"
+    },
+    {
+      "document_id": "GAO_GAO-11-648T",
+      "precision": 0.4678362573099415,
+      "recall": 0.08492569002123142,
+      "fmeasure": 0.14375561545372864,
+      "summary_sha256": "ea4acb92ac53366f413a950941da9ec2346f18fbef528e71e75ba8322159384c",
+      "reference_sha256": "89dbc4f2b6e5d827fc6dc8d99072646f07f471560a0935ffec51accfb3355e19"
+    },
+    {
+      "document_id": "GAO_GAO-13-633T",
+      "precision": 0.32653061224489793,
+      "recall": 0.07911001236093942,
+      "fmeasure": 0.12736318407960198,
+      "summary_sha256": "5a24de91eeffc4cd35b69d0f893ece3efd84979e119bac37f2ca42ac640d99ba",
+      "reference_sha256": "062c239037d3d3a025a21b34583c8c014d2d85206d5918fd2aafeabaaf1db1a0"
+    },
+    {
+      "document_id": "GAO_HEHS-98-189",
+      "precision": 0.44339622641509435,
+      "recall": 0.29375,
+      "fmeasure": 0.3533834586466166,
+      "summary_sha256": "2b2ed67ec7d4e069c037e0b333c7ef515a31bfd26bc45679f43614579d1b7712",
+      "reference_sha256": "b22ebddd24c1452ef186a6ba0cd7fdd0cdda877ebeb46103e69058de292f4210"
+    },
+    {
+      "document_id": "CRS_R44249",
+      "precision": 0.41626794258373206,
+      "recall": 0.14948453608247422,
+      "fmeasure": 0.2199747155499368,
+      "summary_sha256": "022d155817f9bf012b4c94b3512e82e3a90257896fa66e2100ecb341ce286a7e",
+      "reference_sha256": "b077ab221cdb57a406b01ab92cad446afb990d1f6db879998333e7722a7949cb"
+    },
+    {
+      "document_id": "GAO_GAO-13-231",
+      "precision": 0.35148514851485146,
+      "recall": 0.11754966887417219,
+      "fmeasure": 0.1761786600496278,
+      "summary_sha256": "f19ef5ee4c37b25418e44f5dfd1deb112025e17e19bc323cfbd6c2e851b43a3a",
+      "reference_sha256": "f46ac5ff138abbe5bd1caa9f42281a6a07c884f0da53223e366d094e41970b5e"
+    },
+    {
+      "document_id": "CRS_R40733",
+      "precision": 0.3707865168539326,
+      "recall": 0.11129848229342328,
+      "fmeasure": 0.17120622568093385,
+      "summary_sha256": "4dca27a93024759562dccb3f8c67cfef516fa49a750ab52ae3f04bf34179c30a",
+      "reference_sha256": "16ac8c7308a8faada43a4f34e396f5fbc48e130ba9cea140586172020fd59faf"
+    },
+    {
+      "document_id": "GAO_GAO-02-246",
+      "precision": 0.18316831683168316,
+      "recall": 0.19786096256684493,
+      "fmeasure": 0.19023136246786632,
+      "summary_sha256": "a17c5d10a467286656e89e08ec54658395e816e8fa1205b9a9312dfe6cf166a8",
+      "reference_sha256": "7ddd5ab39a0fae91d8ae9c23e89e74aa5ef45b06de4d9a470804242f0384ba44"
+    },
+    {
+      "document_id": "GAO_GAO-14-10",
+      "precision": 0.398989898989899,
+      "recall": 0.11318051575931232,
+      "fmeasure": 0.17633928571428573,
+      "summary_sha256": "d855242b6f3c86f22101c2486eaf33ff8f66e0fe370d039ea082afbf8d30f079",
+      "reference_sha256": "43b0093d02fd94ab721d19d06fe6773947bf658ea36ea334deeecde151d245ba"
+    },
+    {
+      "document_id": "GAO_GAO-15-259",
+      "precision": 0.265625,
+      "recall": 0.07993730407523511,
+      "fmeasure": 0.12289156626506023,
+      "summary_sha256": "3dc0ded998a89e92e69495e1112c66bf4ccba961fe5da1b31d4a4c36452e00fc",
+      "reference_sha256": "bc8f274db6d0e0c44f64d05e281f51eef0ae8dc870126c2e113f3ba80da4f805"
+    },
+    {
+      "document_id": "CRS_RL32071",
+      "precision": 0.21608040201005024,
+      "recall": 0.09706546275395034,
+      "fmeasure": 0.13395638629283488,
+      "summary_sha256": "5742152f8828ae17d715f570b44c83eff7908c52db3fc5e5adb89e352f2172f9",
+      "reference_sha256": "8876ea2d74657cfa61f40c7ce5a161520693689c14988276b99514897a05d4a9"
+    },
+    {
+      "document_id": "CRS_R43660",
+      "precision": 0.3165829145728643,
+      "recall": 0.14719626168224298,
+      "fmeasure": 0.20095693779904306,
+      "summary_sha256": "8ffdb0f73de6ee14d218f4af3564dee3044738fe808e33a14c03dadd1c331c28",
+      "reference_sha256": "2d4d4955b24e72aa09ca676275d2fdab1e2f09c58a7a4dd4385ee29527121fd8"
+    },
+    {
+      "document_id": "GAO_GGD-96-3",
+      "precision": 0.23076923076923078,
+      "recall": 0.18025751072961374,
+      "fmeasure": 0.20240963855421687,
+      "summary_sha256": "6592c09ba3bdb36b6736016f33a3b3dd79979340a3c5230772a4a6a8f7f86534",
+      "reference_sha256": "57a1c7ad03909089a9fea8bd56eb9d0513ddffe01cca811f87cb5d0a2e2aa714"
+    },
+    {
+      "document_id": "CRS_RL31766",
+      "precision": 0.2925170068027211,
+      "recall": 0.14052287581699346,
+      "fmeasure": 0.18984547461368656,
+      "summary_sha256": "649c49377a57937aad99b8fc49bdc757c54504ffaa0ecb195ef025a15d28c92f",
+      "reference_sha256": "81d98429ca58c0fe03353d8034ce619bc382eccedb7cad089db1e55cad041e11"
+    },
+    {
+      "document_id": "CRS_R43922",
+      "precision": 0.3556701030927835,
+      "recall": 0.13398058252427184,
+      "fmeasure": 0.19464033850493653,
+      "summary_sha256": "a4a949c5c36c589821eb8168021a8c4c87052caa691f789f22bb6c001f90c046",
+      "reference_sha256": "0523d0b0eeca79f3e629df951ce110347d97cc5a8479002093d9d0409f719fe8"
+    },
+    {
+      "document_id": "CRS_RL33627",
+      "precision": 0.28,
+      "recall": 0.08551483420593368,
+      "fmeasure": 0.13101604278074866,
+      "summary_sha256": "7f05af710eb5aee646a63d7c4ad0d7eb340a59f02dda923ded294fb1e42c922b",
+      "reference_sha256": "991f1fbeaaa49514a8ebe1bb862cf613cdd5afc07df41acb73544ac057615a02"
+    },
+    {
+      "document_id": "CRS_RL33960",
+      "precision": 0.46543778801843316,
+      "recall": 0.1669421487603306,
+      "fmeasure": 0.24574209245742093,
+      "summary_sha256": "f30cd5f3c51df78c17566b0f95a1c41917186cdf95c4f785b3da28d69d0135d3",
+      "reference_sha256": "55dedf172d82cc35f8844ac3249c57e868c6ffec8b0dd4add992809662ba601a"
+    },
+    {
+      "document_id": "GAO_T-GGD-98-83",
+      "precision": 0.28717948717948716,
+      "recall": 0.15774647887323945,
+      "fmeasure": 0.20363636363636364,
+      "summary_sha256": "83cb3fefe58d86324eea90011aa94948676d4fe5794c9928e71fa38b97545f03",
+      "reference_sha256": "527c488ce7c19eb68e8c5818d91686d482080e772e1e13905fce65643a15a800"
+    },
+    {
+      "document_id": "CRS_R43799",
+      "precision": 0.419811320754717,
+      "recall": 0.1621129326047359,
+      "fmeasure": 0.23390275952693826,
+      "summary_sha256": "bd885eeaba378c883858507790b23537ef398c896ddd78af543dd44d40edad3b",
+      "reference_sha256": "a7841bbe4136ec0b2b914d14181201b5be940a6b35334b762e7fe310df05a2d7"
+    },
+    {
+      "document_id": "CRS_98-206",
+      "precision": 0.4666666666666667,
+      "recall": 0.13125,
+      "fmeasure": 0.20487804878048782,
+      "summary_sha256": "39554e55c9ec85453cad5ce2f2bd71cf02ee3faf26e29a8ab08e0f419ef76df0",
+      "reference_sha256": "01b675a8dd9f741b8cd767d964e13b3bc53965bd1645f1c2eac2a34589275707"
+    },
+    {
+      "document_id": "CRS_RL32135",
+      "precision": 0.42424242424242425,
+      "recall": 0.028169014084507043,
+      "fmeasure": 0.05283018867924528,
+      "summary_sha256": "eb87277fd3221df7ff3b1faf850ed7016e18e22f63fed487fa6adefa5cbfa915",
+      "reference_sha256": "16cbe779cc15868dd646312fc8a3b345cc1911c0ad197bc7383f5dceb57687c2"
+    },
+    {
+      "document_id": "GAO_GAO-06-971T",
+      "precision": 0.3240223463687151,
+      "recall": 0.1039426523297491,
+      "fmeasure": 0.15739484396200815,
+      "summary_sha256": "e978d398b1223cb6ae082ddaa88c526c3ac1d5a664e27a88b5f73dbb312a337b",
+      "reference_sha256": "ad514a0b020492830c9de24b3b26dca312fb52bb507d9fe783347b0dd884bf68"
+    },
+    {
+      "document_id": "GAO_RCED-97-12",
+      "precision": 0.25,
+      "recall": 0.1388101983002833,
+      "fmeasure": 0.1785063752276867,
+      "summary_sha256": "42ad7b49916a665b76983c80a5fc85606bf0e9ca9b39fc57bbaf0d275535c464",
+      "reference_sha256": "3e7da4e41ef5375efe5edfe16d54660a2ef5368f41acba20fc181c0f2cf3028b"
+    },
+    {
+      "document_id": "CRS_RL34647",
+      "precision": 0.3977272727272727,
+      "recall": 0.112,
+      "fmeasure": 0.17478152309612982,
+      "summary_sha256": "0dfd03c578444313d89954711d89517bbeb9bb2b3623e528f5b1a89077231d82",
+      "reference_sha256": "f58c42c9c3e1f39c1ca254d8c316041208e9a6081b81dc6ec73fe8300dcf18f0"
+    },
+    {
+      "document_id": "GAO_AIMD-98-77",
+      "precision": 0.24444444444444444,
+      "recall": 0.1864406779661017,
+      "fmeasure": 0.21153846153846156,
+      "summary_sha256": "2980615500b4579e49ec2f2f2a1389593cf4b0555beb048f5117f8b61138bdcc",
+      "reference_sha256": "46c4ffb9f723dd983e25dd9e06e6551fe11efc941df602e401461dbcadc8f4e5"
+    },
+    {
+      "document_id": "GAO_GAO-08-837",
+      "precision": 0.2958579881656805,
+      "recall": 0.07507507507507508,
+      "fmeasure": 0.11976047904191617,
+      "summary_sha256": "77006e1dfc0321c6faf66ba262a90b6f2e055a32568b0da79b07878e2bf1b28b",
+      "reference_sha256": "962910443cec286a0a657c7f6300d785539b5f327e8c43ff97e7694f6464b885"
+    },
+    {
+      "document_id": "GAO_GAO-07-248",
+      "precision": 0.22033898305084745,
+      "recall": 0.07662082514734773,
+      "fmeasure": 0.11370262390670555,
+      "summary_sha256": "17ab8d0e6686570dfba7ab47eda9252e99fe90bfe57385b27c43bf231caf152c",
+      "reference_sha256": "cad3fc083cd7b06d31c59337fa4c8502d86e888a99e75849cdfaa2befa7267da"
+    },
+    {
+      "document_id": "GAO_GAO-05-41",
+      "precision": 0.25252525252525254,
+      "recall": 0.14367816091954022,
+      "fmeasure": 0.18315018315018314,
+      "summary_sha256": "bb017a8593ab88b41ab048160e26d475bd2e9ccb77fbe7643476f4722a297542",
+      "reference_sha256": "3083fd7f4b31d3d2d2bf634d7d07e587d50349222228f4499d5ed8ef9c740199"
+    },
+    {
+      "document_id": "GAO_T-AIMD-96-96",
+      "precision": 0.16494845360824742,
+      "recall": 0.2222222222222222,
+      "fmeasure": 0.1893491124260355,
+      "summary_sha256": "555c96bc599f9a966f94f650fbdbbfe93a1677a8af6df3bdb670630b2efeec8b",
+      "reference_sha256": "aa3b3d549a01d39bb38d91fd0561b63f882db11648d11d66739f4a55c0c3c7e6"
+    },
+    {
+      "document_id": "GAO_GAO-17-706",
+      "precision": 0.33163265306122447,
+      "recall": 0.07344632768361582,
+      "fmeasure": 0.12025901942645699,
+      "summary_sha256": "d08e22b2385ca8c871167bc8361e6bf21a58b59e9ef638a29289d5af1cf78a31",
+      "reference_sha256": "bab09a51b24ebc024a643ba4631d78975a09557c0d245df4fb7c731c22f6c6b7"
+    },
+    {
+      "document_id": "GAO_GAO-05-722T",
+      "precision": 0.3314917127071823,
+      "recall": 0.10084033613445378,
+      "fmeasure": 0.15463917525773196,
+      "summary_sha256": "d7bee908a67e3235f7de6eab39a924a3b94bee82380aaf80898673124b5f8780",
+      "reference_sha256": "fa45adaf336fb91a658923453fc45b07e68a6b2e5e785466ddc534552d14ba4a"
+    },
+    {
+      "document_id": "GAO_GAO-14-546",
+      "precision": 0.36082474226804123,
+      "recall": 0.112,
+      "fmeasure": 0.17094017094017094,
+      "summary_sha256": "0b1c4265e644dbebe626fcbfc9c8f98ba449dcf505ff79a6df7a8fdcf6321d68",
+      "reference_sha256": "0a09142edabad21aed433a411d68f8c264c42c84b2111b595ce452b47ca5fb44"
+    },
+    {
+      "document_id": "CRS_RL31339",
+      "precision": 0.24175824175824176,
+      "recall": 0.08133086876155268,
+      "fmeasure": 0.12171507607192254,
+      "summary_sha256": "3463a2c1ccc2721d134ba920cd8192399ec48177a3e3979badb5e946b5637a57",
+      "reference_sha256": "09acda6887687cc37bcc691e8bbe5c04cd0671946b5a57d5a2ffc9223d99467b"
+    },
+    {
+      "document_id": "GAO_GAO-10-775",
+      "precision": 0.3433734939759036,
+      "recall": 0.08096590909090909,
+      "fmeasure": 0.13103448275862067,
+      "summary_sha256": "2bb5bf7567ca546a2adcbdddb4d10ad06ac5ac75a10cfc03c00572a86d0a4665",
+      "reference_sha256": "36afcb997b9f2e43126c4af8fac3e3a6a9b129690c392cf8724995a74dcd91d3"
+    },
+    {
+      "document_id": "GAO_GAO-04-921",
+      "precision": 0.37735849056603776,
+      "recall": 0.12219959266802444,
+      "fmeasure": 0.18461538461538463,
+      "summary_sha256": "d3d3054a767ad3050b22c2bec78108cd5782687c5543a5ee4e49a2948d39f6be",
+      "reference_sha256": "ce350d96dbb988e5316d4a933046624c200ab820076c07e6a7dea27245a3712c"
+    },
+    {
+      "document_id": "GAO_GAO-11-942T",
+      "precision": 0.3924731182795699,
+      "recall": 0.20277777777777778,
+      "fmeasure": 0.26739926739926734,
+      "summary_sha256": "5ea24463a65614e694f5081a76ab5c9ad5f97130f3471a75eb406e3d4f071b0d",
+      "reference_sha256": "b59c61fe2df4e0672d0be24e891ce2146e4bb5f3f08b2c3da2adfcce3982512a"
+    },
+    {
+      "document_id": "GAO_GAO-14-375",
+      "precision": 0.3689839572192513,
+      "recall": 0.1411042944785276,
+      "fmeasure": 0.2041420118343195,
+      "summary_sha256": "44f1343f85ae9f8a8b0ca32f521fa8885f2634c3719404a4f52a874a3e6e49ef",
+      "reference_sha256": "c9f623ff1ae478fb83050bd88574a84bc74a0e66a18df802cb20bb82d580b72e"
+    },
+    {
+      "document_id": "GAO_GAO-04-1099T",
+      "precision": 0.504950495049505,
+      "recall": 0.1895910780669145,
+      "fmeasure": 0.2756756756756757,
+      "summary_sha256": "84f610f0d7117ae7ca616d29e4cd174a33ab74e2aee80598f08211df7b08c08c",
+      "reference_sha256": "ba1da17f7a4e1e2f2de4d94960074a50327845201bfba7990114555fa4ae397f"
+    },
+    {
+      "document_id": "GAO_RCED-95-77",
+      "precision": 0.3333333333333333,
+      "recall": 0.13533834586466165,
+      "fmeasure": 0.1925133689839572,
+      "summary_sha256": "c765b8fe45750051a5d3fcb58c725059249f5fed8d58b175dfc545f66b7a7f66",
+      "reference_sha256": "e8f8ded81cbe3b72071f515eb8f1ae1d1d79acddb3a6ff6df9b06083f6dd5849"
+    },
+    {
+      "document_id": "GAO_GAO-05-378",
+      "precision": 0.42857142857142855,
+      "recall": 0.1259124087591241,
+      "fmeasure": 0.19464033850493656,
+      "summary_sha256": "ea155daf369729cfb5cf462423f586a1bcee02c497f92c9fe712e6488e1cb2eb",
+      "reference_sha256": "906365549d1a4952281d947cfb60c8a176098778e4baf1219e63832085598fb0"
+    },
+    {
+      "document_id": "CRS_R43171",
+      "precision": 0.2947976878612717,
+      "recall": 0.11038961038961038,
+      "fmeasure": 0.16062992125984252,
+      "summary_sha256": "ea55d1186ec76bd477d004cf980b9840c10a1c06ffa33af14d2cc517f6c10012",
+      "reference_sha256": "3b82f03783c00df00f46aa7128a1f6aef6a737061e8b53e722eb97b46dab62db"
+    },
+    {
+      "document_id": "CRS_R42057",
+      "precision": 0.32,
+      "recall": 0.08275862068965517,
+      "fmeasure": 0.13150684931506848,
+      "summary_sha256": "7b8e60bb158431d066439ec75e07d2302e80d082e1adff67d0fe76966c12a05a",
+      "reference_sha256": "73f7576a06454db1bf3b1992a31b54be96faeffc4a938036a2bddfd62522ca75"
+    },
+    {
+      "document_id": "GAO_NSIAD-95-180",
+      "precision": 0.2549019607843137,
+      "recall": 0.2561576354679803,
+      "fmeasure": 0.25552825552825553,
+      "summary_sha256": "2609de9c7825f9201ad91a5613fdbedc76d1d81acc152ab5ac1d8c811a2d6a5b",
+      "reference_sha256": "d9d66b89af9399b7da4671e0e96607590d33e49e48780b9670b877b488d0998c"
+    },
+    {
+      "document_id": "GAO_T-AIMD-96-92",
+      "precision": 0.1875,
+      "recall": 0.195,
+      "fmeasure": 0.19117647058823528,
+      "summary_sha256": "75692e0de655f1603d776ef8a382461695154792c6940ee23307f6b7cbcb73f9",
+      "reference_sha256": "7f89cddd47d736c774ca6d81550dd0b4ef0bb95bb98f70aa82c35d1bcfd9c267"
+    },
+    {
+      "document_id": "GAO_GGD-95-35",
+      "precision": 0.20540540540540542,
+      "recall": 0.1743119266055046,
+      "fmeasure": 0.18858560794044665,
+      "summary_sha256": "e789256ed99aa2c82a55ec2b73420e557f508b8eb7cf9b246ead23f43f539513",
+      "reference_sha256": "575098131a6c81d87ef16636d57444b562c949c093c5e10d247be417e4e9aeaf"
+    },
+    {
+      "document_id": "GAO_GAO-12-712",
+      "precision": 0.4393939393939394,
+      "recall": 0.12410841654778887,
+      "fmeasure": 0.1935483870967742,
+      "summary_sha256": "67b329921ec6e16e3ef4be156aa2efd248166ad4291b596627c179344742ebbd",
+      "reference_sha256": "a519cb7e11e10c7c5c9cefe782a8d3b0eadeb8662ef162faa6ce35c99f3ee8f4"
+    },
+    {
+      "document_id": "GAO_GAO-14-386T",
+      "precision": 0.37777777777777777,
+      "recall": 0.09840810419681621,
+      "fmeasure": 0.15614236509758897,
+      "summary_sha256": "4aebca7a5e5903e8c16f33f1e3988676790d711e1040d6c3eb6052f1bfcdc46f",
+      "reference_sha256": "8f136cd30e4b6940080e176a1fd9bf64b49240ab28c41e5c198ba056ef5ee768"
+    },
+    {
+      "document_id": "CRS_RL32693",
+      "precision": 0.3302325581395349,
+      "recall": 0.15468409586056645,
+      "fmeasure": 0.21068249258160238,
+      "summary_sha256": "8543a168201cdc41fecaea8d67d87341ca473532bbc0f0b3a50f933b1aa76f30",
+      "reference_sha256": "1904d8a5720c867f4fcf3300214161fafd96dbcbc9ab8ee2be15bae5a03e53cf"
+    },
+    {
+      "document_id": "GAO_GAO-02-176T",
+      "precision": 0.1744186046511628,
+      "recall": 0.23255813953488372,
+      "fmeasure": 0.19933554817275745,
+      "summary_sha256": "4288deeebfeaf0c2bcb2bae10229aa95cd7c79023632b77b96614e726566a3f9",
+      "reference_sha256": "75e39dc57d804832274aa62ecc75ebd79c618b77a9ae98d2513cad13efd8f6ee"
+    },
+    {
+      "document_id": "GAO_GAO-13-638",
+      "precision": 0.46794871794871795,
+      "recall": 0.10911808669656203,
+      "fmeasure": 0.17696969696969694,
+      "summary_sha256": "652eb138d49892c2e27ba90f61866cc51273a0cd15d31a4a35829130c096fec5",
+      "reference_sha256": "555b882f8ab0286e104b087cf305c1412a81e70d9d15a98efd9bafb01f3d3eea"
+    },
+    {
+      "document_id": "CRS_RL30624",
+      "precision": 0.25301204819277107,
+      "recall": 0.23076923076923078,
+      "fmeasure": 0.2413793103448276,
+      "summary_sha256": "204c0d48caa13bb6939b8139be8174dcaed814812743f0437fc06458f3213e6d",
+      "reference_sha256": "28705acdab904bbbe94b978e41fa96a8496a7482d72a5ccb884d8fc08d4f86ef"
+    },
+    {
+      "document_id": "GAO_GAO-15-481",
+      "precision": 0.32323232323232326,
+      "recall": 0.13168724279835392,
+      "fmeasure": 0.18713450292397663,
+      "summary_sha256": "49ae25fd4d5ab88e6ed6ecdad9078da1530e86ea9bf854972227847da8af9847",
+      "reference_sha256": "83537f22cda76fcc1602b7d734333c944e307cf56815d2e9e0fabed4a421c782"
+    },
+    {
+      "document_id": "CRS_RL33175",
+      "precision": 0.4090909090909091,
+      "recall": 0.09414225941422594,
+      "fmeasure": 0.15306122448979592,
+      "summary_sha256": "3e50f226401069ff798e4efcbfcf6d82ab72d240e836b17c32cb8aaa2352d64c",
+      "reference_sha256": "fd44dd30e671cdd62db1241479178850e229c0baf59e6424408c176e6e1d06a9"
+    },
+    {
+      "document_id": "GAO_GAO-05-491",
+      "precision": 0.43333333333333335,
+      "recall": 0.15087040618955513,
+      "fmeasure": 0.22381635581061693,
+      "summary_sha256": "76421aa16f6cd19823082428dcfac256cbfdea7e0218dff58751c4ff84cfb43b",
+      "reference_sha256": "0757509d4a3aa3cbe234bec00ed96823733c5332c3f2d60848a3324000defcd6"
+    },
+    {
+      "document_id": "GAO_GAO-14-505",
+      "precision": 0.3197969543147208,
+      "recall": 0.10210696920583469,
+      "fmeasure": 0.15479115479115482,
+      "summary_sha256": "3e1da89b1e0dbed6fa9041e7cd33ce78f7e877e70c848e4292d32add7b687689",
+      "reference_sha256": "fffd818595bae2f4a2c5c4ad30dc493dfa13883f37f5a5a17308d998cb37d1e4"
+    },
+    {
+      "document_id": "CRS_R43081",
+      "precision": 0.302158273381295,
+      "recall": 0.06624605678233439,
+      "fmeasure": 0.10866752910737386,
+      "summary_sha256": "eb76a2bda9d9287e6b326902a5464dc8241a81c0ebc3926a9c385306df56db1c",
+      "reference_sha256": "74cd6f92f6b89f45f4c0a908d3c9a88b55118e5e57a602ddbf18176db1b844bf"
+    },
+    {
+      "document_id": "CRS_R43381",
+      "precision": 0.285,
+      "recall": 0.10694183864915573,
+      "fmeasure": 0.15552523874488403,
+      "summary_sha256": "b03a4b2cb0b6df6e719e8fe2842966d0a9fe5e4a2d26ed358c60c90c727fd7a0",
+      "reference_sha256": "25606ac9d13f1243688849adc1471dc6839cfca7752913e7cace59dd783ca9a0"
+    },
+    {
+      "document_id": "CRS_R41927",
+      "precision": 0.4406779661016949,
+      "recall": 0.104,
+      "fmeasure": 0.16828478964401292,
+      "summary_sha256": "6c4c081d8628f27029fc7e6061c9eb8917e77d4773fe310060832e6e7ce780f9",
+      "reference_sha256": "a873b0479c1311bb5dfd841ee054a5d6a2803b26800a23505058bbbabdb3ffd3"
+    },
+    {
+      "document_id": "GAO_GAO-04-790",
+      "precision": 0.2561576354679803,
+      "recall": 0.09576427255985268,
+      "fmeasure": 0.13941018766756033,
+      "summary_sha256": "d44269c088a073511d7e091423cd09c720bbb3413b7d998cc056747dfa1aa23d",
+      "reference_sha256": "19dc0777985dfb82158d2d230d0034f92e973bb6779d37d5e2157d8b94cce011"
+    },
+    {
+      "document_id": "GAO_GGD-95-68",
+      "precision": 0.23204419889502761,
+      "recall": 0.18181818181818182,
+      "fmeasure": 0.20388349514563106,
+      "summary_sha256": "b0fbc8442ce6cc5d702054ec290e6a3ee17dabd92c6096abe4210ffe1af4e266",
+      "reference_sha256": "81bb9f82bd941c665357d26a3872b6b8a8eb04b008d6bd6ccee7819c3efb0a72"
+    },
+    {
+      "document_id": "CRS_R42125",
+      "precision": 0.36231884057971014,
+      "recall": 0.13089005235602094,
+      "fmeasure": 0.19230769230769232,
+      "summary_sha256": "af0922e57058768503393595f640fc6edf58051400b055d57dc556e4c466b61f",
+      "reference_sha256": "d662c958fbe6bf2bd830406a472d3b331c0265c8046c763fc5de45e7049f2f00"
+    },
+    {
+      "document_id": "GAO_GAO-02-680",
+      "precision": 0.19689119170984457,
+      "recall": 0.19289340101522842,
+      "fmeasure": 0.19487179487179487,
+      "summary_sha256": "2a477c545cca61efff7711bcec02d71bfe1be400d383d032341ab1acaf641dbc",
+      "reference_sha256": "fa4623d42626258814086a581ead7a33dd33dde7847ce0d97a570446547b0891"
+    },
+    {
+      "document_id": "CRS_RL33656",
+      "precision": 0.31891891891891894,
+      "recall": 0.10905730129390019,
+      "fmeasure": 0.16253443526170802,
+      "summary_sha256": "b4fa0114c58cf1f6d1dc23685049161102953edb32d38d41a5ea7d47875ebcf7",
+      "reference_sha256": "7207ef16adad05f790fa483ccc627a213f606668ebe84ad57975c431787beb12"
+    },
+    {
+      "document_id": "CRS_98-810",
+      "precision": 0.35403726708074534,
+      "recall": 0.08520179372197309,
+      "fmeasure": 0.13734939759036144,
+      "summary_sha256": "f885a6ec9312c045e22c2f1a6873916fd990406a038c1caf0323dce6d5d7f5c8",
+      "reference_sha256": "faab1b8c3c0dd2077927dc1ea06ce9429f8a781a17878f8c4bef2dc5da50421e"
+    },
+    {
+      "document_id": "CRS_R43200",
+      "precision": 0.40865384615384615,
+      "recall": 0.16252390057361377,
+      "fmeasure": 0.23255813953488372,
+      "summary_sha256": "4b2e9a78b35f9219a0f3b23fccdf7608e16074f660a0a8a1b9e2573d53e92da7",
+      "reference_sha256": "05c72e32b70fa18c1db59da76ddffe7a6763495b877e392b6fc5fd183cf5c225"
+    },
+    {
+      "document_id": "GAO_GAO-13-722",
+      "precision": 0.2727272727272727,
+      "recall": 0.07142857142857142,
+      "fmeasure": 0.11320754716981131,
+      "summary_sha256": "dba3268bd3b56971c37d335c4ce7a4ab62f55894be6167ea34998748362779fd",
+      "reference_sha256": "014105ba97d608bd751e2affae8cce975db7b0c64c91ddfa302c0216e254b938"
+    },
+    {
+      "document_id": "CRS_RS22341",
+      "precision": 0.20809248554913296,
+      "recall": 0.2608695652173913,
+      "fmeasure": 0.23151125401929262,
+      "summary_sha256": "6730f30a4ab44fbc08cd31f68b7cab2984aef144a8e0c5910c2d110a1a9f6ff5",
+      "reference_sha256": "9a6f750bc56f44d40b7d5a57d8a8bc411b8d924d4e55428ef12becf502313046"
+    },
+    {
+      "document_id": "GAO_GGD-96-26",
+      "precision": 0.2568306010928962,
+      "recall": 0.25,
+      "fmeasure": 0.25336927223719674,
+      "summary_sha256": "606dc6e1fdd6373199b2dd5ef7e4119825b9aaa54e9eeeceacb594cc2ebe67dc",
+      "reference_sha256": "69afeed77b81e07bb224ea1e46b017153b61e4c720551c7e2b736c7302dafbef"
+    },
+    {
+      "document_id": "CRS_R44581",
+      "precision": 0.29775280898876405,
+      "recall": 0.10860655737704918,
+      "fmeasure": 0.15915915915915918,
+      "summary_sha256": "6776d387c2eb1ec39ecd595a890a15db22d609a0de03b35c4492d34f41691a17",
+      "reference_sha256": "b26a5c3398abc4017e29e43e74585f3346128e4acf39f9a806c966f894fc5b24"
+    },
+    {
+      "document_id": "CRS_RS20569",
+      "precision": 0.24175824175824176,
+      "recall": 0.11458333333333333,
+      "fmeasure": 0.15547703180212014,
+      "summary_sha256": "472a71aaf5443d2073601d346e8e3d017124197271324a653a1c6710621474af",
+      "reference_sha256": "bbfeed49130daa32fa39fd1779f6373eb0458aacafd985ca0de7c6300331dcf8"
+    },
+    {
+      "document_id": "GAO_T-RCED-99-120",
+      "precision": 0.37755102040816324,
+      "recall": 0.1716937354988399,
+      "fmeasure": 0.23604465709728864,
+      "summary_sha256": "7231fd3a145bcd147cef9c9df2de1129ab397f0e9a0af30ae8c7c8555689dda5",
+      "reference_sha256": "8f01e080b6b13339fef263a69d02bee995a40c0add3997c7746add0827e9f2f2"
+    },
+    {
+      "document_id": "GAO_GAO-05-804",
+      "precision": 0.40625,
+      "recall": 0.1315345699831366,
+      "fmeasure": 0.1987261146496815,
+      "summary_sha256": "f6c6a59b14377d1243e7cf47596f9c3ad2e3beaefb8f791f94ae37f573aa8f5e",
+      "reference_sha256": "e7f246a93b42508d74335bee3bc12a0f72ddea2b59e9e9e690a7a17a8bbe1aa0"
+    },
+    {
+      "document_id": "GAO_GAO-06-104",
+      "precision": 0.3961038961038961,
+      "recall": 0.08615819209039548,
+      "fmeasure": 0.14153132250580047,
+      "summary_sha256": "d20a6b85279955cce80fd6b7cdbef35ce1301f973c764470c08fa6ff216e525c",
+      "reference_sha256": "8c6e865d312b3425ac254ed74fcfa685828bfd5a8050933374da28e90574ec12"
+    },
+    {
+      "document_id": "GAO_GAO-08-209",
+      "precision": 0.32947976878612717,
+      "recall": 0.08636363636363636,
+      "fmeasure": 0.1368547418967587,
+      "summary_sha256": "9090ff10da692fa97e95d21455c614ce83a66a766bbeeea8869820e085b97f4f",
+      "reference_sha256": "7249f57681589c86445e926440e6a9842ac944d46a253eebd272389e39a87aa7"
+    },
+    {
+      "document_id": "CRS_RS22402",
+      "precision": 0.19254658385093168,
+      "recall": 0.13963963963963963,
+      "fmeasure": 0.1618798955613577,
+      "summary_sha256": "69688244902fe1abd0dc925e10efe3764499b3a3ea5e67211ec4066f7e2afe00",
+      "reference_sha256": "f1793b47dec74c395654a369840f85efb686ff74edf92e25113bc00c36f6614a"
+    },
+    {
+      "document_id": "GAO_RCED-96-67",
+      "precision": 0.1971153846153846,
+      "recall": 0.1646586345381526,
+      "fmeasure": 0.17943107221006563,
+      "summary_sha256": "0e80eff85ed2b2eadd45cbbe7a9fc782bcd9a662b48817f8b039d9fa997044f2",
+      "reference_sha256": "00c145bc0c24292d4ba7cbc56d6e3faaba87133f98c18a60de7d9cef69da47f7"
+    },
+    {
+      "document_id": "GAO_GAO-03-263",
+      "precision": 0.31313131313131315,
+      "recall": 0.17032967032967034,
+      "fmeasure": 0.2206405693950178,
+      "summary_sha256": "0b8c5f0564ad8a1e64834335fe960f5d61c760da38bea501540a0f546cf3fe9f",
+      "reference_sha256": "4ec29e75c63ff6a884fae56097705118c67ae0997c32b62a5fe02b01131ab402"
+    },
+    {
+      "document_id": "GAO_GAO-10-901",
+      "precision": 0.4177215189873418,
+      "recall": 0.10060975609756098,
+      "fmeasure": 0.16216216216216217,
+      "summary_sha256": "3aa031aeb31da1d62bdd310ab1c5841881e0676c9bdb794d8287055d462ce5f5",
+      "reference_sha256": "39016c7319b6737e7f99f2c50ea74a9da15bba12087b37a55ff99c3586f752fd"
+    },
+    {
+      "document_id": "CRS_R45219",
+      "precision": 0.34265734265734266,
+      "recall": 0.09722222222222222,
+      "fmeasure": 0.15146831530139104,
+      "summary_sha256": "f945253ab4f84e8e456f4b1b1d2e0f116948fc5fd10aceed6f2ff6f1aa67fac9",
+      "reference_sha256": "9fd88b76f350c0f269347677035867e3700a2d9d48a98c58af78abd92bc177e8"
+    },
+    {
+      "document_id": "GAO_GAO-03-255",
+      "precision": 0.20476190476190476,
+      "recall": 0.17551020408163265,
+      "fmeasure": 0.189010989010989,
+      "summary_sha256": "bcf6bea4d9846e0618bd22e0d43d041b56593c3aa1b9548e952f37bb63cc1d79",
+      "reference_sha256": "0a929f570d6a29638d455034671468f28fa2451b5cfaa219e0b63d0e32575a8c"
+    },
+    {
+      "document_id": "GAO_GAO-03-708",
+      "precision": 0.3355263157894737,
+      "recall": 0.09732824427480916,
+      "fmeasure": 0.15088757396449703,
+      "summary_sha256": "73ee12a7366594d594dc5493b82d8ee25c44da4497839c2ceeb9a2bfa246a7b3",
+      "reference_sha256": "98d5b1766fb33d50ff4199845e86f5a8ed33f4908db6dd1104f1fe426357cdec"
+    },
+    {
+      "document_id": "GAO_GAO-03-908T",
+      "precision": 0.28078817733990147,
+      "recall": 0.1676470588235294,
+      "fmeasure": 0.2099447513812155,
+      "summary_sha256": "c730751eb5f166be4ca91fa87c96520054a1638a244ceb5df3d20138f4d360ff",
+      "reference_sha256": "f366174d811f3a5db05195591a9a0118061dd03cf39c6e642ae303267066670c"
+    },
+    {
+      "document_id": "CRS_R41768",
+      "precision": 0.5304347826086957,
+      "recall": 0.19488817891373802,
+      "fmeasure": 0.28504672897196265,
+      "summary_sha256": "65dcf6bf7881b1c209576a35fe3b18c0118aad6394dd95222c3274954abd74f4",
+      "reference_sha256": "e2ec72fa34ebb51b364e706d2e5ab3edf78f89c3259e21ea3dbddc7a67acfbd4"
+    },
+    {
+      "document_id": "GAO_GAO-06-939T",
+      "precision": 0.40601503759398494,
+      "recall": 0.1036468330134357,
+      "fmeasure": 0.1651376146788991,
+      "summary_sha256": "02643ae415d57027008a88dd3136cc7c0bf7c152a8c80636c2f8b687cb787959",
+      "reference_sha256": "9e5298c6d362408753ced8e20c9b6f40411f0e2f57bbf483c88223de695a0007"
+    },
+    {
+      "document_id": "GAO_GAO-06-294",
+      "precision": 0.30857142857142855,
+      "recall": 0.1197339246119734,
+      "fmeasure": 0.17252396166134185,
+      "summary_sha256": "5a97a918f2a2b0ab06277a43a808b3476474282123d6b246ac4f76b8dc2041e8",
+      "reference_sha256": "662e302c5b096a6954db76032e58c329c36e6ce0693020536b16c8e21292ca90"
+    },
+    {
+      "document_id": "GAO_GAO-07-208T",
+      "precision": 0.4114583333333333,
+      "recall": 0.12721417069243157,
+      "fmeasure": 0.1943419434194342,
+      "summary_sha256": "c28e12d532258a508570fba46ba75446043397653f38a08c86baf2955d2633d6",
+      "reference_sha256": "e6c2a7867ec5da0d33d941b7020f16150c895e911dcca0ea5b21940fcb512477"
+    },
+    {
+      "document_id": "CRS_R43186",
+      "precision": 0.40404040404040403,
+      "recall": 0.10178117048346055,
+      "fmeasure": 0.16260162601626016,
+      "summary_sha256": "00316b2099217248b4495c28d870a769c7c6c4b84c5c7d46c8daf4a14c76de84",
+      "reference_sha256": "c2d6559fa48035a08402af22d75b91615cb81a585a71a4ad7219b82d3ab37b01"
+    },
+    {
+      "document_id": "GAO_GAO-15-523T",
+      "precision": 0.2879581151832461,
+      "recall": 0.10128913443830571,
+      "fmeasure": 0.14986376021798364,
+      "summary_sha256": "a87a07ffa4d2175b19aa49a61f7101707f380df67f15f87f66e123f2302ee35e",
+      "reference_sha256": "112bcfcf297cbb21efbc5e7981d22ec796d70494edac91feabf4ad8a22c6c29f"
+    },
+    {
+      "document_id": "GAO_GAO-15-402",
+      "precision": 0.4319526627218935,
+      "recall": 0.09905020352781546,
+      "fmeasure": 0.16114790286975716,
+      "summary_sha256": "fe0d8e364970cf31e2c743bacf76a30c26d3d81a5b240f7ed0e2a552b4637bba",
+      "reference_sha256": "b2e2245b776eab7de149ad05365ba121759f1388c5e354750f7e5d97dbd83146"
+    },
+    {
+      "document_id": "GAO_GAO-07-35",
+      "precision": 0.3588516746411483,
+      "recall": 0.13020833333333334,
+      "fmeasure": 0.1910828025477707,
+      "summary_sha256": "8e9089149da2a7b3c643950d7a73531a2d1b1dbe40035ebcf0335b677d153694",
+      "reference_sha256": "27ecfce2982bd143b72aed61aec053e557f2d674c27649fb8ec24465dfcd4a3e"
+    },
+    {
+      "document_id": "GAO_GAO-14-827",
+      "precision": 0.36065573770491804,
+      "recall": 0.1134020618556701,
+      "fmeasure": 0.17254901960784313,
+      "summary_sha256": "630cd45392133d3673270ca4dbc22c7c3ceb787abde048e21d9e4738878543d9",
+      "reference_sha256": "ba444885289696a33f2d07206f2fdffe5434bb20489630afb98c8f68ba961efc"
+    },
+    {
+      "document_id": "GAO_PEMD-96-4",
+      "precision": 0.33678756476683935,
+      "recall": 0.2813852813852814,
+      "fmeasure": 0.30660377358490565,
+      "summary_sha256": "02b6a494c0dc1eed5f9eb32f714239f273cbebb80475695938bebf2b4aab6d7d",
+      "reference_sha256": "c6c08d335870f6d59ea76a93d253649331652696b2885663fdd4b0698af3f73d"
+    },
+    {
+      "document_id": "GAO_GAO-14-728T",
+      "precision": 0.3522727272727273,
+      "recall": 0.08222811671087533,
+      "fmeasure": 0.13333333333333336,
+      "summary_sha256": "b17cbd83e46173fe7be24f7c0cc4e75e56d6096ae3d564186a39b626a80ddf68",
+      "reference_sha256": "0e7207761c01ad6fb75dff027fc5aef2bf4455a872b7f0d617404825a4369580"
+    },
+    {
+      "document_id": "CRS_R42520",
+      "precision": 0.46540880503144655,
+      "recall": 0.11935483870967742,
+      "fmeasure": 0.18998716302952504,
+      "summary_sha256": "372d3f7abf02c62f895160024d7dbcee42968fc6744e35efdb30a79fff665327",
+      "reference_sha256": "4b8af100dbe13e7c73446798102fbc527338c2d4b04d3e7fbf0041ce9f234b6d"
+    },
+    {
+      "document_id": "CRS_R43599",
+      "precision": 0.3544973544973545,
+      "recall": 0.08292079207920793,
+      "fmeasure": 0.13440320962888666,
+      "summary_sha256": "8063233defbd069b9a5e4ddc11856299e11b66e8d07f13f377ff5b92bb21af15",
+      "reference_sha256": "efbd92269deb3217642f190af1a6b3cc7465b3b6b2333317bd7cfb4827f3c31f"
+    },
+    {
+      "document_id": "GAO_GAO-13-589",
+      "precision": 0.3118279569892473,
+      "recall": 0.13272311212814644,
+      "fmeasure": 0.18619582664526485,
+      "summary_sha256": "2ffc93d22287246e5a16fde03a0cd13d0d9458e609dc66b609301a60d03aed0c",
+      "reference_sha256": "41f28a89337d0e931f086d9922287838e6b00217f9299cfc58ba41ac8d00a904"
+    },
+    {
+      "document_id": "GAO_GAO-13-438",
+      "precision": 0.3879781420765027,
+      "recall": 0.09902370990237098,
+      "fmeasure": 0.1577777777777778,
+      "summary_sha256": "2b3a6b6c46048b10e53b2aea5bc7b8472872ff609915d2ccc1b9dee70ee3ec1f",
+      "reference_sha256": "7b20840a357bc0b24fdc6f39256f9c3f3f6559b5b58722ae3b93b1d27d425897"
+    },
+    {
+      "document_id": "CRS_R41005",
+      "precision": 0.31868131868131866,
+      "recall": 0.11005692599620494,
+      "fmeasure": 0.16361071932299015,
+      "summary_sha256": "dcc3fd0e8d6d2cf65d277db28499d64526501d8a9e26dfec46546f985614e22e",
+      "reference_sha256": "a7ed54d8d839f361c99b1d66ff63b04e1749d532df1c5afad86e981367f9b068"
+    },
+    {
+      "document_id": "GAO_GAO-03-697",
+      "precision": 0.21875,
+      "recall": 0.08293838862559241,
+      "fmeasure": 0.12027491408934705,
+      "summary_sha256": "62bc5e3b381d50149f9f7fa66195cdd7811b95833f6acce775dbe489da7eda79",
+      "reference_sha256": "c9aa403c7413fa763fd3082c6accf91757d3a71e120905c351ac44a49863ec6f"
+    },
+    {
+      "document_id": "GAO_GAO-02-1103T",
+      "precision": 0.38596491228070173,
+      "recall": 0.22564102564102564,
+      "fmeasure": 0.284789644012945,
+      "summary_sha256": "4b57803c64b237d669e4c8315bd121d9dc970ff44039a450fe960f25f589577f",
+      "reference_sha256": "47678801655d4d8814d8109b18f1e7e005e275779efc84e76a726fdc1d53a2f8"
+    },
+    {
+      "document_id": "CRS_R45182",
+      "precision": 0.38181818181818183,
+      "recall": 0.15365853658536585,
+      "fmeasure": 0.21913043478260869,
+      "summary_sha256": "588a05f6892bba834c4c3783485d42fba9d4949713eac1c4d57e6803292a069b",
+      "reference_sha256": "3660b311ee6e6ce1b0d97c14ea19f04e2fd4f5f82d4d921991b4784747880b5f"
+    },
+    {
+      "document_id": "GAO_GAO-12-390",
+      "precision": 0.4020618556701031,
+      "recall": 0.11854103343465046,
+      "fmeasure": 0.18309859154929575,
+      "summary_sha256": "7dd91850e5ea428be774df9ed1449689c1dc432d786b9b7eebc41d33f8cbaf39",
+      "reference_sha256": "dd7a7fc6d02779d4e9c02fe2a9b86307e630fe054a782da192cc46640ce102cc"
+    },
+    {
+      "document_id": "GAO_GAO-04-1089T",
+      "precision": 0.43457943925233644,
+      "recall": 0.2071269487750557,
+      "fmeasure": 0.2805429864253394,
+      "summary_sha256": "c9dfe8ae582dd4963c150d06692b40bc5faf96877351a2dbdbdf1adcc0a99c11",
+      "reference_sha256": "2e307c5bbbf19651a357351ffb638df84d32ef7365a5ed5aa06f6184dea0c940"
+    },
+    {
+      "document_id": "GAO_GAO-15-217",
+      "precision": 0.2631578947368421,
+      "recall": 0.09293680297397769,
+      "fmeasure": 0.13736263736263735,
+      "summary_sha256": "642761b7178c34b904cc2d6cb519db25af6528b189ddcd8cb3db37f5c20e96e1",
+      "reference_sha256": "c191790c89c42f438224a8947c08fccde2c548cad7264f18cc4828494016e045"
+    },
+    {
+      "document_id": "GAO_GAO-03-1012T",
+      "precision": 0.3209302325581395,
+      "recall": 0.16009280742459397,
+      "fmeasure": 0.21362229102167185,
+      "summary_sha256": "40255934d85015f82bd63fd822dc0c2fae3e6358e83aecfa5752b5a1b5e45e0e",
+      "reference_sha256": "945fe29b97ed7fb1afd0404cf54b470fa715fd74ccd16a3245f5c43cd01c7a0f"
+    },
+    {
+      "document_id": "GAO_GAO-09-436T",
+      "precision": 0.5909090909090909,
+      "recall": 0.040498442367601244,
+      "fmeasure": 0.07580174927113702,
+      "summary_sha256": "cf171ddac06d3c108df356b43c9329d3947c2b58395ca6164851ac07116328c5",
+      "reference_sha256": "87067cc442cb9f0e09f1d272ddfd349ed19036e0b518a7ec152a1411d0350ba8"
+    },
+    {
+      "document_id": "CRS_R44289",
+      "precision": 0.2898550724637681,
+      "recall": 0.37735849056603776,
+      "fmeasure": 0.32786885245901637,
+      "summary_sha256": "97ea690bd3ece30994718e60e9d50ddaccee56be2ea15206fc9baf69bd89215d",
+      "reference_sha256": "b38d833c3f5ce923c788ebdb9fc6b9cddc774214b6b9d1b67bd67d329d13a0f7"
+    },
+    {
+      "document_id": "GAO_GAO-03-498T",
+      "precision": 0.4437869822485207,
+      "recall": 0.17772511848341233,
+      "fmeasure": 0.25380710659898476,
+      "summary_sha256": "de474f0c724eb4cdffd7e326f953bc024c1dcbf7dcb2ff6e7bf57c7322288eea",
+      "reference_sha256": "bfb52d63754780e60dba63653fa107960485331eb8b18f389071187dc3af06a4"
+    },
+    {
+      "document_id": "GAO_GAO-13-542",
+      "precision": 0.22790697674418606,
+      "recall": 0.06274007682458387,
+      "fmeasure": 0.09839357429718876,
+      "summary_sha256": "de6c75a6a75a97db5bd155127c6cb39982f846bae0087618caa31ded9e2e3f66",
+      "reference_sha256": "db361c9c85350e0a02d59b030eeebc0cfc1a192969d517ce7220099e6ddc8f13"
+    },
+    {
+      "document_id": "CRS_RL33973",
+      "precision": 0.42613636363636365,
+      "recall": 0.14204545454545456,
+      "fmeasure": 0.21306818181818182,
+      "summary_sha256": "af7de793f1153b6c477a8d9e272272a004ae76e42c8b742c9cffe7a2c0e7a57d",
+      "reference_sha256": "2fb6ff4b9e3a515a4c58f409aba4b141347c0eb14113bbe9aeb4d2a5504d9fd6"
+    },
+    {
+      "document_id": "CRS_R42038",
+      "precision": 0.40594059405940597,
+      "recall": 0.1474820143884892,
+      "fmeasure": 0.21635883905013192,
+      "summary_sha256": "1327a41ef31424bfe64c2a3740f7726b00939031c09dace19d77e1ee5bb60046",
+      "reference_sha256": "71a832e275dad5d50d98987398371dba9981aea1f672cbf32000d915cdbdd7c7"
+    },
+    {
+      "document_id": "GAO_GAO-13-270",
+      "precision": 0.3520408163265306,
+      "recall": 0.11075441412520064,
+      "fmeasure": 0.16849816849816848,
+      "summary_sha256": "469548edea921c4d2698eb123edede13d18c4cb9503cace37239748859ac142c",
+      "reference_sha256": "bd68ada062f1a0490c13ffeea6ad2f51107633972415a53d56468e5e49aeaae4"
+    },
+    {
+      "document_id": "CRS_RL34237",
+      "precision": 0.543046357615894,
+      "recall": 0.15500945179584122,
+      "fmeasure": 0.24117647058823527,
+      "summary_sha256": "ca92663d030f5b321ba9f394e603a2d86794134c8fc6648ed141d0b90853daa7",
+      "reference_sha256": "231aa6eb7edc0f1ec7f4bdca9f335467e2028e363ee23f193f7afeab4ac4068b"
+    },
+    {
+      "document_id": "GAO_GAO-13-336",
+      "precision": 0.25806451612903225,
+      "recall": 0.06711409395973154,
+      "fmeasure": 0.10652463382157125,
+      "summary_sha256": "0e69fc2bce54d3574c93265b567f73fa0754d0b343640f03a11ae9c333137a78",
+      "reference_sha256": "0af29fe5b8481986c3a88dd16ddd5d495e6c42ed68dfac66d23f8a86e8f6e6c0"
+    },
+    {
+      "document_id": "GAO_GAO-14-467T",
+      "precision": 0.33714285714285713,
+      "recall": 0.12240663900414937,
+      "fmeasure": 0.1796042617960426,
+      "summary_sha256": "4849ce316b5f2f7c379a73855cf95645d18ace9ec687d5bcd56f299f2a7a9aba",
+      "reference_sha256": "cdb7c16f7b7d0f7ce7c3c7d1f9d1c8b5ddfcd0b218a8872c64b88bac921f9ed5"
+    },
+    {
+      "document_id": "CRS_RL33190",
+      "precision": 0.30049261083743845,
+      "recall": 0.1203155818540434,
+      "fmeasure": 0.17183098591549298,
+      "summary_sha256": "d5094bdc832ba51bf279431d1eb635b7d9c177b1a9fe2bacb7ffd034c2593fc1",
+      "reference_sha256": "b984422d6c37bb94307e73db53de34fbc0c7bcb4522f4461c268a62ac5f7424f"
+    },
+    {
+      "document_id": "GAO_GAO-10-414",
+      "precision": 0.35542168674698793,
+      "recall": 0.09365079365079365,
+      "fmeasure": 0.14824120603015076,
+      "summary_sha256": "4beeeb0351ec2f0e6e543975ef916164bcdef9c003d062307e870addfa74d254",
+      "reference_sha256": "a23dc7549b15e62f2ba4d4af9427bbb8fae6ca102072338b6df0f35f9a2d9f3f"
+    },
+    {
+      "document_id": "CRS_R44063",
+      "precision": 0.3614457831325301,
+      "recall": 0.10582010582010581,
+      "fmeasure": 0.1637107776261937,
+      "summary_sha256": "d824a1e3ff9918984ba167102f509a8d7d29234fb9bbd9a819d11bdbaafd276f",
+      "reference_sha256": "36a0b6dbbb174f01f4c14817f3f87f482d9f236eec033a9558ce4b82022bbdd9"
+    },
+    {
+      "document_id": "CRS_RS22309",
+      "precision": 0.4444444444444444,
+      "recall": 0.10606060606060606,
+      "fmeasure": 0.1712538226299694,
+      "summary_sha256": "f0590465ef10f0c9ae0239a3d1eaeaa85b15152eb58e2823d12eaff8df2572b7",
+      "reference_sha256": "a31d60a7180dc3efa3fd5998151623662ab958a8bbd752918eeccae560ce9484"
+    },
+    {
+      "document_id": "GAO_GAO-08-35",
+      "precision": 0.32989690721649484,
+      "recall": 0.0487062404870624,
+      "fmeasure": 0.08488063660477453,
+      "summary_sha256": "d6e5e7604ffe1044bd1b9df06a49fbb16c1cc440bd7752d8fa8daa82df0a0497",
+      "reference_sha256": "c58786273a6b52269ac92930b8fc7dbcf71c008fb763ff0cba5b141c0f0bb589"
+    },
+    {
+      "document_id": "GAO_GAO-11-626T",
+      "precision": 0.36363636363636365,
+      "recall": 0.05201560468140442,
+      "fmeasure": 0.09101251422070533,
+      "summary_sha256": "2c3fd806fbe1856a7f5e632e2bbe2700992316508127639a2661b30c98b11670",
+      "reference_sha256": "be56a0b324baf481e3577e7c71b94625a5e2f86b916de8a4641fe4f0dc867654"
+    },
+    {
+      "document_id": "GAO_GAO-12-430T",
+      "precision": 0.3316831683168317,
+      "recall": 0.10584518167456557,
+      "fmeasure": 0.1604790419161677,
+      "summary_sha256": "cfbacc41f30ba19ddc5d54130c566205b20d606078995d879cdcf3159d3820d9",
+      "reference_sha256": "2b1cab24121d966d0227bb251bcaaed20cc65bc99b76e8e73d149ab930fa2bd9"
+    },
+    {
+      "document_id": "GAO_GAO-10-494T",
+      "precision": 0.5879396984924623,
+      "recall": 0.25161290322580643,
+      "fmeasure": 0.35240963855421686,
+      "summary_sha256": "01aa842582039b1b628a3b5206514d01670fd49bd32722eed3b67876309de86a",
+      "reference_sha256": "fb22252eb93099c7ea0b27b8d370303da2be0064d476146f8da06c63bc323420"
+    },
+    {
+      "document_id": "GAO_HEHS-97-163",
+      "precision": 0.24120603015075376,
+      "recall": 0.10434782608695652,
+      "fmeasure": 0.1456752655538695,
+      "summary_sha256": "f0e0dc977df74bf9a92b17147c30e2dd4cf7f93fcb6d5bb013961a33b5ee6b50",
+      "reference_sha256": "c419fa56d6a08d616dd61330e1ac41281d591ede1f6aa9cf1702dcf9ed1d262a"
+    },
+    {
+      "document_id": "CRS_R40801",
+      "precision": 0.4178082191780822,
+      "recall": 0.12398373983739837,
+      "fmeasure": 0.19122257053291536,
+      "summary_sha256": "48b3c9282e77bcd72788b6fa5c55efaa40f9aaa256ffb9f2e7ebe53f686e7f79",
+      "reference_sha256": "933f5b7aacfdf5cb6b524525b963c31511a89d85296dc1fc51b03d2a0ab204fb"
+    },
+    {
+      "document_id": "CRS_R44837",
+      "precision": 0.4105960264900662,
+      "recall": 0.16145833333333334,
+      "fmeasure": 0.23177570093457942,
+      "summary_sha256": "adbf0ca2c15e378b9d39ba0cc95733311337c6a6779accec0e9f7d6d1479aa6e",
+      "reference_sha256": "0f3d0cfbdb2e6fb3b8876c9baefc4bf0a70d12e9ac0eaba50b434b0f3466f389"
+    },
+    {
+      "document_id": "GAO_GAO-10-1",
+      "precision": 0.358974358974359,
+      "recall": 0.10920436817472699,
+      "fmeasure": 0.1674641148325359,
+      "summary_sha256": "4694c7845099701c40ccad0aba7f677c1313878e84f34efb68e5d430c785b778",
+      "reference_sha256": "fc05c9d105a04bb01e851e697746f2a2b0386cb1143c9c7100d1f2ded6be6541"
+    },
+    {
+      "document_id": "GAO_GAO-02-968T",
+      "precision": 0.22459893048128343,
+      "recall": 0.15328467153284672,
+      "fmeasure": 0.18221258134490237,
+      "summary_sha256": "316675021e3d36af1ae78b26475b49a70b69de60d50d9933c2b8a8ab9baf31a5",
+      "reference_sha256": "f48d9b7ca6f7ccd07ac43c10c1ade9ac9ba74c0112051f556bd32b050e24b617"
+    },
+    {
+      "document_id": "GAO_GGD-96-4",
+      "precision": 0.1695906432748538,
+      "recall": 0.2265625,
+      "fmeasure": 0.19397993311036787,
+      "summary_sha256": "777853c830ee6daf3a72bc687e491f932eb900a167a116d6753453ef81de51ba",
+      "reference_sha256": "23762334c1cd32be696748cb3beda7f2c0bd98d95589b6baeccd4dd022a48fbc"
+    },
+    {
+      "document_id": "CRS_R45398",
+      "precision": 0.3275862068965517,
+      "recall": 0.11067961165048544,
+      "fmeasure": 0.16545718432510886,
+      "summary_sha256": "b445464e011b8f8c00f07ea42d4b8c31390a0782bfb1d5430ba7af409779eb10",
+      "reference_sha256": "7326367c3dbb31caed52f8290c0d3bbcc1b24ac0c271979537393449e8980fbe"
+    },
+    {
+      "document_id": "GAO_GAO-01-664",
+      "precision": 0.288135593220339,
+      "recall": 0.1540785498489426,
+      "fmeasure": 0.20078740157480315,
+      "summary_sha256": "e9c5a3118a8b60530ce2525464919b74029f664c856f5d9cff32734363bd9d84",
+      "reference_sha256": "7270b9343d60fb37fa5a979540ab0f8c64e15197e5195524479af96ef97a35da"
+    },
+    {
+      "document_id": "GAO_GAO-13-131",
+      "precision": 0.319047619047619,
+      "recall": 0.10260336906584992,
+      "fmeasure": 0.1552723059096176,
+      "summary_sha256": "c2d2c11c939a2b97f58e37c306260308d224770da38f43f4c5f8a1ac74ff28f5",
+      "reference_sha256": "010d310d682731a665394f749829ba4ac5e74a7f1e8658b1ac9c044a90af1481"
+    },
+    {
+      "document_id": "CRS_R45107",
+      "precision": 0.5729166666666666,
+      "recall": 0.1757188498402556,
+      "fmeasure": 0.2689486552567237,
+      "summary_sha256": "4bee7413da433e5c12fa5099021b4eaca502b0d70ba3076f4861631953bd5447",
+      "reference_sha256": "ef858c921098fd7e44b36abee95d6fa5782aec6277af7e5c49ba2bbfd935f863"
+    },
+    {
+      "document_id": "GAO_GAO-16-50",
+      "precision": 0.3146067415730337,
+      "recall": 0.07909604519774012,
+      "fmeasure": 0.12641083521444696,
+      "summary_sha256": "2631526cbbba4b8d5ba42c672732b8cd34f2bf277e3662157de709c759ee54f7",
+      "reference_sha256": "5e55798d5fb9a8d223b74389d8412aa2487b06882ca5f7b10f78af94d661d33b"
+    },
+    {
+      "document_id": "CRS_R44886",
+      "precision": 0.8440860215053764,
+      "recall": 0.24569640062597808,
+      "fmeasure": 0.3806060606060606,
+      "summary_sha256": "9970cd7537a187bcdd0617c2bf7e2c90dd04a2b56ff529e51634fa202a097ef5",
+      "reference_sha256": "5201f2a4850f8d1f876695ee8bb0828bb1c1fec8c12b6ade25de706a6ded49b7"
+    },
+    {
+      "document_id": "CRS_R45067",
+      "precision": 0.47474747474747475,
+      "recall": 0.23209876543209876,
+      "fmeasure": 0.31177446102819234,
+      "summary_sha256": "f86ce986d71b506a22aa25e2567699da1e49ccc6f09375eeeea2d50a1796c0af",
+      "reference_sha256": "e12a8ae2bf7813eeaa3ab723b887f6eadb882947fbdb4296c485bbf0ef218cd4"
+    },
+    {
+      "document_id": "GAO_HEHS-96-106",
+      "precision": 0.25668449197860965,
+      "recall": 0.2742857142857143,
+      "fmeasure": 0.26519337016574585,
+      "summary_sha256": "14a34ad40af25ad6e4531482ba2fefa9ef6c09ba72f143ad075bbc7872f0fe3f",
+      "reference_sha256": "0cb07ac30a588f06ab223249d5e4ab0e87796b09d39cb8f5fad59825c66d0c04"
+    },
+    {
+      "document_id": "GAO_GAO-16-84T",
+      "precision": 0.3548387096774194,
+      "recall": 0.09230769230769231,
+      "fmeasure": 0.14650388457269703,
+      "summary_sha256": "c598e3c8e63284333abd962dcc17211865d08f3945ca679196c3823982386eee",
+      "reference_sha256": "ab8afada5e8ce330dc79be9fabb1ad9391505f7b1118faaa9bb375876e1ee91f"
+    },
+    {
+      "document_id": "CRS_R44050",
+      "precision": 0.31390134529147984,
+      "recall": 0.12797074954296161,
+      "fmeasure": 0.18181818181818182,
+      "summary_sha256": "42c3b8a1a3b96b3e3f6fb43676553520d15ebac026485408501ce52c257cd9bd",
+      "reference_sha256": "248c076424964eba04dc7f746b4268dcfde0609b314a6e1db475fb1bd455ea1e"
+    }
+  ],
+  "mean": {
+    "precision": 0.3360050480384705,
+    "recall": 0.13923858058421226,
+    "fmeasure": 0.18596682165538253
+  },
+  "human_review_status": "pending",
+  "rubric_version": "support-coverage-coherence-v1"
+}

@@ -1,0 +1,441 @@
+"format_version" = 1
+"purpose" = "benchmark"
+"repetitions" = 3
+"run_order_seed" = 845110
+"base_config" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/large-shared-20261107T003032130815Z/control/preparation/shared/base.json"
+"calibration_manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/af/calibration-source-guard.json"
+"analysis_plan" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/experiments/large/analysis.json"
+"compute_cost_model" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/evidence/compute-cost-calibration/model.json"
+"compute_cost_screen" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/evidence/workload-design/compute-cost-high-500/screen.json"
+"run_programme" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/results/experiments/large-shared-20261107T003032130815Z/control/preparation/shared/run-programme.json"
+
+["exclusion_rules"]
+"external_workload" = "Documented unrelated resource activity; retain its evidence and exclusion reason."
+[["conditions"]]
+"id" = "principal-low-a-p1-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/low-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 1
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-low-b-p1-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/low-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 1
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-low-a-p2-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/low-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 2
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-low-b-p2-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/low-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 2
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-low-a-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/low-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-low-b-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/low-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-moderate-a-p1-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/moderate-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 1
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-moderate-b-p1-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/moderate-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 1
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-moderate-a-p2-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/moderate-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 2
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-moderate-b-p2-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/moderate-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 2
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-moderate-a-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/moderate-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-moderate-b-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/moderate-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-high-a-p1-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 1
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-high-b-p1-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 1
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-high-a-p2-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 2
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-high-b-p2-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 2
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-high-a-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-high-b-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-low-a-p3-b4"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/low-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 4
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-low-b-p3-b4"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/low-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 4
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-high-a-p3-b4"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 4
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-high-b-p3-b4"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 4
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-high-a-p3-k3"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 3
+"partitions" = 3
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-high-b-p3-k3"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 3
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-natural-a-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/natural-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-natural-b-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/natural-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-natural-a-p3-b4"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/natural-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 4
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "principal-natural-b-p3-b4"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/natural-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 4
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "execution-policy-independent-chunks"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "independent_chunks"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "workload-scaling-n500-a-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/weak-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "workload-scaling-n500-b-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/weak-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "workload-scaling-n1000-a-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/weak-1000.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "workload-scaling-n1000-b-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/weak-1000.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "workload-scaling-n1500-a-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/weak-1500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "workload-scaling-n1500-b-p3-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/weak-1500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "workload-scaling-n500-a-p1-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/weak-500.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 1
+"partitions" = 4
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "workload-scaling-n500-b-p1-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/weak-500.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 1
+"partitions" = 4
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "workload-scaling-n1000-a-p2-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/weak-1000.json"
+"partition_policy" = "equal_count"
+"gpu_workers" = 2
+"partitions" = 8
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "workload-scaling-n1000-b-p2-b1"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/weak-1000.json"
+"partition_policy" = "token_balanced"
+"gpu_workers" = 2
+"partitions" = 8
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["conditions"]]
+"id" = "estimated-compute-estimated-compute"
+"manifest" = "/Users/user/Waterloo/Course Materials/ECE 750 T39 Scalable Computer System Design/SPARK-LLM/configs/workloads/reduced-500/high-500.json"
+"partition_policy" = "estimated_compute"
+"gpu_workers" = 3
+"partitions" = 12
+"chunk_source_tokens" = 2048
+"chunk_width" = 1
+"scheduling_mode" = "document_owned"
+"weight_format" = "fp16"
+[["comparisons"]]
+"id" = "principal-low-batching"
+"kind" = "batching_interaction"
+"conditions" = ["principal-low-a-p3-b1", "principal-low-a-p3-b4", "principal-low-b-p3-b1", "principal-low-b-p3-b4"]
+[["comparisons"]]
+"id" = "principal-high-batching"
+"kind" = "batching_interaction"
+"conditions" = ["principal-high-a-p3-b1", "principal-high-a-p3-b4", "principal-high-b-p3-b1", "principal-high-b-p3-b4"]
+[["comparisons"]]
+"id" = "principal-natural-batching"
+"kind" = "batching_interaction"
+"conditions" = ["principal-natural-a-p3-b1", "principal-natural-a-p3-b4", "principal-natural-b-p3-b1", "principal-natural-b-p3-b4"]
+[["comparisons"]]
+"id" = "principal-high-partitions"
+"kind" = "partition_count"
+"conditions" = ["principal-high-a-p3-b1", "principal-high-a-p3-k3", "principal-high-b-p3-b1", "principal-high-b-p3-k3"]
+[["comparisons"]]
+"id" = "execution-policy-execution-policy"
+"kind" = "execution_policy"
+"conditions" = ["principal-high-b-p3-b1", "execution-policy-independent-chunks"]
+[["comparisons"]]
+"id" = "workload-scaling-workload-size"
+"kind" = "workload_size"
+"conditions" = ["workload-scaling-n500-a-p3-b1", "workload-scaling-n500-b-p3-b1", "workload-scaling-n1000-a-p3-b1", "workload-scaling-n1000-b-p3-b1", "workload-scaling-n1500-a-p3-b1", "workload-scaling-n1500-b-p3-b1"]
+[["comparisons"]]
+"id" = "workload-scaling-weak-scaling"
+"kind" = "weak_scaling"
+"conditions" = ["workload-scaling-n500-a-p1-b1", "workload-scaling-n500-b-p1-b1", "workload-scaling-n1000-a-p2-b1", "workload-scaling-n1000-b-p2-b1", "workload-scaling-n1500-a-p3-b1", "workload-scaling-n1500-b-p3-b1"]

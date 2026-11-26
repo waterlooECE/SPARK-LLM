@@ -1,0 +1,42 @@
+{
+  "attempt_number": 1,
+  "campaign": "shared",
+  "campaign_id": "0fb6d67b6c0f8f2fac30",
+  "destination": "gdrive:results/large-shared-20261107T003032130815Z/0fb6d67b6c0f8f2fac30/runs/r002-principal-high-b-p3-b4/attempt-0001",
+  "files": {
+    "bundles/shared-072-r002-principal-high-b-p3-b4-attempt.tar.gz": {
+      "sha256": "c9ae9e9d78db6ec86f62f69660a3c4066d5cd70b33fa4756b202c32dcc35bf79",
+      "size_bytes": 12141674
+    },
+    "bundles/shared-072-r002-principal-high-b-p3-b4-attempt.tar.gz.sha256": {
+      "sha256": "d06605effea00fcd40ab75c1da883b876960be71df293c4a8865cf7e3bcdb39b",
+      "size_bytes": 65
+    },
+    "bundles/shared-072-r002-principal-high-b-p3-b4-reports.tar.gz": {
+      "sha256": "2c57881553a8e436e975aaf8c3ef877c918296c9ed26aae45f8e554e7424ed68",
+      "size_bytes": 2116604
+    },
+    "bundles/shared-072-r002-principal-high-b-p3-b4-reports.tar.gz.sha256": {
+      "sha256": "41cbd7388b9a505714259bbcbae65c052f4d98030bacfe57b3493bd0abddc45c",
+      "size_bytes": 65
+    },
+    "control/shared-072-r002-principal-high-b-p3-b4-remote.json": {
+      "sha256": "dac77f0c4ed97c23b060eb89ec30df90dde61c3804f1f432e40362b82db767b5",
+      "size_bytes": 921
+    },
+    "control/shared-072-r002-principal-high-b-p3-b4-verified.json": {
+      "sha256": "21bfac65221f2f6d246423ae0ea3d8c6d16540c154542eefadc680f9630351e2",
+      "size_bytes": 551
+    },
+    "control/shared-r002-principal-high-b-p3-b4-pool-check-20261115T082830512473Z.json": {
+      "sha256": "7972ab82b440925e8d2d861bc027ed236ea69265736762a8ebfb26ff1e3f1b3d",
+      "size_bytes": 5663
+    }
+  },
+  "format_version": 1,
+  "frozen_inputs": "gdrive:results/large-shared-20261107T003032130815Z/0fb6d67b6c0f8f2fac30/frozen",
+  "kind": "run_checkpoint",
+  "run_id": "r002-principal-high-b-p3-b4",
+  "state": "success",
+  "verification": "rclone_check_download"
+}

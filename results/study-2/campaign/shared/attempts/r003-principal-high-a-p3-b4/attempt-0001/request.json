@@ -1,0 +1,28 @@
+{
+  "attempt_number": 1,
+  "campaign_id": "0fb6d67b6c0f8f2fac30",
+  "command": [
+    "/home/itiapkin/spark-llm-runner-20261030.iec7y21u/.venv/bin/python",
+    "/home/itiapkin/spark-llm-runs/large-shared-20261107T003032130815Z/shared/source/scripts/submit_cluster.py",
+    "--config",
+    "/home/itiapkin/spark-llm-runs/large-shared-20261107T003032130815Z/shared/inputs/configs/2a993216ead6e3b8ef6255dbcc21e9b2030770d5201ca8cdb3701d48493c337b.json",
+    "scripts/run_pipeline.py",
+    "--manifest",
+    "/home/itiapkin/spark-llm-runs/large-shared-20261107T003032130815Z/shared/inputs/workloads/7b7dc4efc93d1205f4223d7e8e5b0eed397c9f35617f1e52b121159eb1e739b5.json",
+    "--expected-assignments",
+    "/home/itiapkin/spark-llm-runs/large-shared-20261107T003032130815Z/shared/inputs/assignments/018c0a7e40c96dc22f2e53c02c6cb2f41206d52e2bd45ccb9151ae8c82099a62.json",
+    "--run-purpose",
+    "benchmark",
+    "--output",
+    "/home/itiapkin/spark-llm-runs/large-shared-20261107T003032130815Z/shared/attempts/r003-principal-high-a-p3-b4/attempt-0001/result"
+  ],
+  "retried_outside_original_order": false,
+  "run": {
+    "condition_id": "principal-high-a-p3-b4",
+    "order_index": 110,
+    "pair_key": "9328d6f53bad515a4c8f",
+    "repetition": 3,
+    "run_id": "r003-principal-high-a-p3-b4"
+  },
+  "started_utc": "2026-11-18T04:49:29.978138+00:00"
+}

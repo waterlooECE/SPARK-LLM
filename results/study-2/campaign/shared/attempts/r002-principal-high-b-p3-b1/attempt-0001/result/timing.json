@@ -1,0 +1,62 @@
+{
+  "start_monotonic_ns": 1355300317460854,
+  "finish_monotonic_ns": 1359081981535462,
+  "start_wall_time_ns": 1794740084526749282,
+  "finish_wall_time_ns": 1794743866191998909,
+  "complete_job_seconds": 3781.664074608,
+  "includes_configuration_loading": true,
+  "phases": {
+    "configuration_loading": {
+      "start_monotonic_ns": 1355300317460854,
+      "finish_monotonic_ns": 1355300317844428,
+      "seconds": 0.000383574
+    },
+    "corpus_preparation": {
+      "start_monotonic_ns": 1355300422369207,
+      "finish_monotonic_ns": 1355318669453153,
+      "seconds": 18.247083946,
+      "components_seconds": {
+        "raw_resolution_and_checksums_seconds": 0.602860271,
+        "tokenizer_initialization_seconds": 0.666371803,
+        "source_tokenization_seconds": 7.637242497,
+        "raw_read_and_canonicalization_seconds": 9.27863142900003,
+        "selection_and_verification_other_seconds": 0.03986628199997355,
+        "chunk_and_merge_planning_seconds": 0.020004947
+      }
+    },
+    "partition_assignment": {
+      "start_monotonic_ns": 1355318669872865,
+      "finish_monotonic_ns": 1355318673350310,
+      "seconds": 0.003477445,
+      "components_seconds": {
+        "sort_seconds": 0.000188827,
+        "greedy_assignment_seconds": 0.000357595
+      }
+    },
+    "spark_context_startup": {
+      "start_monotonic_ns": 1355318794116161,
+      "finish_monotonic_ns": 1355319561582731,
+      "seconds": 0.76746657
+    },
+    "allocation_model_initialization_and_warmup": {
+      "start_monotonic_ns": 1355319561879762,
+      "finish_monotonic_ns": 1355344072591657,
+      "seconds": 24.510711895
+    },
+    "spark_repartition_and_document_execution": {
+      "start_monotonic_ns": 1355344073805709,
+      "finish_monotonic_ns": 1359081146036100,
+      "seconds": 3737.072230391
+    },
+    "write_outputs": {
+      "start_monotonic_ns": 1359081146587171,
+      "finish_monotonic_ns": 1359081412422573,
+      "seconds": 0.265835402
+    },
+    "flush_and_verify_traces": {
+      "start_monotonic_ns": 1359081412714604,
+      "finish_monotonic_ns": 1359081978065911,
+      "seconds": 0.565351307
+    }
+  }
+}

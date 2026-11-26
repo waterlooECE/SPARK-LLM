@@ -1,0 +1,186 @@
+{
+  "campaign_id": "0fb6d67b6c0f8f2fac30",
+  "checked_utc": "2026-11-13T18:44:04.462862+00:00",
+  "hosts": [
+    {
+      "active_applications": [],
+      "gpu_applications": "",
+      "host": "ecetesla1",
+      "runtime": {
+        "expected": {
+          "huggingface-hub": "0.30.2",
+          "jinja2": "3.1.6",
+          "numpy": "2.1.3",
+          "pyspark": "4.0.1",
+          "safetensors": "0.5.3",
+          "tokenizers": "0.21.1",
+          "torch": "2.6.0+cu124",
+          "transformers": "4.51.3"
+        },
+        "jvm": {
+          "errors": [],
+          "ok": true,
+          "workers": [
+            {
+              "loaded_libraries": [
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so"
+              ],
+              "pid": 2549702
+            }
+          ]
+        },
+        "ok": true,
+        "packages": {
+          "huggingface-hub": "0.30.2",
+          "jinja2": "3.1.6",
+          "numpy": "2.1.3",
+          "pyspark": "4.0.1",
+          "safetensors": "0.5.3",
+          "tokenizers": "0.21.1",
+          "torch": "2.6.0+cu124",
+          "transformers": "4.51.3"
+        },
+        "python": "/tmp/itiapkin/spark-llm/venv/bin/python"
+      },
+      "workers": [
+        {
+          "cores_used": 0,
+          "host": "ecetesla2.uwaterloo.ca",
+          "state": "ALIVE"
+        },
+        {
+          "cores_used": 0,
+          "host": "ecetesla4.uwaterloo.ca",
+          "state": "ALIVE"
+        },
+        {
+          "cores_used": 0,
+          "host": "ecetesla1.uwaterloo.ca",
+          "state": "ALIVE"
+        }
+      ]
+    },
+    {
+      "gpu_applications": "",
+      "host": "ecetesla2",
+      "runtime": {
+        "expected": {
+          "huggingface-hub": "0.30.2",
+          "jinja2": "3.1.6",
+          "numpy": "2.1.3",
+          "pyspark": "4.0.1",
+          "safetensors": "0.5.3",
+          "tokenizers": "0.21.1",
+          "torch": "2.6.0+cu124",
+          "transformers": "4.51.3"
+        },
+        "jvm": {
+          "errors": [],
+          "ok": true,
+          "workers": [
+            {
+              "loaded_libraries": [
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so"
+              ],
+              "pid": 1933503
+            }
+          ]
+        },
+        "ok": true,
+        "packages": {
+          "huggingface-hub": "0.30.2",
+          "jinja2": "3.1.6",
+          "numpy": "2.1.3",
+          "pyspark": "4.0.1",
+          "safetensors": "0.5.3",
+          "tokenizers": "0.21.1",
+          "torch": "2.6.0+cu124",
+          "transformers": "4.51.3"
+        },
+        "python": "/tmp/itiapkin/spark-llm/venv/bin/python"
+      }
+    },
+    {
+      "gpu_applications": "",
+      "host": "ecetesla4",
+      "runtime": {
+        "expected": {
+          "huggingface-hub": "0.30.2",
+          "jinja2": "3.1.6",
+          "numpy": "2.1.3",
+          "pyspark": "4.0.1",
+          "safetensors": "0.5.3",
+          "tokenizers": "0.21.1",
+          "torch": "2.6.0+cu124",
+          "transformers": "4.51.3"
+        },
+        "jvm": {
+          "errors": [],
+          "ok": true,
+          "workers": [
+            {
+              "loaded_libraries": [
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so",
+                "/usr/lib/jvm/java-21-openjdk-amd64/lib/server/libjvm.so"
+              ],
+              "pid": 28193
+            }
+          ]
+        },
+        "ok": true,
+        "packages": {
+          "huggingface-hub": "0.30.2",
+          "jinja2": "3.1.6",
+          "numpy": "2.1.3",
+          "pyspark": "4.0.1",
+          "safetensors": "0.5.3",
+          "tokenizers": "0.21.1",
+          "torch": "2.6.0+cu124",
+          "transformers": "4.51.3"
+        },
+        "python": "/tmp/itiapkin/spark-llm/venv/bin/python"
+      }
+    }
+  ],
+  "run_id": "r002-principal-low-a-p3-b1",
+  "upload_queue": {
+    "active_run": "r002-principal-low-b-p3-b1",
+    "completed_operations": 52,
+    "completed_runs": 51,
+    "failed_requests": {},
+    "integrity_error": null,
+    "last_archive_cleanup": {
+      "bytes_reclaimed": 14267778,
+      "deleted_archives": [
+        "bundles/shared-048-r002-principal-natural-b-p3-b1-attempt.tar.gz",
+        "bundles/shared-048-r002-principal-natural-b-p3-b1-reports.tar.gz"
+      ]
+    },
+    "last_raw_cleanup": {
+      "original_archives_removed": true,
+      "raw_bytes_reclaimed": {
+        "/home/itiapkin/spark-llm-checkpoints/large-shared-20261107T003032130815Z": 52058078,
+        "/home/itiapkin/spark-llm-runs/large-shared-20261107T003032130815Z": 52058078
+      }
+    },
+    "max_pending_archive_bytes": 536870912,
+    "pending_archive_bytes": 13880835,
+    "pending_operations": 1,
+    "pending_runs": 1,
+    "reserve_bytes": 536870912,
+    "scheduling": "background",
+    "storage_error": null,
+    "waiting_for_storage": false
+  }
+}

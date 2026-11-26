@@ -1,0 +1,59 @@
+{
+  "start_monotonic_ns": 957141142027065,
+  "finish_monotonic_ns": 959521433934163,
+  "start_wall_time_ns": 1794341925351315664,
+  "finish_wall_time_ns": 1794344305644438997,
+  "complete_job_seconds": 2380.291907098,
+  "includes_configuration_loading": true,
+  "phases": {
+    "configuration_loading": {
+      "start_monotonic_ns": 957141142027065,
+      "finish_monotonic_ns": 957141142416701,
+      "seconds": 0.000389636
+    },
+    "corpus_preparation": {
+      "start_monotonic_ns": 957141248925913,
+      "finish_monotonic_ns": 957159422385173,
+      "seconds": 18.17345926,
+      "components_seconds": {
+        "raw_resolution_and_checksums_seconds": 0.601943742,
+        "tokenizer_initialization_seconds": 0.650374452,
+        "source_tokenization_seconds": 7.5168140900000076,
+        "raw_read_and_canonicalization_seconds": 9.339794915999988,
+        "selection_and_verification_other_seconds": 0.03948836700000413,
+        "chunk_and_merge_planning_seconds": 0.022522193
+      }
+    },
+    "partition_assignment": {
+      "start_monotonic_ns": 957159422759098,
+      "finish_monotonic_ns": 957159425900959,
+      "seconds": 0.003141861,
+      "components_seconds": {}
+    },
+    "spark_context_startup": {
+      "start_monotonic_ns": 957159544314913,
+      "finish_monotonic_ns": 957160328815171,
+      "seconds": 0.784500258
+    },
+    "allocation_model_initialization_and_warmup": {
+      "start_monotonic_ns": 957160329110358,
+      "finish_monotonic_ns": 957184852578836,
+      "seconds": 24.523468478
+    },
+    "spark_repartition_and_document_execution": {
+      "start_monotonic_ns": 957184853948421,
+      "finish_monotonic_ns": 959520645245566,
+      "seconds": 2335.791297145
+    },
+    "write_outputs": {
+      "start_monotonic_ns": 959520645554489,
+      "finish_monotonic_ns": 959520910175230,
+      "seconds": 0.264620741
+    },
+    "flush_and_verify_traces": {
+      "start_monotonic_ns": 959520910471790,
+      "finish_monotonic_ns": 959521430199091,
+      "seconds": 0.519727301
+    }
+  }
+}
