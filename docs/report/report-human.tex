@@ -33,7 +33,13 @@ Long-Document Summarization with LLMs}
 \raggedbottom
 
 \begin{abstract}
-\unassigned{88}
+Although LLMs can summarize long documents, processing a large batch of documents on a single GPU can be slow. Thus, documents can be distributed across multiple GPUs using Apache Spark. However, this comes with the challenge of uneven workload distribution. Spark job finishes only when its slowest partition completes; an uneven distribution of reports can leave some GPUs idle while one GPU is still working.
+
+This report studies the effects of document placement policies and GPU batching on job completion time of an offline summarization pipeline. We use GovReport documents, Qwen2.5 models, and up to three RTX 3070 GPUs - holding a full model replica. Equal-count and Token-balanced are the two candidate placement policies under study. Equal-count placement assigns the same number of reports to each partition. In contrast, Token-balanced placement sorts reports by source length and assigns jobs to the partition with the fewest accumulated tokens.
+
+The experiments validate that the system achieves 2.98x speedup using three GPUs compared to one GPU, reaching 99.3\% scaling efficiency. Token-balanced placement policy helps reduce complete-job execution time by 5.1\%. As the collection grows, this saving reaches approximately 10 minutes for 1500 reports. Token balancing achieves 99.5\% efficiency at three GPUs with weak scaling, compared to 94.5\% for equal-count placement. GPU batching achieves 1.46-1.77x speedup, and a larger improvement of 3.08-3.30x is achieved by increasing the source chunk size to reduce the number of intermediate summaries and merge operations.
+
+Mean ROUGE-L scores remain unchanged across experiments, although individual summaries can differ. This study highlights how document placement, batching, and chunk size influence the performance and scalability of distributed LLM summarization.
 \end{abstract}
 
 \section{Introduction}
