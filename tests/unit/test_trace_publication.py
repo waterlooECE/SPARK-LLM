@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 from spark_llm_summarization.artifacts import file_sha256
+from spark_llm_summarization.publication.nebula_14b import EVIDENCE
 from spark_llm_summarization.publication.trace_analysis import (
     DIRECTORY,
     checked_trace_analysis,
@@ -21,12 +22,14 @@ class TracePublicationTests(unittest.TestCase):
         report = checked_trace_analysis(ROOT)
         charts = trace_charts(report)
 
-        self.assertEqual(set(charts), {f"T{number:02d}" for number in range(1, 9)})
-        self.assertEqual(len(report["runs"]), 66)
+        self.assertEqual(set(charts), {f"T{number:02d}" for number in range(1, 12)})
+        self.assertEqual(len(report["runs"]), 99)
         self.assertEqual(
-            report["quality_verdicts"], {"1.5B": "inconclusive", "7B": "inconclusive"}
+            report["quality_verdicts"], dict.fromkeys(("1.5B", "7B", "14B"), "inconclusive")
         )
         self.assertEqual(len(charts["T01"]["series"][0]["values"]), 10)
+        self.assertEqual(charts["T10"]["title"], "Qwen2.5-14B")
+        self.assertEqual(len(charts["T10"]["source_runs"]), 9)
         self.assertEqual(charts["T03"]["series"][0]["values"], [1, 2, 4, 8, 12, 15])
         self.assertAlmostEqual(
             charts["T03"]["series"][1]["values"][-1], 9.363036303630363
@@ -61,6 +64,7 @@ class TracePublicationTests(unittest.TestCase):
                 root = Path(temporary)
                 directory = root / DIRECTORY
                 shutil.copytree(ROOT / DIRECTORY, directory)
+                shutil.copytree(ROOT / EVIDENCE, root / EVIDENCE)
                 shutil.copytree(
                     ROOT / "evidence/nebula-model-comparison",
                     root / "evidence/nebula-model-comparison",
@@ -72,7 +76,7 @@ class TracePublicationTests(unittest.TestCase):
                     expected = "omits or duplicates"
                 elif fault == "quality_claim":
                     report["quality_verdicts"]["7B"] = "pass"
-                    expected = "completed 66-run cohort"
+                    expected = "completed 99-run cohort"
                 elif fault == "wrong_merge_share":
                     report["runs"][0]["scalar_merge_generate_percent"] = 0
                     expected = "Scalar merge share"

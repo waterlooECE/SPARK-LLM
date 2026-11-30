@@ -22,9 +22,10 @@ ROOT = Path(__file__).resolve().parents[2]
 class PublicationTests(unittest.TestCase):
     def test_weak_scaling_baseline_links_to_accepted_retry(self):
         register = build_evidence_register(ROOT)
+        data = json.loads((ROOT / "docs/presentation/data/chart-data.json").read_text())
         reference = next(
             run
-            for run in register["charts"]["S02A"]["source_runs"]
+            for run in data["charts"]["S02A"]["source_runs"]
             if run["run_id"] == "r003-n16-a-p1-b1"
         )
         baseline = register["runs"][
@@ -52,7 +53,7 @@ class PublicationTests(unittest.TestCase):
             | set(data["source_sha256"])
         )
 
-        for fault in ("coordinate", "axis", "table", "chunk-table", "rate-table"):
+        for fault in ("coordinate", "axis", "whisker", "table"):
             with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 for name in required:
@@ -72,31 +73,39 @@ class PublicationTests(unittest.TestCase):
                 if fault == "coordinate":
                     member = chart_members[0]
                     chart = ET.fromstring(payload[member])
-                    value = chart.find(".//c:val//c:v", NS)
+                    value = next(
+                        node
+                        for field in ("val", "yVal")
+                        for node in chart.findall(f".//c:ser/c:{field}//c:pt/c:v", NS)
+                    )
                     value.text = str(float(value.text) + 1)
                     expected_error = "Native chart coordinates differ"
                 elif fault == "axis":
+                    member = chart_members[0]
+                    chart = ET.fromstring(payload[member])
+                    scaling = chart.find(".//c:valAx/c:scaling", NS)
+                    lower_bound = scaling.find("c:min", NS)
+                    if lower_bound is None:
+                        lower_bound = ET.SubElement(scaling, f"{{{NS['c']}}}min")
+
+                    lower_bound.set("val", "10e6")
+                    expected_error = "Chart axis excludes an observation"
+                elif fault == "whisker":
                     member = next(
                         name
                         for name in chart_members
-                        if any(
-                            value.text == "A W1"
-                            for value in ET.fromstring(payload[name]).findall(
-                                ".//c:cat//c:v", NS
-                            )
-                        )
+                        if ET.fromstring(payload[name]).find(".//c:errBars/c:plus", NS)
+                        is not None
                     )
                     chart = ET.fromstring(payload[member])
-                    chart.find(".//c:valAx/c:scaling/c:min", NS).set("val", "-6")
-                    expected_error = "Chart axis excludes an observation"
+                    value = chart.find(".//c:errBars/c:plus//c:pt/c:v", NS)
+                    value.text = str(float(value.text) + 1)
+                    expected_error = "Observed range bounds differ"
                 else:
                     table_slide = next(
                         slide
                         for slide in register["slides"]
-                        if slide.get("native_table")
-                        == {"table": "L01", "chunk-table": "H03", "rate-table": "I04"}[
-                            fault
-                        ]
+                        if slide.get("native_table") == "P07"
                     )
                     member = f"ppt/slides/slide{table_slide['number']}.xml"
                     chart = ET.fromstring(payload[member])

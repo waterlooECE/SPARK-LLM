@@ -105,6 +105,27 @@ class CapacityFailureTests(unittest.TestCase):
 
         self.assertEqual(cases[-1], ("longest_merge", (32000,)))
 
+    def test_merge_batch_capacity_covers_each_enabled_width(self):
+        config = load_config(ROOT / "configs/nebula.toml")
+        config["batching"]["merge_width"] = 6
+        limit = config["merge"]["max_source_tokens"]
+
+        cases = {
+            (kind, len(lengths)): lengths
+            for kind, lengths in capacity_cases(config, [1, 2, 4, 6, 8])
+        }
+
+        for width in (2, 4, 6):
+            self.assertEqual(cases["longest_merge_batch", width], (limit,) * width)
+            self.assertEqual(
+                cases["padded_merge_batch", width],
+                (limit,) + (limit // 2,) * (width - 1),
+            )
+
+        self.assertNotIn(("longest_merge_batch", 8), cases)
+        with self.assertRaisesRegex(ValueError, "configured merge width"):
+            capacity_cases(config, [1, 2, 4])
+
     def test_padded_failure_retains_shape_and_completed_uniform_cases(self):
         config = load_config(ROOT / "configs/default.toml")
         task = dict(host="worker", pid=1)

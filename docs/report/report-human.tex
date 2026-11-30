@@ -1,5 +1,6 @@
 \documentclass[conference,letterpaper]{IEEEtran}
 \usepackage[T1]{fontenc}
+\usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -9,8 +10,7 @@
 \definecolor{ownerhighlight}{HTML}{F5D775}
 \definecolor{unassignedhighlight}{HTML}{F8D7DA}
 
-\newcommand{\issue}[2]{%
-  \href{https://github.com/waterlooECE/SPARK-LLM/issues/#1}{#2}}
+\newcommand{\issue}[2]{#2}
 \newcommand{\assigned}[2]{%
   \noindent\colorbox{ownerhighlight}{\issue{#2}{\textbf{#1}}}\par}
 \newcommand{\resultowner}[2]{%
@@ -33,37 +33,73 @@ Long-Document Summarization with LLMs}
 \raggedbottom
 
 \begin{abstract}
-Although LLMs can summarize long documents, processing a large batch of documents on a single GPU can be slow. Thus, documents can be distributed across multiple GPUs using Apache Spark. However, this comes with the challenge of uneven workload distribution. Spark job finishes only when its slowest partition completes; an uneven distribution of reports can leave some GPUs idle while one GPU is still working.
+Although LLMs can summarize long documents, processing a large batch of documents on a single GPU can be slow. Thus, documents can be distributed across multiple GPUs using Apache Spark. Spark job finishes only when its slowest partition completes; an uneven distribution of reports can leave some GPUs idle while one GPU is still working.
 
-This report studies the effects of document placement policies and GPU batching on job completion time of an offline summarization pipeline. We use GovReport documents, Qwen2.5 models, and up to three RTX 3070 GPUs - holding a full model replica. Equal-count and Token-balanced are the two candidate placement policies under study. Equal-count placement assigns the same number of reports to each partition. In contrast, Token-balanced placement sorts reports by source length and assigns jobs to the partition with the fewest accumulated tokens.
+This report studies effects of document placement policies and GPU batching on a job completion time of an offline summarisation pipeline. We use GovReport documents and Qwen2.5 models. For distributed experiments, we use up to three RTX 3070 GPUs, holding a full model replica. We conduct a separate experiment on a single RTX PRO 6000 GPU. Equal-count and Token-balanced are the two candidate placement policies under study.
 
-The experiments validate that the system achieves 2.98x speedup using three GPUs compared to one GPU, reaching 99.3\% scaling efficiency. Token-balanced placement policy helps reduce complete-job execution time by 5.1\%. As the collection grows, this saving reaches approximately 10 minutes for 1500 reports. Token balancing achieves 99.5\% efficiency at three GPUs with weak scaling, compared to 94.5\% for equal-count placement. GPU batching achieves 1.46-1.77x speedup, and a larger improvement of 3.08-3.30x is achieved by increasing the source chunk size to reduce the number of intermediate summaries and merge operations.
+The experiments validate that the system achieves 2.98x speedup using three GPUs compared to one GPU, reaching 99.3\% scaling efficiency. Token-balanced placement policy helps reduce time taken to complete the job by 5.1\%. As the collection grows, this saving reaches approximately 10 minutes for 1500 reports. Token balancing achieves 99.5\% efficiency at three GPUs with weak scaling, compared to 94.45\% for equal-count placement. GPU batching achieves 1.46-1.77x speedup, and a larger improvement of 3.08-3.30x is achieved by increasing source chunk size to reduce the number of intermediate summaries and merge operations.
 
-Mean ROUGE-L scores remain unchanged across experiments, although individual summaries can differ. This study highlights how document placement, batching, and chunk size influence the performance and scalability of distributed LLM summarization.
+Increasing batch size had a minimal effect on the average ROUGE-L F1 score
+(variations were less than 0.001 for each model). Larger chunk sizes led to
+shorter summaries. Recall was also reduced. However, F1 was marginally
+increased.
 \end{abstract}
 
 \section{Introduction}
 
 \subsection{Problem and motivation}
-Government agencies, financial institutions, and regulatory organizations routinely process large collections of lengthy documents, which can include audit reports, financial disclosures, and compliance assessments. It is time-consuming to review these documents, particularly when we need to identify important findings across hundreds of documents. With the introduction of Large Language Models (LLMs), this process has been made easier through automated summarization. This process comes with its own challenges. As government reports can be highly token-intensive \cite{huang2021govreport}, it can make large-scale summarization computationally expensive.
 
-Apache Spark \cite{zaharia2012rdd} facilitates summarization workloads to be distributed across multiple GPU workers. However, allocation of an equal number of reports to each Spark partition does not distribute computational work evenly due to variations in document length and inference requirements. Slower partitions could delay overall job completion, which limits system performance and scalability.
+Government reports can be highly token intensive~\cite{huang2021govreport}.
+In a Spark cluster, the work involved in summarising a set of government
+reports can differ between partitions. Large reports can be split into chunks
+and each of these can be summarised. One strategy is to split the reports so
+that each Spark partition contains approximately the same number. However,
+this can result in an unbalanced workload. As all Spark partitions must
+complete, the overall summarisation will be impacted by the slowest
+partitions.
 
-Apart from that, it might be required to split long documents into chunks, which generates intermediate summaries and performs subsequent merge operations. The number of chunks used for processing is influenced by GPU batch width, and chunk size affects the number of intermediate summaries and merge operations required. These factors motivated an empirical investigation of efficient long-document summarization.
+An offline Spark-based summarisation system is used. Each GPU in the cluster
+has a full model replica. Reports are allocated to particular partitions and
+then Spark allocates work to the workers~\cite{zaharia2012rdd}. A GPU can
+summarise up to a defined number of chunks at one time. The source chunk size
+also influences both the quantity of partial summaries and the number of
+subsequent merge operations that must be carried out to generate a full
+summary.
 
 \subsection{Research questions and contributions}
 
 The study of an offline Spark-based summarization using GovReport documents \cite{huang2021govreport} and the Qwen2.5 model \cite{qwen2025technical} evaluates performance and scalability. It addresses three research questions:
 
 \begin{itemize}
-  \item How are job completion time and load imbalance affected by document-length variability, workload placement, and Spark partition granularity? 
+  \item How are job completion time and load imbalance affected by document-length variability, workload placement, and Spark partition granularity?
   \item Does the system effectively achieve strong and weak scaling across different workload sizes and GPU counts?
   \item How do GPU batch width, source chunk size, and model size influence summarization performance and output consistency?
 \end{itemize}
-Through nine studies and various metrics, the objective is to find the conditions under which these optimizations improve performance and summarization computation. It also characterizes associated computation trade-offs and effects on generated summaries.
+
+Two document allocation strategies are analysed. Firstly, an even allocation
+of reports to partitions. Secondly, a strategy that balances the total number
+of source tokens across partitions. We assess how these strategies perform
+under different levels of workload, report length variability and numbers of
+GPUs. Further enhancements are also explored through increasing the number of
+partitions, allocating chunks independently across partitions and by
+predicting the time taken to summarise reports.
+
+Independently, we explore the influence of GPU batch size and source chunk
+size for three Qwen2.5 models~\cite{qwen2025technical}. The duration of the
+total Spark job is analysed and the quality of the summaries is assessed.
+This helps to determine whether gains in performance are achieved by
+optimising chunk summarisation or by reducing partial summary and merge
+operations.
+
+This work aims to optimize document summarisation using Spark. In our
+distributed experiments, we consider data and work distribution. Further, we
+run a separate experiment on a single GPU to assess impact of varying batch and
+chunk size. We analyse the influence of these factors on both runtime and
+summary quality.
 
 \section{Related Work}
 \assigned{Seamus Munkholm (Study 1, \#74)}{74}
+\assigned{Syed Khaja Ikramuddin (Studies 2--3, \#75)}{75}
 \assigned{Guneet Matharu (Study 4, \#76)}{76}
 \assigned{Zifan Si (Studies 5 and 8, \#77)}{77}
 
@@ -71,15 +107,15 @@ As a distributed processing system, Apache Spark commonly faces uneven workload 
 
 Processing time in LLM inference depends on the lengths of both the input and output generated. Thus, workload differences play an important role. Llumnix addresses this challenge by dynamically migrating requests between inference instances \cite{sun2024llumnix}. This improves resource utilization and reduces imbalance, but remains effective for online serving. Our study focuses on offline document processing, where input documents are available before execution.
 
-Our study uses a simpler approach based on the Longest-Processing-Time (LPT) scheduling principle \cite{graham1969bounds}. The documents are sorted based on source-token count and assigned to the partition with the lowest accumulated token count. As source length does not perfectly predict inference time, balanced token counts may not guarantee balanced execution times.
+Our study uses a simpler approach based on the Longest-Processing-Time (LPT) scheduling principle \cite{graham1969bounds}. The documents are sorted based on number of source tokens and assigned to the partition with the lowest accumulated token count. As source length does not perfectly predict inference time, balanced token counts may not guarantee balanced execution times.
 
 Weak scaling includes determining the ability of a system to maintain constant execution time while increasing both workload and computational resources. Recent work by Dash et al. demonstrates this concept in large-scale LLM training. They used the Frontier supercomputer to analyze weak-scaling efficiency across thousands of GPUs. Although this study is concerned with model training, it illustrates the need to evaluate scaling \cite{dash2024optimizing}.
 
-Resource scaling does not guarantee efficient distributed execution. Will et al. Studied autoscaling in Spark batch processing, reporting no significant improvement in resource efficiency as compared to static resource allocation \cite{will2025autoscaling}. This highlights the need to measure system-level performance rather than assume that providing more resources will yield proportional benefits.
+Resource scaling does not guarantee efficient distributed execution. Will et al. Studied autoscaling in Spark batch processing, reporting no significant improvement in resource efficiency as compared to static resource allocation \cite{will2025autoscaling}. This highlights the need to measure performance of the system as a whole rather than assume that providing more resources will yield proportional benefits.
 
-Arango et al. study data-parallel LLM inference, where each GPU runs a separate copy of the model and processes different requests \cite{arango2025prefix}. Their study examines system performance with increasing GPU and incoming requests for online inference. In contrast, our study considers weak scaling of offline workloads. As the documents are available before execution, we compare two predefined placement policies. This comparison examines which policies maintain stable complete-job execution time as document volume and GPU count increase together.
+Arango et al. study data-parallel LLM inference, where each GPU runs a separate copy of the model and processes different requests \cite{arango2025prefix}. Their study examines system performance with increasing GPU and incoming requests for online inference. In contrast, our study considers weak scaling of offline workloads. As the documents are available before execution, we compare two predefined placement policies. This comparison examines which policies maintain stable time taken to complete the job as document volume and GPU count increase together.
 
-Parrot~\cite{lin2024parrot} arranges work for applications according to the
+Parrot~\cite{lin2024parrot} arranges work for applications according to
 relationships between requests. Parallel sub-requests summarise chunks of a
 document and then a further request is used to merge these together. Different
 chunk and output sizes are tested and the time taken to process a document is
@@ -89,18 +125,18 @@ inference engine and adjust the chunk size at a batch width of one. We measure
 the number of chunk and merge calls, the number of generated tokens, and the
 time to complete the Spark job.
 
-Multi-Bin Batching~\cite{guldogan2026multibin} investigates the effects of
+Multi-Bin Batching~\cite{guldogan2026multibin} investigates effects of
 asynchronous request completion within a static batch. Requests are binned
 together according to an estimated output size and this is compared with both
-batching in arrival order and continuous batching. In the batch-size sweep of
+batching in arrival order and continuous batching. In the sweep over batch sizes of
 our study, the source chunk size is held constant and differing desired
 batch sizes are investigated. The number of requests within each batch and the
 number of slots left inactive by completed requests are analysed.
 
+\section{System Design}
 
-\section{System Design and Experimental Methodology}
-\subsubsection{System Architecture and Execution Model}
-The experiments implement an offline long-document summarization pipeline using Apache Spark to coordinate distributed LLM inference where each GPU maintains a complete model replica. Documents are divided into token-limited chunks, summarized independently, and merged in their original hierarchical order. The maximum chunk batch width (W) is used to determine how many chunks can be processed at a time. Batch inputs are padded to a common length, while sequences which complete generation early may leave inactive slots. It supports document-owned execution, where all chunks of a document remain in the same partition (K), and independent chunk execution, where chunks are distributed across partitions and regrouped for merging. Fig.~\ref{fig:system_architecture} illustrates the overall system architecture.
+\subsection{System Architecture and Execution Model}
+The experiments implement an offline long-document summarization pipeline using Apache Spark to coordinate distributed LLM inference where each GPU maintains a complete model replica. Documents are divided into token-limited chunks, summarized independently, and merged in their original hierarchical order. The maximum chunk batch width ($W$) is used to determine how many chunks can be processed at a time. Batch inputs are padded to a common length, while sequences which complete generation early may leave inactive slots. It supports document-owned execution, where all chunks of a document remain in the same partition, and independent chunk execution, where chunks are distributed across partitions and regrouped for merging. Fig.~\ref{fig:system_architecture} illustrates the overall system architecture.
 \begin{figure}[!t]
     \centering
     \includegraphics[width=\columnwidth]
@@ -109,39 +145,38 @@ The experiments implement an offline long-document summarization pipeline using 
     LLM summarization pipeline.}
     \label{fig:system_architecture}
 \end{figure}
-\subsubsection{Workload Placement Policies}
-Three placement policies are evaluated: 
+\subsection{Workload Placement Policies}
+Three placement policies are evaluated:
 \begin{itemize}
   \item \textbf{Policy A (Equal-count)}: distributes equal numbers of documents across Spark Partitions.
   \item \textbf{Policy B (Token-balanced)}: Sorts documents by descending source-token count and assigns each document to the partition with the lowest accumulated token count, which follows the LPT scheduling principle.
   \item \textbf{Policy C (Estimated-compute)}: Balances partitions using estimated inference work rather than source-token count alone.
 \end{itemize}
-These policies determine document-to-partition assignment, while Spark Schedules partition tasks across available GPU workers. 
-\subsubsection{Platform and calibration}
+These policies determine document-to-partition assignment, while Spark Schedules partition tasks across available GPU workers.
+
+\section{Experimental Methodology}
+
+\subsection{Platform and calibration}
 The experiments were conducted on the University of Waterloo ECE computing infrastructure. It consists of three NVIDIA RTX 3070 GPUs (8GB each) on the ece-tesla1, ece-tesla2, and ece-tesla4 cluster, respectively. It uses the FP16 Qwen2.5-1.5B-Instruct model with a 256-token generation limit per call. Additionally, a single GPU inference experiment was conducted on ece-nebula server, with a single NVIDIA RTX PRO 6000 GPU, which evaluated using Qwen2.5 models of 1.5B, 7B and 14B parameters.
 
-The initial experiments were set to
-limit outputs to 256 tokens. Within a further experiment,
-144 end summaries from 24 reports, 105 were at the 256-token
-limit. This reduced to 48 summaries at 512 and 11 summaries
-at 1024. To decrease the number of end summaries that hit the
-limit, we set a 1024 token limit for the GPU batching study
+\subsubsection{Output calibration}
+
+The initial experiments were set to limit outputs to 256 tokens. Within a
+further experiment, of 144 end summaries from 24 reports, 105 were at the limit of 256 tokens. This reduced to 48 summaries at 512 and 11 summaries at 1024. To
+decrease the number of end summaries that hit the limit we set a limit of 1024 tokens for the GPU batching study
 (see Appendix~\ref{app:nebula-support}).
 
-\subsubsection{Workload construction}
+\subsection{Workload construction}
 Unmodified GovReport documents \cite{huang2021govreport} were used to construct low, moderate, and high variability profiles. Each profile contained 500 reports with approximately comparable total source-token counts. The natural placement experiments used three 1000-report selections, while the AF01 batching check and single GPU inference experiments used 500 reports natural selection. Workload-size and weak-scaling experiments used nested collections of 500, 1000, and 1500 reports.
 
+\subsection{Comparison matrix and repetitions}
 
-\subsubsection{Experimental Comparisons}
-Nine studies evaluated the effects of workload characteristics, placement policies, execution configurations, and resource scaling, where each study was evaluated over three timing repetitions.
-
-
-
+Nine studies evaluated the effects of workload characteristics, placement policies, execution configurations, and resource scaling, where each setting was evaluated over three timing repetitions.
 
 \begin{table}[htbp]
   \centering\small
   \caption{Experimental comparison matrix}
-  \label{tab:study2}
+  \label{tab:human-comparison-matrix}
   \begin{tabular}{| p{1cm} | p{3cm} | p{2.6cm} |}
     \hline
     \textbf{Studies} & \textbf{Experimental Group} & \textbf{Comparison} \\
@@ -155,16 +190,13 @@ Nine studies evaluated the effects of workload characteristics, placement polici
     \hline
   \end{tabular}
       \footnotesize
-        \\ K = Spark partition count,  W = maximum chunk batch width.
-    
+        \par\smallskip K = Spark partition count,  W = maximum chunk batch width.
+
 \end{table}
 
+\subsection{Timing, metrics and statistical summaries}
 
-
-
-\subsection{Performance Metrics and Correctness}
-
-One of the main metrics used to evaluate is complete-job execution time (T), which includes preparation, placement, model initialization, inference, any required merging, output writing, and validation. Other metrics used to evaluate the performance are as follows: 
+One of the main metrics used to evaluate is complete-job execution time (T), which includes preparation, placement, model initialization, inference, any required merging, output writing, and validation. Other metrics used to evaluate the performance are as follows:
 \begin{enumerate}
 
     \item \textbf{Document throughput ($Q$):}
@@ -220,33 +252,39 @@ One of the main metrics used to evaluate is complete-job execution time (T), whi
     \end{equation}
 
 \end{enumerate}
+
+Results are summarized using medians, matched differences,
+and observed minimum-maximum ranges across three
+repetitions.
+
+\subsection{Diagnostics, correctness and summary evaluation}
+
 Additional diagnostic metrics, including batch occupancy, padding
 tokens, inactive generation slots, partition assignment
 time, and generated-token counts, were used where required.
 
-Results are summarized using medians, matched differences,
-and observed minimum-maximum ranges across three
-repetitions. Structural
+Structural
 validation is used to check output completeness, and per-document
 hashes to identify exact text matches. ROUGE-L F1 measures
-overlap with reference summaries. 
-
+overlap with reference summaries.
 
 \section{Results}
 
-\subsubsection{Document-length variability and strong scaling}
+\subsection{Variability in document length and strong scaling}
 \resultowner{Seamus Munkholm}{74}
 
-\subsubsection{GPU batching and Spark partition count}
-GPU batching: When the maximum chunk batch was increased from one to four, the median complete job time is reduced by 37.6\%-39.4\% across the four combinations of profile and placements. On the high-profile where document lengths vary drastically, increasing the width saves around 1,525 seconds under policy A and 1,490 seconds under policy B. Batching slightly changed generated text and token counts, but the difference in ROUGE-L F1 was very small. 
+\subsection{GPU batching and Spark partition count}
+
+GPU batching: When the maximum chunk batch was increased from one to four, the median complete job time is reduced by 37.6\%-39.4\% across the four combinations of profile and placements. On the high-profile where document lengths vary drastically, increasing the width saves around 1,525 seconds under policy A and 1,490 seconds under policy B. Batching slightly changed generated text and token counts, but the difference in ROUGE-L F1 was very small.
 
 \begin{table}[htbp]
   \centering\small
   \caption{Effect of GPU batch width on median job time and throughput.}
-  \label{tab:study3}
+  \label{tab:human-study2-batching}
+  \setlength{\tabcolsep}{3pt}
   \begin{tabular}{| p{1cm} | p{1cm} | p{1.2cm} | p{1.2cm} | p{1cm} | p{1cm} |}
     \hline
-    Profile & Policy & $T_{W=1}$ (s) & $T_{W=4}$ (s) 
+    Profile & Policy & $T_{W=1}$ (s) & $T_{W=4}$ (s)
 & $Q_{W=1}$ & $Q_{W=4}$ \\
     \hline
     Low & A & 3,768  & 2,352  & 7.96 & 12.76 \\
@@ -256,19 +294,17 @@ GPU batching: When the maximum chunk batch was increased from one to four, the m
     \hline
   \end{tabular}
   \footnotesize
-        \\ $K=12$, $p=3$, and $N=500$.
+        \par\smallskip $K=12$, $p=3$, and $N=500$.
 \end{table}
 
-
-
-Spark Partition Count: Policy B had a lower median job time and a lower task-duration ratio at both partition counts. When the partition count was increased from 3 to 12, it saved about 150-80 seconds in two match repetitions and added 24 seconds in the third. Whereas for policy B, it added 11-36 seconds in all three. It took around 3.13-3.48 milliseconds across the four configurations to assign all 500 reports to partitions before Spark dispatched the tasks. Also, across the four configurations within each repetition, the output hashes matched, confirming that the final text was identical. 
+Spark Partition Count: Policy B had a lower median job time and a lower task-duration ratio at both partition counts. When the partition count was increased from 3 to 12, under policy A, it saved about 150 seconds in one matched repetition and 80 seconds in another, and added 24 seconds in the third. Whereas for policy B, it added 11-36 seconds in all three. It took around 3.13-3.48 milliseconds across the four configurations to assign all 500 reports to partitions before Spark dispatched the tasks. Also, across the four configurations within each repetition, the output hashes matched, confirming that the final text was identical.
 \begin{table}[htbp]
   \centering\small
   \caption{Effect of Spark partition count on job time and task-duration ratio.}
-  \label{tab:study2}
+  \label{tab:human-study3-partitions}
   \begin{tabular}{| p{1.2cm} | p{1cm} | p{2.8cm} | p{1.4cm} |}
     \hline
-    $K$ & Policy & $T$ (s) & $I$ \\ 
+    $K$ & Policy & $T$ (s) & $I$ \\
     \hline
     3 & A & 3,979 [3,934–4,020] & 1.117 \\
     3 & B & 3,751 [3,745–3,785] & 1.010 \\
@@ -277,19 +313,18 @@ Spark Partition Count: Policy B had a lower median job time and a lower task-dur
     \hline
   \end{tabular}
   \footnotesize
-        \\ high-variability profile, ($W=1$, $p=3$, $N=500$)
-\end{table} 
+        \par\smallskip high-variability profile, ($W=1$, $p=3$, $N=500$)
+\end{table}
 
-Across the two studies, wider batches gave reductions in job time, while the addition of partitions depended on the placement policy. Here, the task duration explains how evenly work was distributed. On high-variability workload (profile B) at K=12, the slowest task took about 24\% longer than the median task time under policy A (equal-count), whereas it took 4\% longer under policy B (Token-count) at W=1. At W=4, the gap fell from about 21\% to 2\%. Hence, Policy B distributes work evenly.
+Across the two studies, wider batches gave reductions in job time, while the addition of partitions depended on the placement policy. Here, the task duration explains how evenly work was distributed. On high-variability workload at K=12, the slowest task took about 24\% longer than the median task time under policy A (equal-count), whereas it took 4\% longer under policy B (Token-balanced) at W=1. At W=4, the gap fell from about 21\% to 2\%. Hence, Policy B distributes work evenly.
 
-
-\subsubsection{Natural workloads and AF01 batching}
+\subsection{Natural workloads and AF01 batching}
 \resultowner{Guneet Matharu}{76}
 
-\subsubsection{Execution policy and estimated-compute placement}
+\subsection{Execution policy and estimated-compute placement}
 \resultowner{Zifan Si}{77}
 
-\subsubsection{Workload size and weak scaling}
+\subsection{Workload size and weak scaling}
 
 \begin{table}[htbp]
   \centering\small
@@ -301,42 +336,46 @@ Across the two studies, wider batches gave reductions in job time, while the add
             & busiest GPU         & slowest GPU     & by B \\
     \hline
     500   & 0.09\,M tokens (+6\%) & 1 of 3 runs & 3.1 min \\
-    1,000 & 0.18\,M tokens (+5\%) & 1 of 3 runs & 3.3 min \\
-    1,500 & 0.34\,M tokens (+7\%) & 2 of 3 runs & 10 min \\
+    1000 & 0.18\,M tokens (+5\%) & 1 of 3 runs & 3.3 min \\
+    1500 & 0.34\,M tokens (+7\%) & 2 of 3 runs & 10 min \\
     \hline
   \end{tabular}
 \end{table}
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.72\textwidth]{figures/comparison-workload_size-workload-scaling-workload-size-edit.png}
-  \caption{Time saved by token balancing (B) compared with equal count (A)
-  on three GPUs.}
-  \label{fig:study6-saving}
+\begin{figure*}[!t]
+  \begin{minipage}[t]{0.63\textwidth}
+    \vspace{0pt}
+    \centering
+    \includegraphics[width=\linewidth]{figures/comparison-workload_size-workload-scaling-workload-size-edit.png}
+    \caption{Time saved by token balancing (B) compared with equal count (A)
+      on three GPUs.}
+    \label{fig:study6-saving}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.32\textwidth}
+    \vspace{0pt}
+    \centering
+    \includegraphics[width=\linewidth]{figures/comparison-workload-scaling-weak-scaling-edit.png}
+    \caption{Weak-scaling efficiency for equal-count (A) and
+      token-balanced (B) placement.}
+    \label{fig:study7-weak-scaling}
+  \end{minipage}
 \end{figure*}
 
-Policy B outperformed Policy A in all the benchmark runs across three workload sizes. As shown in Figure~\ref{fig:study6-saving} time saved was approximately 188 seconds for 500 documents and 198 seconds for 1,000 documents. It increased substantially to 600 seconds for 1,500 documents. However, the relative improvement remained modest, ranging from approximately 2.6\% to 5.1\% of total execution time.
+Policy B outperformed Policy A in all benchmark runs across three workload sizes. As shown in Figure~\ref{fig:study6-saving} time saved was approximately 188 seconds for 500 documents and 198 seconds for 1000 documents. It increased substantially to 600 seconds for 1500 documents. However, the relative improvement remained modest, ranging from approximately 2.6\% to 5.1\% of total execution time.
 
-Token-balanced partitioning is influenced by both workload imbalance and differences in GPU performance. Policy A’s relative partition imbalance reduces as collection size increases. Table~\ref{tab:study6-why} shows that Policy A’s excess workload on its busiest GPU grew from 0.09 million tokens at 500 documents to 0.18 million at 1,000 and 0.34 million at 1,500 documents. This shows that smaller imbalance can cause a larger amount of additional processing as workload grows.
+Token-balanced partitioning is influenced by both workload imbalance and differences in GPU performance. Policy A’s relative partition imbalance reduces as collection size increases. Table~\ref{tab:study6-why} shows that Policy A’s excess workload on its busiest GPU grew from 0.09 million tokens at 500 documents to 0.18 million at 1000 and 0.34 million at 1500 documents. This shows that smaller imbalance can cause a larger amount of additional processing as workload grows.
 
-Execution time is also affected by which GPU is assigned the excessive workload. In our setting, ecetesla4 is the slowest GPU. Assigning the heaviest partition of Policy A to ecetesla4 resulted in the largest saving for each collection size. At 1,000 documents, this occurred in only one of three runs, while at 1,500 documents it occurred in two of three runs. Hence, time savings remained nearly unchanged between 500 and 1,000 documents. This increased considerably at 1,500 documents.
+Execution time is also affected by which GPU is assigned the excessive workload. In our setting, ecetesla4 is the slowest GPU. Assigning the heaviest partition of Policy A to ecetesla4 resulted in the largest saving for each collection size. At 1000 documents, this occurred in only one of three runs, while at 1500 documents it occurred in two of three runs. Hence, time savings remained nearly unchanged between 500 and 1000 documents. This increased considerably at 1500 documents.
 
-These results indicate that token-balanced partitioning can reduce complete-job execution time. However, the magnitude of the improvement depends on both workload distribution and worker performance.
+These results indicate that token-balanced partitioning can reduce time taken to complete the job. However, the magnitude of the improvement depends on both workload distribution and worker performance.
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.72\textwidth]{figures/comparison-workload-scaling-weak-scaling-edit.png}
-  \caption{Weak-scaling efficiency of equal-count (Policy A) and token-balanced (Policy B) placement across GPUs}
-  \label{fig:study7-weak-scaling}
-\end{figure*}
+Figure~\ref{fig:study7-weak-scaling} illustrates weak scaling efficiency of equal-count (Policy A) and token-balanced (Policy B) placement. In this experiment, workload size increases with GPU count. The goal is to determine whether the system can process a larger collection of documents without increasing overall execution time.
 
-Figure~\ref{fig:study7-weak-scaling} illustrates the weak scaling efficiency of equal-count (Policy A) and token-balanced (Policy B) placement. In this experiment, workload size increases with GPU count. The goal is to determine whether the system can process a larger collection of documents without increasing overall execution time.
+At two GPUs, both policies performed similarly. Policy A achieved 99.1\% efficiency while Policy B reached 99.4\% efficiency. In contrast, Policy A efficiency dropped to 94.45\% with workload distributed on three GPUs. In a similar setting, Policy B maintained 99.5\% efficiency. It is also observed that token-balanced placement completes the job approximately 154 seconds faster than equal count distribution. This difference increased to around 596 seconds for three GPUs. More importantly, Policy B's average execution time remains almost unchanged, at approximately 11,186 seconds along the experiment, even though the total workload increases threefold.
 
-At two GPUs, both policies performed similarly. Policy A achieved 99.1\% efficiency while Policy B reached 99.4\% efficiency. In contrast, Policy A efficiency dropped to 94.4\% with workload distributed on three GPUs. In a similar setting, Policy B maintained 99.5\% efficiency. It is also observed that token-balanced placement completes the job approximately 154 seconds faster than equal count distribution. This difference increased to around 596 seconds for three GPUs. More importantly, Policy B's average execution time remains almost unchanged, at approximately 11,186 seconds along the experiment, even though the total workload increases threefold.
+Policy A assigns an equal number of documents to each partition irrespective of lengths. Hence, some partitions may receive longer documents and require more processing time. Instead, Policy B distributes documents based on the number of source tokens they contain, maintaining a balanced workload. These results show that token-balanced placement supports better weak scaling. Although increasing the number of GPUs does not guarantee constant execution time, distributing documents based on their lengths helps the system process larger workloads more consistently.
 
-Policy A assigns an equal number of documents to each partition irrespective of lengths. Hence, some partitions may receive longer documents and require more processing time. Instead, Policy B distributes documents based on their source-token counts, maintaining a balanced workload. These results show that token-balanced placement supports better weak scaling. Although increasing the number of GPUs does not guarantee constant execution time, distributing documents based on their lengths helps the system process larger workloads more consistently.
-
-\subsubsection{Chunk length and GPU batching}
+\subsection{Chunk length and GPU batching}
 
 Our pipeline summarizes different chunks of each report independently and
 if necessary merges their summaries. We altered the token limit per chunk
@@ -345,59 +384,63 @@ as well as the maximum number of chunks that could be sent to a GPU in one
 reports. Each merge was also processed individually. Each of the 11
 configurations was trialled 3 times for each Qwen2.5 model (1.5B, 7B and
 14B)~\cite{qwen2025technical}. All our 99 jobs summarized 500 GovReport
-documents on one Nebula GPU, using 12 token-balanced Spark
-partitions~\cite{huang2021govreport}.
+documents on a single RTX PRO 6000 GPU,
+using 12 token-balanced Spark partitions~\cite{huang2021govreport}.
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
   \centering
-  \includegraphics[width=\textwidth]{figures/nebula-two-sweeps.pdf}
+  \includegraphics[width=0.92\textwidth]{figures/nebula-two-sweeps.pdf}
   \caption{Performance of three models in two comparisons with 500 reports.
     The figure demonstrates (a) end-to-end
-    job speedup for different GPU batch sizes with a constant 2048 token chunk
-    size. And (b) document throughput for varying chunk sizes at a single
+    job speedup for different GPU batch sizes with a constant chunk size of 2048 tokens. And (b) document throughput for varying chunk sizes at a single
     batch size.}
   \label{fig:human-nebula-performance}
 \end{figure*}
 
 \paragraph{Batching the same short chunks}
-With a 2048 token chunk, widths of 15 provided median job accelerations of
+With a chunk size of 2048 tokens, widths of 15 provided median job accelerations of
 $1.46\times$, $1.75\times$ and $1.77\times$ for 1.5B, 7B and 14B respectively.
 The number of generated tokens stayed approximately the same, changing by
 less than 1\%. The primary source of acceleration was from using a width
 of 12 (see Figure~\ref{fig:human-nebula-performance}(a)). Further increasing
 width from 12 to 15 chunks provided a small reduction of the median value
-of job duration by up to 0.55\%. On 14B, this also raised the maximum
-PyTorch memory allocation to 39.26~GiB from 36.59~GiB. The average number
+of job duration by up to 0.55\%. On 14B, this also raised PyTorch peak
+reserved memory to 39.26~GiB from 36.59~GiB. The average number
 of chunks per batch was 9.36 for width 15. As previously, merging was
 performed sequentially and comprised 36--46\% of generation time.
 
 \paragraph{Chunk size}
-All three models achieved peak throughput when using a 30,720 token chunk
-limit and processing one chunk per call
+All three models achieved peak throughput when using a chunk limit of 30,720 tokens and processing one chunk per call
 (Figure~\ref{fig:human-nebula-performance}(b)). Throughput for 1.5B, 7B and
 14B increased respectively from 250, 125 and 93 reports per hour to 826,
 393 and 286. Median job speedups were $3.30\times$, $3.15\times$ and
-$3.08\times$. The number of chunk summaries was reduced to 515 from 2,837
+$3.08\times$. The number of chunk summaries was reduced to 515 from 2837
 and the number of reports requiring a merge was reduced to 14 from 494.
 Across chunk and merge calls, the models produced 79--83\% fewer tokens.
 
+\paragraph{Matched comparison}
+We evaluated larger chunks by comparing them with batches of chunks of 2048 tokens at five equivalent nominal source token budgets per GPU call.
+Separately processing larger chunks led to shorter job times for all
+three models. Median paired speedups were between $1.07\times$ and
+$2.27\times$ (Table~\ref{tab:human-nebula-matched}).
+
 \paragraph{Streaming}
-For the 1.5B model, we removed the two-report limit but maintained a
-2,048 token chunk size and a batch width of 15. Streaming increased the
-average number of chunks per batch from 9.36 to 14.78 for a total of 2,837
-chunks. Median job duration was 82.4 minutes for the two-report limit and
-86.1 minutes for streaming. Median time spent on summarization dropped by
+For the 1.5B model, we removed the limit of two reports but maintained a
+chunk size of 2048 tokens and a batch width of 15. Streaming increased the
+average number of chunks per batch from 9.36 to 14.78 for a total of 2837
+chunks. Median job duration was 82.4 minutes for the limit of two reports and
+86.1 minutes for streaming. Median time spent on summarisation dropped by
 96 seconds and increased by 307 seconds for chunk merges.
 
 \paragraph{Final summary length}
-All primary experiments were done with a 1,024 token output restriction.
+All primary experiments were done with an output restriction of 1024 tokens.
 Table~\ref{tab:human-nebula-quality} illustrates the comparison of the
 lengths of the final summaries and their overlap with the reference
 summaries across three input settings. Greater chunk sizes led to more
 compact summaries. There was also a marginal increase in mean ROUGE-L F1.
 Although precision increased, our generated summaries matched less of the
 reference text. When we compared different batch sizes, mean ROUGE-L F1
-changed by less than 0.001 for each model. But increasing the batch size
+changed by less than 0.001 for each model. But increasing batch size
 from 1 to 15 produced different text in hundreds of individual summaries.
 All 135 comparisons successfully completed our structural validation.
 
@@ -445,7 +488,6 @@ All 135 comparisons successfully completed our structural validation.
 \section{Conclusion}
 \unassigned{87}
 
-\clearpage
 \appendices
 \section{Calibration for chunk length and GPU batching}
 \label{app:nebula-support}
@@ -471,7 +513,34 @@ the six settings compared to 512. Processing time was also higher by 7-41\%.
     \midrule
     256   & 256 & 105 & 0.3779 & 0.1330 & 0.1959 \\
     512   & 380 & 48  & 0.4409 & 0.1491 & 0.2086 \\
-    1,024 & 396 & 11  & 0.4393 & 0.1476 & 0.2052 \\
+    1024 & 396 & 11  & 0.4393 & 0.1476 & 0.2052 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\newpage
+\section{Comparison of batch width and chunk length}
+
+\begin{table}[!ht]
+  \centering
+  \caption{Performance improvements for end-to-end tasks using single,
+    longer token sequences in preference to batches of chunks of 2048~tokens,
+    for an equal nominal source token budget per GPU invocation. Median
+    paired speedups are given for 3~runs.}
+  \label{tab:human-nebula-matched}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{rrccc}
+    \toprule
+    & & \multicolumn{3}{c}{Paired speedup ($\times$)} \\
+    \cmidrule(lr){3-5}
+    Batch width & Chunk length (tokens) & 1.5B & 7B & 14B \\
+    \midrule
+    2 & 4,096 & 1.263 & 1.070 & 1.147 \\
+    4 & 8,192 & 1.406 & 1.233 & 1.333 \\
+    8 & 16,384 & 2.063 & 1.563 & 1.650 \\
+    12 & 24,576 & 2.105 & 1.711 & 1.721 \\
+    15 & 30,720 & 2.269 & 1.795 & 1.746 \\
     \bottomrule
   \end{tabular}
 \end{table}

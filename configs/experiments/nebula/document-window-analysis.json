@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "primary_endpoint": "complete_job_seconds",
+  "timing_unit": "complete_job",
+  "question": "Does a larger fixed FIFO report window shorten the complete job by supplying fuller chunk batches?",
+  "baseline_condition": "window-2",
+  "controls": [
+    "Use the same ordered 500 GovReport reports and token-balanced assignments across twelve Spark partitions.",
+    "Use the pinned Qwen2.5-1.5B-Instruct checkpoint in FP16 with SDPA, on the same physical Nebula GPU across timings.",
+    "Keep 2,048 source tokens per chunk, at most 15 chunks per tensor batch, scalar merges, natural EOS, and the 1,024-token output cap.",
+    "Process fixed FIFO windows with the same source-derived merge graph and zero formation wait. The largest window covers each entire partition on this manifest."
+  ],
+  "analysis": [
+    "Compare each candidate with the fresh two-report run from the same repetition. Report all paired ratios and their median and observed range.",
+    "Report actual batch sizes, full-batch fraction, generated tokens, padding, peak GPU and host memory, and merge delay from dependency readiness to dispatch.",
+    "Verify one accepted summary per report and require all nine structural comparisons. Compare changed text, paired ROUGE-L, and final generated lengths by report, accounting for duplicate output sets across timing repetitions."
+  ],
+  "interpretation": [
+    "Select a window based on repeatable complete-job improvement and its memory and output trade-offs. Save all timings, including any reversals.",
+    "Calculated batch fill describes dispatch only. Measure runtime and memory on Nebula.",
+    "The window-size comparison holds the admission rule fixed. Rolling admission and continuous batching are separate treatments."
+  ]
+}

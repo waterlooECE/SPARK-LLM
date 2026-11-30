@@ -20,6 +20,9 @@ CONDITION_FIELDS = {
     "partition_policy",
     "scheduling_mode",
     "chunk_width",
+    "merge_width",
+    "document_schedule",
+    "max_inflight_documents",
     "chunk_source_tokens",
     "weight_format",
 }
@@ -28,17 +31,28 @@ CONDITION_FIELDS = {
 def condition_config(base: dict, condition: dict, *, evidence=None) -> dict:
     """Resolve the configuration measured by one declared experiment condition."""
     config = deepcopy(base)
+
     for key in ("gpu_workers", "partitions", "partition_policy", "scheduling_mode"):
         if key in condition:
             config["execution"][key] = condition[key]
 
     for field, section, key in (
         ("chunk_width", "batching", "chunk_width"),
+        ("merge_width", "batching", "merge_width"),
+        ("document_schedule", "batching", "document_schedule"),
+        ("max_inflight_documents", "batching", "max_inflight_documents"),
         ("chunk_source_tokens", "chunking", "max_source_tokens"),
         ("weight_format", "model", "weight_format"),
     ):
         if field in condition:
             config[section][key] = condition[field]
+
+    batching = config["batching"]
+    if batching.get("document_schedule") == "streaming":
+        if "max_inflight_documents" in condition:
+            raise ConfigurationError("Streaming cannot set a report window")
+
+        batching.pop("max_inflight_documents", None)
 
     if config["execution"]["partition_policy"] == "estimated_compute":
         if evidence is not None:
@@ -174,10 +188,30 @@ def validate_config(config: dict) -> dict:
     require("execution", "seed", int)
     require("execution", "cpu_threads", int, lambda x: x > 0)
     require("batching", "chunk_width", int, lambda x: x > 0)
-    require("batching", "merge_width", int, lambda x: x == 1)
+    require("batching", "merge_width", int, lambda x: x > 0)
     require("batching", "ready_order", str, lambda x: x == "fifo")
-    require("batching", "max_inflight_documents", int, lambda x: x > 0)
     require("batching", "formation_wait_ms", int, lambda x: x >= 0)
+
+    batching = config["batching"]
+    schedule = batching.get("document_schedule", "windowed")
+    if schedule == "streaming":
+        execution = config["execution"]
+        if (
+            "max_inflight_documents" in batching
+            or execution.get("scheduling_mode", "document_owned") != "document_owned"
+            or batching["formation_wait_ms"] != 0
+        ):
+            raise ConfigurationError(
+                "Streaming requires document-owned FIFO execution without a report "
+                "window or formation wait"
+            )
+    elif schedule == "windowed":
+        require("batching", "max_inflight_documents", int, lambda x: x > 0)
+        if batching["merge_width"] != 1:
+            raise ConfigurationError("Merge batching requires the streaming schedule")
+    else:
+        raise ConfigurationError(f"Unsupported document schedule: {schedule!r}")
+
     require("cache", "model_dir", str)
 
     for name in ("local_files_only", "reuse_model", "use_kv_cache"):

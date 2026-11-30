@@ -13,13 +13,14 @@ from spark_llm_summarization.execution.spark import (
 from spark_llm_summarization.models import Chunk
 
 
-CAPACITY_PROOF_VERSION = 5
+CAPACITY_PROOF_VERSION = 6
 CAPACITY_WIDTHS = (1, 2, 4, 6, 8, 12, 15, 16, 24, 32)
 _WIDTHS_BY_VERSION = {
     1: (1, 2, 4),
     2: (1, 2, 4, 6, 8, 16),
     3: (1, 2, 4, 6, 8, 12, 16),
     4: (1, 2, 4, 6, 8, 12, 15, 16),
+    5: CAPACITY_WIDTHS,
     CAPACITY_PROOF_VERSION: CAPACITY_WIDTHS,
 }
 
@@ -43,7 +44,7 @@ def validate_capacity_widths(
 
 
 def capacity_cases(config: dict, widths: list[int]) -> list[tuple[str, tuple[int, ...]]]:
-    """Cover full rows, left-padded batches and the longest scalar merge."""
+    """Cover full and left-padded tensors at each configured stage's widths."""
     chunk_limit = config["chunking"]["max_source_tokens"]
     cases = []
 
@@ -57,7 +58,19 @@ def capacity_cases(config: dict, widths: list[int]) -> list[tuple[str, tuple[int
             lengths = (chunk_limit,) + (chunk_limit // 2,) * (width - 1)
             cases.append(("padded_chunk_batch", lengths))
 
-    cases.append(("longest_merge", (config["merge"]["max_source_tokens"],)))
+    merge_limit = config["merge"]["max_source_tokens"]
+    merge_width = config.get("batching", {}).get("merge_width", 1)
+    cases.append(("longest_merge", (merge_limit,)))
+
+    if merge_width > 1 and merge_width not in widths:
+        raise ValueError("Include the configured merge width in the capacity ladder")
+
+    for width in widths:
+        if 1 < width <= merge_width:
+            cases.append(("longest_merge_batch", (merge_limit,) * width))
+            padded = (merge_limit,) + (merge_limit // 2,) * (width - 1)
+            cases.append(("padded_merge_batch", padded))
+
     return cases
 
 
@@ -107,9 +120,9 @@ def probe(rows, *, config, widths, replicas, output):
             events.clear()
             save_progress(False, current_case=current_case)
 
-            if kind == "longest_merge":
-                model._generate_payload(
-                    (token,) * lengths[0],
+            if "merge" in kind:
+                model._generate_requests(
+                    [(token,) * length for length in lengths],
                     stage="merge",
                     force_output_limit=True,
                 )
@@ -227,7 +240,7 @@ def main():
                 widths=args.widths,
                 worker_pool=pool,
                 workers=rows,
-                interpretation="Forced output cap, full configured chunks, left-padded batches and longest merge. Not natural summarization or job-time evidence.",
+                interpretation="Synthetic full and padded chunk and merge tensors with the forced output cap. Separate from natural summarization and job timing.",
             ),
         )
     except Exception as exc:

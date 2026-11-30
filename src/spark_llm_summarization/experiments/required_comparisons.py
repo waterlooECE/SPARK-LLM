@@ -4,6 +4,13 @@ from collections import defaultdict
 from collections.abc import Callable
 from itertools import combinations
 
+from spark_llm_summarization.experiments.admission_window import (
+    HISTORICAL_KIND,
+    HISTORICAL_POLICY,
+    KINDS as DOCUMENT_SCHEDULE_KINDS,
+    document_schedule_pairs,
+    historical_streaming_reference,
+)
 from spark_llm_summarization.experiments.chunk_sizes import input_volume_requirements
 from spark_llm_summarization.experiments.comparisons import validate_comparisons
 from spark_llm_summarization.experiments.execution_policy import MODES
@@ -22,7 +29,7 @@ _SUPPORTED_KINDS = {
     "workload_size",
     "weak_scaling",
     "input_volume",
-}
+} | DOCUMENT_SCHEDULE_KINDS
 
 
 def _programme_comparisons(plan, read):
@@ -145,6 +152,16 @@ def required_comparisons(plan: dict, read: Callable[[str], dict]) -> dict:
         raise ValueError("Unsupported required-output comparison kind")
 
     validate_comparisons(groups, list(conditions.values()), read_saved)
+    if any(group["kind"] == HISTORICAL_KIND for group in groups):
+        baseline = historical_streaming_reference(plan, read_saved)["reference_output"]
+        return dict(
+            format_version=1,
+            name="historical-streaming-output-comparisons",
+            campaign_id=plan["campaign_id"],
+            policy=HISTORICAL_POLICY,
+            comparisons=[[baseline["run_id"], run_id] for run_id in order],
+        )
+
     condition_pairs = []
 
     for _, members in sorted(policy_groups.items()):
@@ -180,6 +197,11 @@ def required_comparisons(plan: dict, read: Callable[[str], dict]) -> dict:
 
     for group in groups:
         selected = [conditions[identifier] for identifier in group["conditions"]]
+
+        if group["kind"] in DOCUMENT_SCHEDULE_KINDS:
+            condition_pairs.extend(
+                document_schedule_pairs(group["kind"], selected, read_saved)
+            )
 
         if group["kind"] == "batching_interaction":
             cells = {

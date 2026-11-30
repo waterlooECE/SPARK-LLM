@@ -80,3 +80,24 @@ class BatchBackend:
         self.events("merge", len(payloads) * 2 - 1)
 
         return SummaryPayload("s", (20,))
+
+    @property
+    def formatter(self):
+        return self
+
+    def join_summaries(self, payloads):
+        return (20,) * (len(payloads) * 2 - 1)
+
+    def _generate_requests(self, requests, *, stage, indexed_events):
+        lengths = [len(payload) for payload in requests]
+        maximum = max(lengths)
+        for index, size in enumerate(lengths):
+            self.events(
+                stage,
+                size,
+                index=index if indexed_events else None,
+                width=len(lengths),
+                padding=maximum - size,
+            )
+
+        return tuple(SummaryPayload("s", (20,)) for _ in requests)

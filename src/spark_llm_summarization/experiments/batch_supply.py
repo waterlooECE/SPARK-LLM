@@ -36,7 +36,7 @@ def _occupancy(histogram: Counter, width: int) -> dict:
 
 
 def summarize_supply(
-    partitions: dict[int, list[MergePlan]], *, widths: list[int], admission: int
+    partitions: dict[int, list[MergePlan]], *, widths: list[int], admission: int | None
 ) -> list[dict]:
     """Count realized widths using production dispatch, preserving partition boundaries."""
     if (
@@ -48,7 +48,7 @@ def summarize_supply(
             "Widths must be distinct positive integers in increasing order"
         )
 
-    if type(admission) is not int or admission < 1:
+    if admission is not None and (type(admission) is not int or admission < 1):
         raise ValueError("Admission must be a positive integer")
 
     summaries = []
@@ -146,7 +146,7 @@ def prepared_batch_supply(
         partition_id: [plans[identifier] for identifier in identifiers]
         for partition_id, identifiers in memberships.items()
     }
-    admission = config["batching"]["max_inflight_documents"]
+    admission = config["batching"].get("max_inflight_documents")
 
     return dict(
         kind="cpu_batch_supply_screen",

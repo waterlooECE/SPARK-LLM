@@ -1,0 +1,19 @@
+{
+  "format_version": 1,
+  "primary_endpoint": "complete_job_seconds",
+  "timing_unit": "complete_job",
+  "question": "Does pairing two long inputs shorten the 500-report job at the fastest saved input shape?",
+  "controls": [
+    "Use Qwen2.5-1.5B-Instruct in FP16 with SDPA on one Nebula GPU and the same 500 ordered GovReport reports and twelve token-balanced Spark partitions.",
+    "Keep the 30,720-token source limit, two-report FIFO, scalar merges, model and prompt revisions, natural EOS and 1,024-token output cap.",
+    "Compare GPU chunk batch widths one and two in three randomized repetitions with fresh scalar controls."
+  ],
+  "admission": [
+    "Check one full row, two full rows, a left-padded full and half-length pair, and the longest scalar merge. Force the 1,024-token allowance.",
+    "Run both conditions on the same disjoint 24 calibration reports and record whether width two was realized."
+  ],
+  "analysis": [
+    "Report paired job times, completed reports per GPU-hour, actual batch widths, prompt padding, inactive decoding slots, generated work and peak GPU memory.",
+    "Verify that both widths use the same per-report processing graphs and check changed text, ROUGE-1/2/L and final output lengths for all three required pairs."
+  ]
+}

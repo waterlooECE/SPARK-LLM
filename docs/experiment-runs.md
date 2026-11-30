@@ -47,7 +47,10 @@ Braces abbreviate alternatives; each row in the CSV gives a complete name.
 The split has **120 shared-programme runs + 54 AF runs + 33 Nebula
 runs = 207 physical runs**. Adding the table's references gives 240 because
 some shared-programme runs support several experiments. These are design
-counts, not remaining-run estimates.
+counts from the original planning map. The
+[completed Experiment 9 comparison](../evidence/nebula-14b-comparison-run33/README.md)
+contains 99 timings, one 33-run cohort per model. Its final comparison and
+manifest supply the accepted run inventory for the three models.
 
 The optional [width-four versus width-eight pilot](proposal/experiment-plan.md#optional-width-four-versus-width-eight-pilot)
 is not scheduled in this table or CSV. If selected, freeze its own run identities

@@ -383,11 +383,13 @@ def _heterogeneity(data, directory, banner):
         profiles = {row["profile"] for row in conditions}
         cells = {(row["policy"], row["profile"]) for row in conditions}
         totals = [row["source_tokens"] for row in conditions]
+        tolerance = conditions[0]["source_token_tolerance"]
 
         if (
             len(profiles) < 2
             or len(cells) != len(conditions)
-            or max(totals) / min(totals) - 1 > conditions[0]["source_token_tolerance"]
+            or tolerance is None
+            or max(totals) / min(totals) - 1 > tolerance
         ):
             continue
 

@@ -1,0 +1,22 @@
+format_version = 1
+base_config = "../../nebula.toml"
+purpose = "benchmark"
+analysis_plan = "document-streaming-analysis.json"
+historical_baseline = "../../../evidence/nebula-streaming-baseline/reference.json"
+repetitions = 3
+calibration_manifest = "../../workloads/af/calibration-source-guard.json"
+run_order_seed = 845119
+
+[exclusion_rules]
+external_workload = "Documented unrelated resource activity; retain its evidence and exclusion reason."
+
+[[conditions]]
+id = "report-stream"
+manifest = "../../workloads/reduced-500/natural-500.json"
+chunk_width = 15
+document_schedule = "streaming"
+
+[[comparisons]]
+id = "document-streaming"
+kind = "historical_document_streaming"
+conditions = ["report-stream"]

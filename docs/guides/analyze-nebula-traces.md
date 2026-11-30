@@ -1,10 +1,9 @@
 # Analyze the saved Nebula traces locally
 
-The [trace analysis](../../evidence/nebula-trace-analysis/README.md) extends the
-completed 1.5B/7B comparison using the downloaded results. It reads all 66
-accepted runs, verifies 198 raw trace files and reconstructs 33,000 report
-timings. No server connection, model loading or inference is needed. Original
-campaigns, configurations, accepted results and quality verdicts stay unchanged.
+The [trace analysis](../../evidence/nebula-trace-analysis-three-models/README.md)
+uses the downloaded results for 1.5B, 7B and 14B. It verifies 297 raw trace
+files from all 99 accepted jobs and reconstructs 49,500 report timings.
+The analysis runs locally from the saved data.
 
 ## Reproduce the analysis
 
@@ -14,10 +13,12 @@ Use the verified local copies recorded by the
 ```bash
 small=results/experiments/nebula-input-shape-20261108T202128086231Z/snapshots/20261111T113943Z
 large=results/experiments/nebula-input-shape-7b-20261108T202145290172Z/snapshots/20261116T152433Z
+fourteen=results/experiments/nebula-input-shape-14b-20261117T011137Z/snapshots/20261123T041720Z
 
 .venv/bin/python scripts/analyze_nebula_traces.py \
   --small-study "$small/runs" \
   --large-study "$large/runs" \
+  --fourteen-snapshot "$fourteen" \
   --output results/nebula-trace-reproduction \
   --plots
 ```
@@ -25,18 +26,16 @@ large=results/experiments/nebula-input-shape-7b-20261108T202145290172Z/snapshots
 The destination must be new and outside retained inputs. The default protocol
 and completed comparison bind the model identities, frozen plans and saved
 input checksums. Configuration and manifest controls must still match, and
-each used result or trace must match its previously recorded checksum. Missing
+each used result or trace must match its recorded checksum. The 14B input
+inventory is read from the verified transfer archives. Missing
 events, unexpected retries, changed dependencies, inconsistent batch membership,
 invalid clocks and counter mismatches stop the analysis. Used inputs are
 checksum-verified again before export.
 
-The November 17 operation is
-`results/operations/nebula-trace-analysis-20261117T113000Z/`. Its
-`analysis-design.json` records the exploratory grouping and interpretation
-before trace extraction. The first exploratory export is preserved beside
-`validated-analysis/`, which supplies the retained evidence. This is an
-analysis of previously inspected aggregate results, not preregistration of an
-unseen experiment.
+The grouping rules follow the exploratory design in
+`results/operations/nebula-trace-analysis-20261117T113000Z/analysis-design.json`.
+The three-model export is in
+`results/operations/experiment9-three-model-publication/trace-final/`.
 
 ## Measurement definitions
 
@@ -84,8 +83,8 @@ can cross a boundary because IDs break ties. No output, runtime or stopping
 flag affects membership.
 
 Collapse the three timing repetitions per model, condition and report before
-describing these groups. The 11,000 resulting report/condition observations
-reuse 500 reports; they are not 11,000 independent source samples. Final stop
+describing these groups. The 16,500 resulting report/condition observations
+reuse 500 reports. Final stop
 fractions average repeated flags rather than treating repeated outputs as
 additional quality samples. Original output-preservation verdicts remain
 inconclusive.
@@ -100,14 +99,14 @@ x-coordinate is the bin median. No significance or equivalence test is supplied.
 
 | File | Contents |
 |---|---|
-| `report-timings.csv` | All 33,000 report timings, logical work, final stopping and batch exposure. Kept in the local operation. |
-| `report-medians.csv` | 11,000 report/condition records after collapsing three timings and pairing report-latency ratios. |
-| `batch-runs.csv` | Unique chunk/merge batch counts and timers, observed fill, padding and EOS-inactive slots for all 66 runs. |
+| `report-timings.csv` | All 49,500 report timings, logical work, final stopping and batch exposure. Kept in the local operation. |
+| `report-medians.csv` | 16,500 report/condition records after collapsing three timings and pairing report-latency ratios. |
+| `batch-runs.csv` | Unique chunk/merge batch counts and timers, observed fill, padding and EOS-inactive slots for all 99 runs. |
 | `batch-widths.csv` | Full observed chunk-batch width histogram for each run. |
 | `length-strata.csv` | Source-only group counts, latency/work quartiles, call counts, batch exposure and final cap-hit fractions. |
 | `length-bins.csv` | Ten-bin summaries used in the source-length figure. |
-| `analysis.json` | Compact plot inputs, unchanged quality verdicts, interpretation and 974 used-input hashes. |
-| `figures/trace-source-length.*` | Report latency and generated work by source length for both models at the three endpoint shapes. |
+| `analysis.json` | Compact plot inputs, quality verdicts, interpretation and used-input hashes. |
+| `figures/trace-source-length.*` | Report latency and generated work by source length for all three models at the three endpoint shapes. |
 | `figures/trace-batching.*` | Requested versus observed chunk width and separate chunk/merge generation timers. |
 | `plot-provenance.json` | Rendering-source, exact analysis-input and figure hashes. |
 

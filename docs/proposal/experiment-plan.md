@@ -108,8 +108,8 @@ changed text stays inconclusive under the declared preservation rule.
 |---|---:|---:|---:|---:|
 | `large-shared`, Studies 1–8 | 40 | 3 | 120 | 126 |
 | Existing `af`, natural placement | 18 | 3 | 54 | 63 |
-| `nebula-input-shape`, Study 9 | 11 | 3 | 33 | 45 |
-| **Total across all cohorts** | **69** | **3** | **207** | **234** |
+| Study 9, three matched model cohorts | 33 | 3 | 99 | 135 |
+| **Total across the reported cohorts** | **91** | **3** | **273** | **324** |
 
 For AF, **54 = 3 workloads × 3 partition counts × 2 policies × 3 repetitions**.
 Its 27 same-K A/B output pairs and 36 same-policy partition-count pairs give 63.
@@ -170,17 +170,17 @@ Do not restart accepted, conforming AF runs to implement the other studies.
 | 24,576 | 12 | 24,576 |
 | 30,720 | 15 | 30,720 |
 
-Study 9 has eleven unique conditions, sharing the 2,048-token width-one baseline:
-**33 runs** and **45 required output comparisons** at three timings. The endpoint
-is the last row of the same study, on the same 500-report natural subset. Use
-Nebula's own frozen order with seed 845107. Its baseline and comparisons are
-separate from the Ecetesla and AF campaigns.
+Each Study 9 model uses eleven conditions, including its 2,048-token
+width-one baseline. That gives 33 runs and 45 required output comparisons per
+model. The [finished comparison](../../evidence/nebula-14b-comparison-run33/README.md)
+uses the same 500-report natural subset and one physical GPU for 1.5B, 7B and
+14B. Each cohort retains its own frozen order and controls.
 
-The common two-model Nebula operating point uses a 1,024-token output cap for
-both chunk and merge calls, with a 31,687-token merge-source ceiling and the
-same 32,768-token context. The completed 256-token cohort remains separate.
-The [budget comparison](../findings.md#output-budget-calibration-on-24-reports)
-records the selection and its quality limits.
+The matched Nebula benchmark uses a 1,024-token output cap for chunk and
+merge calls, with a 31,687-token merge-source ceiling within the 32,768-token
+context. The [budget calibration](../../evidence/nebula-output-budget/README.md)
+records the cap selection. The earlier 256-token cohort retains its own
+controls and measurements.
 
 Wider short-input batches and a long-chunk width-one/two grid are conditional
 subcomparisons, not additional scheduled campaigns. A wider batch need not have

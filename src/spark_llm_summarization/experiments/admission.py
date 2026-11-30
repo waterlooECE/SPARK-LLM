@@ -15,6 +15,7 @@ from spark_llm_summarization.models import (
 )
 from spark_llm_summarization.summarization.batching import summarize_partition
 from spark_llm_summarization.summarization.merge import build_merge_plan
+from spark_llm_summarization.summarization.streaming import summarize_streaming_partition
 
 
 class _OrderRecorder:
@@ -147,9 +148,9 @@ def fifo_schedule(plans, *, width, admission, rolling):
 
 
 def production_schedule(
-    plans: list[MergePlan], *, width: int, admission: int
+    plans: list[MergePlan], *, width: int, admission: int | None
 ) -> list[dict]:
-    """Replay the production batcher with placeholder tokens and ordered merge checks.
+    """Replay a report stream or fixed windows with ordered merge checks.
 
     Only graph structure affects dispatch. This does not run inference or predict
     padding, durations, memory use or summary quality.
@@ -164,14 +165,14 @@ def production_schedule(
     documents = [
         TokenizedDocument(plan.document_id, (1,) * plan.chunk_count) for plan in plans
     ]
-    summarize_partition(
-        documents,
-        recorder,
-        plans={plan.document_id: plan for plan in plans},
-        width=width,
-        admission=admission,
-        max_source_tokens=1,
+    controls = dict(
+        plans={plan.document_id: plan for plan in plans}, width=width, max_source_tokens=1
     )
+    if admission is None:
+        summarize_streaming_partition(documents, recorder, **controls)
+    else:
+        summarize_partition(documents, recorder, admission=admission, **controls)
+
     expected = Counter()
     for plan in plans:
         expected.update(
@@ -263,6 +264,7 @@ def campaign_screen(campaign):
         if (
             config["execution"].get("scheduling_mode", "document_owned")
             != "document_owned"
+            or "max_inflight_documents" not in config["batching"]
         ):
             continue
 

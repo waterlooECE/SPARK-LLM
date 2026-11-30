@@ -128,6 +128,7 @@ def freeze_campaign(spec_path, output):
         "compute_cost_screen",
         "stage_order",
         "analysis_plan",
+        "historical_baseline",
         "run_programme",
     }
 
@@ -228,6 +229,12 @@ def freeze_campaign(spec_path, output):
             data = (spec_path.parent / spec["compute_cost_" + kind]).read_bytes()
             retain("compute-cost", data)
             evidence[kind] = json.loads(data)
+
+    historical_baseline = None
+    if "historical_baseline" in spec:
+        data = (spec_path.parent / spec["historical_baseline"]).read_bytes()
+        path, sha = retain("historical-baseline", data)
+        historical_baseline = dict(path=path, sha256=sha)
 
     calibration = None
 
@@ -412,6 +419,18 @@ def freeze_campaign(spec_path, output):
 
     if analysis_plan is not None:
         plan["analysis_plan"] = analysis_plan
+
+    from spark_llm_summarization.experiments.admission_window import (
+        HISTORICAL_KIND,
+        historical_streaming_reference,
+    )
+
+    if historical_baseline is not None or any(
+        group["kind"] == HISTORICAL_KIND for group in comparisons
+    ):
+        if historical_baseline is not None:
+            plan["historical_baseline"] = historical_baseline
+        historical_streaming_reference(plan, lambda path: json.loads(payloads[path]))
 
     if programme is not None:
         plan["run_programme"] = programme

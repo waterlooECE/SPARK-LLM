@@ -209,6 +209,10 @@ def _compare_runs(baseline, candidate, plan):
     ):
         raise ValueError("Runs do not belong to a frozen matched comparison")
 
+    return _compare_document_outputs(baseline, candidate)
+
+
+def _compare_document_outputs(baseline, candidate):
     before = _by_document(baseline["per_document"], "baseline")
     after = _by_document(candidate["per_document"], "candidate")
 
@@ -244,7 +248,7 @@ def _compare_runs(baseline, candidate, plan):
     return dict(
         baseline_run=baseline["run_id"],
         candidate_run=candidate["run_id"],
-        repetition=baseline["repetition"],
+        repetition=candidate["repetition"],
         output_preservation="identical_text" if changed == 0 else "changed_text",
         changed_documents=changed,
         document_count=len(rows),
@@ -268,6 +272,9 @@ def read_requirements(path, plan):
     content = Path(path).read_bytes()
     requirements = json.loads(content)
     fields = {"format_version", "name", "campaign_id", "policy", "comparisons"}
+    from spark_llm_summarization.experiments.admission_window import HISTORICAL_POLICY
+
+    policy = HISTORICAL_POLICY if "historical_baseline" in plan else "identical_summary_text"
 
     if (
         not isinstance(requirements, dict)
@@ -275,11 +282,11 @@ def read_requirements(path, plan):
         or type(requirements["format_version"]) is not int
         or requirements["format_version"] != 1
         or requirements["campaign_id"] != plan["campaign_id"]
-        or requirements["policy"] != "identical_summary_text"
+        or requirements["policy"] != policy
         or not isinstance(requirements["name"], str)
         or not re.fullmatch(r"[a-z][a-z0-9_-]{0,63}", requirements["name"])
     ):
-        raise ValueError("Declare a named identical-summary check for this campaign")
+        raise ValueError("Declare a named output comparison for this campaign's policy")
 
     pairs = requirements["comparisons"]
 
@@ -343,6 +350,24 @@ def _acceptance_decisions(requirements, plan, validation, report, read):
         for row in report["comparisons"]
     }
     decisions = []
+    historical = "historical_baseline" in plan
+    if historical:
+        from spark_llm_summarization.experiments.admission_window import (
+            historical_streaming_reference,
+        )
+
+        archive = historical_streaming_reference(plan, read)
+        reference = archive["reference_output"]
+        reference_id = reference["run_id"]
+        expected = [[reference_id, row["run_id"]] for row in plan["order"]]
+        if requirements["comparisons"] != expected:
+            raise ValueError("Historical output comparisons differ from the frozen plan")
+
+        runs[reference_id] = reference
+        states[reference_id] = "success"
+        report["historical_reference"] = dict(
+            campaign_id=archive["campaign_id"], run_id=reference_id
+        )
 
     for baseline, candidate in requirements["comparisons"]:
         decision = dict(
@@ -361,8 +386,12 @@ def _acceptance_decisions(requirements, plan, validation, report, read):
             continue
 
         try:
-            basis = _matching_controls(runs[baseline], runs[candidate], plan, read)
-            pair = _compare_runs(runs[baseline], runs[candidate], plan)
+            if historical:
+                basis = "frozen_historical_reference"
+                pair = _compare_document_outputs(runs[baseline], runs[candidate])
+            else:
+                basis = _matching_controls(runs[baseline], runs[candidate], plan, read)
+                pair = _compare_runs(runs[baseline], runs[candidate], plan)
         except (ValueError, KeyError, TypeError) as exc:
             decision["reason"] = str(exc)
             continue

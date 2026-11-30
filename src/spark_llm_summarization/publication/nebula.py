@@ -11,7 +11,7 @@ from ..experiments.output_budget_analysis import (
     budget_stopping_table,
     checked_budget_comparison,
 )
-from .style import BRAND_COLORS, save_plot
+from .style import BRAND_COLORS, plot_observed_range, save_plot
 
 DIRECTORY = "evidence/nebula-input-shape"
 CAMPAIGN_ID = "2d503ecb2eccc4fdb76b"
@@ -424,6 +424,30 @@ def nebula_slide_tables(
     return tables
 
 
+def plot_input_arms(axis, chart):
+    """Draw each input strategy once, retaining the range of timed repetitions."""
+    for arm, label, color, line, marker in (
+        ("batch", "Short-chunk batching", "blue", "-", "o"),
+        ("scalar", "Longer scalar chunks", "orange", "--", "^"),
+    ):
+        series = [row for row in chart["series"] if row["arm"] == arm]
+        if not series:
+            continue
+
+        positions = series[0]["xValues"]
+        values = [row["values"] for row in series]
+        if len(values) == 1:
+            axis.plot(
+                positions, values[0], color=BRAND_COLORS[color],
+                linestyle=line, marker=marker, markersize=4, label=label,
+            )
+        else:
+            plot_observed_range(
+                axis, positions, values, color=BRAND_COLORS[color],
+                line=line, marker=marker, label=label,
+            )
+
+
 class NebulaAssets:
     """Generate report figures, tables and editable slide coordinates."""
 
@@ -433,7 +457,6 @@ class NebulaAssets:
 
     def render(self) -> None:
         import matplotlib.pyplot as plt
-        from matplotlib.lines import Line2D
 
         followup = self.output_budget == 1024
         campaign_id = FOLLOWUP_CAMPAIGN_ID if followup else CAMPAIGN_ID
@@ -450,18 +473,7 @@ class NebulaAssets:
         charts = nebula_chart_data(data, prefix=prefix)
         figure, axes = plt.subplots(1, 2, figsize=(7.1, 3.1), layout="constrained")
         for axis, identifier in zip(axes, (prefix + "01", prefix + "02"), strict=True):
-            for index, series in enumerate(charts[identifier]["series"]):
-                color = BRAND_COLORS["blue" if series["arm"] == "batch" else "orange"]
-                axis.plot(
-                    series["xValues"],
-                    series["values"],
-                    color=color,
-                    marker=("o", "s", "^")[index % 3],
-                    markersize=4,
-                    linewidth=1.2,
-                    linestyle="-",
-                    alpha=1,
-                )
+            plot_input_arms(axis, charts[identifier])
             axis.set(
                 xticks=WIDTHS,
                 xticklabels=("2", "4", "8", "16", "24", "30"),
@@ -474,20 +486,10 @@ class NebulaAssets:
             axis.yaxis.label.set_size(8)
             axis.grid(axis="y", alpha=0.18)
 
-        handles = [
-            Line2D([], [], color=BRAND_COLORS[color], label=label)
-            for color, label in (("blue", "Short batches"), ("orange", "Long scalar"))
-        ]
-        handles += [
-            Line2D(
-                [], [], color="black", marker=marker, linestyle="none", label=f"R{rep}"
-            )
-            for rep, marker in enumerate(("o", "s", "^"), 1)
-        ]
         figure.legend(
-            handles=handles,
+            *axes[0].get_legend_handles_labels(),
             loc="outside upper center",
-            ncol=5,
+            ncol=2,
             frameon=False,
             fontsize=8,
         )

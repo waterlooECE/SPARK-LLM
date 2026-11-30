@@ -1,0 +1,48 @@
+{
+  "benchmark_runs": 99,
+  "conditions": 33,
+  "verified_trace_files": 297,
+  "method": {
+    "numerator": "Logical Qwen2.5 projection, SwiGLU matrix, causal attention and LM-head FLOPs. One multiply-add counts as two operations.",
+    "token_inputs": "Each chunk and merge uses its actual formatted prompt length and number of generated tokens through EOS or the cap.",
+    "excluded_work": "Logical estimates exclude prompt padding, inactive post-EOS batch slots, normalization, elementwise functions, softmax, memory traffic and warm-up.",
+    "padded_causal_proxy": "Sensitivity estimate that uses padded prompt lengths and the longest output length in each batch. Kernel arithmetic counters were unavailable.",
+    "job_rate_clock": "Accepted complete-job wall time.",
+    "generation_rate_clock": "Sum of the synchronized model.generate timers, counted once per physical tensor batch.",
+    "aggregation": "Medians and observed ranges of three accepted run-level estimates for each model and shape."
+  },
+  "trace_manifest_sha256": "89e03f72fa2ac5693d0505b932c202899e9371761bd6f43247c3b3646a089b5f",
+  "analysis_source_sha256": "b70edd773b12b0aa637046883925457ffda944f6b75ef2e425760417c3ae4915",
+  "models": {
+    "1.5B": {
+      "checkpoint": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "config_sha256": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+      "coefficients": {
+        "projections_per_position": 2620391424,
+        "attention_per_token_pair": 172032,
+        "head_per_generated_token": 466747392
+      }
+    },
+    "7B": {
+      "checkpoint": "Qwen/Qwen2.5-7B-Instruct",
+      "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "config_sha256": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c",
+      "coefficients": {
+        "projections_per_position": 13050576896,
+        "attention_per_token_pair": 401408,
+        "head_per_generated_token": 1089994752
+      }
+    },
+    "14B": {
+      "checkpoint": "Qwen/Qwen2.5-14B-Instruct",
+      "revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+      "config_sha256": "0f2085dbbe2ee251bd6a6a0797d84a6ce34436044d629aa3cba793b43d311a9e",
+      "coefficients": {
+        "projections_per_position": 26424115200,
+        "attention_per_token_pair": 983040,
+        "head_per_generated_token": 1557135360
+      }
+    }
+  }
+}

@@ -21,6 +21,7 @@ INPUT_FIELDS = (
     "base_config",
     "calibration_manifest",
     "analysis_plan",
+    "historical_baseline",
     "compute_cost_model",
     "compute_cost_screen",
 )

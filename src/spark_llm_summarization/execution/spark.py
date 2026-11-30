@@ -80,13 +80,8 @@ def validate_spark_configuration(context, config):
                 f"Spark setting differs: {name}; expected {value}, got {actual.get(name, None)}"
             )
 
-    if (
-        config["batching"]["merge_width"] != 1
-        or config["batching"]["formation_wait_ms"] != 0
-    ):
-        raise ValueError(
-            "Merges require width one; adaptive formation waits are not implemented"
-        )
+    if config["batching"]["formation_wait_ms"] != 0:
+        raise ValueError("Adaptive formation waits are not implemented")
 
 
 def _allocation_probe(rows, *, config, trace_session=None):

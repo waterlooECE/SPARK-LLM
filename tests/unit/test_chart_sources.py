@@ -37,12 +37,14 @@ class ChartSourceTests(unittest.TestCase):
             self.chart_member = next(
                 name
                 for name in source.namelist()
-                if name.endswith("/charts/chart1.xml")
+                if re.search(r"/charts/chart\d+\.xml$", name)
+                and ET.fromstring(source.read(name)).find(".//{*}legend/{*}legendPos")
+                is not None
             )
             self.style_owner = next(
                 number
                 for number in self.slide_order
-                if b"charts/chart1.xml"
+                if f"charts/{Path(self.chart_member).name}".encode()
                 in source.read(f"ppt/slides/_rels/slide{number}.xml.rels")
             )
 
@@ -119,7 +121,7 @@ class ChartSourceTests(unittest.TestCase):
         with ZipFile(self.candidate) as source, ZipFile(damaged, "w") as changed:
             for member in source.infolist():
                 content = source.read(member)
-                if member.filename.endswith("/charts/chart1.xml"):
+                if member.filename == self.chart_member:
                     document = ET.fromstring(content)
                     value = document.find(".//{*}numCache/{*}pt/{*}v")
                     value.text = str(float(value.text) + 1)

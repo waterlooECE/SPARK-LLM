@@ -7,7 +7,13 @@ from statistics import median
 
 from ..artifacts import file_sha256
 from .af_evidence import CAMPAIGN_ID, DIRECTORY, DRAWS, PARTITIONS, POLICIES, checked_af
-from .style import POLICY_COLORS, POLICY_REPETITION_COLORS, REPETITION_COLORS, save_plot
+from .style import (
+    BRAND_COLORS,
+    POLICY_COLORS,
+    REPETITION_COLORS,
+    plot_observed_range,
+    save_plot,
+)
 
 
 def summarize_af(root: Path) -> dict:
@@ -258,6 +264,37 @@ def af_chart_data(data: dict) -> dict:
     return charts
 
 
+def distinct_quality_contrasts(data):
+    """Collapse repeated equal metrics within each draw and named contrast."""
+    runs = {row["run_id"]: row for row in data["observations"]}
+    grouped = defaultdict(list)
+    for row in data["quality_comparisons"]:
+        family = row["family"]
+        if family == "A → B":
+            family += f" at K={runs[row['baseline_run']]['partitions']}"
+        grouped[family, row["draw"]].append(row)
+
+    contrasts = [
+        *(f"A → B at K={partitions}" for partitions in PARTITIONS),
+        *(f"{policy}: K3 → K{partitions}" for policy in ("A", "B")
+          for partitions in PARTITIONS[1:]),
+    ]
+    results = {}
+    for contrast in contrasts:
+        for draw in DRAWS:
+            rows = grouped[contrast, draw]
+            metrics = ("changed_documents", "rouge_l_f1_difference")
+            if (
+                sorted(row["repetition"] for row in rows) != [1, 2, 3]
+                or any(len({row[field] for row in rows}) != 1 for field in metrics)
+            ):
+                raise ValueError(f"AF quality metrics differ by run: {contrast}/{draw}")
+
+            results[contrast, draw] = rows[0]
+
+    return contrasts, results
+
+
 class AFAssets:
     """Generate AF figures and tables from the compact audited checkpoint."""
 
@@ -271,110 +308,103 @@ class AFAssets:
         data = summarize_af(self.root)
         charts = af_chart_data(data)
 
-        def points(axis, chart, policy_colors=False):
-            for index, series in enumerate(chart["series"]):
-                color = (
-                    POLICY_REPETITION_COLORS[series["policy"]][index % 3]
-                    if policy_colors
-                    else REPETITION_COLORS[index % 3]
-                )
-                marker = (
-                    ("o" if series["policy"] == POLICIES[0] else "^")
-                    if policy_colors
-                    else ("o", "s", "^")[index % 3]
-                )
-                axis.scatter(
-                    series["xValues"],
-                    series["values"],
-                    color=color,
-                    marker=marker,
-                    s=24,
-                    label=series["name"],
-                    alpha=1,
-                )
-            axis.set_xticks(range(len(chart["categories"])), chart["categories"])
-            axis.set_ylabel(chart["units"].capitalize())
-            axis.grid(axis="y", alpha=0.18)
-            axis.set_axisbelow(True)
-
-        figure, axis = plt.subplots(figsize=(8, 3.1), layout="constrained")
-        points(axis, charts["F01"])
-        for index in range(9):
-            values = [series["values"][index] for series in charts["F01"]["series"]]
-            axis.plot(
-                [index - 0.18, index + 0.18],
-                [median(values)] * 2,
-                color="#202020",
-                linewidth=1.6,
-            )
-        axis.axhline(0, color="#666666", linewidth=0.8)
-        axis.set_ylim(-1.15, 2.35)
-        axis.set_ylabel("Complete-job time saved by B (%)")
-        figure.legend(
-            *axis.get_legend_handles_labels(),
-            loc="outside upper center",
-            ncol=3,
-            frameon=False,
+        figure, axes = plt.subplots(
+            1, 3, figsize=(8, 3.1), sharey=True, layout="constrained"
         )
+        for panel, (draw, axis) in enumerate(zip(DRAWS, axes, strict=True)):
+            window = slice(panel * 3, panel * 3 + 3)
+            repetitions = [row["values"][window] for row in charts["F01"]["series"]]
+            plot_observed_range(
+                axis, range(3), repetitions, color=BRAND_COLORS["teal"],
+                label="Paired median and observed min–max",
+            )
+
+            for index, values in enumerate(repetitions):
+                axis.scatter(
+                    [position + (index - 1) * 0.08 for position in range(3)],
+                    values, marker=("o", "s", "^")[index], s=16,
+                    color=REPETITION_COLORS[index], alpha=0.8, label=f"R{index + 1}",
+                )
+            axis.axhline(0, color=BRAND_COLORS["gray"], linestyle=":", linewidth=1)
+            axis.set(title=draw.upper(), xticks=range(3), xticklabels=PARTITIONS,
+                     xlabel="Spark partitions K", ylim=(-1.15, 2.35))
+            axis.grid(axis="y", alpha=0.18)
+
+        axes[0].set_ylabel("Job time saved by B (%)")
+        figure.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center",
+                      ncol=4, frameon=False, fontsize=8)
         save_plot(figure, self.output, "af-placement")
 
-        figure, axes = plt.subplots(
-            1, 3, figsize=(8, 3), sharey=True, layout="constrained"
-        )
-        for index, axis in enumerate(axes):
-            chart = charts[f"F0{index + 2}"]
-            points(axis, chart, True)
-            for policy in POLICIES:
-                series = [row for row in chart["series"] if row["policy"] == policy]
-                axis.plot(
-                    range(3),
-                    [median(row["values"][i] for row in series) for i in range(3)],
-                    color=POLICY_COLORS[policy],
-                    linewidth=1.5,
-                )
-            axis.set(
-                title=DRAWS[index].upper(), xlabel="Spark partitions K", ylim=(250, 265)
+        for stem, ylabel, limits, show_runs in (
+            ("af-throughput", "Reports per allocated GPU-hour",
+             (250, 265), False),
+            ("af-tails", "Final-worker-only interval (s)", (0, 175), True),
+        ):
+            figure, axes = plt.subplots(
+                1, 3, figsize=(8, 3.1), sharey=True, layout="constrained"
             )
-            if index:
-                axis.set_ylabel("")
-        axes[0].set_ylabel("Reports per allocated GPU-hour")
-        figure.legend(
-            *axes[0].get_legend_handles_labels(),
-            loc="outside upper center",
-            ncol=6,
-            frameon=False,
-            fontsize=8,
-        )
-        save_plot(figure, self.output, "af-throughput")
+            for panel, (draw, axis) in enumerate(zip(DRAWS, axes, strict=True)):
+                chart = charts["F07"] if show_runs else charts[f"F0{panel + 2}"]
+                window = slice(panel * 3, panel * 3 + 3) if show_runs else slice(None)
+                for policy, label, offset, marker, line in (
+                    (POLICIES[0], "Policy A", -0.09, "o", "--"),
+                    (POLICIES[1], "Policy B", 0.09, "^", "-"),
+                ):
+                    repetitions = [
+                        row["values"][window] for row in chart["series"]
+                        if row["policy"] == policy
+                    ]
+                    positions = [index + offset for index in range(3)]
+                    color = POLICY_COLORS[policy]
+                    plot_observed_range(
+                        axis, positions, repetitions, color=color, marker=marker,
+                        line="none" if show_runs else line, label=label,
+                    )
 
-        figure, axes = plt.subplots(2, 1, figsize=(8, 5.5), layout="constrained")
-        for axis, identifier in zip(axes, ("F05", "F06")):
-            points(axis, charts[identifier])
-            axis.tick_params(axis="x", labelsize=8)
-        axes[0].set_ylim(155, 205)
-        axes[0].set_ylabel("Changed summaries / 1,000")
-        axes[1].axhline(0, color="#666666", linewidth=0.8)
-        axes[1].set_ylabel("Paired mean ROUGE-L change")
-        figure.legend(
-            *axes[0].get_legend_handles_labels(),
-            loc="outside upper center",
-            ncol=3,
-            frameon=False,
+                    if show_runs:
+                        for index, values in enumerate(repetitions):
+                            axis.scatter(
+                                [position + (index - 1) * 0.035 for position in positions],
+                                values, color=color, marker=marker, alpha=0.55, s=13,
+                            )
+
+                axis.set(title=draw.upper(), xlabel="Spark partitions K", ylim=limits,
+                         xticks=range(3), xticklabels=PARTITIONS)
+                axis.grid(axis="y", alpha=0.18)
+
+            axes[0].set_ylabel(ylabel)
+            figure.legend(*axes[0].get_legend_handles_labels(),
+                          loc="outside upper center", ncol=2, frameon=False, fontsize=8)
+            save_plot(figure, self.output, stem)
+
+        contrasts, results = distinct_quality_contrasts(data)
+        figure, axes = plt.subplots(
+            1, 2, figsize=(8.4, 3.7), sharey=True, layout="constrained"
         )
+        for axis, field, unit, scale in (
+            (axes[0], "changed_documents", "Changed summaries per 1,000", 1),
+            (axes[1], "rouge_l_f1_difference", "Mean ROUGE-L F1 change (×10⁻⁴)", 10000),
+        ):
+            for index, contrast in enumerate(contrasts):
+                values = [results[contrast, draw][field] * scale for draw in DRAWS]
+                axis.hlines(index, min(values), max(values), color="#9caab3",
+                            label="Range across draws" if index == 0 else None)
+                for draw_index, (draw, value) in enumerate(zip(DRAWS, values, strict=True)):
+                    axis.scatter(
+                        value, index + (draw_index - 1) * 0.11,
+                        color=REPETITION_COLORS[draw_index],
+                        marker=("o", "s", "^")[draw_index], s=21,
+                        label=draw.upper() if index == 0 else None,
+                    )
+            axis.set_xlabel(unit)
+            axis.grid(axis="x", alpha=0.18)
+
+        axes[0].set(yticks=range(len(contrasts)), yticklabels=contrasts,
+                    ylim=(len(contrasts) - 0.55, -0.55))
+        axes[1].axvline(0, color=BRAND_COLORS["gray"], linestyle=":", linewidth=1)
+        figure.legend(*axes[0].get_legend_handles_labels(), loc="outside upper center",
+                      ncol=4, frameon=False, fontsize=8)
         save_plot(figure, self.output, "af-quality")
-
-        figure, axis = plt.subplots(figsize=(8, 3.1), layout="constrained")
-        points(axis, charts["F07"], True)
-        axis.set_ylim(0, 175)
-        axis.set_ylabel("Native final-worker-only interval (s)")
-        figure.legend(
-            *axis.get_legend_handles_labels(),
-            loc="outside upper center",
-            ncol=6,
-            frameon=False,
-            fontsize=8,
-        )
-        save_plot(figure, self.output, "af-tails")
 
         helpers = StudyAssets(self.root, self.output)
         rows = []
