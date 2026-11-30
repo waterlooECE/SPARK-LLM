@@ -136,7 +136,7 @@ number of slots left inactive by completed requests are analysed.
 \section{System Design}
 
 \subsection{System Architecture and Execution Model}
-The experiments implement an offline long-document summarization pipeline using Apache Spark to coordinate distributed LLM inference where each GPU maintains a complete model replica. Documents are divided into token-limited chunks, summarized independently, and merged in their original hierarchical order. The maximum chunk batch width ($W$) is used to determine how many chunks can be processed at a time. Batch inputs are padded to a common length, while sequences which complete generation early may leave inactive slots. It supports document-owned execution, where all chunks of a document remain in the same partition, and independent chunk execution, where chunks are distributed across partitions and regrouped for merging. Fig.~\ref{fig:system_architecture} illustrates the overall system architecture.
+The experiments implement an offline long-document summarization pipeline using Apache Spark to coordinate distributed LLM inference where each GPU maintains a complete model replica. Documents are divided into token-limited chunks, summarized independently, and merged in their original hierarchical order. The maximum chunk batch width ($W$) is used to determine how many chunks can be processed at a time. Batch inputs are padded to a common length, and sequences which complete generation early may leave inactive slots. It supports document-owned execution, where all chunks of a document remain in the same partition. It also supports independent chunk execution, where chunks are distributed across partitions and regrouped for merging. Fig.~\ref{fig:system_architecture} illustrates the overall system architecture.
 \begin{figure}[!t]
     \centering
     \includegraphics[width=\columnwidth]
@@ -148,8 +148,8 @@ The experiments implement an offline long-document summarization pipeline using 
 \subsection{Workload Placement Policies}
 Three placement policies are evaluated:
 \begin{itemize}
-  \item \textbf{Policy A (Equal-count)}: distributes equal numbers of documents across Spark Partitions.
-  \item \textbf{Policy B (Token-balanced)}: Sorts documents by descending source-token count and assigns each document to the partition with the lowest accumulated token count, which follows the LPT scheduling principle.
+  \item \textbf{Policy A (Equal-count)}: equal numbers of documents across Spark partitions.
+  \item \textbf{Policy B (Token-balanced)}: Sorts documents by descending source-token count and assigns each document with the lowest accumulated token count to the partition, which follows the LPT scheduling principle.
   \item \textbf{Policy C (Estimated-compute)}: Balances partitions using estimated inference work rather than source-token count alone.
 \end{itemize}
 These policies determine document-to-partition assignment, while Spark Schedules partition tasks across available GPU workers.
@@ -167,11 +167,11 @@ decrease the number of end summaries that hit the limit we set a limit of 1024 t
 (see Appendix~\ref{app:nebula-support}).
 
 \subsection{Workload construction}
-Unmodified GovReport documents \cite{huang2021govreport} were used to construct low, moderate, and high variability profiles. Each profile contained 500 reports with approximately comparable total source-token counts. The natural placement experiments used three 1000-report selections, while the AF01 batching check and single GPU inference experiments used 500 reports natural selection. Workload-size and weak-scaling experiments used nested collections of 500, 1000, and 1500 reports.
+Unmodified GovReport documents \cite{huang2021govreport} were used to construct low, moderate, and high variability profiles. All profiles contained a similar number of tokens in total. The natural placement experiments used three sets of 1000 reports. The AF01 batching check and single GPU inference experiments used 500 reports of natural selection. Workload-size and weak-scaling experiments used nested collections of 500, 1000, and 1500 reports.
 
 \subsection{Comparison matrix and repetitions}
 
-Nine studies evaluated the effects of workload characteristics, placement policies, execution configurations, and resource scaling, where each setting was evaluated over three timing repetitions.
+Nine studies (Table \ref{tab:human-comparison-matrix}) evaluated the effects of workload characteristics, placement policies, execution configurations, and resource scaling, where each setting was evaluated over three timing repetitions.
 
 \begin{table}[htbp]
   \centering\small
@@ -191,12 +191,13 @@ Nine studies evaluated the effects of workload characteristics, placement polici
   \end{tabular}
       \footnotesize
         \par\smallskip K = Spark partition count,  W = maximum chunk batch width.
+        \\ p = number of GPUs, N = number of reports
 
 \end{table}
 
 \subsection{Timing, metrics and statistical summaries}
 
-One of the main metrics used to evaluate is complete-job execution time (T), which includes preparation, placement, model initialization, inference, any required merging, output writing, and validation. Other metrics used to evaluate the performance are as follows:
+Complete-job execution time (T) is one of the important evaluation measures. It measures preparation, placement, model initialization, inference, any required merging, output writing, and validation. Other metrics used to evaluate the performance are as follows:
 \begin{enumerate}
 
     \item \textbf{Document throughput ($Q$):}
@@ -263,8 +264,7 @@ Additional diagnostic metrics, including batch occupancy, padding
 tokens, inactive generation slots, partition assignment
 time, and generated-token counts, were used where required.
 
-Structural
-validation is used to check output completeness, and per-document
+Structural validation is used to check output completeness, and per-document
 hashes to identify exact text matches. ROUGE-L F1 measures
 overlap with reference summaries.
 
@@ -297,7 +297,7 @@ GPU batching: When the maximum chunk batch was increased from one to four, the m
         \par\smallskip $K=12$, $p=3$, and $N=500$.
 \end{table}
 
-Spark Partition Count: Policy B had a lower median job time and a lower task-duration ratio at both partition counts. When the partition count was increased from 3 to 12, under policy A, it saved about 150 seconds in one matched repetition and 80 seconds in another, and added 24 seconds in the third. Whereas for policy B, it added 11-36 seconds in all three. It took around 3.13-3.48 milliseconds across the four configurations to assign all 500 reports to partitions before Spark dispatched the tasks. Also, across the four configurations within each repetition, the output hashes matched, confirming that the final text was identical.
+Spark Partition Count: Policy B achieved lower job times and task-duration ratios at both partition counts. When the number of partitions was increased, it caused a reduction in the median job time for Policy A (by 2.0\% from 3,979 to 3,900s), and an increase for Policy B (by 0.8\% from 3,751 to 3,782s). With Policy A there was a reduction in two out of three execution time and an increase in the third with the increased level of partitioning. Policy B showed an increase in job time in all three runs, ranging from 11 to 36 seconds. Also, across the four configurations within each repetition, the output hashes matched, confirming that the final text was identical.
 \begin{table}[htbp]
   \centering\small
   \caption{Effect of Spark partition count on job time and task-duration ratio.}
@@ -316,7 +316,7 @@ Spark Partition Count: Policy B had a lower median job time and a lower task-dur
         \par\smallskip high-variability profile, ($W=1$, $p=3$, $N=500$)
 \end{table}
 
-Across the two studies, wider batches gave reductions in job time, while the addition of partitions depended on the placement policy. Here, the task duration explains how evenly work was distributed. On high-variability workload at K=12, the slowest task took about 24\% longer than the median task time under policy A (equal-count), whereas it took 4\% longer under policy B (Token-balanced) at W=1. At W=4, the gap fell from about 21\% to 2\%. Hence, Policy B distributes work evenly.
+Overall, wider batches gave reductions in job time. However, the addition of partitions depended on the placement policy. Here, the task duration explains how evenly work was distributed. On a high-variability workload at K=12, the slowest task took about 24\% longer than the median task time under policy A (equal-count), whereas it took 4\% longer under policy B (Token-balanced) at W=1. At W=4, the gap fell from about 21\% to 2\%. This indicates that Policy B distributes work evenly.
 
 \subsection{Natural workloads and AF01 batching}
 \resultowner{Guneet Matharu}{76}
