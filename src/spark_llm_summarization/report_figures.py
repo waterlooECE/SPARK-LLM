@@ -28,6 +28,10 @@ from .publication.shared_compute import DATA as STUDY8_DATA, FIGURES as STUDY8_F
 from .publication.workload import STUDY6_DATA, STUDY6_FIGURE, STUDY6_ORIGINAL
 
 FIGURE_DIRECTORY = "docs/report/figures"
+STATIC_FIGURE_INPUTS = (
+    STUDY6_ORIGINAL,
+    f"{FIGURE_DIRECTORY}/system-architecture.pdf",
+)
 FIGURE_NAMES = (
     "af-placement",
     "af-throughput",
@@ -110,7 +114,7 @@ FIGURE_INPUTS = (
     STUDY7_DATA,
     STUDY8_DATA,
     STUDY6_DATA,
-    STUDY6_ORIGINAL,
+    *STATIC_FIGURE_INPUTS,
     "evidence/all-study-review/review.json",
     "evidence/estimated-compute/analysis.json",
     "evidence/estimated-compute/analysis-provenance.json",
@@ -172,6 +176,7 @@ def checked_report_figures(root: Path, directory: Path | None = None) -> dict:
         for name in FIGURE_NAMES
         for extension in ("pdf", "svg", "png")
     }
+    required.update(f"figures/{Path(name).name}" for name in STATIC_FIGURE_INPUTS)
     outputs = manifest.get("output_files", {})
 
     if (
@@ -285,8 +290,9 @@ def render_report_figures(root: Path, output: Path) -> dict:
             renderer(root, output).render()
 
     render_study6_time_saved(root, output)
-    original = root / STUDY6_ORIGINAL
-    shutil.copyfile(original, output / "figures" / original.name)
+    for name in STATIC_FIGURE_INPUTS:
+        original = root / name
+        shutil.copyfile(original, output / "figures" / original.name)
 
     (output / "data/style.json").write_text(
         json.dumps(
