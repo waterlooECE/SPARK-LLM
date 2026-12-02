@@ -92,7 +92,6 @@ summary quality.
 \assigned{Seamus Munkholm (Study 1, \#74)}{74}
 \assigned{Syed Khaja Ikramuddin (Studies 2--3, \#75)}{75}
 \assigned{Guneet Matharu (Study 4, \#76)}{76}
-\assigned{Zifan Si (Studies 5 and 8, \#77)}{77}
 
 As a distributed processing system, Apache Spark commonly faces uneven workload distribution. Spark’s stage completes only after all tasks finish. However, the partition with a larger workload becomes a straggler. SkewTune addresses a similar issue in MapReduce by identifying slow tasks and redistributing their remaining work during execution \cite{kwon2012skewtune}.
 
@@ -123,6 +122,25 @@ batching in arrival order and continuous batching. In the sweep over batch sizes
 our study, the source chunk size is held constant and differing desired
 batch sizes are investigated. The number of requests within each batch and the
 number of slots left inactive by completed requests are analysed.
+
+Spark groups operations into stages. An operation that regroups data across
+partitions needs a shuffle, and the next stage waits for
+it~\cite{zaharia2012rdd}. This matters when the chunks of one report are
+summarized in different partitions, because their summaries must be brought
+together before the merge. Ousterhout et al. measured how long Spark tasks
+were blocked on disk and network, and found that the network had little effect
+on job time in the workloads they studied~\cite{ousterhout2015}. Their
+workloads did not include LLM inference. In our execution policy study we
+record the shuffle size and the wait between the chunk and merge stages, and
+compare complete job times.
+
+$S^3$ predicts the output length of each request and uses the prediction to
+schedule requests and use more of the GPU~\cite{jin2023s3}. Our
+estimated-compute policy also plans from a prediction, but it predicts the
+generation time of a whole report from its number of chunk and merge calls. The
+prediction is made before the job starts and only decides which partition a
+report goes to. We then check whether a better time estimate also gives a
+shorter job.
 
 \section{System Design}
 \unassigned{82}
@@ -167,7 +185,110 @@ decrease the number of end summaries that hit the limit we set a limit of 1024 t
 \resultowner{Guneet Matharu}{76}
 
 \subsubsection{Execution policy and estimated-compute placement}
-\resultowner{Zifan Si}{77}
+
+Both experiments use the same 500 high-variability reports, three RTX 3070
+GPUs, 12 Spark partitions, chunks of up to 2048 tokens and a batch width of
+one. The model is Qwen2.5-1.5B-Instruct in FP16. Each setting was run three
+times. Within each experiment, every run produced the same final summaries
+from 2742 chunk calls and 481 merge calls, so the runs differ in scheduling
+and timing, not in the text produced.
+
+\paragraph{Keeping reports whole or splitting them}
+In document-owned execution, one Spark task summarizes all chunks of its
+reports and merges them. In independent-chunk execution, the chunks of a
+report can go to different partitions. Spark then regroups the chunk summaries
+by report and merges them in a second stage. Both modes use the same
+token-balanced assignment for the merges.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Complete job time for the two execution policies. Time saved is
+    document-owned time minus independent-chunk time.}
+  \label{tab:human-study5-time}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    Repetition & Document-owned & Independent chunks & Time saved \\
+    \midrule
+    1 & 3795.9\,s & 3773.8\,s & 22.1\,s (0.58\%) \\
+    2 & 3781.7\,s & 3766.6\,s & 15.0\,s (0.40\%) \\
+    3 & 3768.9\,s & 3753.2\,s & 15.7\,s (0.42\%) \\
+    \midrule
+    Median & 3781.7\,s & 3766.6\,s & 15.7\,s (0.42\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Independent chunks finished sooner in all three pairs, but only by 15 to
+22 seconds in a job of about 63 minutes (Table~\ref{tab:human-study5-time}).
+The two runs in a pair started between 11 and 81 hours apart, so part of this
+small difference could come from changes in the machines. The first
+independent-chunk run is also recorded with three attempts, while the other
+five runs have one. The table reports the accepted runs.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/study-5-stages.pdf}
+  \caption{Spark stages for the two execution policies. Panel (a) shows
+    repetition two. Panel (b) shows the median and range of the gap between
+    the last two workers to finish each stage.}
+  \label{fig:human-study5-stages}
+\end{figure*}
+
+Figure~\ref{fig:human-study5-stages} shows where the time went. The chunk stage
+took about 51.6 minutes and the merge stage about 10.4 minutes. Regrouping
+wrote 3.05~MB of shuffle data, and 0.5 to 0.7 seconds passed between the last
+chunk task and the first merge task. The median gap between the last two
+workers to finish was 66.8 seconds for document-owned tasks, 58.1 seconds for
+chunk tasks and 5.7 seconds for merge tasks. These stages do different work,
+so the gaps should not be added together to estimate idle GPU time.
+
+\paragraph{Placing reports by estimated compute time}
+Policy C uses the same longest-first rule as Policy B, but it balances
+estimated generation time instead of source tokens. The estimate is about
+3.33 seconds for each chunk call plus 4.08 seconds for each merge call. We
+fitted it on four reports and tested it on four others, none of which are in
+the 500-report workload. On the 12 test observations, the mean absolute error
+was 2.61 seconds per report, compared with 10.04 seconds for an estimate based
+on source tokens.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Equal-count (A), token-balanced (B) and estimated-compute (C)
+    placement. Values are medians of three runs, with the minimum and maximum
+    in brackets.}
+  \label{tab:human-study8-placement}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    & A & B & C \\
+    \midrule
+    Job time (min) & 65.00 & 63.03 & 63.05 \\
+    & [64.50--65.96] & [62.81--63.26] & [62.24--63.43] \\
+    Longest / median task & 1.236 & 1.040 & 1.034 \\
+    & [1.225--1.267] & [1.028--1.049] & [1.021--1.037] \\
+    Gap between last & 258 & 67 & 101 \\
+    two workers (s) & [224--300] & [15--113] & [15--123] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Both B and C were faster than A in every repetition
+(Table~\ref{tab:human-study8-placement}). The median paired saving over A was
+118.1 seconds (3.03\%) for B and 117.0 seconds (3.00\%) for C. Between B and C
+there was no consistent winner. C was slower by 9.8 and 1.1 seconds in the
+first two repetitions and faster by 34.7 seconds in the third.
+
+The task ratio was lower for C than for B in each repetition, so C's Spark
+tasks were slightly more even. However, its gap between the last two workers
+was larger than B's each time. Placement decides which reports share a
+partition, but Spark decides which worker runs each partition, so more even
+tasks do not always mean that the workers finish together. Planning took 17 to
+18~ms for C and about 3.5~ms for B, which is very small next to the job time.
+For this workload, counting source tokens gave about the same job time as the
+more detailed estimate.
 
 \subsubsection{Workload size and weak scaling}
 
