@@ -1,10 +1,21 @@
 \documentclass[conference,letterpaper]{IEEEtran}
 \usepackage[T1]{fontenc}
+\usepackage{array}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \pdftrailerid{}
+
+% Number headings as 1, 1.1 and 1.1.1 instead of I, A and 1).
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\renewcommand{\thesectiondis}{\thesection}
+\renewcommand{\thesubsectiondis}{\thesubsection}
+\renewcommand{\thesubsubsectiondis}{\thesubsubsection}
 
 \definecolor{ownerhighlight}{HTML}{F5D775}
 \definecolor{unassignedhighlight}{HTML}{F8D7DA}
@@ -143,20 +154,293 @@ report goes to. We then check whether a better time estimate also gives a
 shorter job.
 
 \section{System Design}
+\label{sec:human-system-design}
 \unassigned{82}
+
+Our system takes a collection of GovReport documents and produces one
+summary for each of them. A job runs as a single Spark application. The
+Spark driver prepares the work: it reads and tokenizes every report, plans
+how each report will be split and merged, and decides which reports go into
+which Spark partition. Spark then sends each partition to whichever GPU
+worker is free. Each worker keeps one copy of the Qwen2.5 model in GPU memory
+for the whole job. It summarizes the chunks of its reports and merges the
+chunk summaries into one final summary per report. At the end, the driver
+collects the summaries and checks that nothing is missing before saving them
+(Fig.~\ref{fig:human-system-flow}).
+
+The design keeps two decisions apart. Our code decides how reports are
+grouped into partitions and how a worker processes them. Spark decides which
+worker runs each partition. This lets us compare grouping policies without
+writing a new scheduler.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}[
+      node distance=4mm,
+      box/.style={draw=black!55, rounded corners=2pt, fill=white,
+        align=center, text width=0.56\columnwidth, inner sep=2.5pt,
+        font=\footnotesize},
+      flow/.style={-{Stealth[length=1.8mm]}, semithick, black!70},
+      lane/.style={rounded corners=3pt, inner sep=3pt},
+      lanelabel/.style={anchor=east, align=right, text width=1.35cm,
+        font=\footnotesize\bfseries}
+    ]
+    \node[box] (read) {Read and tokenize the GovReport documents};
+    \node[box, below=of read] (plan)
+      {Split each report into chunks and fix its merge plan};
+    \node[box, below=of plan] (place)
+      {Place whole reports into $K$ partitions (policy A, B or C)};
+    \node[box, below=of place] (dispatch)
+      {Send each partition task to the next free GPU worker};
+    \node[box, below=of dispatch] (admit)
+      {Take the next two reports in the partition};
+    \node[box, below=of admit] (batch)
+      {Summarize their chunks in batches of up to $W$};
+    \node[box, below=of batch] (merge)
+      {Merge each report's chunk summaries in source order};
+    \node[box, below=of merge] (check)
+      {Collect the summaries, check that every call ran once, and save};
+
+    \foreach \from/\to in {read/plan, plan/place, place/dispatch,
+        dispatch/admit, admit/batch, batch/merge, merge/check}
+      \draw[flow] (\from) -- (\to);
+    \draw[flow] (merge.east) -- ++(5mm,0) |- (admit.east)
+      node[pos=0.25, right, font=\scriptsize, align=left] {next\\window};
+
+    \coordinate (loop edge) at ($(merge.east)+(11mm,0)$);
+
+    \begin{scope}[on background layer]
+      \node[lane, fill=blue!7, fit=(read)(place)] (driver) {};
+      \node[lane, fill=black!7, fit=(dispatch)] (spark) {};
+      \node[lane, fill=orange!12, fit=(admit)(merge)(loop edge)] (gpu) {};
+      \node[lane, fill=blue!7, fit=(check)] (collect) {};
+    \end{scope}
+
+    \node[lanelabel] at ($(driver.west)+(-1mm,0)$) {Spark driver};
+    \node[lanelabel] at ($(spark.west)+(-1mm,0)$) {Spark};
+    \node[lanelabel] at ($(gpu.west)+(-1mm,0)$) {Each GPU worker};
+    \node[lanelabel] at ($(collect.west)+(-1mm,0)$) {Spark driver};
+  \end{tikzpicture}
+  \caption{Flow of one summarization job. $K$ is the number of Spark
+    partitions and $W$ is the batch width. Each worker processes a partition
+    two reports at a time. Experiment~5 replaces the worker steps with the
+    two-stage path in Table~\ref{tab:human-execution-modes}.}
+  \label{fig:human-system-flow}
+\end{figure}
 
 \subsection{Work model and placement policies}
 
-\subsection{Source coverage and deterministic merge topology}
+The work a report creates depends mostly on its length. A report with $L_d$
+source tokens and a chunk limit of $S$ tokens is split into
+$c_d=\lceil L_d/S\rceil$ chunks. Each chunk needs one model call, and a
+report with more than one chunk also needs at least one merge call. With
+$S=2{,}048$, for example, a report of 8,192 tokens needs four chunk calls and
+one merge call, while a 1,500-token report needs a single call. Lengths vary
+widely: in our high-variability workload the shortest report has 178 source
+tokens and the longest has 98,155.
 
-\subsection{Persistent replicas and fixed tensor batching}
+A Spark job ends only when its last partition finishes, so the way reports
+are grouped matters. We compare three placement policies
+(Table~\ref{tab:human-placement-policies}). All of them place whole reports,
+so each report's chunk and merge calls stay in one partition.
 
-\subsection{Independent chunks and execution correctness}
+\begin{itemize}
+  \item \textbf{A, equal count:} shuffles the report IDs with a fixed seed
+    and deals them out in turn. Every partition gets the same number of
+    reports, give or take one, whatever their length.
+  \item \textbf{B, token balanced:} sorts the reports from longest to
+    shortest and gives each one to the partition with the fewest source
+    tokens so far. This is the longest-processing-time rule of
+    Graham~\cite{graham1969bounds}, with source tokens standing in for
+    processing time.
+  \item \textbf{C, estimated compute:} uses the same rule as B but weighs
+    each report by its predicted generation time, 3.33~s for each chunk call
+    plus 4.08~s for each merge call. We fitted these two values on separate
+    calibration reports that do not appear in any test workload.
+\end{itemize}
+
+Ties are broken by report ID and then by partition ID, so the same input
+always gives the same assignment. Inside a partition, reports keep their
+original input order. The policies only decide which reports share a
+partition. Spark still hands partitions to workers as they become free, so
+no policy controls which GPU a report runs on.
+
+\begin{table}[!t]
+  \centering
+  \caption{The three placement policies. Each one assigns whole reports to
+    $K$ partitions before the job starts. In policy C, $c$ and $m$ are the
+    report's numbers of chunk and merge calls.}
+  \label{tab:human-placement-policies}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\columnwidth}
+      >{\raggedright\arraybackslash}p{0.21\columnwidth}
+      >{\raggedright\arraybackslash}p{0.29\columnwidth}
+      >{\raggedright\arraybackslash}p{0.25\columnwidth}@{}}
+    \toprule
+    Policy & Weight per report & How reports are placed &
+      Not taken into account \\
+    \midrule
+    A: Equal count & 1 & Seeded shuffle, then dealt to partitions in turn &
+      Report length \\
+    B: Token balanced & Source tokens & Longest first, each to the partition
+      with the least weight so far & Output length, merge calls, GPU speed \\
+    C: Estimated compute & Predicted seconds, $3.33c+4.08m$ & Same rule as B &
+      Actual output length, GPU speed \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Chunking and merge plans}
+
+Every source token goes into exactly one chunk. The driver tokenizes each
+report with the Qwen tokenizer and cuts the token list into consecutive
+chunks of at most $S$ tokens. Chunks do not overlap, and only the last chunk
+of a report can be shorter. The chunk tokens are placed directly into the
+model's prompt, so the text is never decoded and re-encoded at chunk
+boundaries.
+
+Before any generation starts, the driver also fixes each report's merge plan.
+A merge call combines up to $f$ summaries in source order, separated by a
+blank line. The fan-in $f$ is the largest number of summaries that are sure
+to fit within the merge input limit, even if every summary reaches the output
+cap. If a report has more than $f$ chunks, the summaries are merged in groups
+and the group results are merged again. A group with only one item is passed
+on without a call, and a one-chunk report uses its chunk summary as its final
+summary. With 2,048-token chunks, the longest high-variability report splits
+into 48 chunks, so one merge call is enough when $f=124$. When $f=30$, a
+32-chunk report needs two merges, of 30 and 2 summaries, and a third merge to
+combine their results.
+
+The merge plan depends only on the number of chunks, not on how long the
+generated summaries turn out to be. Changing the placement policy or the
+batch width therefore leaves the set of model calls unchanged, which keeps
+the timings comparable. Before each call, the code checks the request against
+its token limit and the model's 32,768-token context window. A request that
+does not fit stops the job instead of being cut short.
+Table~\ref{tab:human-pipeline-settings} lists the values used on each
+platform.
+
+\begin{table}[!t]
+  \centering
+  \caption{Pipeline settings on the two platforms. In Experiment~9, widths
+    above one use 2,048-token chunks, and longer chunks use width one.}
+  \label{tab:human-pipeline-settings}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Setting & Experiments 1--8 & Experiment 9 \\
+    \midrule
+    GPUs & 1--3 RTX 3070, 8 GiB & 1 RTX PRO 6000 \\
+    Qwen2.5 model, FP16 & 1.5B & 1.5B, 7B and 14B \\
+    Chunk limit $S$ (tokens) & 2,048 & 2,048--30,720 \\
+    Chunk batch width $W$ & 1 or 4 & 1--15 \\
+    Output cap per call (tokens) & 256 & 1,024 \\
+    Merge input limit (tokens) & 32,000 & 31,687 \\
+    Merge fan-in $f$ & 124 & 30 \\
+    Reports per window & 2 & 2 \\
+    Merge batch width & 1 & 1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Model copies and GPU batching}
+
+Each GPU worker runs one complete FP16 copy of the model. It loads the model
+once, runs one short warm-up call and then reuses the same copy for every
+partition it receives during the job. The code records the host, process,
+GPU and model instance for each task and rejects the run if any of them
+changes, so each GPU loads its model exactly once per job.
+
+Inside a partition, the worker processes reports in small windows
+(Fig.~\ref{fig:human-system-flow}). It takes the next two reports and puts
+all of their chunks into one first-in, first-out queue. It then summarizes
+the queue in batches of at most $W$ chunks, where $W$ is the batch width. A
+batch can mix chunks from both reports, and the last batch of a window can
+be partly empty. When all chunks in the window are done, the worker merges
+the two reports one merge call at a time. Only then does it start the next
+window. Every batch width uses the same window, including $W=1$, so changing
+$W$ only changes how chunks are grouped into GPU calls.
+
+A batch is one call to the model's \texttt{generate()} function with a
+two-dimensional input. Shorter inputs are padded on the left and masked, so
+the padding is not read as text. Decoding is greedy, and each row stops at
+its end-of-sequence token or at the output cap. The batch is fixed: a row
+that finishes early leaves its slot empty until the whole batch is done, and
+no new request can join a running batch. Repeated runs with the same
+settings produced the same summaries. Batching changes the shape of the
+computation, and in our runs a different batch width changed the text of
+some summaries.
+
+For one follow-up in Experiment~9, we also tested a streaming variant. It
+removes the two-report window, so batches keep drawing chunks from the next
+reports in the partition. A report is merged as soon as its last chunk
+finishes.
+
+\subsection{Independent chunks and correctness checks}
+\label{sec:human-correctness}
+
+In the default document-owned mode, all of a report's work stays in one Spark
+task. Experiment~5 tests an alternative in which chunks are scheduled on
+their own (Table~\ref{tab:human-execution-modes}). The driver numbers all
+chunks in input order and deals them out to the $K$ partitions in turn, so
+the chunks of one long report can run on different GPUs. After every chunk
+has been summarized, Spark shuffles the chunk summaries so that each
+report's summaries end up in the same partition. That partition checks that
+it has every chunk of the report exactly once, puts the summaries back in
+source order and runs the same merge plan. Merge partitions follow the
+token-balanced assignment of policy B. This mode gives Spark smaller units
+of work. It also adds a shuffle and a point where all merges wait for the
+whole chunk stage to finish.
+
+\begin{table}[!t]
+  \centering
+  \caption{Document-owned and independent-chunk execution.}
+  \label{tab:human-execution-modes}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\columnwidth}
+      >{\raggedright\arraybackslash}p{0.33\columnwidth}
+      >{\raggedright\arraybackslash}p{0.33\columnwidth}@{}}
+    \toprule
+    & Document-owned & Independent chunks \\
+    \midrule
+    Unit placed in partitions & Whole reports & Single chunks, dealt to
+      partitions in turn \\
+    Where merges run & In the same task, after the report's chunks & In a
+      second stage, after a shuffle \\
+    Merges wait for & The chunks in their own window & Every chunk in the
+      job \\
+    Used in & Experiments 1--9 & Experiment 5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A run counts only if it is complete. It must produce exactly one non-empty
+final summary for every report, and its trace must show every planned chunk
+and merge call exactly once. Spark speculation, dynamic allocation and
+automatic task retries are turned off, so a failed or repeated task makes
+the run fail instead of being hidden. Each task uses one CPU core and one
+GPU. The driver also saves Spark's event log and a trace of every model call,
+including batch width, padding, generated tokens and GPU memory. We use these
+records to explain the timings in our results.
 
 \section{Experimental Methodology and Results}
 
 \subsection{Experimental Methodology}
 \unassigned{89}
+
+We ran the experiments on two platforms. Experiments 1--8 used the Ecetesla
+cluster: three hosts, each with one RTX 3070 GPU with 8~GiB of memory,
+running Spark in standalone mode. Experiment~9 used one RTX PRO 6000
+Blackwell GPU on the Nebula server, with Spark running on that single host.
+Both platforms used Python 3.12, Spark 4.0.1 and Transformers 4.51.3, with
+PyTorch 2.6.0 on Ecetesla and 2.7.1 on Nebula. The GovReport dataset and
+every Qwen2.5 model were pinned to fixed revisions and loaded from local
+copies, so no job downloaded anything while it was being timed.
+Table~\ref{tab:human-pipeline-settings} lists the pipeline settings on each
+platform.
 
 \subsubsection{Output calibration}
 
@@ -167,11 +451,206 @@ decrease the number of end summaries that hit the limit we set a limit of 1024 t
 
 \subsubsection{Workload construction}
 
+All workloads use complete, unchanged reports from the GovReport training
+split~\cite{huang2021govreport}. We never split, join or edit reports to
+create a length pattern. After removing duplicate texts, the training split
+has 17,504 distinct reports. We set aside 24 of them for calibration and
+excluded 285 reports used in earlier test runs, which left 17,195 reports to
+draw from. Calibration reports never appear in a test workload.
+Table~\ref{tab:human-workloads} lists the workloads.
+
+\begin{table}[!t]
+  \centering
+  \caption{Workloads. Tokens are source tokens counted with the Qwen
+    tokenizer. CV is the standard deviation of report length divided by the
+    mean.}
+  \label{tab:human-workloads}
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{@{}lrrrrl@{}}
+    \toprule
+    Workload & Reports & Tokens (M) & CV & Longest & Used in \\
+    \midrule
+    Low variability & 500 & 5.08 & 0.10 & 13,856 & Exp.\ 1, 2 \\
+    Moderate variability & 500 & 5.08 & 0.49 & 34,475 & Exp.\ 1 \\
+    High variability & 500 & 5.09 & 0.98 & 98,155 & Exp.\ 1--3, 5, 8 \\
+    AF01 & 1,000 & 10.34 & 0.79 & 72,060 & Exp.\ 4 \\
+    AF02 & 1,000 & 10.45 & 0.74 & 89,150 & Exp.\ 4 \\
+    AF03 & 1,000 & 10.14 & 0.66 & 56,105 & Exp.\ 4 \\
+    Natural subset & 500 & 5.28 & 0.78 & 64,246 & Exp.\ 4, 9 \\
+    Nested sets & 500--1,500 & 5.09--15.23 & 0.98 & 107,750 & Exp.\ 6, 7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The three length-variability sets contain 500 reports each. They have nearly
+the same total length, about 5.08 million source tokens, and the same mix of
+314 GAO and 186 CRS reports. What differs is how much report lengths vary,
+measured by the coefficient of variation (CV). We aimed for CVs of 0.10, 0.50
+and 1.00 and reached 0.10, 0.49 and 0.98. The sets contain different reports,
+so a difference between them can come from content as well as from length
+variation.
+
+The natural workloads were drawn at random, with no length target. AF01,
+AF02 and AF03 each contain 1,000 reports. Together they contain 2,808
+different reports, so they overlap slightly. The 500-report natural subset
+is a random sample of AF01. Experiment~4 uses it for its batching check, and
+Experiment~9 uses it for every model and setting.
+
+For Experiments 6 and 7 we built nested sets of 500, 1,000 and 1,500 reports.
+Each larger set adds a new block of 500 reports to the previous one, and the
+first block has the same reports as the high-variability set. The blocks
+were chosen to carry nearly equal work. Their source-token totals differ
+from the block mean by at most 0.26\%, their chunk counts by 0.35\% and their
+merge counts by 0.14\%. This lets Experiment~7 give every GPU about the same
+amount of work.
+
 \subsubsection{Comparison matrix and repetitions}
+
+Table~\ref{tab:human-experiments} lists the nine experiments. Each one
+changes one or two settings and keeps the rest fixed. Every setting was run
+three times. Each run is a complete job that starts with a fresh model load,
+and no summaries are reused between runs.
+
+\begin{table*}[!t]
+  \centering
+  \caption{The nine experiments. $p$ is the number of GPUs, $K$ the number
+    of Spark partitions, $W$ the chunk batch width, $S$ the chunk limit and
+    $N$ the number of reports. Runs shared between experiments are listed
+    under each experiment that uses them but were run only once, so the
+    column adds up to more than the 273 distinct runs.}
+  \label{tab:human-experiments}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}r>{\raggedright\arraybackslash}p{0.2\textwidth}
+      >{\raggedright\arraybackslash}p{0.27\textwidth}
+      >{\raggedright\arraybackslash}p{0.25\textwidth}r@{}}
+    \toprule
+    Exp. & Workload & What changes & What stays fixed & Runs \\
+    \midrule
+    1 & Low, moderate and high variability & Policy A/B; $p=1,2,3$ &
+      $K=12$, $W=1$ & 54 \\
+    2 & Low and high variability & Policy A/B; $W=1,4$ & $p=3$, $K=12$ & 24 \\
+    3 & High variability & Policy A/B; $K=3,12$ & $p=3$, $W=1$ & 12 \\
+    4 & AF01, AF02, AF03 & Policy A/B; $K=3,12,48$ & $p=3$, $W=4$ & 54 \\
+    4 & Natural subset & Policy A/B; $W=1,4$ & $p=3$, $K=12$ & 12 \\
+    5 & High variability & Document-owned or independent chunks &
+      Policy B, $p=3$, $K=12$, $W=1$ & 6 \\
+    6 & Nested sets & Policy A/B; $N=500, 1{,}000, 1{,}500$ &
+      $p=3$, $K=12$, $W=1$ & 18 \\
+    7 & Nested sets & Policy A/B; $(N,p,K)=(500,1,4)$, $(1{,}000,2,8)$,
+      $(1{,}500,3,12)$ & $W=1$ & 18 \\
+    8 & High variability & Policy A/B/C & $p=3$, $K=12$, $W=1$ & 9 \\
+    9 & Natural subset & Model 1.5B/7B/14B; $W=1$--15 at $S=2{,}048$, or
+      $S=4{,}096$--30,720 at $W=1$ & Policy B, $p=1$, $K=12$ & 99 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+The runs came from three campaigns. Experiments 1--8 share one campaign of
+120 runs on Ecetesla. Some settings serve more than one experiment, so we
+ran them once and reused the same timings. For example, token balancing on
+the high-variability set with three GPUs and 12 partitions is a control in
+Experiments 1, 2, 3, 5 and 8. The 1,000-report placement part of
+Experiment~4 is a separate campaign of 54 runs. Experiment~9 adds 99 runs
+on Nebula, 33 for each model. This gives 273 distinct runs. A reused run is
+counted once and does not add a repetition.
+
+Before a campaign started, we fixed its full plan: the settings, the report
+lists, the expected partition assignments and the run order. Within each
+repetition, runs that are compared directly were kept together in a block.
+The blocks were shuffled with a fixed seed, and so was the order of the
+policies inside each block. The aim was to keep slow periods on the machines
+from affecting only one policy. Paired runs still did not always start close
+together, so we report the time between their start times where it matters.
+
+In Experiment~9, each model has its own baseline of 2,048-token chunks at
+width one. Every other setting is compared with the baseline of the same
+model and repetition. The three models were timed in separate cohorts, so
+comparisons across models are descriptive.
 
 \subsubsection{Timing, metrics and statistical summaries}
 
+Our main measure is complete-job time $T$. The clock starts when the job
+loads its configuration and stops after the final summaries and the
+acceptance record are written. It therefore includes reading and tokenizing
+the reports, placement, model loading, the warm-up call, inference and the
+trace checks. It does not include waiting in a queue, shutting Spark down,
+ROUGE scoring or copying results. Table~\ref{tab:human-metrics} defines the
+metrics we derive from $T$ and from the traces.
+
+\begin{table}[!t]
+  \centering
+  \caption{Metrics. $T(p)$ is complete-job time on $p$ GPUs. $T_A$ and $T_B$
+    are the times of a matched pair under policies A and B.}
+  \label{tab:human-metrics}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3\columnwidth}
+      >{\raggedright\arraybackslash}p{0.66\columnwidth}@{}}
+    \toprule
+    Metric & Definition \\
+    \midrule
+    Speedup & Baseline time divided by treatment time \\
+    Strong-scaling efficiency & $T(1)/\bigl(p\,T(p)\bigr)$ on the same
+      reports \\
+    Weak-scaling efficiency & $T(1)/T(p)$ with 500 reports per GPU \\
+    Time saved by B & $100\,(T_A-T_B)/T_A$ percent \\
+    Throughput & Reports per allocated GPU-hour, $3600N/(pT)$ \\
+    Partition imbalance & Source tokens of the largest partition divided by
+      the mean \\
+    Task balance & Longest Spark task divided by the median task \\
+    Worker finish gap & Time between the last two GPU workers finishing,
+      on the driver's clock \\
+    Batch fill & Mean chunks per GPU call and share of full batches \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We compare runs in matched pairs. A pair uses the same workload and
+repetition number, and its settings differ only in the one being tested. We
+compute the ratio or difference for each pair first and then take the median
+of the three pairs. We also report the smallest and largest of the three
+values. With three runs per setting, these are descriptive summaries. We do
+not compute confidence intervals or significance tests. When the three pairs
+disagree in direction, we say so instead of reporting only the median.
+
 \subsubsection{Diagnostics, correctness and summary evaluation}
+
+A run is accepted only if it passes the checks in
+Section~\ref{sec:human-correctness}: exactly one non-empty summary per
+report and every planned chunk and merge call exactly once. Failed or
+interrupted attempts stay in the records. When a run had to be repeated, the
+new attempt is stored as part of the same run, and only accepted attempts
+are used in the results.
+
+To explain differences in job time, we use diagnostics from Spark and from
+our call traces (Table~\ref{tab:human-metrics}). Partition imbalance and
+task balance show how even the planned and actual work was. The worker
+finish gap shows how long one worker kept running after the others had
+finished. It measures when tasks ended, not how long a GPU sat idle. From
+the traces we also take the number of chunks in each GPU call, padding,
+slots left empty after a row finished, generated tokens, PyTorch peak
+reserved GPU memory, and the time spent generating chunk and merge
+summaries. A batch counts once in these timers, even though it serves
+several chunks.
+
+We measure summary quality with ROUGE-L F1~\cite{lin2004rouge} against the
+GovReport reference summaries. We use \texttt{rouge-score} 0.1.2 with Porter
+stemming, score each report separately and average over all reports in a
+run. ROUGE-L measures word overlap with the reference. It does not show
+whether a summary is factually correct or covers the main findings of the
+report. Repeated runs of a setting produced identical summaries, so the
+repeats do not add independent quality samples.
+
+We also compare the summaries themselves. Before each campaign, we declared
+which pairs of runs should be compared, 324 pairs in total. For each pair,
+we check that both runs are complete and use compatible settings, then
+compare the final text report by report. If every summary is identical, the
+pair passes. If any summary changes, the result is inconclusive: a changed
+summary may be just as good or may lose information, and ROUGE alone cannot
+tell which. In Experiment~9, we also count how many final summaries stopped
+at the output cap instead of ending on their own.
 
 \subsection{Results}
 
