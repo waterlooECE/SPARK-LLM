@@ -32,6 +32,8 @@
 
 \title{Performance and Scalability of\\
 Long-Document Summarization with LLMs}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black,
+  urlcolor=blue!60!black}
 \hypersetup{pdftitle={Performance and Scalability of Long-Document Summarization with LLMs}}
 \author{%
   \IEEEauthorblockN{Igor Tiapkin, Zifan Si, Muhammad Masood ur Rehman,\\
@@ -100,23 +102,221 @@ chunk size. We analyse the influence of these factors on both runtime and
 summary quality.
 
 \section{Related Work}
-\assigned{Seamus Munkholm (Study 1, \#74)}{74}
-\assigned{Syed Khaja Ikramuddin (Studies 2--3, \#75)}{75}
-\assigned{Guneet Matharu (Study 4, \#76)}{76}
 
-As a distributed processing system, Apache Spark commonly faces uneven workload distribution. Spark’s stage completes only after all tasks finish. However, the partition with a larger workload becomes a straggler. SkewTune addresses a similar issue in MapReduce by identifying slow tasks and redistributing their remaining work during execution \cite{kwon2012skewtune}.
+We group related work by the experiment it informs. Each subsection first
+states what the experiment tests and then discusses the related papers. A few
+papers appear under more than one experiment.
 
-Processing time in LLM inference depends on the lengths of both the input and output generated. Thus, workload differences play an important role. Llumnix addresses this challenge by dynamically migrating requests between inference instances \cite{sun2024llumnix}. This improves resource utilization and reduces imbalance, but remains effective for online serving. Our study focuses on offline document processing, where input documents are available before execution.
+\subsection{Experiment 1: Strong scaling and placement}
 
-Our study uses a simpler approach based on the Longest-Processing-Time (LPT) scheduling principle \cite{graham1969bounds}. The documents are sorted based on number of source tokens and assigned to the partition with the lowest accumulated token count. As source length does not perfectly predict inference time, balanced token counts may not guarantee balanced execution times.
+Experiment~1 compares equal-count and token-balanced placement on three sets
+with different length variation, using one, two and three GPUs.
 
-Weak scaling includes determining the ability of a system to maintain constant execution time while increasing both workload and computational resources. Recent work by Dash et al. demonstrates this concept in large-scale LLM training. They used the Frontier supercomputer to analyze weak-scaling efficiency across thousands of GPUs. Although this study is concerned with model training, it illustrates the need to evaluate scaling \cite{dash2024optimizing}.
+\subsubsection{Reporting speedup and variation}
+\href{https://doi.org/10.1145/2807591.2807644}{Hoefler and Belli} give rules
+for reporting the performance of parallel systems. A speedup should state its
+base case and the base case's absolute time, and repeated measurements should
+be reported with their variation, without assuming that they follow a normal
+distribution~\cite{hoefler2015benchmarking}. Our speedup baseline is the same
+Spark job on one GPU, and we report the median and range of three paired runs.
 
-Resource scaling does not guarantee efficient distributed execution. Will et al. Studied autoscaling in Spark batch processing, reporting no significant improvement in resource efficiency as compared to static resource allocation \cite{will2025autoscaling}. This highlights the need to measure performance of the system as a whole rather than assume that providing more resources will yield proportional benefits.
+\subsubsection{Variation between repeated runs}
+\href{https://www.usenix.org/conference/osdi18/presentation/maricq}{Maricq et
+al.}\ measured performance on 835 servers of a shared testbed over ten months.
+They found enough variation between runs that comparisons need repeated
+measurements, and they give a method for choosing the number of
+repetitions~\cite{maricq2018taming}. We run every setting three times and
+compare policies in matched pairs.
 
-Arango et al. study data-parallel LLM inference, where each GPU runs a separate copy of the model and processes different requests \cite{arango2025prefix}. Their study examines system performance with increasing GPU and incoming requests for online inference. In contrast, our study considers weak scaling of offline workloads. As the documents are available before execution, we compare two predefined placement policies. This comparison examines which policies maintain stable time taken to complete the job as document volume and GPU count increase together.
+\subsubsection{Amdahl's law}
+\href{https://doi.org/10.1145/1465482.1465560}{Amdahl} pointed out that the
+part of a job that cannot run in parallel limits the speedup from adding
+processors~\cite{amdahl1967validity}. In our jobs, the driver reads, tokenizes
+and places every report once, whatever the number of GPUs.
 
-Parrot~\cite{lin2024parrot} arranges work for applications according to
+\subsubsection{Where analytics jobs spend time}
+\href{https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ousterhout}{Ousterhout
+et al.}\ found that the Spark SQL workloads they studied were mostly limited by
+the CPU, and that network optimizations could reduce median job time by at
+most 2\%~\cite{ousterhout2015}. In our jobs, most of the time is spent in LLM
+inference on the GPUs.
+
+\subsection{Experiment 2: Placement and chunk batching}
+
+Our pipeline uses a fixed batch of up to four chunks inside each Spark task.
+Batching changes how long each partition takes, so Experiment~2 asks whether
+the benefit of token-balanced placement still holds when chunks are batched.
+
+\subsubsection{Iteration-level batching}
+Batching runs several requests through the model in one call.
+\href{https://www.usenix.org/conference/osdi22/presentation/yu}{Orca} showed
+that batching whole requests wastes GPU capacity: a request that finishes
+early keeps its place until the whole batch ends. Orca instead schedules at
+each generation step, so requests can join and leave a running
+batch~\cite{yu2022orca}. Our batches are fixed in the way Orca describes: a
+chunk that finishes early leaves its slot empty until the batch ends.
+
+\subsubsection{Resource-aware offline batching}
+\href{https://doi.org/10.1145/3779212.3790133}{BlendServe} targets offline
+inference. It reorders requests so that each batch mixes compute-heavy and
+memory-heavy requests, and it shares common prompt
+prefixes~\cite{zhao2026blendserve}.
+
+\subsubsection{Prefix sharing in large batches}
+\href{https://proceedings.mlsys.org/paper_files/paper/2026/hash/5b7ae1758452854dee4e962207d38304-Abstract-Conference.html}{BatchLLM}
+also targets offline inference, where all requests are known in advance. It
+shares common prompt prefixes across the whole set of requests and forms
+batches that keep the GPU busy~\cite{zheng2026batchllm}. Our pipeline does
+not reorder requests or share prefixes: chunks run in their input order, and
+each prompt is processed in full.
+
+\subsection{Experiment 3: Partition count}
+
+Experiment~3 compares three partitions, one per GPU, with 12 partitions that
+Spark hands out as GPUs become free.
+
+\subsubsection{Tiny tasks}
+\href{https://www.usenix.org/conference/hotos13/session/ousterhout}{Ousterhout
+et al.}\ argued for splitting jobs into many short tasks, so that the
+scheduler evens out the load without special handling for
+skew~\cite{ousterhout2013tiny}. In our pipeline a task cannot be smaller than
+one report, because a report's chunks and merges stay together. The longest
+report therefore sets a lower limit on task length.
+
+\subsubsection{Granularity and overhead}
+\href{https://doi.org/10.1109/TPDS.2022.3233712}{Bora et al.}\ showed that
+splitting a job into more tasks than workers reduces the variation in work
+per worker, but the overhead of scheduling and managing tasks grows with their
+number and eventually outweighs the benefit. They measured this on an Apache
+Spark cluster and built a model of the overhead~\cite{bora2023tinytasks}. With
+12 partitions, each of our GPUs runs four tasks on average.
+
+\subsubsection{List scheduling}
+When there are more partitions than GPUs, Spark gives the next partition to
+whichever GPU becomes free. This is the greedy list scheduling analysed by
+\href{https://doi.org/10.1137/0117039}{Graham}~\cite{graham1969bounds}. With
+one partition per GPU, the placement policy alone fixes each GPU's work.
+
+\subsection{Experiment 4: Natural workloads}
+
+Experiments 1--3 use sets built to a chosen length variation. Experiment~4
+instead draws 1,000 reports at random, tests 3, 12 and 48 partitions and uses
+batch width four in every placement run. A separate check on a 500-report
+subset repeats the batching comparison of Experiment~2 on naturally drawn
+reports.
+
+\subsubsection{Task size}
+Moving to 48 partitions goes further toward the small tasks discussed by
+\href{https://www.usenix.org/conference/hotos13/session/ousterhout}{Ousterhout
+et al.}~\cite{ousterhout2013tiny}. Each task still holds whole reports, so the
+longest report still sets a lower limit on task length.
+
+\subsubsection{Workers of different speeds}
+\href{https://doi.org/10.1109/IPDPSW.2010.5470880}{Xie et al.}\ placed data on
+the nodes of a Hadoop cluster according to each node's measured processing
+speed, so that faster nodes receive more data before the job
+runs~\cite{xie2010placement}. Our placement policies assume equal GPUs: token
+balancing gives each partition about the same number of source tokens,
+whichever GPU runs it.
+
+\subsubsection{Fixed batches}
+As described for Experiment~2,
+\href{https://www.usenix.org/conference/osdi22/presentation/yu}{Orca} lets
+requests join and leave a batch at each generation step~\cite{yu2022orca}.
+Experiment~4 uses fixed batches of width four, so a slot freed by a chunk that
+finishes early stays empty until the batch ends. We count these empty slots to
+explain why width four is not four times faster than width one.
+
+\subsection{Experiment 5: Execution policy}
+
+Experiment~5 compares document-owned execution with independent chunks
+(Table~\ref{tab:human-execution-modes}). In our execution policy study we
+record the shuffle size and the wait between the chunk and merge stages, and
+compare complete job times.
+
+\subsubsection{Stages and shuffles}
+\href{https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/zaharia}{Spark}
+groups operations into stages. An operation that regroups data across
+partitions needs a shuffle, and the next stage waits for
+it~\cite{zaharia2012rdd}. This matters when the chunks of one report are
+summarized in different partitions, because their summaries must be brought
+together before the merge.
+
+\subsubsection{Where Spark jobs spend time}
+\href{https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ousterhout}{Ousterhout
+et al.} measured how long Spark tasks were blocked on disk and network, and
+found that the network had little effect on job time in the workloads they
+studied~\cite{ousterhout2015}. Their workloads did not include LLM inference.
+
+\subsubsection{Scheduling related LLM requests}
+\href{https://www.usenix.org/conference/osdi24/presentation/lin-chaofan}{Parrot}
+schedules a document's chunk requests and the merge request that depends on
+them together inside the serving engine, which reduces end-to-end
+latency~\cite{lin2024parrot}. We keep the inference engine fixed and change
+only how Spark groups and schedules the chunk and merge work.
+
+\subsection{Experiment 6: Workload size}
+
+Experiment~6 keeps three GPUs and 12 partitions and grows the collection from
+500 to 1,500 reports. It measures whether the time saved by token balancing
+grows with the workload.
+
+\subsubsection{Skew in data-parallel jobs}
+As a distributed processing system, Apache Spark commonly faces uneven workload distribution. Spark’s stage completes only after all tasks finish. However, the partition with a larger workload becomes a straggler. \href{https://doi.org/10.1145/2213836.2213840}{SkewTune} addresses a similar issue in MapReduce by identifying slow tasks and redistributing their remaining work during execution \cite{kwon2012skewtune}.
+
+\subsubsection{Length-dependent inference time}
+Processing time in LLM inference depends on the lengths of both the input and output generated. Thus, workload differences play an important role. \href{https://www.usenix.org/conference/osdi24/presentation/sun-biao}{Llumnix} addresses this challenge by dynamically migrating requests between inference instances \cite{sun2024llumnix}. This improves resource utilization and reduces imbalance, but remains effective for online serving. Our study focuses on offline document processing, where input documents are available before execution.
+
+\subsubsection{Longest-processing-time rule}
+Our study uses a simpler approach based on the \href{https://doi.org/10.1137/0117039}{Longest-Processing-Time (LPT)} scheduling principle \cite{graham1969bounds}. The documents are sorted based on number of source tokens and assigned to the partition with the lowest accumulated token count. As source length does not perfectly predict inference time, balanced token counts may not guarantee balanced execution times.
+
+\subsection{Experiment 7: Weak scaling}
+
+Experiment~7 gives each GPU 500 reports and compares one, two and three GPUs,
+so the work per GPU stays about the same.
+
+\subsubsection{Weak scaling in LLM training}
+Weak scaling includes determining the ability of a system to maintain constant execution time while increasing both workload and computational resources. Recent work by \href{https://arxiv.org/abs/2312.12705}{Dash et al.} demonstrates this concept in large-scale LLM training. They used the Frontier supercomputer to analyze weak-scaling efficiency across thousands of GPUs. Although this study is concerned with model training, it illustrates the need to evaluate scaling \cite{dash2024optimizing}.
+
+\subsubsection{Autoscaling and resource efficiency}
+Resource scaling does not guarantee efficient distributed execution. \href{https://doi.org/10.1109/BigData62323.2024.10825367}{Will et al.} studied autoscaling in Spark batch processing, reporting no significant improvement in resource efficiency as compared to static resource allocation \cite{will2025autoscaling}. This highlights the need to measure performance of the system as a whole rather than assume that providing more resources will yield proportional benefits.
+
+\subsubsection{Data-parallel LLM inference}
+\href{https://iclr.cc/virtual/2025/33543}{Arango et al.} study data-parallel LLM inference, where each GPU runs a separate copy of the model and processes different requests \cite{arango2025prefix}. Their simulation measures latency for online inference on eight GPUs at different rates of incoming requests. In contrast, our study considers weak scaling of offline workloads. As the documents are available before execution, we compare two predefined placement policies. This comparison examines which policies maintain stable time taken to complete the job as document volume and GPU count increase together.
+
+\subsection{Experiment 8: Estimated-compute placement}
+
+Experiment~8 compares the estimated-compute policy with the equal-count and
+token-balanced policies on the high-variability set.
+
+\subsubsection{Bound for the longest-processing-time rule}
+\href{https://doi.org/10.1137/0117039}{Graham} showed that the
+longest-processing-time rule finishes within $4/3-1/(3m)$ of the best possible
+time on $m$ machines~\cite{graham1969bounds}. Policies B and C both use this
+rule. They differ only in the weight given to each report.
+
+\subsubsection{Output-length prediction}
+\href{https://doi.org/10.52202/075280-0791}{$S^3$} predicts the output length
+of each request and uses the prediction to schedule requests and use more of
+the GPU~\cite{jin2023s3}. Our estimated-compute policy also plans from a
+prediction, but it predicts the generation time of a whole report from its
+number of chunk and merge calls. The prediction is made before the job starts
+and only decides which partition a report goes to. We then check whether a
+better time estimate also gives a shorter job.
+
+\subsubsection{Batching by predicted length}
+\href{https://doi.org/10.1145/3843225}{Multi-Bin Batching} puts requests with
+similar predicted output lengths into the same batch, so short requests spend
+less time waiting for long ones~\cite{guldogan2026multibin}. We use our
+estimate to place reports, not to form batches.
+
+\subsection{Experiment 9: Chunk length and batching}
+
+Experiment~9 runs on one GPU and changes either the chunk batch width or the
+chunk length, for three model sizes.
+
+\subsubsection{Map-reduce summarization}
+\href{https://www.usenix.org/conference/osdi24/presentation/lin-chaofan}{Parrot}~\cite{lin2024parrot} arranges work for applications according to
 relationships between requests. Parallel sub-requests summarise chunks of a
 document and then a further request is used to merge these together. Different
 chunk and output sizes are tested and the time taken to process a document is
@@ -126,7 +326,18 @@ inference engine and adjust the chunk size at a batch width of one. We measure
 the number of chunk and merge calls, the number of generated tokens, and the
 time to complete the Spark job.
 
-Multi-Bin Batching~\cite{guldogan2026multibin} investigates effects of
+\subsubsection{Chunking methods}
+\href{https://doi.org/10.1109/UBMK67458.2025.11206896}{D\"undar et al.}\
+compared fixed-length, recursive, overlapping and semantic chunking for LLM
+summarization on GovReport and a legislative dataset. The best method depended
+on the model and the dataset~\cite{dundar2025chunking}. We use only
+fixed-length chunks without overlap and change their length. Longer chunks
+mean fewer chunk summaries and fewer merges for the same report. We run this
+on three \href{https://arxiv.org/abs/2412.15115}{Qwen2.5} model
+sizes~\cite{qwen2025technical}.
+
+\subsubsection{Batching by output length}
+\href{https://doi.org/10.1145/3843225}{Multi-Bin Batching}~\cite{guldogan2026multibin} investigates effects of
 asynchronous request completion within a static batch. Requests are binned
 together according to an estimated output size and this is compared with both
 batching in arrival order and continuous batching. In the sweep over batch sizes of
@@ -134,24 +345,12 @@ our study, the source chunk size is held constant and differing desired
 batch sizes are investigated. The number of requests within each batch and the
 number of slots left inactive by completed requests are analysed.
 
-Spark groups operations into stages. An operation that regroups data across
-partitions needs a shuffle, and the next stage waits for
-it~\cite{zaharia2012rdd}. This matters when the chunks of one report are
-summarized in different partitions, because their summaries must be brought
-together before the merge. Ousterhout et al. measured how long Spark tasks
-were blocked on disk and network, and found that the network had little effect
-on job time in the workloads they studied~\cite{ousterhout2015}. Their
-workloads did not include LLM inference. In our execution policy study we
-record the shuffle size and the wait between the chunk and merge stages, and
-compare complete job times.
-
-$S^3$ predicts the output length of each request and uses the prediction to
-schedule requests and use more of the GPU~\cite{jin2023s3}. Our
-estimated-compute policy also plans from a prediction, but it predicts the
-generation time of a whole report from its number of chunk and merge calls. The
-prediction is made before the job starts and only decides which partition a
-report goes to. We then check whether a better time estimate also gives a
-shorter job.
+\subsubsection{GPU memory limits}
+\href{https://doi.org/10.1109/CLOUD67622.2025.00036}{Recasens et al.}\
+profiled large-batch LLM inference and found that attention in large decoding
+batches is limited by GPU memory bandwidth~\cite{recasens2025memorygap}. We
+record peak reserved GPU memory but did not profile the GPU, so we cannot say
+which hardware limit our widest batches reached.
 
 \section{System Design}
 \label{sec:human-system-design}
@@ -267,26 +466,24 @@ no policy controls which GPU a report runs on.
 
 \begin{table}[!t]
   \centering
-  \caption{The three placement policies. Each one assigns whole reports to
-    $K$ partitions before the job starts. In policy C, $c$ and $m$ are the
-    report's numbers of chunk and merge calls.}
+  \caption{Placement policies. Each places whole reports before the job
+    starts. $c$ and $m$ are a report's chunk and merge calls.}
   \label{tab:human-placement-policies}
   \footnotesize
   \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\columnwidth}
-      >{\raggedright\arraybackslash}p{0.21\columnwidth}
-      >{\raggedright\arraybackslash}p{0.29\columnwidth}
-      >{\raggedright\arraybackslash}p{0.25\columnwidth}@{}}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\columnwidth}
+      >{\raggedright\arraybackslash}p{0.22\columnwidth}
+      >{\raggedright\arraybackslash}p{0.27\columnwidth}
+      >{\raggedright\arraybackslash}p{0.24\columnwidth}@{}}
     \toprule
-    Policy & Weight per report & How reports are placed &
-      Not taken into account \\
+    Policy & Balances & Placement & Ignores \\
     \midrule
-    A: Equal count & 1 & Seeded shuffle, then dealt to partitions in turn &
+    A: Equal count & Report count & Shuffle, then deal in turn &
       Report length \\
-    B: Token balanced & Source tokens & Longest first, each to the partition
-      with the least weight so far & Output length, merge calls, GPU speed \\
-    C: Estimated compute & Predicted seconds, $3.33c+4.08m$ & Same rule as B &
-      Actual output length, GPU speed \\
+    B: Token balanced & Source tokens & Longest first, to the lightest
+      partition & Output length, merges, GPU speed \\
+    C: Estimated compute & Estimated seconds, $3.33c+4.08m$ & Same as B &
+      Output length, GPU speed \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -396,7 +593,7 @@ whole chunk stage to finish.
 
 \begin{table}[!t]
   \centering
-  \caption{Document-owned and independent-chunk execution.}
+  \caption{The two execution modes.}
   \label{tab:human-execution-modes}
   \footnotesize
   \setlength{\tabcolsep}{3pt}
@@ -406,13 +603,10 @@ whole chunk stage to finish.
     \toprule
     & Document-owned & Independent chunks \\
     \midrule
-    Unit placed in partitions & Whole reports & Single chunks, dealt to
-      partitions in turn \\
-    Where merges run & In the same task, after the report's chunks & In a
-      second stage, after a shuffle \\
-    Merges wait for & The chunks in their own window & Every chunk in the
-      job \\
-    Used in & Experiments 1--9 & Experiment 5 \\
+    Unit placed & Whole report & Single chunk \\
+    Merges run & In the same task & In a second stage, after a shuffle \\
+    Merges wait for & Their own window & Every chunk in the job \\
+    Used in & Exp.\ 1--9 & Exp.\ 5 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -514,19 +708,17 @@ and no summaries are reused between runs.
 
 \begin{table*}[!t]
   \centering
-  \caption{The nine experiments. $p$ is the number of GPUs, $K$ the number
-    of Spark partitions, $W$ the chunk batch width, $S$ the chunk limit and
-    $N$ the number of reports. Runs shared between experiments are listed
-    under each experiment that uses them but were run only once, so the
-    column adds up to more than the 273 distinct runs.}
+  \caption{The nine experiments. $p$: GPUs; $K$: partitions; $W$: batch
+    width; $S$: chunk limit; $N$: reports. A shared run is listed under every
+    experiment that uses it, so the Runs column adds up to more than 273.}
   \label{tab:human-experiments}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}r>{\raggedright\arraybackslash}p{0.2\textwidth}
-      >{\raggedright\arraybackslash}p{0.27\textwidth}
-      >{\raggedright\arraybackslash}p{0.25\textwidth}r@{}}
+  \begin{tabular}{@{}r>{\raggedright\arraybackslash}p{0.23\textwidth}
+      >{\raggedright\arraybackslash}p{0.32\textwidth}
+      >{\raggedright\arraybackslash}p{0.2\textwidth}r@{}}
     \toprule
-    Exp. & Workload & What changes & What stays fixed & Runs \\
+    Exp. & Workload & Varied & Fixed & Runs \\
     \midrule
     1 & Low, moderate and high variability & Policy A/B; $p=1,2,3$ &
       $K=12$, $W=1$ & 54 \\
@@ -534,15 +726,15 @@ and no summaries are reused between runs.
     3 & High variability & Policy A/B; $K=3,12$ & $p=3$, $W=1$ & 12 \\
     4 & AF01, AF02, AF03 & Policy A/B; $K=3,12,48$ & $p=3$, $W=4$ & 54 \\
     4 & Natural subset & Policy A/B; $W=1,4$ & $p=3$, $K=12$ & 12 \\
-    5 & High variability & Document-owned or independent chunks &
+    5 & High variability & Execution mode (Table~\ref{tab:human-execution-modes}) &
       Policy B, $p=3$, $K=12$, $W=1$ & 6 \\
     6 & Nested sets & Policy A/B; $N=500, 1{,}000, 1{,}500$ &
       $p=3$, $K=12$, $W=1$ & 18 \\
-    7 & Nested sets & Policy A/B; $(N,p,K)=(500,1,4)$, $(1{,}000,2,8)$,
-      $(1{,}500,3,12)$ & $W=1$ & 18 \\
+    7 & Nested sets & Policy A/B; $p=1,2,3$ with 500 reports per GPU &
+      $K=4p$, $W=1$ & 18 \\
     8 & High variability & Policy A/B/C & $p=3$, $K=12$, $W=1$ & 9 \\
-    9 & Natural subset & Model 1.5B/7B/14B; $W=1$--15 at $S=2{,}048$, or
-      $S=4{,}096$--30,720 at $W=1$ & Policy B, $p=1$, $K=12$ & 99 \\
+    9 & Natural subset & Model 1.5B/7B/14B; $W$ up to 15 or $S$ up to
+      30,720 & Policy B, $p=1$, $K=12$ & 99 \\
     \bottomrule
   \end{tabular}
 \end{table*}
@@ -581,28 +773,25 @@ metrics we derive from $T$ and from the traces.
 
 \begin{table}[!t]
   \centering
-  \caption{Metrics. $T(p)$ is complete-job time on $p$ GPUs. $T_A$ and $T_B$
-    are the times of a matched pair under policies A and B.}
+  \caption{Metrics. $T(p)$: job time on $p$ GPUs. $T_A$, $T_B$: times of a
+    matched pair under policies A and B.}
   \label{tab:human-metrics}
   \footnotesize
   \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3\columnwidth}
-      >{\raggedright\arraybackslash}p{0.66\columnwidth}@{}}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.4\columnwidth}
+      >{\raggedright\arraybackslash}p{0.56\columnwidth}@{}}
     \toprule
     Metric & Definition \\
     \midrule
-    Speedup & Baseline time divided by treatment time \\
-    Strong-scaling efficiency & $T(1)/\bigl(p\,T(p)\bigr)$ on the same
-      reports \\
-    Weak-scaling efficiency & $T(1)/T(p)$ with 500 reports per GPU \\
-    Time saved by B & $100\,(T_A-T_B)/T_A$ percent \\
-    Throughput & Reports per allocated GPU-hour, $3600N/(pT)$ \\
-    Partition imbalance & Source tokens of the largest partition divided by
-      the mean \\
-    Task balance & Longest Spark task divided by the median task \\
-    Worker finish gap & Time between the last two GPU workers finishing,
-      on the driver's clock \\
-    Batch fill & Mean chunks per GPU call and share of full batches \\
+    Speedup & Baseline time / new time \\
+    Strong-scaling efficiency & $T(1)/\bigl(p\,T(p)\bigr)$, same reports \\
+    Weak-scaling efficiency & $T(1)/T(p)$, 500 reports per GPU \\
+    Time saved by B & $100\,(T_A-T_B)/T_A$ \% \\
+    Throughput & Reports per GPU-hour, $3600N/(pT)$ \\
+    Partition imbalance & Largest partition's tokens / mean \\
+    Task balance & Longest task / median task \\
+    Worker finish gap & Gap between the last two workers finishing \\
+    Batch fill & Chunks per GPU call; share of full batches \\
     \bottomrule
   \end{tabular}
 \end{table}
