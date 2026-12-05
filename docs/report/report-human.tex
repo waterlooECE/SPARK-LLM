@@ -5,6 +5,8 @@
 \usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \pdftrailerid{}
@@ -466,6 +468,66 @@ one merge call, while a 1,500-token report needs a single call. Lengths vary
 widely: in our high-variability workload the shortest report has 178 source
 tokens and the longest has 98,155.
 
+Fig.~\ref{fig:human-report-lengths} shows how report lengths are spread in
+the four 500-report sets.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=\columnwidth, height=0.62\columnwidth,
+        xmode=log, xmin=0.15, xmax=120,
+        ymin=0, ymax=1,
+        xlabel={Source tokens per report (thousands)},
+        ylabel={Share of reports},
+        xtick={0.2,1,2,5,10,20,50,100},
+        xticklabels={0.2,1,2,5,10,20,50,100},
+        ytick={0,0.25,0.5,0.75,1},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west,
+          draw=none, fill=white, fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        grid=major, grid style={black!10},
+        every axis plot/.append style={thick, mark=none},
+      ]
+      \addplot[blue!70!black] coordinates {
+        (7.38,0.00) (8.58,0.05) (8.90,0.10) (9.12,0.15) (9.30,0.20)
+        (9.46,0.25) (9.60,0.30) (9.74,0.35) (9.87,0.40) (9.99,0.45)
+        (10.12,0.50) (10.24,0.55) (10.37,0.60) (10.50,0.65) (10.66,0.70)
+        (10.81,0.75) (10.99,0.80) (11.21,0.85) (11.49,0.90) (11.90,0.95)
+        (13.86,1.00)};
+      \addlegendentry{Low (CV 0.10)}
+      \addplot[orange!85!black, dashed] coordinates {
+        (2.11,0.00) (4.23,0.05) (4.98,0.10) (5.58,0.15) (6.14,0.20)
+        (6.62,0.25) (7.10,0.30) (7.61,0.35) (8.09,0.40) (8.57,0.45)
+        (9.10,0.50) (9.65,0.55) (10.26,0.60) (10.87,0.65) (11.65,0.70)
+        (12.52,0.75) (13.48,0.80) (14.82,0.85) (16.61,0.90) (19.76,0.95)
+        (34.48,1.00)};
+      \addlegendentry{Moderate (CV 0.49)}
+      \addplot[red!75!black] coordinates {
+        (0.18,0.00) (2.23,0.05) (2.48,0.10) (3.03,0.15) (3.55,0.20)
+        (4.10,0.25) (4.65,0.30) (5.24,0.35) (5.84,0.40) (6.48,0.45)
+        (7.21,0.50) (7.99,0.55) (8.86,0.60) (9.87,0.65) (11.09,0.70)
+        (12.59,0.75) (14.39,0.80) (16.96,0.85) (20.67,0.90) (27.92,0.95)
+        (98.16,1.00)};
+      \addlegendentry{High (CV 0.98)}
+      \addplot[green!50!black, dotted, very thick] coordinates {
+        (1.08,0.00) (2.85,0.05) (3.42,0.10) (3.99,0.15) (4.55,0.20)
+        (5.06,0.25) (5.79,0.30) (6.30,0.35) (6.67,0.40) (7.37,0.45)
+        (8.04,0.50) (9.07,0.55) (9.80,0.60) (10.87,0.65) (11.86,0.70)
+        (13.09,0.75) (14.90,0.80) (17.15,0.85) (20.50,0.90) (26.25,0.95)
+        (64.25,1.00)};
+      \addlegendentry{Natural (CV 0.78)}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Report length in the four 500-report sets, shown as the share of
+    reports at or below each length. Points are every fifth percentile of the
+    frozen workload files. All four sets hold about 5.1 million source
+    tokens, but the high-variability set ranges from 178 to 98,155 tokens.}
+  \label{fig:human-report-lengths}
+\end{figure}
+
 A Spark job ends only when its last partition finishes, so the way reports
 are grouped matters. We compare three placement policies
 (Table~\ref{tab:human-placement-policies}). All of them place whole reports,
@@ -491,6 +553,47 @@ always gives the same assignment. Inside a partition, reports keep their
 original input order. The policies only decide which reports share a
 partition. Spark still hands partitions to workers as they become free, so
 no policy controls which GPU a report runs on.
+
+Fig.~\ref{fig:human-partition-loads} shows what the two main policies do to
+the high-variability set with 12 partitions. Equal counts give the largest
+partition 29.1\% more source tokens than the mean, while token balancing keeps
+every partition within 0.2\% of it.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=\columnwidth, height=0.55\columnwidth,
+        ybar, bar width=4pt,
+        ymin=340, ymax=560,
+        xmin=0.4, xmax=12.6,
+        xtick={1,...,12},
+        xlabel={Partition},
+        ylabel={Source tokens (thousands)},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, at={(0.98,0.98)}, anchor=north east,
+          draw=none, fill=white, fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+      ]
+      \addplot[fill=blue!55!black, draw=none] coordinates {
+        (1,474.0) (2,419.8) (3,381.9) (4,547.1) (5,436.8) (6,378.3)
+        (7,392.6) (8,419.9) (9,432.5) (10,400.5) (11,368.8) (12,433.4)};
+      \addlegendentry{A: equal count}
+      \addplot[fill=orange!85!black, draw=none] coordinates {
+        (1,423.0) (2,423.9) (3,424.2) (4,424.3) (5,424.3) (6,424.2)
+        (7,424.0) (8,424.1) (9,423.1) (10,423.0) (11,423.8) (12,423.7)};
+      \addlegendentry{B: token balanced}
+      \draw[black!60, dashed] (axis cs:0.4,423.8) -- (axis cs:12.6,423.8);
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Source tokens in each of the 12 partitions of the high-variability
+    set under policies A and B. The dashed line is the mean. We computed the
+    assignments with the pipeline's own placement code and the seed used in
+    the experiments.}
+  \label{fig:human-partition-loads}
+\end{figure}
 
 \begin{table}[!t]
   \centering
@@ -537,6 +640,50 @@ summary. With 2,048-token chunks, the longest high-variability report splits
 into 48 chunks, so one merge call is enough when $f=124$. When $f=30$, a
 32-chunk report needs two merges, of 30 and 2 summaries, and a third merge to
 combine their results.
+
+Fig.~\ref{fig:human-merge-plan} draws this example.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}[
+      chunk/.style={draw=black!55, fill=blue!8, minimum width=7mm,
+        minimum height=5mm, inner sep=1pt, font=\scriptsize},
+      summ/.style={draw=black!55, fill=white, minimum width=7mm,
+        minimum height=5mm, inner sep=1pt, font=\scriptsize},
+      merge/.style={draw=black!55, rounded corners=2pt, fill=orange!15,
+        minimum height=5.5mm, inner sep=2pt, font=\scriptsize, align=center},
+      flow/.style={-{Stealth[length=1.5mm]}, black!60},
+      rowlabel/.style={anchor=east, font=\scriptsize\itshape, black!70},
+    ]
+    % Chunks of one report.
+    \foreach \i/\x/\t in {1/0/1, 2/0.85/2, 3/2.25/30, 4/3.25/31, 5/4.1/32} {
+      \node[chunk] (c\i) at (\x,0) {$c_{\t}$};
+      \node[summ] (s\i) at (\x,-1.05) {$s_{\t}$};
+      \draw[flow] (c\i) -- (s\i);
+    }
+    \node[font=\scriptsize] at (1.55,0) {$\cdots$};
+    \node[font=\scriptsize] at (1.55,-1.05) {$\cdots$};
+
+    \node[merge] (m1) at (1.12,-2.2) {Merge 1: $s_1$--$s_{30}$};
+    \node[merge] (m2) at (3.67,-2.2) {Merge 2: $s_{31}, s_{32}$};
+    \node[merge, fill=orange!30] (m3) at (2.4,-3.25) {Final merge
+      $\rightarrow$ report summary};
+
+    \foreach \i in {1,2,3} \draw[flow] (s\i.south) -- (m1.north);
+    \foreach \i in {4,5} \draw[flow] (s\i.south) -- (m2.north);
+    \draw[flow] (m1) -- (m3);
+    \draw[flow] (m2) -- (m3);
+
+    \node[rowlabel] at (-0.55,0) {chunks};
+    \node[rowlabel] at (-0.55,-1.05) {summaries};
+    \node[rowlabel] at (-0.55,-2.2) {merges};
+    \node[rowlabel] at (-0.55,-3.25) {final};
+  \end{tikzpicture}
+  \caption{Merge plan for a report with 32 chunks when the fan-in is
+    $f=30$, as in Experiment~9. The plan is fixed before generation. With
+    $f=124$ in Experiments 1--8, the same report needs one merge.}
+  \label{fig:human-merge-plan}
+\end{figure}
 
 The merge plan depends only on the number of chunks, not on how long the
 generated summaries turn out to be. Changing the placement policy or the
@@ -589,6 +736,62 @@ be partly empty. When all chunks in the window are done, the worker merges
 the two reports one merge call at a time. Only then does it start the next
 window. Every batch width uses the same window, including $W=1$, so changing
 $W$ only changes how chunks are grouped into GPU calls.
+
+Fig.~\ref{fig:human-batch-window} shows one window with $W=4$.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}[
+      slot/.style={draw=black!55, minimum width=11mm, minimum height=4mm,
+        inner sep=0pt, font=\scriptsize},
+      r1/.style={slot, fill=blue!15},
+      r2/.style={slot, fill=green!18},
+      empty/.style={slot, draw=black!30, densely dashed, fill=black!3,
+        text=black!45},
+      merge/.style={draw=black!55, rounded corners=2pt, fill=orange!15,
+        minimum width=13mm, minimum height=4.5mm, font=\scriptsize},
+      flow/.style={-{Stealth[length=1.5mm]}, black!60},
+      head/.style={font=\scriptsize\bfseries, anchor=south},
+    ]
+    % Queue of the window: report 1 has three chunks, report 2 has two.
+    \node[head] at (0.55,0.35) {FIFO queue};
+    \node[r1] (q1) at (0.55,0) {R1 $c_1$};
+    \node[r1] (q2) at (0.55,-0.5) {R1 $c_2$};
+    \node[r1] (q3) at (0.55,-1.0) {R1 $c_3$};
+    \node[r2] (q4) at (0.55,-1.5) {R2 $c_1$};
+    \node[r2] (q5) at (0.55,-2.0) {R2 $c_2$};
+
+    % Two fixed batches of width four.
+    \node[head] at (2.6,0.35) {Batch 1};
+    \node[r1] (b1) at (2.6,0) {R1 $c_1$};
+    \node[r1] at (2.6,-0.5) {R1 $c_2$};
+    \node[r1] at (2.6,-1.0) {R1 $c_3$};
+    \node[r2] (b4) at (2.6,-1.5) {R2 $c_1$};
+
+    \node[head] at (4.15,0.35) {Batch 2};
+    \node[r2] (d1) at (4.15,0) {R2 $c_2$};
+    \node[empty] at (4.15,-0.5) {empty};
+    \node[empty] at (4.15,-1.0) {empty};
+    \node[empty] (d4) at (4.15,-1.5) {empty};
+
+    % Merges run one at a time after all chunks in the window.
+    \node[head] at (5.95,0.35) {Merges};
+    \node[merge] (m1) at (5.95,0) {merge R1};
+    \node[merge] (m2) at (5.95,-0.6) {merge R2};
+
+    \draw[flow] (q1.east) -- (b1.west);
+    \draw[flow] (b1.east) -- (d1.west);
+    \draw[flow] (d1.east) -- (m1.west);
+    \draw[flow] (m1) -- (m2);
+    \node[font=\scriptsize, align=left, anchor=north west, black!75]
+      at (4.9,-1.0) {next window\\starts after\\both merges};
+  \end{tikzpicture}
+  \caption{One worker window with batch width $W=4$. Reports R1 and R2 have
+    three and two chunks. Their chunks share one queue and are summarized in
+    fixed batches, so the last batch is partly empty. The two merges then run
+    one at a time before the next window starts.}
+  \label{fig:human-batch-window}
+\end{figure}
 
 A batch is one call to the model's \texttt{generate()} function with a
 two-dimensional input. Shorter inputs are padded on the left and masked, so
