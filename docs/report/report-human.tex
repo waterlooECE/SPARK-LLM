@@ -45,16 +45,18 @@ Long-Document Summarization with LLMs}
 \raggedbottom
 
 \begin{abstract}
-Although LLMs can summarize long documents, processing a large batch of documents on a single GPU can be slow. Thus, documents can be distributed across multiple GPUs using Apache Spark. Spark job finishes only when its slowest partition completes; an uneven distribution of reports can leave some GPUs idle while one GPU is still working.
-
-This report studies effects of document placement policies and GPU batching on a job completion time of an offline summarisation pipeline. We use GovReport documents and Qwen2.5 models. For distributed experiments, we use up to three RTX 3070 GPUs, holding a full model replica. We conduct a separate experiment on a single RTX PRO 6000 GPU. Equal-count and Token-balanced are the two candidate placement policies under study.
-
-The experiments validate that the system achieves 2.98x speedup using three GPUs compared to one GPU, reaching 99.3\% scaling efficiency. Token-balanced placement policy helps reduce time taken to complete the job by 5.1\%. As the collection grows, this saving reaches approximately 10 minutes for 1500 reports. Token balancing achieves 99.5\% efficiency at three GPUs with weak scaling, compared to 94.45\% for equal-count placement. GPU batching achieves 1.46-1.77x speedup, and a larger improvement of 3.08-3.30x is achieved by increasing source chunk size to reduce the number of intermediate summaries and merge operations.
-
-Increasing batch size had a minimal effect on the average ROUGE-L F1 score
-(variations were less than 0.001 for each model). Larger chunk sizes led to
-shorter summaries. Recall was also reduced. However, F1 was marginally
-increased.
+Imagine you need summaries of thousands of long government reports and have
+a few GPUs to do it. Apache Spark can spread the reports across the GPUs, but
+the job ends only when the slowest GPU finishes, and a handful of very long
+reports can keep one GPU busy while the others wait. We study how to place
+reports and how to batch model calls in an offline LLM summarization pipeline,
+using GovReport documents, Qwen2.5 models, up to three RTX 3070 GPUs and one
+RTX PRO 6000. Three GPUs run up to 2.98$\times$ faster than one. Balancing
+reports by source tokens saves a median 3.0\% of job time on 500 reports and
+about 10 minutes (5.1\%) on 1,500, and keeps weak-scaling efficiency at 99.5\%
+compared with 94.5\% for equal counts. On a single GPU, batching chunks gives
+up to 1.77$\times$ and longer chunks up to 3.30$\times$, while batch width
+changes ROUGE-L by less than 0.001.
 \end{abstract}
 
 \section{Introduction}
