@@ -372,6 +372,32 @@ grouped into partitions and how a worker processes them. Spark decides which
 worker runs each partition. This lets us compare grouping policies without
 writing a new scheduler.
 
+All nine experiments use this one system and change only some of its
+settings. Table~\ref{tab:human-design-experiments} shows which experiments
+change each part of the design.
+
+\begin{table}[!t]
+  \centering
+  \caption{Parts of the design and the experiments that change them.}
+  \label{tab:human-design-experiments}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Part of the design & Setting & Section & Experiments \\
+    \midrule
+    Placement policy & A, B, C & \ref{sec:human-placement} & 1--4, 6--8 \\
+    Partition count & $K$ & \ref{sec:human-placement} & 3, 4, 7 \\
+    Chunk length & $S$ & \ref{sec:human-chunking} & 9 \\
+    Batch width & $W$ & \ref{sec:human-batching} & 2, 4, 9 \\
+    Number of GPUs & $p$ & \ref{sec:human-batching} & 1, 7 \\
+    Model size & 1.5B, 7B, 14B & \ref{sec:human-batching} & 9 \\
+    Execution mode & Table~\ref{tab:human-execution-modes} &
+      \ref{sec:human-correctness} & 5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 \begin{figure}[!t]
   \centering
   \begin{tikzpicture}[
@@ -428,6 +454,7 @@ writing a new scheduler.
 \end{figure}
 
 \subsection{Work model and placement policies}
+\label{sec:human-placement}
 
 The work a report creates depends mostly on its length. A report with $L_d$
 source tokens and a chunk limit of $S$ tokens is split into
@@ -489,6 +516,7 @@ no policy controls which GPU a report runs on.
 \end{table}
 
 \subsection{Chunking and merge plans}
+\label{sec:human-chunking}
 
 Every source token goes into exactly one chunk. The driver tokenizes each
 report with the Qwen tokenizer and cuts the token list into consecutive
@@ -543,6 +571,7 @@ platform.
 \end{table}
 
 \subsection{Model copies and GPU batching}
+\label{sec:human-batching}
 
 Each GPU worker runs one complete FP16 copy of the model. It loads the model
 once, runs one short warm-up call and then reuses the same copy for every
