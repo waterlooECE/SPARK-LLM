@@ -1462,158 +1462,62 @@ F1 and lower recall.
 \label{sec:human-discussion}
 
 \subsection{Findings across studies}
+Three points about scalability stand out from our experiments.
 
-This section looks at what the nine experiments say about scalability: how
-the pipeline behaves as GPUs, reports and batch sizes grow, and what limits it.
-
-\subsubsection{Inference dominates, so adding GPUs scales well}
-In Experiment~1, three GPUs gave 2.88--2.98$\times$ on 500 reports, and the
-time outside the Spark inference stage was only 45--47 seconds in a job of
-about an hour. Reading, tokenizing and placing reports on the driver is
-therefore a small serial part in Amdahl's sense~\cite{amdahl1967validity}.
-Placement itself took milliseconds: about 3.5~ms for token balancing on 500
-reports and about 41~ms on 1,500. Spark coordination was also cheap. In
-Experiment~5, the regrouping shuffle wrote 3.05~MB, and the merge stage
-started within a second of the chunk stage. At this scale, the cost of
-distributing the work did not limit scaling.
-
-\subsubsection{Uneven work is the main scaling loss}
-Where scaling fell short, the cause was uneven work across GPUs. The lowest
-strong-scaling result, 2.88$\times$ (96.0\%), was equal-count placement on the
-high-variability set, where the largest partition had 29.1\% more source
-tokens than the mean. In weak scaling (Experiment~7), equal counts dropped to
-94.5\% efficiency on three GPUs, while token balancing kept 99.5\%. Efficiency
-measured on the Spark stage alone was almost the same, 94.6\% and 99.7\%, so
-the loss happened inside the inference stage, not at startup. Token balancing
-kept throughput at 160.9 reports per GPU-hour on three GPUs, close to 162.2 on
-one GPU, while equal counts fell from 161.5 to 152.5.
-
-Imbalance matters only with more than one GPU and when report lengths vary.
-On one GPU, the median difference between the policies was at most 0.54\%
-(Experiment~1). On the low-variability set it stayed within one percentage
-point, and on the natural draws individual savings ranged from $-0.9$\% to
-2.0\% (Experiments 1 and 4). When the collection grows on the same GPUs
-(Experiment~6), equal counts keep a similar relative imbalance, but the extra
-tokens on the busiest GPU grow from 0.09~M to 0.34~M. The time saved by token
-balancing grew to about 10 minutes at 1,500 reports. Which worker receives the
-heaviest partition also matters, because our workers did not run at exactly
-the same speed (Section~\ref{sec:human-result-6}).
-
-\subsubsection{Whole-report placement sets a limit}
-Our placement policies keep each report in one task. At three GPUs this cost
-little: splitting reports into independent chunks saved only 0.42\%
-(Experiment~5). It does set a lower limit on how evenly the work can be
-shared. The longest high-variability report has 98,155 source tokens, about
-6\% of each GPU's share on three GPUs. With the same 500 reports on 30 GPUs,
-simple arithmetic puts that report at about 58\% of a GPU's share, which no
-whole-report placement could balance. Experiment~3 points the same way: once
-token balancing had evened out the work, more partitions brought no benefit.
-Independent chunks, which added little overhead in Experiment~5, may
-therefore matter more on larger clusters. We did not test this.
-
-\subsubsection{On one GPU, the amount of work matters most}
-Batching more chunks per GPU call gave 1.60--1.66$\times$ at width four on the
-RTX 3070 GPUs (Experiment~2) and 1.46--1.77$\times$ at width 15 on the RTX PRO
-6000 (Experiment~9), with most of the gain reached by width 12. Merges ran one
-at a time and took 36--46\% of generation time at width 15, so they became the
-serial part inside each GPU. Longer chunks gave larger speedups,
-3.08--3.30$\times$, because they reduced the work itself: 515 chunk summaries
-instead of 2,837, 14 reports needing a merge instead of 494, and 79--83\% fewer
-generated tokens. These runs also produced shorter summaries
-(Table~\ref{tab:human-nebula-quality}), so this speedup changes the output as
-well as the run time.
+\begin{itemize}
+  \item \textbf{Adding GPUs scaled well.} Inference took almost all of the
+    job time, so three GPUs gave 2.88--2.98$\times$ (Experiment~1).
+    Placement took only milliseconds, and the Spark shuffle in Experiment~5
+    wrote only 3.05~MB, so spreading the work was cheap.
+  \item \textbf{Uneven work was the main loss.} When report lengths varied,
+    equal counts gave some GPUs more work. Weak-scaling efficiency fell to
+    94.5\%, while token balancing kept 99.5\% (Experiment~7), and the saving
+    grew to about 10 minutes at 1,500 reports (Experiment~6). With similar
+    report lengths, both policies performed the same (Experiments 1 and 4).
+  \item \textbf{On one GPU, less work helped more than batching.} Batching
+    gave up to 1.77$\times$, but merges still ran one at a time. Longer chunks
+    gave up to 3.30$\times$ by cutting the number of chunk summaries and
+    merges, although they also changed the summaries (Experiment~9).
+\end{itemize}
 
 \subsection{Limitations}
 
 \subsubsection{Internal and construct validity}
-Each setting ran three times, so our medians and ranges describe the runs we
-have and do not support significance tests. Across the 18 settings of
-Experiment~1, the spread of job time within a setting was at most 2.67\% of
-its median, with a median spread of 0.84\%. Effects of a similar size, such
-as the 0.42\% saving from independent chunks or the difference between
-policies B and C, cannot be separated from run-to-run variation.
-
-Paired runs did not always start close together. A/B pairs in Experiment~1
-started 1.1--3.2 hours apart, pairs across partition counts 2.2--36.9 hours
-apart, and pairs in Experiment~5 11--81 hours apart. Changes in machine
-conditions over these gaps may explain part of the smaller differences. Our
-workers also did not run at exactly the same speed, and Spark, not our
-policy, decided which worker ran each partition. A placement effect can
-therefore mix with the effect of which host received the heaviest partition.
-
-Several measures stand in for what we want to know. Source tokens only
-approximate the work in a report, because output length and merges also take
-time. Policy C's estimate was fitted on four reports and tested on four
-others, which is a small sample. The finish gap between the last two workers
-comes from the driver's clock and records when tasks ended, not how long a
-GPU sat idle. Trace timers add up across workers and count each batch once,
-so they show where time went but not wall-clock time.
-
-Summary quality is the weakest measure. ROUGE-L measures word overlap with
-the reference summary, not factual accuracy or coverage of the main findings.
-Batching changed the text of hundreds of summaries with almost no change in
-ROUGE-L, so we can only call output preservation inconclusive. Longer chunks
-produced shorter summaries with lower recall, so their speedup is not a
-like-for-like comparison. Experiments 1--8 also used a 256-token output cap.
-In our calibration, 105 of 144 final summaries reached that cap, so many
-summaries in those experiments were cut short. This may have shortened
-generation time as well as the summaries.
+Each setting ran three times, so small effects, such as the 0.42\% saving in
+Experiment~5, cannot be separated from run-to-run variation, which reached
+2.67\% in Experiment~1. Some paired runs started hours or days apart, and our
+GPUs did not run at exactly the same speed. ROUGE-L measures word overlap,
+not factual accuracy, and the 256-token output cap in Experiments 1--8 cut
+many summaries short.
 
 \subsubsection{External validity and scope}
-All workloads come from one dataset, the GovReport training split, which
-contains GAO and CRS reports. Other document collections may have different
-length distributions, and the placement results depend directly on how much
-report lengths vary. Our length-variability sets also differ in content, not
-only in length variation, so they do not isolate the effect of length alone.
-
-The distributed experiments used at most three RTX 3070 GPUs, one per host,
-with the 1.5B model. We did not measure scaling beyond three GPUs, so the
-limits discussed above for larger clusters are projections. Experiment~9 used
-a different GPU, and each model was timed in its own cohort, so differences
-between models are descriptive and do not isolate the effect of model size
-or hardware.
-
-The pipeline ran Hugging Face \texttt{generate()} with fixed batches and greedy
-decoding, on Spark standalone with static allocation, no speculation and no
-automatic retries. Serving engines with continuous batching or paged memory
-could change both absolute times and the relative benefit of batching and
-placement. The study also covers an offline batch setting in which all
-reports are known before the job starts. Online serving, where requests
-arrive over time, is outside its scope.
+We used one dataset (GovReport), at most three RTX 3070 GPUs with the 1.5B
+model, and an offline setting in which all reports are known in advance. The
+results may not hold for larger clusters, other kinds of documents or online
+serving.
 
 \subsection{Future work}
-
-Our experiments stop at three GPUs and 1,500 reports. The findings above point
-to these next steps for scaling further.
+Each item below extends one of our experiments.
 
 \begin{itemize}
-  \item \textbf{Larger and mixed clusters.} Repeat strong and weak scaling
-    beyond three GPUs to find where whole-report placement and driver work
-    start to limit speedup. Our workers were not exactly equal in speed.
-    Placement weighted by each GPU's measured speed, as Xie et al.\ do for
-    Hadoop nodes~\cite{xie2010placement}, could help on mixed hardware.
-  \item \textbf{Split only the longest reports.} A mix of the two execution
-    modes could keep short reports whole and split only reports that are
-    large compared with a GPU's share. Most reports would keep the simple
-    in-task merge, and the longest report would no longer set a lower limit
-    on balance.
-  \item \textbf{Batch the merges.} Merges ran one at a time and took up to
-    46\% of generation time on one GPU. Batching merges from several reports
-    would target the serial part that remains after chunk batching.
-  \item \textbf{Continuous batching.} Our fixed batches leave a slot empty
-    when a chunk finishes early. Scheduling at each generation step, as in
-    Orca~\cite{yu2022orca}, lets new chunks fill those slots. In
-    Experiment~9, the streaming variant kept batches fuller (14.78 instead of
-    9.36 chunks per call) but took longer overall (86.1 instead of 82.4
-    minutes), mainly because merge time grew by 307 seconds. Batching and the merge
-    path therefore need to change together.
-  \item \textbf{Several model copies per GPU.} The 1.5B model is small next
-    to the memory of the RTX PRO 6000. Running several copies on one GPU
-    could add parallel workers without new hardware.
-  \item \textbf{Choosing the chunk length.} Longer chunks gave the largest
-    speedup but changed the summaries. A rule that sets the chunk length from
-    report length and the model's context window, checked with quality
-    measures beyond ROUGE-L, would make that trade-off explicit.
+  \item \textbf{Experiments 1 and 7: more GPUs.} Run the same workloads on
+    more than three GPUs to see where speedup and weak-scaling efficiency
+    start to drop.
+  \item \textbf{Experiment 5: split only long reports.} Add a mixed mode that
+    keeps short reports whole and splits only the longest reports into
+    independent chunks.
+  \item \textbf{Experiment 6: larger collections.} Extend the nested sets
+    beyond 1,500 reports to check whether the saving from token balancing
+    keeps growing.
+  \item \textbf{Experiment 8: include GPU speed.} Add each GPU's measured
+    speed to the estimate and use one partition per GPU, so slower GPUs
+    receive less work.
+  \item \textbf{Experiment 9: batch the merges.} Merges ran one at a time and
+    took 36--46\% of generation time. Batching them could shorten the job
+    further.
+  \item \textbf{Experiments 2 and 9: check summary content.} Compare
+    summaries with a factual accuracy measure, not only ROUGE-L, to see
+    whether batching and longer chunks keep the same content.
 \end{itemize}
 
 \section{Conclusion}
