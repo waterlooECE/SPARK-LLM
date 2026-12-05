@@ -1521,7 +1521,22 @@ Each item below extends one of our experiments.
 \end{itemize}
 
 \section{Conclusion}
-\unassigned{87}
+\label{sec:human-conclusion}
+
+We built an offline LLM summarization pipeline on Spark and ran nine
+experiments on GovReport to see how placement, partitioning, batching and
+chunk length affect the time to finish a job. The pipeline scaled almost
+linearly: three GPUs ran up to 2.98$\times$ faster than one. The main loss
+came from uneven work across GPUs, not from Spark itself. Balancing reports
+by source tokens saved a median 3.0\% on the high-variability set and about
+10 minutes on 1,500 reports, and it kept weak-scaling efficiency at 99.5\%
+compared with 94.5\% for equal counts. When reports had similar lengths, the
+placement policy made little difference. On a single GPU, batching chunks
+gave up to 1.77$\times$, and longer chunks gave up to 3.30$\times$ by reducing
+the number of summaries and merges, although they also produced shorter
+summaries. For similar jobs, these results suggest balancing reports by
+length when lengths vary, batching chunks, and choosing the chunk length with
+summary quality in mind.
 
 \appendices
 \section{Calibration for chunk length and GPU batching}
