@@ -651,9 +651,8 @@ GPU. The driver also saves Spark's event log and a trace of every model call,
 including batch width, padding, generated tokens and GPU memory. We use these
 records to explain the timings in our results.
 
-\section{Experimental Methodology and Results}
-
-\subsection{Experimental Methodology}
+\section{Experimental Methodology}
+\label{sec:human-methodology}
 \unassigned{89}
 
 We ran the experiments on two platforms. Experiments 1--8 used the Ecetesla
@@ -667,14 +666,14 @@ copies, so no job downloaded anything while it was being timed.
 Table~\ref{tab:human-pipeline-settings} lists the pipeline settings on each
 platform.
 
-\subsubsection{Output calibration}
+\subsection{Output calibration}
 
 The initial experiments were set to limit outputs to 256 tokens. Within a
 further experiment, of 144 end summaries from 24 reports, 105 were at the limit of 256 tokens. This reduced to 48 summaries at 512 and 11 summaries at 1024. To
 decrease the number of end summaries that hit the limit we set a limit of 1024 tokens for the GPU batching study
 (see Appendix~\ref{app:nebula-support}).
 
-\subsubsection{Workload construction}
+\subsection{Workload construction}
 
 All workloads use complete, unchanged reports from the GovReport training
 split~\cite{huang2021govreport}. We never split, join or edit reports to
@@ -730,7 +729,7 @@ from the block mean by at most 0.26\%, their chunk counts by 0.35\% and their
 merge counts by 0.14\%. This lets Experiment~7 give every GPU about the same
 amount of work.
 
-\subsubsection{Comparison matrix and repetitions}
+\subsection{Comparison matrix and repetitions}
 
 Table~\ref{tab:human-experiments} lists the nine experiments. Each one
 changes one or two settings and keeps the rest fixed. Every setting was run
@@ -792,7 +791,7 @@ width one. Every other setting is compared with the baseline of the same
 model and repetition. The three models were timed in separate cohorts, so
 comparisons across models are descriptive.
 
-\subsubsection{Timing, metrics and statistical summaries}
+\subsection{Timing, metrics and statistical summaries}
 
 Our main measure is complete-job time $T$. The clock starts when the job
 loads its configuration and stops after the final summaries and the
@@ -835,7 +834,7 @@ values. With three runs per setting, these are descriptive summaries. We do
 not compute confidence intervals or significance tests. When the three pairs
 disagree in direction, we say so instead of reporting only the median.
 
-\subsubsection{Diagnostics, correctness and summary evaluation}
+\subsection{Diagnostics, correctness and summary evaluation}
 
 A run is accepted only if it passes the checks in
 Section~\ref{sec:human-correctness}: exactly one non-empty summary per
@@ -872,26 +871,287 @@ summary may be just as good or may lose information, and ROUGE alone cannot
 tell which. In Experiment~9, we also count how many final summaries stopped
 at the output cap instead of ending on their own.
 
-\subsection{Results}
+\section{Results}
+\label{sec:human-results}
 
-\subsubsection{Experiment 1: Strong scaling and placement}
+Each subsection covers one experiment. It states the question and the
+setup, gives the results with a table or figure, and ends with a short
+takeaway. Unless stated otherwise, values are medians of three matched
+runs, and ranges give the minimum and maximum.
+
+\subsection{Experiment 1: Strong scaling and placement}
 \label{sec:human-result-1}
-\resultowner{Seamus Munkholm}{74}
 
-\subsubsection{Experiment 2: Placement and chunk batching}
+\textbf{Question.} How much faster does a fixed set of reports finish on
+two and three GPUs, and does token balancing help? We ran the low-, moderate-
+and high-variability sets (500 reports each) on one, two and three GPUs with
+12 partitions and batch width one, under policies A and B. Each setting ran
+three times, for 54 runs in total.
+
+\subsubsection{Strong scaling}
+Every set scaled close to linearly (Table~\ref{tab:human-exp1-scaling} and
+Fig.~\ref{fig:human-exp1-scaling}). Three GPUs gave median speedups of
+2.88--2.98$\times$, or 96.0--99.3\% efficiency. The one setting that fell
+behind was equal-count placement on the high-variability set, at
+2.88$\times$. Its three-GPU job took 65.0 minutes, compared with 63.0 minutes
+under token balancing. Time outside the Spark inference stage was only about 45--47 seconds per
+job.
+
+\begin{table}[!t]
+  \centering
+  \caption{Experiment 1 job time and speedup. Values are medians of three
+    runs. Speedup is $T(1)/T(p)$ within the same policy and repetition.}
+  \label{tab:human-exp1-scaling}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Job time (min)} & \multicolumn{2}{c}{Speedup}
+      & Efficiency \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+    Set & Policy & 1 GPU & 3 GPUs & 2 GPUs & 3 GPUs & 3 GPUs \\
+    \midrule
+    Low & A & 186.7 & 62.8 & 1.97 & 2.97 & 99.1\% \\
+    Low & B & 186.0 & 62.8 & 1.97 & 2.96 & 98.8\% \\
+    Moderate & A & 187.3 & 63.8 & 1.99 & 2.94 & 98.0\% \\
+    Moderate & B & 187.1 & 63.2 & 1.98 & 2.96 & 98.6\% \\
+    High & A & 187.3 & 65.0 & 1.92 & 2.88 & 96.0\% \\
+    High & B & 188.3 & 63.0 & 2.00 & 2.98 & 99.3\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/study-1-scaling.pdf}
+  \caption{Experiment 1 speedup on 500 reports per set. Markers show
+    medians, whiskers show the minimum and maximum of three runs, and the
+    dashed line shows ideal scaling.}
+  \label{fig:human-exp1-scaling}
+\end{figure}
+
+\subsubsection{Placement}
+Token balancing helped only when report lengths varied a lot
+(Table~\ref{tab:human-exp1-placement}). On the high-variability set, B was
+faster in every pair on two and three GPUs, saving a median 3.91\% and
+3.03\%. On the moderate set it saved 0.70\% on three GPUs. On the low set the
+difference changed sign and stayed within one percentage point.
+
+\begin{table}[!t]
+  \centering
+  \caption{Experiment 1 time saved by token balancing, $100(T_A-T_B)/T_A$.
+    Medians of three pairs, with the minimum and maximum in brackets.}
+  \label{tab:human-exp1-placement}
+  \footnotesize
+  \setlength{\tabcolsep}{1.5pt}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Set & 1 GPU & 2 GPUs & 3 GPUs \\
+    \midrule
+    Low & 0.07 [$-$0.50, 0.67] & $-$0.38 [$-$0.68, 1.00]
+      & $-$0.04 [$-$0.72, 0.42] \\
+    Moderate & 0.14 [$-$1.68, 0.43] & $-$0.46 [$-$0.53, $-$0.36]
+      & 0.70 [0.24, 1.47] \\
+    High & $-$0.54 [$-$1.10, 1.02] & 3.91 [3.84, 4.04]
+      & 3.03 [1.92, 4.77] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The diagnostics show why. On the high-variability set, equal counts left the
+largest partition with 29.1\% more source tokens than the mean, while token
+balancing brought it to about 0.1\% above the mean. The gap between the last
+two GPU workers to finish fell from 479 to 132 seconds on two GPUs and from
+258 to 67 seconds on three. Within each set, all 18 runs produced identical
+summaries, so the differences come from timing, not from different work.
+
+\textbf{Takeaway.} The pipeline scales almost linearly to three GPUs. Token
+balancing matters when report lengths vary widely, where it saves about 3--4\%
+of job time. When reports have similar lengths, both policies perform the same.
+
+\subsection{Experiment 2: Placement and chunk batching}
 \label{sec:human-result-2}
-\resultowner{Syed Khaja Ikramuddin}{75}
 
-\subsubsection{Experiment 3: Partition count}
+\textbf{Question.} Does batching four chunks per GPU call speed up the job,
+and does token balancing still help when chunks are batched? We ran the low-
+and high-variability sets on three GPUs with 12 partitions, under policies A
+and B, at batch widths one and four. Merges always ran one at a time. Each
+setting ran three times.
+
+\subsubsection{Batching}
+Width four cut job time in all 12 matched comparisons
+(Table~\ref{tab:human-exp2-batching}). Median speedups were
+1.60--1.66$\times$, a 37.5--39.6\% reduction, and the median job time fell
+from about 63--65 minutes to 38--40 minutes. Width four grouped the
+2,730--2,742 chunk calls into 757--781 GPU calls, with an average of 3.5--3.6
+chunks per call and 73--76\% of calls full. Summed chunk generation time fell
+by 46--48\%, while merge time changed by less than 1.6\%. Merges therefore
+became a larger share of the remaining time.
+
+\begin{table}[!t]
+  \centering
+  \caption{Experiment 2 job time at batch widths one and four. Medians of
+    three runs. Changed summaries counts final summaries whose text differs
+    between the two widths.}
+  \label{tab:human-exp2-batching}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Job time (min)} & & Changed \\
+    \cmidrule(lr){3-4}
+    Set & Policy & $W=1$ & $W=4$ & Speedup & summaries \\
+    \midrule
+    Low & A & 62.8 & 39.2 & 1.60 & 245 \\
+    Low & B & 62.8 & 39.0 & 1.61 & 239 \\
+    High & A & 65.0 & 39.6 & 1.66 & 221 \\
+    High & B & 63.0 & 38.2 & 1.65 & 225 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Placement with batching}
+On the high-variability set, B was faster in all three pairs at both widths.
+Its median saving was 3.03\% at width one and 3.44\% at width four. In
+seconds, the gap between A and B shrank by a median 55.7 seconds at width
+four, so the larger percentage comes from the shorter job. On the low-variability set, the
+saving was $-0.04$\% at width one and 0.53\% at width four.
+
+\subsubsection{Output}
+Batching changed the text of 221--245 of the 500 final summaries, because a
+different batch shape changes the computation. Mean ROUGE-L F1 moved by less
+than 0.0014. Total generated tokens rose by only 0.06--0.17\%.
+
+\textbf{Takeaway.} Batching four chunks gives a much larger gain (about
+1.6$\times$) than placement. The two combine: token balancing still saves
+about 3\% on the high-variability set when chunks are batched.
+
+\subsection{Experiment 3: Partition count}
 \label{sec:human-result-3}
-\resultowner{Syed Khaja Ikramuddin}{75}
 
-\subsubsection{Experiment 4: Natural workloads}
+\textbf{Question.} Is it better to give each GPU one large partition or
+several smaller ones? We ran the high-variability set on three GPUs at batch
+width one with $K=3$ and $K=12$ partitions, under policies A and B, three
+times each.
+
+\begin{table}[!t]
+  \centering
+  \caption{Experiment 3 job time and worker finish gap for three and 12
+    partitions. Medians of three runs. The finish gap is the time between
+    the last two GPU workers to finish.}
+  \label{tab:human-exp3}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Policy & $K$ & Job time (min) & Finish gap (s) \\
+    \midrule
+    A & 3 & 66.32 & 411 \\
+    A & 12 & 65.00 & 258 \\
+    B & 3 & 62.52 & 35 \\
+    B & 12 & 63.03 & 67 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Partition count}
+The effect depended on the policy (Table~\ref{tab:human-exp3}). With equal
+counts, 12 partitions saved a median 2.00\%, but one of the three pairs went
+the other way, so the range was $-0.60$\% to 3.73\%. With more partitions,
+Spark could spread the work more evenly, and the finish gap fell from 411 to
+258 seconds. With token balancing, all three pairs favored three partitions, and
+12 partitions were a median 0.48\% slower. Token balancing already gave each
+GPU within about 0.1\% of the mean number of tokens, so smaller partitions
+had little left to fix. Matched runs at the two partition counts started
+2.2--36.9 hours apart, so some of these differences may come from changes in
+machine conditions. Token balancing with three partitions had the shortest median job
+time of the four settings.
+
+\subsubsection{Placement}
+Token balancing was faster than equal counts in all pairs, saving a median
+5.86\% with three partitions and 3.03\% with 12. All 12 runs produced
+identical summaries.
+
+\textbf{Takeaway.} More partitions help when the placement is uneven, but
+they do not help when token balancing has already evened out the work. Token
+balancing with one partition per GPU was the fastest setting.
+
+\subsection{Experiment 4: Natural workloads}
 \label{sec:human-result-4}
-\resultowner{Guneet Matharu}{76}
 
-\subsubsection{Experiment 5: Execution policy}
+\textbf{Question.} Do the effects seen on the built sets hold on randomly
+drawn reports? The first part runs three random draws of 1,000 reports
+(AF01, AF02, AF03) on three GPUs at batch width four, with 3, 12 and 48
+partitions, under policies A and B. The second part repeats the batching
+comparison of Experiment~2 on a random 500-report subset of AF01. Each
+setting ran three times.
+
+\subsubsection{Placement on 1,000 reports}
+On natural draws, token balancing helped less
+(Table~\ref{tab:human-exp4-placement}). It was faster in 21 of 27 pairs, and
+individual savings ranged from $-0.88$\% to 2.04\%. Median job times stayed
+between 76.3 and 78.5 minutes, or 254.8--262.2 reports per GPU-hour. More
+partitions did not consistently help either policy. Changing the policy or
+the partition count changed 164--197 of the 1,000 final summaries, and mean
+ROUGE-L changed very little.
+
+\begin{table}[!t]
+  \centering
+  \caption{Experiment 4 time saved by token balancing on three natural draws
+    of 1,000 reports, in percent. Medians of three pairs, with the minimum
+    and maximum in brackets.}
+  \label{tab:human-exp4-placement}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    Draw & $K=3$ & $K=12$ & $K=48$ \\
+    \midrule
+    AF01 & 1.57 [1.31, 2.04] & 0.69 [0.53, 1.02] & 0.41 [0.06, 1.38] \\
+    AF02 & 0.30 [$-$0.04, 0.42] & 0.34 [0.11, 0.44]
+      & $-$0.15 [$-$0.23, 0.01] \\
+    AF03 & 1.47 [0.10, 1.55] & $-$0.05 [$-$0.13, 0.88]
+      & 1.07 [$-$0.88, 1.14] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsubsection{Batching on 500 natural reports}
+Width four cut job time by 38.8--39.9\% in all six pairs
+(Table~\ref{tab:human-exp4-batching}), close to the gain in Experiment~2.
+Token balancing saved a median 1.09\% at width one and 1.29\% at width four.
+Batching changed 223--224 of the 500 summaries, and switching the policy
+changed 88 summaries at width four and none at width one. The largest change
+in mean ROUGE-L F1 was about 0.0012.
+
+\begin{table}[!t]
+  \centering
+  \caption{Experiment 4 batching on 500 natural reports. Medians of three
+    runs.}
+  \label{tab:human-exp4-batching}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{Job time (min)} & \\
+    \cmidrule(lr){2-3}
+    Policy & $W=1$ & $W=4$ & Speedup \\
+    \midrule
+    A & 65.62 & 40.09 & 1.64 \\
+    B & 65.16 & 39.66 & 1.65 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Takeaway.} On real report mixes, batching still gives about
+1.6$\times$, but token balancing saves only about 0--2\%. The large placement
+gains need a workload with very uneven report lengths.
+
+\subsection{Experiment 5: Execution policy}
 \label{sec:human-result-5}
+
+\textbf{Question.} Does it help to let the chunks of one report run on
+different GPUs instead of keeping each report in one task?
 
 Experiments 5 and 8 use the same 500 high-variability reports, three RTX 3070
 GPUs, 12 Spark partitions, chunks of up to 2048 tokens and a batch width of
@@ -950,8 +1210,18 @@ workers to finish was 66.8 seconds for document-owned tasks, 58.1 seconds for
 chunk tasks and 5.7 seconds for merge tasks. These stages do different work,
 so the gaps should not be added together to estimate idle GPU time.
 
-\subsubsection{Experiment 6: Workload size}
+\textbf{Takeaway.} Splitting reports into independent chunks saved a
+median 15.7 seconds (0.42\%), a difference small enough that machine
+conditions could explain part of it. Keeping each report in one task gives
+almost the same job time without a shuffle.
+
+\subsection{Experiment 6: Workload size}
 \label{sec:human-result-6}
+
+\textbf{Question.} Does the time saved by token balancing grow as the
+collection grows? We kept three GPUs and 12 partitions and ran the nested
+sets of 500, 1,000 and 1,500 reports under policies A and B, three times
+each.
 
 \begin{table}[htbp]
   \centering\small
@@ -988,7 +1258,7 @@ so the gaps should not be added together to estimate idle GPU time.
   \end{minipage}
 \end{figure*}
 
-Policy B outperformed Policy A in all benchmark runs across three workload sizes. As shown in Figure~\ref{fig:study6-saving} time saved was approximately 188 seconds for 500 documents and 198 seconds for 1000 documents. It increased substantially to 600 seconds for 1500 documents. However, the relative improvement remained modest, ranging from approximately 2.6\% to 5.1\% of total execution time.
+Policy B outperformed Policy A in all benchmark runs across three workload sizes. As shown in Figure~\ref{fig:study6-saving} time saved was 186.5 seconds for 500 documents and 197.9 seconds for 1000 documents. It increased substantially to 599.7 seconds for 1500 documents. However, the relative improvement remained modest, ranging from approximately 2.6\% to 5.1\% of total execution time.
 
 Token-balanced partitioning is influenced by both workload imbalance and differences in GPU performance. Policy A’s relative partition imbalance reduces as collection size increases. Table~\ref{tab:study6-why} shows that Policy A’s excess workload on its busiest GPU grew from 0.09 million tokens at 500 documents to 0.18 million at 1000 and 0.34 million at 1500 documents. This shows that smaller imbalance can cause a larger amount of additional processing as workload grows.
 
@@ -996,17 +1266,36 @@ Execution time is also affected by which GPU is assigned the excessive workload.
 
 These results indicate that token-balanced partitioning can reduce time taken to complete the job. However, the magnitude of the improvement depends on both workload distribution and worker performance.
 
-\subsubsection{Experiment 7: Weak scaling}
+\textbf{Takeaway.} Token balancing was faster in all nine pairs. The
+saving in seconds grew with the collection, most clearly at 1,500 reports,
+while the saving in percent stayed between 2.6\% and 5.1\%. Placing
+1,500 reports with token balancing took about 41 ms on the driver, which is
+included in the job time.
+
+\subsection{Experiment 7: Weak scaling}
 \label{sec:human-result-7}
+
+\textbf{Question.} Does job time stay flat when reports and GPUs grow
+together? Each GPU gets 500 reports and four partitions: 500 reports on one
+GPU, 1,000 on two and 1,500 on three, under policies A and B, three times
+each.
 
 Figure~\ref{fig:study7-weak-scaling} illustrates weak scaling efficiency of equal-count (Policy A) and token-balanced (Policy B) placement. In this experiment, workload size increases with GPU count. The goal is to determine whether the system can process a larger collection of documents without increasing overall execution time.
 
-At two GPUs, both policies performed similarly. Policy A achieved 99.1\% efficiency while Policy B reached 99.4\% efficiency. In contrast, Policy A efficiency dropped to 94.45\% with workload distributed on three GPUs. In a similar setting, Policy B maintained 99.5\% efficiency. It is also observed that token-balanced placement completes the job approximately 154 seconds faster than equal count distribution. This difference increased to around 596 seconds for three GPUs. More importantly, Policy B's average execution time remains almost unchanged, at approximately 11,186 seconds along the experiment, even though the total workload increases threefold.
+At two GPUs, both policies performed similarly. Policy A achieved 99.1\% efficiency while Policy B reached 99.4\% efficiency. In contrast, Policy A efficiency dropped to 94.45\% with workload distributed on three GPUs. In a similar setting, Policy B maintained 99.5\% efficiency. It is also observed that at two GPUs token-balanced placement completes the job a median 89.7 seconds faster than equal count distribution. This difference increased to 599.7 seconds for three GPUs. More importantly, Policy B's median job time remains almost unchanged, between 11,097 and 11,185 seconds along the experiment, even though the total workload increases threefold.
 
 Policy A assigns an equal number of documents to each partition irrespective of lengths. Hence, some partitions may receive longer documents and require more processing time. Instead, Policy B distributes documents based on the number of source tokens they contain, maintaining a balanced workload. These results show that token-balanced placement supports better weak scaling. Although increasing the number of GPUs does not guarantee constant execution time, distributing documents based on their lengths helps the system process larger workloads more consistently.
 
-\subsubsection{Experiment 8: Estimated-compute placement}
+\textbf{Takeaway.} With token balancing, job time stayed almost flat as
+reports and GPUs grew together, reaching 99.5\% efficiency on three GPUs.
+With equal counts, the median job time rose from 185.8 to 196.7 minutes, or
+94.5\% efficiency.
+
+\subsection{Experiment 8: Estimated-compute placement}
 \label{sec:human-result-8}
+
+\textbf{Question.} Does a more detailed estimate of generation time place
+reports better than counting source tokens?
 
 Experiment~8 uses the same reports, GPUs and settings as Experiment~5
 (Section~\ref{sec:human-result-5}). Policy C uses the same longest-first rule as Policy B, but it balances
@@ -1054,8 +1343,15 @@ tasks do not always mean that the workers finish together. Planning took 17 to
 For this workload, counting source tokens gave about the same job time as the
 more detailed estimate.
 
-\subsubsection{Experiment 9: Chunk length and batching}
+\textbf{Takeaway.} Policies B and C each saved about 3\% over equal counts,
+with no consistent winner between them. Counting source tokens was enough
+for this workload.
+
+\subsection{Experiment 9: Chunk length and batching}
 \label{sec:human-result-9}
+
+\textbf{Question.} On one large GPU, which helps more: batching more short
+chunks into each call, or using longer chunks?
 
 Our pipeline summarizes different chunks of each report independently and
 if necessary merges their summaries. We altered the token limit per chunk
@@ -1077,7 +1373,7 @@ using 12 token-balanced Spark partitions~\cite{huang2021govreport}.
   \label{fig:human-nebula-performance}
 \end{figure*}
 
-\paragraph{Batching the same short chunks}
+\subsubsection{Batching the same short chunks}
 With a chunk size of 2048 tokens, widths of 15 provided median job accelerations of
 $1.46\times$, $1.75\times$ and $1.77\times$ for 1.5B, 7B and 14B respectively.
 The number of generated tokens stayed approximately the same, changing by
@@ -1089,7 +1385,7 @@ reserved memory to 39.26~GiB from 36.59~GiB. The average number
 of chunks per batch was 9.36 for width 15. As previously, merging was
 performed sequentially and comprised 36--46\% of generation time.
 
-\paragraph{Chunk size}
+\subsubsection{Chunk size}
 All three models achieved peak throughput when using a chunk limit of 30,720 tokens and processing one chunk per call
 (Figure~\ref{fig:human-nebula-performance}(b)). Throughput for 1.5B, 7B and
 14B increased respectively from 250, 125 and 93 reports per hour to 826,
@@ -1098,13 +1394,13 @@ $3.08\times$. The number of chunk summaries was reduced to 515 from 2837
 and the number of reports requiring a merge was reduced to 14 from 494.
 Across chunk and merge calls, the models produced 79--83\% fewer tokens.
 
-\paragraph{Matched comparison}
+\subsubsection{Matched comparison}
 We evaluated larger chunks by comparing them with batches of chunks of 2048 tokens at five equivalent nominal source token budgets per GPU call.
 Separately processing larger chunks led to shorter job times for all
 three models. Median paired speedups were between $1.07\times$ and
 $2.27\times$ (Table~\ref{tab:human-nebula-matched}).
 
-\paragraph{Streaming}
+\subsubsection{Streaming}
 For the 1.5B model, we removed the limit of two reports but maintained a
 chunk size of 2048 tokens and a batch width of 15. Streaming increased the
 average number of chunks per batch from 9.36 to 14.78 for a total of 2837
@@ -1112,7 +1408,7 @@ chunks. Median job duration was 82.4 minutes for the limit of two reports and
 86.1 minutes for streaming. Median time spent on summarisation dropped by
 96 seconds and increased by 307 seconds for chunk merges.
 
-\paragraph{Final summary length}
+\subsubsection{Final summary length}
 All primary experiments were done with an output restriction of 1024 tokens.
 Table~\ref{tab:human-nebula-quality} illustrates the comparison of the
 lengths of the final summaries and their overlap with the reference
@@ -1149,6 +1445,12 @@ All 135 comparisons successfully completed our structural validation.
     \bottomrule
   \end{tabular}
 \end{table}
+
+\textbf{Takeaway.} Longer chunks gave larger speedups
+(3.08--3.30$\times$) than batching (1.46--1.77$\times$), because they
+cut the number of chunk summaries and merges. Batch width barely changed
+ROUGE-L, while longer chunks gave shorter summaries with slightly higher
+F1 and lower recall.
 
 \section{Discussion and Future Work}
 
