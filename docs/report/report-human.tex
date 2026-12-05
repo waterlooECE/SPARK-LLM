@@ -1462,7 +1462,6 @@ F1 and lower recall.
 \label{sec:human-discussion}
 
 \subsection{Findings across studies}
-\unassigned{83}
 
 This section looks at what the nine experiments say about scalability: how
 the pipeline behaves as GPUs, reports and batch sizes grow, and what limits it.
@@ -1525,14 +1524,64 @@ generated tokens. These runs also produced shorter summaries
 well as the run time.
 
 \subsection{Limitations}
-\unassigned{86}
 
 \subsubsection{Internal and construct validity}
+Each setting ran three times, so our medians and ranges describe the runs we
+have and do not support significance tests. Across the 18 settings of
+Experiment~1, the spread of job time within a setting was at most 2.67\% of
+its median, with a median spread of 0.84\%. Effects of a similar size, such
+as the 0.42\% saving from independent chunks or the difference between
+policies B and C, cannot be separated from run-to-run variation.
+
+Paired runs did not always start close together. A/B pairs in Experiment~1
+started 1.1--3.2 hours apart, pairs across partition counts 2.2--36.9 hours
+apart, and pairs in Experiment~5 11--81 hours apart. Changes in machine
+conditions over these gaps may explain part of the smaller differences. Our
+workers also did not run at exactly the same speed, and Spark, not our
+policy, decided which worker ran each partition. A placement effect can
+therefore mix with the effect of which host received the heaviest partition.
+
+Several measures stand in for what we want to know. Source tokens only
+approximate the work in a report, because output length and merges also take
+time. Policy C's estimate was fitted on four reports and tested on four
+others, which is a small sample. The finish gap between the last two workers
+comes from the driver's clock and records when tasks ended, not how long a
+GPU sat idle. Trace timers add up across workers and count each batch once,
+so they show where time went but not wall-clock time.
+
+Summary quality is the weakest measure. ROUGE-L measures word overlap with
+the reference summary, not factual accuracy or coverage of the main findings.
+Batching changed the text of hundreds of summaries with almost no change in
+ROUGE-L, so we can only call output preservation inconclusive. Longer chunks
+produced shorter summaries with lower recall, so their speedup is not a
+like-for-like comparison. Experiments 1--8 also used a 256-token output cap.
+In our calibration, 105 of 144 final summaries reached that cap, so many
+summaries in those experiments were cut short. This may have shortened
+generation time as well as the summaries.
 
 \subsubsection{External validity and scope}
+All workloads come from one dataset, the GovReport training split, which
+contains GAO and CRS reports. Other document collections may have different
+length distributions, and the placement results depend directly on how much
+report lengths vary. Our length-variability sets also differ in content, not
+only in length variation, so they do not isolate the effect of length alone.
+
+The distributed experiments used at most three RTX 3070 GPUs, one per host,
+with the 1.5B model. We did not measure scaling beyond three GPUs, so the
+limits discussed above for larger clusters are projections. Experiment~9 used
+a different GPU, and each model was timed in its own cohort, so differences
+between models are descriptive and do not isolate the effect of model size
+or hardware.
+
+The pipeline ran Hugging Face \texttt{generate()} with fixed batches and greedy
+decoding, on Spark standalone with static allocation, no speculation and no
+automatic retries. Serving engines with continuous batching or paged memory
+could change both absolute times and the relative benefit of batching and
+placement. The study also covers an offline batch setting in which all
+reports are known before the job starts. Online serving, where requests
+arrive over time, is outside its scope.
 
 \subsection{Future work}
-\unassigned{83}
 
 Our experiments stop at three GPUs and 1,500 reports. The findings above point
 to these next steps for scaling further.
