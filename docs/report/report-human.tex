@@ -874,25 +874,32 @@ at the output cap instead of ending on their own.
 
 \subsection{Results}
 
-\subsubsection{Variability in document length and strong scaling}
+\subsubsection{Experiment 1: Strong scaling and placement}
+\label{sec:human-result-1}
 \resultowner{Seamus Munkholm}{74}
 
-\subsubsection{GPU batching and Spark partition count}
+\subsubsection{Experiment 2: Placement and chunk batching}
+\label{sec:human-result-2}
 \resultowner{Syed Khaja Ikramuddin}{75}
 
-\subsubsection{Natural workloads and AF01 batching}
+\subsubsection{Experiment 3: Partition count}
+\label{sec:human-result-3}
+\resultowner{Syed Khaja Ikramuddin}{75}
+
+\subsubsection{Experiment 4: Natural workloads}
+\label{sec:human-result-4}
 \resultowner{Guneet Matharu}{76}
 
-\subsubsection{Execution policy and estimated-compute placement}
+\subsubsection{Experiment 5: Execution policy}
+\label{sec:human-result-5}
 
-Both experiments use the same 500 high-variability reports, three RTX 3070
+Experiments 5 and 8 use the same 500 high-variability reports, three RTX 3070
 GPUs, 12 Spark partitions, chunks of up to 2048 tokens and a batch width of
 one. The model is Qwen2.5-1.5B-Instruct in FP16. Each setting was run three
 times. Within each experiment, every run produced the same final summaries
 from 2742 chunk calls and 481 merge calls, so the runs differ in scheduling
 and timing, not in the text produced.
 
-\paragraph{Keeping reports whole or splitting them}
 In document-owned execution, one Spark task summarizes all chunks of its
 reports and merges them. In independent-chunk execution, the chunks of a
 report can go to different partitions. Spark then regroups the chunk summaries
@@ -943,53 +950,8 @@ workers to finish was 66.8 seconds for document-owned tasks, 58.1 seconds for
 chunk tasks and 5.7 seconds for merge tasks. These stages do different work,
 so the gaps should not be added together to estimate idle GPU time.
 
-\paragraph{Placing reports by estimated compute time}
-Policy C uses the same longest-first rule as Policy B, but it balances
-estimated generation time instead of source tokens. The estimate is about
-3.33 seconds for each chunk call plus 4.08 seconds for each merge call. We
-fitted it on four reports and tested it on four others, none of which are in
-the 500-report workload. On the 12 test observations, the mean absolute error
-was 2.61 seconds per report, compared with 10.04 seconds for an estimate based
-on source tokens.
-
-\begin{table}[htbp]
-  \centering
-  \caption{Equal-count (A), token-balanced (B) and estimated-compute (C)
-    placement. Values are medians of three runs, with the minimum and maximum
-    in brackets.}
-  \label{tab:human-study8-placement}
-  \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{lrrr}
-    \toprule
-    & A & B & C \\
-    \midrule
-    Job time (min) & 65.00 & 63.03 & 63.05 \\
-    & [64.50--65.96] & [62.81--63.26] & [62.24--63.43] \\
-    Longest / median task & 1.236 & 1.040 & 1.034 \\
-    & [1.225--1.267] & [1.028--1.049] & [1.021--1.037] \\
-    Gap between last & 258 & 67 & 101 \\
-    two workers (s) & [224--300] & [15--113] & [15--123] \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Both B and C were faster than A in every repetition
-(Table~\ref{tab:human-study8-placement}). The median paired saving over A was
-118.1 seconds (3.03\%) for B and 117.0 seconds (3.00\%) for C. Between B and C
-there was no consistent winner. C was slower by 9.8 and 1.1 seconds in the
-first two repetitions and faster by 34.7 seconds in the third.
-
-The task ratio was lower for C than for B in each repetition, so C's Spark
-tasks were slightly more even. However, its gap between the last two workers
-was larger than B's each time. Placement decides which reports share a
-partition, but Spark decides which worker runs each partition, so more even
-tasks do not always mean that the workers finish together. Planning took 17 to
-18~ms for C and about 3.5~ms for B, which is very small next to the job time.
-For this workload, counting source tokens gave about the same job time as the
-more detailed estimate.
-
-\subsubsection{Workload size and weak scaling}
+\subsubsection{Experiment 6: Workload size}
+\label{sec:human-result-6}
 
 \begin{table}[htbp]
   \centering\small
@@ -1034,13 +996,66 @@ Execution time is also affected by which GPU is assigned the excessive workload.
 
 These results indicate that token-balanced partitioning can reduce time taken to complete the job. However, the magnitude of the improvement depends on both workload distribution and worker performance.
 
+\subsubsection{Experiment 7: Weak scaling}
+\label{sec:human-result-7}
+
 Figure~\ref{fig:study7-weak-scaling} illustrates weak scaling efficiency of equal-count (Policy A) and token-balanced (Policy B) placement. In this experiment, workload size increases with GPU count. The goal is to determine whether the system can process a larger collection of documents without increasing overall execution time.
 
 At two GPUs, both policies performed similarly. Policy A achieved 99.1\% efficiency while Policy B reached 99.4\% efficiency. In contrast, Policy A efficiency dropped to 94.45\% with workload distributed on three GPUs. In a similar setting, Policy B maintained 99.5\% efficiency. It is also observed that token-balanced placement completes the job approximately 154 seconds faster than equal count distribution. This difference increased to around 596 seconds for three GPUs. More importantly, Policy B's average execution time remains almost unchanged, at approximately 11,186 seconds along the experiment, even though the total workload increases threefold.
 
 Policy A assigns an equal number of documents to each partition irrespective of lengths. Hence, some partitions may receive longer documents and require more processing time. Instead, Policy B distributes documents based on the number of source tokens they contain, maintaining a balanced workload. These results show that token-balanced placement supports better weak scaling. Although increasing the number of GPUs does not guarantee constant execution time, distributing documents based on their lengths helps the system process larger workloads more consistently.
 
-\subsubsection{Chunk length and GPU batching}
+\subsubsection{Experiment 8: Estimated-compute placement}
+\label{sec:human-result-8}
+
+Experiment~8 uses the same reports, GPUs and settings as Experiment~5
+(Section~\ref{sec:human-result-5}). Policy C uses the same longest-first rule as Policy B, but it balances
+estimated generation time instead of source tokens. The estimate is about
+3.33 seconds for each chunk call plus 4.08 seconds for each merge call. We
+fitted it on four reports and tested it on four others, none of which are in
+the 500-report workload. On the 12 test observations, the mean absolute error
+was 2.61 seconds per report, compared with 10.04 seconds for an estimate based
+on source tokens.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Equal-count (A), token-balanced (B) and estimated-compute (C)
+    placement. Values are medians of three runs, with the minimum and maximum
+    in brackets.}
+  \label{tab:human-study8-placement}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lrrr}
+    \toprule
+    & A & B & C \\
+    \midrule
+    Job time (min) & 65.00 & 63.03 & 63.05 \\
+    & [64.50--65.96] & [62.81--63.26] & [62.24--63.43] \\
+    Longest / median task & 1.236 & 1.040 & 1.034 \\
+    & [1.225--1.267] & [1.028--1.049] & [1.021--1.037] \\
+    Gap between last & 258 & 67 & 101 \\
+    two workers (s) & [224--300] & [15--113] & [15--123] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Both B and C were faster than A in every repetition
+(Table~\ref{tab:human-study8-placement}). The median paired saving over A was
+118.1 seconds (3.03\%) for B and 117.0 seconds (3.00\%) for C. Between B and C
+there was no consistent winner. C was slower by 9.8 and 1.1 seconds in the
+first two repetitions and faster by 34.7 seconds in the third.
+
+The task ratio was lower for C than for B in each repetition, so C's Spark
+tasks were slightly more even. However, its gap between the last two workers
+was larger than B's each time. Placement decides which reports share a
+partition, but Spark decides which worker runs each partition, so more even
+tasks do not always mean that the workers finish together. Planning took 17 to
+18~ms for C and about 3.5~ms for B, which is very small next to the job time.
+For this workload, counting source tokens gave about the same job time as the
+more detailed estimate.
+
+\subsubsection{Experiment 9: Chunk length and batching}
+\label{sec:human-result-9}
 
 Our pipeline summarizes different chunks of each report independently and
 if necessary merges their summaries. We altered the token limit per chunk
