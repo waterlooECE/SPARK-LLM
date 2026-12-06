@@ -2030,7 +2030,7 @@ each.
     Reports & Extra work on A's   & Landed on       & Time saved \\
             & busiest GPU         & slowest GPU     & by B \\
     \hline
-    500   & 0.09\,M tokens (+6\%) & 1 of 3 runs & 3.1 min \\
+    500   & 0.10\,M tokens (+6\%) & 1 of 3 runs & 3.1 min \\
     1000 & 0.18\,M tokens (+5\%) & 1 of 3 runs & 3.3 min \\
     1500 & 0.34\,M tokens (+7\%) & 2 of 3 runs & 10 min \\
     \hline
@@ -2047,7 +2047,7 @@ each.
 
 Policy B outperformed Policy A in all benchmark runs across three workload sizes. As shown in Fig.~\ref{fig:study6-saving} time saved was 186.5 seconds for 500 documents and 197.9 seconds for 1000 documents. It increased substantially to 599.7 seconds for 1500 documents. However, the relative improvement remained modest, ranging from approximately 2.6\% to 5.1\% of total execution time.
 
-Token-balanced partitioning is influenced by both workload imbalance and differences in GPU performance. Policy A’s relative imbalance stays at about 5--7\% as collection size increases. Table~\ref{tab:study6-why} shows that Policy A’s excess workload on its busiest GPU grew from 0.09 million tokens at 500 documents to 0.18 million at 1000 and 0.34 million at 1500 documents. This shows that a similar relative imbalance causes a larger amount of additional processing as workload grows.
+Token-balanced partitioning is influenced by both workload imbalance and differences in GPU performance. Policy A’s relative imbalance stays at about 5--7\% as collection size increases. Table~\ref{tab:study6-why} shows that Policy A’s excess workload on its busiest GPU grew from 0.10 million tokens at 500 documents to 0.18 million at 1000 and 0.34 million at 1500 documents. This shows that a similar relative imbalance causes a larger amount of additional processing as workload grows.
 
 Execution time is also affected by which GPU is assigned the excessive workload. In our setting, ecetesla4 is the slowest GPU. Assigning the heaviest partition of Policy A to ecetesla4 resulted in the largest saving for each collection size. At 1000 documents, this occurred in only one of three runs, while at 1500 documents it occurred in two of three runs. Hence, time savings remained nearly unchanged between 500 and 1000 documents. This increased considerably at 1500 documents.
 
