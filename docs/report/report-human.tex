@@ -17,6 +17,7 @@
   rwidle/.style={rwbar, draw=black!30, densely dashed, fill=black!4},
 }
 \usepackage{xcolor}
+\usepackage{float}
 \usepackage[hidelinks]{hyperref}
 \pdftrailerid{}
 
@@ -127,7 +128,7 @@ with different length variation, using one, two and three GPUs.
 
 Fig.~\ref{fig:human-rw-1} shows how a serial part limits speedup.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}
     \begin{axis}[
@@ -199,7 +200,7 @@ the benefit of token-balanced placement still holds when chunks are batched.
 
 Fig.~\ref{fig:human-rw-2} compares the two kinds of batching.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[x=0.55cm, y=0.42cm]
     \node[rwhead] at (0,4.6) {Fixed batch (ours)};
@@ -263,7 +264,7 @@ Spark hands out as GPUs become free.
 
 Fig.~\ref{fig:human-rw-3} shows the difference on three GPUs.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[x=0.6cm, y=0.42cm]
     \node[rwhead] at (0,3.7) {$K=3$: one partition per GPU};
@@ -327,7 +328,7 @@ reports.
 
 Fig.~\ref{fig:human-rw-4} illustrates the idea behind speed-aware placement.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[x=0.6cm, y=0.42cm]
     \node[rwhead] at (0,2.7) {Same work for every worker};
@@ -384,7 +385,7 @@ compare complete job times.
 
 Fig.~\ref{fig:human-rw-5} shows the two stages and the shuffle between them.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[x=0.6cm, y=0.42cm]
     \node[rwhead] at (0,3.7) {Stage 1: chunk tasks};
@@ -440,7 +441,7 @@ grows with the workload.
 
 Fig.~\ref{fig:human-rw-6} compares the two ways of handling skew.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[x=0.6cm, y=0.42cm]
     \node[rwhead] at (0,3.9) {Uneven placement};
@@ -494,7 +495,7 @@ so the work per GPU stays about the same.
 
 Fig.~\ref{fig:human-rw-7} shows the weak-scaling setup.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[
       gpu/.style={draw=black!50, fill=blue!12, minimum width=9mm,
@@ -533,7 +534,7 @@ token-balanced policies on the high-variability set.
 
 Fig.~\ref{fig:human-rw-8} gives a small example of the rule.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[x=0.5cm, y=0.42cm]
     \node[rwhead] at (0,3.7) {Dealt in arrival order: 3, 8, 2, 6, 4, 5};
@@ -595,7 +596,7 @@ chunk length, for three model sizes.
 
 Fig.~\ref{fig:human-rw-9} shows how chunk length changes the work for one report.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[x=0.45cm, y=0.5cm,
       chunk/.style={draw=black!50, fill=blue!15, minimum height=3.2mm,
@@ -687,7 +688,7 @@ All nine experiments use this one system and change only some of its
 settings. Table~\ref{tab:human-design-experiments} shows which experiments
 change each part of the design.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Parts of the design and the experiments that change them.}
   \label{tab:human-design-experiments}
@@ -709,7 +710,7 @@ change each part of the design.
   \end{tabular}
 \end{table}
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[
       node distance=4mm,
@@ -779,7 +780,7 @@ tokens and the longest has 98,155.
 Fig.~\ref{fig:human-report-lengths} shows how report lengths are spread in
 the four 500-report sets.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}
     \begin{axis}[
@@ -867,7 +868,7 @@ the high-variability set with 12 partitions. Equal counts give the largest
 partition 29.1\% more source tokens than the mean, while token balancing keeps
 every partition within 0.2\% of it.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}
     \begin{axis}[
@@ -903,7 +904,7 @@ every partition within 0.2\% of it.
   \label{fig:human-partition-loads}
 \end{figure}
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Placement policies. Each places whole reports before the job
     starts. $c$ and $m$ are a report's chunk and merge calls.}
@@ -951,7 +952,7 @@ combine their results.
 
 Fig.~\ref{fig:human-merge-plan} draws this example.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[
       chunk/.style={draw=black!55, fill=blue!8, minimum width=7mm,
@@ -1002,7 +1003,7 @@ does not fit stops the job instead of being cut short.
 Table~\ref{tab:human-pipeline-settings} lists the values used on each
 platform.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Pipeline settings on the two platforms. In Experiment~9, widths
     above one use 2,048-token chunks, and longer chunks use width one.}
@@ -1047,7 +1048,7 @@ $W$ only changes how chunks are grouped into GPU calls.
 
 Fig.~\ref{fig:human-batch-window} shows one window with $W=4$.
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \begin{tikzpicture}[
       slot/.style={draw=black!55, minimum width=11mm, minimum height=4mm,
@@ -1132,7 +1133,7 @@ token-balanced assignment of policy B. This mode gives Spark smaller units
 of work. It also adds a shuffle and a point where all merges wait for the
 whole chunk stage to finish.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{The two execution modes.}
   \label{tab:human-execution-modes}
@@ -1192,7 +1193,7 @@ excluded 285 reports used in earlier test runs, which left 17,195 reports to
 draw from. Calibration reports never appear in a test workload.
 Table~\ref{tab:human-workloads} lists the workloads.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Workloads. Tokens are source tokens counted with the Qwen
     tokenizer. CV is the standard deviation of report length divided by the
@@ -1245,44 +1246,44 @@ changes one or two settings and keeps the rest fixed. Every setting was run
 three times. Each run is a complete job that starts with a fresh model load,
 and no summaries are reused between runs.
 
-\begin{table*}[!t]
+\begin{table}[H]
   \centering
   \caption{The nine experiments. $p$: GPUs; $K$: partitions; $W$: batch
     width; $S$: chunk limit; $N$: reports. A shared run is listed under every
     experiment that uses it, so the Runs column adds up to more than 273.
-    Results gives the section with each experiment's results.}
+    Sec.\ gives the section with each experiment's results.}
   \label{tab:human-experiments}
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{@{}r>{\raggedright\arraybackslash}p{0.23\textwidth}
-      >{\raggedright\arraybackslash}p{0.32\textwidth}
-      >{\raggedright\arraybackslash}p{0.2\textwidth}rc@{}}
+  \scriptsize
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{@{}r>{\raggedright\arraybackslash}p{0.2\columnwidth}
+      >{\raggedright\arraybackslash}p{0.3\columnwidth}
+      >{\raggedright\arraybackslash}p{0.25\columnwidth}rc@{}}
     \toprule
-    Exp. & Workload & Varied & Fixed & Runs & Results \\
+    Exp. & Workload & Varied & Fixed & Runs & Sec. \\
     \midrule
-    1 & Low, moderate and high variability & Policy A/B; $p=1,2,3$ &
-      $K=12$, $W=1$ & 54 & \ref{sec:human-result-1} \\
-    2 & Low and high variability & Policy A/B; $W=1,4$ & $p=3$, $K=12$ & 24
+    1 & Low, moderate, high & Policy A/B; $p=1,2,3$ & $K=12$, $W=1$ & 54
+      & \ref{sec:human-result-1} \\
+    2 & Low, high & Policy A/B; $W=1,4$ & $p=3$, $K=12$ & 24
       & \ref{sec:human-result-2} \\
-    3 & High variability & Policy A/B; $K=3,12$ & $p=3$, $W=1$ & 12
+    3 & High & Policy A/B; $K=3,12$ & $p=3$, $W=1$ & 12
       & \ref{sec:human-result-3} \\
-    4 & AF01, AF02, AF03 & Policy A/B; $K=3,12,48$ & $p=3$, $W=4$ & 54
+    4 & AF01--AF03 & Policy A/B; $K=3,12,48$ & $p=3$, $W=4$ & 54
       & \ref{sec:human-result-4} \\
     4 & Natural subset & Policy A/B; $W=1,4$ & $p=3$, $K=12$ & 12
       & \ref{sec:human-result-4} \\
-    5 & High variability & Execution mode (Table~\ref{tab:human-execution-modes}) &
-      Policy B, $p=3$, $K=12$, $W=1$ & 6 & \ref{sec:human-result-5} \\
-    6 & Nested sets & Policy A/B; $N=500, 1{,}000, 1{,}500$ &
-      $p=3$, $K=12$, $W=1$ & 18 & \ref{sec:human-result-6} \\
-    7 & Nested sets & Policy A/B; $p=1,2,3$ with 500 reports per GPU &
-      $K=4p$, $W=1$ & 18 & \ref{sec:human-result-7} \\
-    8 & High variability & Policy A/B/C & $p=3$, $K=12$, $W=1$ & 9
+    5 & High & Execution mode (Table~\ref{tab:human-execution-modes})
+      & Policy B, $p=3$, $K=12$, $W=1$ & 6 & \ref{sec:human-result-5} \\
+    6 & Nested sets & Policy A/B; $N=500$--$1{,}500$ & $p=3$, $K=12$, $W=1$
+      & 18 & \ref{sec:human-result-6} \\
+    7 & Nested sets & Policy A/B; $p=1,2,3$, 500 reports per GPU
+      & $K=4p$, $W=1$ & 18 & \ref{sec:human-result-7} \\
+    8 & High & Policy A/B/C & $p=3$, $K=12$, $W=1$ & 9
       & \ref{sec:human-result-8} \\
     9 & Natural subset & Model 1.5B/7B/14B; $W$ up to 15 or $S$ up to
       30,720 & Policy B, $p=1$, $K=12$ & 99 & \ref{sec:human-result-9} \\
     \bottomrule
   \end{tabular}
-\end{table*}
+\end{table}
 
 The runs came from three campaigns. Experiments 1--8 share one campaign of
 120 runs on Ecetesla. Some settings serve more than one experiment, so we
@@ -1316,7 +1317,7 @@ trace checks. It does not include waiting in a queue, shutting Spark down,
 ROUGE scoring or copying results. Table~\ref{tab:human-metrics} defines the
 metrics we derive from $T$ and from the traces.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Metrics. $T(p)$: job time on $p$ GPUs. $T_A$, $T_B$: times of a
     matched pair under policies A and B.}
@@ -1412,7 +1413,7 @@ behind was equal-count placement on the high-variability set, at
 under token balancing. Time outside the Spark inference stage was only about 45--47 seconds per
 job.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Experiment 1 job time and speedup. Values are medians of three
     runs. Speedup is $T(1)/T(p)$ within the same policy and repetition.}
@@ -1436,7 +1437,7 @@ job.
   \end{tabular}
 \end{table}
 
-\begin{figure}[!t]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{figures/study-1-scaling.pdf}
   \caption{Experiment 1 speedup on 500 reports per set. Markers show
@@ -1452,7 +1453,7 @@ faster in every pair on two and three GPUs, saving a median 3.91\% and
 3.03\%. On the moderate set it saved 0.70\% on three GPUs. On the low set the
 difference changed sign and stayed within one percentage point.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Experiment 1 time saved by token balancing, $100(T_A-T_B)/T_A$.
     Medians of three pairs, with the minimum and maximum in brackets.}
@@ -1503,7 +1504,7 @@ chunks per call and 73--76\% of calls full. Summed chunk generation time fell
 by 46--48\%, while merge time changed by less than 1.6\%. Merges therefore
 became a larger share of the remaining time.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Experiment 2 job time at batch widths one and four. Medians of
     three runs. Changed summaries counts final summaries whose text differs
@@ -1549,7 +1550,7 @@ several smaller ones? We ran the high-variability set on three GPUs at batch
 width one with $K=3$ and $K=12$ partitions, under policies A and B, three
 times each.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Experiment 3 job time and worker finish gap for three and 12
     partitions. Medians of three runs. The finish gap is the time between
@@ -1610,7 +1611,7 @@ partitions did not consistently help either policy. Changing the policy or
 the partition count changed 164--197 of the 1,000 final summaries, and mean
 ROUGE-L changed very little.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Experiment 4 time saved by token balancing on three natural draws
     of 1,000 reports, in percent. Medians of three pairs, with the minimum
@@ -1639,7 +1640,7 @@ Batching changed 223--224 of the 500 summaries, and switching the policy
 changed 88 summaries at width four and none at width one. The largest change
 in mean ROUGE-L F1 was about 0.0012.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \caption{Experiment 4 batching on 500 natural reports. Medians of three
     runs.}
@@ -1681,7 +1682,7 @@ report can go to different partitions. Spark then regroups the chunk summaries
 by report and merges them in a second stage. Both modes use the same
 token-balanced assignment for the merges.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Complete job time for the two execution policies. Time saved is
     document-owned time minus independent-chunk time.}
@@ -1708,14 +1709,60 @@ small difference could come from changes in the machines. The first
 independent-chunk run is also recorded with three attempts, while the other
 five runs have one. The table reports the accepted runs.
 
-\begin{figure*}[!t]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.85\textwidth]{figures/study-5-stages.pdf}
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.86\columnwidth, height=0.42\columnwidth,
+        xbar stacked, bar width=6mm,
+        xmin=0, xmax=66, ymin=0.4, ymax=2.6,
+        ytick={1,2}, yticklabels={Independent chunks, Document-owned},
+        xlabel={Minutes since the first inference task},
+        title={(a) Spark stages in repetition two},
+        title style={font=\footnotesize},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        xmajorgrids, grid style={black!10},
+      ]
+      \addplot[fill=blue!55!black, draw=none] coordinates {(62.27,2) (0,1)};
+      \addplot[fill=teal!70!black, draw=none] coordinates {(0,2) (51.61,1)};
+      \addplot[fill=orange!85!black, draw=none] coordinates {(0,2) (10.38,1)};
+      \node[font=\scriptsize, white] at (axis cs:31.1,2) {Document tasks 62.3 min};
+      \node[font=\scriptsize, white] at (axis cs:25.8,1) {Chunk tasks 51.6 min};
+      \node[font=\scriptsize, white, align=center] at (axis cs:56.8,1)
+        {Merges\\10.4};
+    \end{axis}
+  \end{tikzpicture}
+
+  \vspace{2mm}
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.86\columnwidth, height=0.42\columnwidth,
+        xmin=0, xmax=120, ymin=0.5, ymax=3.5,
+        ytick={1,2,3}, yticklabels={Merge tasks, Chunk tasks, Document tasks},
+        xlabel={Time between the last two worker finishes (s)},
+        title={(b) Gap between the last two workers to finish},
+        title style={font=\footnotesize},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        xmajorgrids, grid style={black!10},
+      ]
+      \addplot[only marks, mark=*, blue!55!black,
+          error bars/.cd, x dir=both, x explicit]
+        coordinates {(66.8,3) -= (51.7,0) += (46.0,0)};
+      \addplot[only marks, mark=*, teal!70!black,
+          error bars/.cd, x dir=both, x explicit]
+        coordinates {(58.1,2) -= (6.8,0) += (2.7,0)};
+      \addplot[only marks, mark=*, orange!85!black,
+          error bars/.cd, x dir=both, x explicit]
+        coordinates {(5.7,1) -= (5.5,0) += (2.0,0)};
+    \end{axis}
+  \end{tikzpicture}
   \caption{Spark stages for the two execution policies. Panel (a) shows
     repetition two. Panel (b) shows the median and range of the gap between
     the last two workers to finish each stage.}
   \label{fig:human-study5-stages}
-\end{figure*}
+\end{figure}
 
 Figure~\ref{fig:human-study5-stages} shows where the time went. The chunk stage
 took about 51.6 minutes and the merge stage about 10.4 minutes. Regrouping
@@ -1738,7 +1785,7 @@ collection grows? We kept three GPUs and 12 partitions and ran the nested
 sets of 500, 1,000 and 1,500 reports under policies A and B, three times
 each.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering\small
   \caption{Why the saving from token balancing varies with workload size.}
   \label{tab:study6-why}
@@ -1754,24 +1801,13 @@ each.
   \end{tabular}
 \end{table}
 
-\begin{figure*}[!t]
-  \begin{minipage}[t]{0.63\textwidth}
-    \vspace{0pt}
-    \centering
-    \includegraphics[width=\linewidth]{figures/comparison-workload_size-workload-scaling-workload-size-edit.png}
-    \caption{Time saved by token balancing (B) compared with equal count (A)
-      on three GPUs.}
-    \label{fig:study6-saving}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.32\textwidth}
-    \vspace{0pt}
-    \centering
-    \includegraphics[width=\linewidth]{figures/comparison-workload-scaling-weak-scaling-edit.png}
-    \caption{Weak-scaling efficiency for equal-count (A) and
-      token-balanced (B) placement.}
-    \label{fig:study7-weak-scaling}
-  \end{minipage}
-\end{figure*}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/comparison-workload_size-workload-scaling-workload-size-edit.png}
+  \caption{Time saved by token balancing (B) compared with equal count (A)
+    on three GPUs.}
+  \label{fig:study6-saving}
+\end{figure}
 
 Policy B outperformed Policy A in all benchmark runs across three workload sizes. As shown in Figure~\ref{fig:study6-saving} time saved was 186.5 seconds for 500 documents and 197.9 seconds for 1000 documents. It increased substantially to 599.7 seconds for 1500 documents. However, the relative improvement remained modest, ranging from approximately 2.6\% to 5.1\% of total execution time.
 
@@ -1794,6 +1830,14 @@ included in the job time.
 together? Each GPU gets 500 reports and four partitions: 500 reports on one
 GPU, 1,000 on two and 1,500 on three, under policies A and B, three times
 each.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\linewidth]{figures/comparison-workload-scaling-weak-scaling-edit.png}
+  \caption{Weak-scaling efficiency for equal-count (A) and
+    token-balanced (B) placement.}
+  \label{fig:study7-weak-scaling}
+\end{figure}
 
 Figure~\ref{fig:study7-weak-scaling} illustrates weak scaling efficiency of equal-count (Policy A) and token-balanced (Policy B) placement. In this experiment, workload size increases with GPU count. The goal is to determine whether the system can process a larger collection of documents without increasing overall execution time.
 
@@ -1821,7 +1865,7 @@ the 500-report workload. On the 12 test observations, the mean absolute error
 was 2.61 seconds per report, compared with 10.04 seconds for an estimate based
 on source tokens.
 
-\begin{table}[htbp]
+\begin{table}[H]
   \centering
   \caption{Equal-count (A), token-balanced (B) and estimated-compute (C)
     placement. Values are medians of three runs, with the minimum and maximum
@@ -1878,15 +1922,67 @@ configurations was trialled 3 times for each Qwen2.5 model (1.5B, 7B and
 documents on a single RTX PRO 6000 GPU,
 using 12 token-balanced Spark partitions~\cite{huang2021govreport}.
 
-\begin{figure*}[!t]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/nebula-two-sweeps.pdf}
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=\columnwidth, height=0.5\columnwidth,
+        xmin=0.5, xmax=15.5, ymin=0.93, ymax=1.9,
+        xtick={1,2,4,8,12,15},
+        xlabel={Requested GPU batch width (chunks)},
+        ylabel={Speedup vs.\ width 1 ($\times$)},
+        title={(a) GPU batching speedup},
+        title style={font=\footnotesize},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, at={(0.98,0.04)}, anchor=south east,
+          draw=none, fill=white, fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+        every axis plot/.append style={thick, mark size=1.6pt},
+      ]
+      \addplot[blue!70!black, mark=*] coordinates {
+        (1,1.000) (2,1.168) (4,1.300) (8,1.414) (12,1.452) (15,1.456)};
+      \addlegendentry{1.5B}
+      \addplot[orange!85!black, mark=square*] coordinates {
+        (1,1.000) (2,1.298) (4,1.563) (8,1.693) (12,1.752) (15,1.755)};
+      \addlegendentry{7B}
+      \addplot[green!50!black, mark=triangle*] coordinates {
+        (1,1.000) (2,1.340) (4,1.602) (8,1.699) (12,1.755) (15,1.766)};
+      \addlegendentry{14B}
+      \draw[black!50, dashed] (axis cs:0.5,1) -- (axis cs:15.5,1);
+    \end{axis}
+  \end{tikzpicture}
+
+  \vspace{2mm}
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=\columnwidth, height=0.5\columnwidth,
+        xmin=0, xmax=31, ymin=0, ymax=900,
+        xtick={2,4,8,16,24,30},
+        xlabel={Maximum source chunk size ($\times$1,024 tokens)},
+        ylabel={Reports per hour},
+        title={(b) Document throughput by chunk size},
+        title style={font=\footnotesize},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        ymajorgrids, grid style={black!10},
+        every axis plot/.append style={thick, mark size=1.6pt},
+      ]
+      \addplot[blue!70!black, mark=*] coordinates {
+        (2,250.3) (4,369.2) (8,457.5) (16,731.8) (24,765.0) (30,826.1)};
+      \addplot[orange!85!black, mark=square*] coordinates {
+        (2,125.0) (4,173.6) (8,241.0) (16,330.7) (24,374.7) (30,393.4)};
+      \addplot[green!50!black, mark=triangle*] coordinates {
+        (2,92.7) (4,142.6) (8,196.1) (16,259.7) (24,278.8) (30,285.6)};
+    \end{axis}
+  \end{tikzpicture}
   \caption{Performance of three models in two comparisons with 500 reports.
     The figure demonstrates (a) end-to-end
     job speedup for different GPU batch sizes with a constant chunk size of 2048 tokens. And (b) document throughput for varying chunk sizes at a single
     batch size.}
   \label{fig:human-nebula-performance}
-\end{figure*}
+\end{figure}
 
 \subsubsection{Batching the same short chunks}
 With a chunk size of 2048 tokens, widths of 15 provided median job accelerations of
@@ -1935,7 +2031,7 @@ changed by less than 0.001 for each model. But increasing batch size
 from 1 to 15 produced different text in hundreds of individual summaries.
 All 135 comparisons successfully completed our structural validation.
 
-\begin{table}[!t]
+\begin{table}[H]
   \centering
   \setlength{\abovecaptionskip}{2pt}
   \caption{Results of summarising 500 reports for the three different
@@ -2057,7 +2153,7 @@ in all three ROUGE F1 scores for all six settings. Further increasing the
 output limit to 1024 resulted in a reduction in ROUGE-L F1 score for five of
 the six settings compared to 512. Processing time was also higher by 7-41\%.
 
-\begin{table}[!hb]
+\begin{table}[H]
   \centering
   \caption{Output calibration data is shown for two models and three input
     configurations. Each row contains 144 end summaries. Summary lengths and
@@ -2080,7 +2176,7 @@ the six settings compared to 512. Processing time was also higher by 7-41\%.
 \newpage
 \section{Comparison of batch width and chunk length}
 
-\begin{table}[!ht]
+\begin{table}[H]
   \centering
   \caption{Performance improvements for end-to-end tasks using single,
     longer token sequences in preference to batches of chunks of 2048~tokens,
