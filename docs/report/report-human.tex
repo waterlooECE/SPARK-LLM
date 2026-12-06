@@ -7,6 +7,15 @@
 \usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
+\tikzset{
+  rwbar/.style={draw=black!45, minimum height=3.2mm, inner sep=0pt,
+    anchor=west, font=\tiny},
+  rwrow/.style={font=\scriptsize, anchor=east},
+  rwhead/.style={font=\scriptsize\bfseries, anchor=west},
+  rwnote/.style={font=\scriptsize, black!70},
+  rwflow/.style={-{Stealth[length=1.4mm]}, black!60},
+  rwidle/.style={rwbar, draw=black!30, densely dashed, fill=black!4},
+}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \pdftrailerid{}
@@ -116,6 +125,43 @@ papers appear under more than one experiment.
 Experiment~1 compares equal-count and token-balanced placement on three sets
 with different length variation, using one, two and three GPUs.
 
+Fig.~\ref{fig:human-rw-1} shows how a serial part limits speedup.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.95\columnwidth, height=0.5\columnwidth,
+        xmin=1, xmax=8, ymin=1, ymax=8,
+        xlabel={Processors $p$}, ylabel={Speedup},
+        xtick={1,2,3,4,5,6,7,8}, ytick={1,2,4,6,8},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, at={(0.98,0.03)}, anchor=south east,
+          draw=none, fill=white, fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        grid=major, grid style={black!10},
+        every axis plot/.append style={thick, domain=1:8, samples=40},
+      ]
+      \fill[blue!8] (axis cs:1,1) rectangle (axis cs:3,8);
+      \addplot[black!70, dashed] {x};
+      \addlegendentry{$s=0$ (ideal)}
+      \addplot[blue!70!black] {1/(0.01+0.99/x)};
+      \addlegendentry{$s=1\%$}
+      \addplot[orange!85!black] {1/(0.05+0.95/x)};
+      \addlegendentry{$s=5\%$}
+      \addplot[red!75!black] {1/(0.10+0.90/x)};
+      \addlegendentry{$s=10\%$}
+      \node[font=\scriptsize, blue!60!black, anchor=north] at (axis cs:2,7.8)
+        {our range};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Amdahl's law: speedup on $p$ processors when a share $s$ of the
+    work cannot run in parallel~\cite{amdahl1967validity}. Our experiments
+    use up to three GPUs (shaded).}
+  \label{fig:human-rw-1}
+\end{figure}
+
 \subsubsection{Reporting speedup and variation}
 \href{https://doi.org/10.1145/2807591.2807644}{Hoefler and Belli} give rules
 for reporting the performance of parallel systems. A speedup should state its
@@ -151,6 +197,42 @@ Our pipeline uses a fixed batch of up to four chunks inside each Spark task.
 Batching changes how long each partition takes, so Experiment~2 asks whether
 the benefit of token-balanced placement still holds when chunks are batched.
 
+Fig.~\ref{fig:human-rw-2} compares the two kinds of batching.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}[x=0.55cm, y=0.42cm]
+    \node[rwhead] at (0,4.6) {Fixed batch (ours)};
+    \foreach \y/\len/\name in {4/6/r1, 3/3/r2, 2/4/r3, 1/2/r4} {
+      \node[rwbar, fill=blue!15, minimum width=\len*0.55cm] at (0,\y) {\name};
+      \node[rwbar, fill=green!18, minimum width=1.65cm] at (6,\y) {next};
+    }
+    \node[rwidle, minimum width=1.65cm] at (3,3) {};
+    \node[rwidle, minimum width=1.1cm] at (4,2) {};
+    \node[rwidle, minimum width=2.2cm] at (2,1) {};
+    \draw[black!60, thick] (6,0.5) -- (6,4.4);
+    \node[rwnote, anchor=north] at (6,0.5) {batch ends};
+
+    \begin{scope}[yshift=-2.9cm]
+      \node[rwhead] at (0,4.6) {Iteration-level batching (Orca)};
+      \node[rwbar, fill=blue!15, minimum width=3.3cm] at (0,4) {r1};
+      \node[rwbar, fill=blue!15, minimum width=1.65cm] at (0,3) {r2};
+      \node[rwbar, fill=green!18, minimum width=3.3cm] at (3,3) {r5};
+      \node[rwbar, fill=blue!15, minimum width=2.2cm] at (0,2) {r3};
+      \node[rwbar, fill=green!18, minimum width=2.75cm] at (4,2) {r6};
+      \node[rwbar, fill=blue!15, minimum width=1.1cm] at (0,1) {r4};
+      \node[rwbar, fill=green!18, minimum width=3.85cm] at (2,1) {r7};
+      \node[rwbar, fill=green!18, minimum width=1.65cm] at (6,4) {r8};
+    \end{scope}
+    \draw[rwflow] (0cm,-2.95cm) -- (5.2cm,-2.95cm) node[right, rwnote] {time};
+  \end{tikzpicture}
+  \caption{Four batch slots over time. In a fixed batch, a request that
+    finishes early leaves its slot idle (dashed) until the batch ends.
+    Iteration-level batching~\cite{yu2022orca} lets a new request take the
+    slot at once.}
+  \label{fig:human-rw-2}
+\end{figure}
+
 \subsubsection{Iteration-level batching}
 Batching runs several requests through the model in one call.
 \href{https://www.usenix.org/conference/osdi22/presentation/yu}{Orca} showed
@@ -178,6 +260,40 @@ each prompt is processed in full.
 
 Experiment~3 compares three partitions, one per GPU, with 12 partitions that
 Spark hands out as GPUs become free.
+
+Fig.~\ref{fig:human-rw-3} shows the difference on three GPUs.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}[x=0.6cm, y=0.42cm]
+    \node[rwhead] at (0,3.7) {$K=3$: one partition per GPU};
+    \foreach \y/\len/\g in {3/7.4/GPU 1, 2/5.6/GPU 2, 1/6.2/GPU 3} {
+      \node[rwrow] at (-0.1,\y) {\g};
+      \node[rwbar, fill=blue!15, minimum width=\len*0.6cm] at (0,\y) {};
+    }
+    \draw[black!60, thick] (7.4,0.5) -- (7.4,3.4);
+
+    \begin{scope}[yshift=-2.1cm]
+      \node[rwhead] at (0,3.7) {$K=12$: next partition to the first free GPU};
+      \node[rwrow] at (-0.1,3) {GPU 1};
+      \node[rwrow] at (-0.1,2) {GPU 2};
+      \node[rwrow] at (-0.1,1) {GPU 3};
+      \foreach \x/\len in {0/1.9, 1.9/1.4, 3.3/1.6, 4.9/1.5}
+        \node[rwbar, fill=orange!25, minimum width=\len*0.6cm] at (\x,3) {};
+      \foreach \x/\len in {0/1.3, 1.3/1.8, 3.1/1.7, 4.8/1.6}
+        \node[rwbar, fill=orange!25, minimum width=\len*0.6cm] at (\x,2) {};
+      \foreach \x/\len in {0/1.6, 1.6/1.5, 3.1/2.0, 5.1/1.3}
+        \node[rwbar, fill=orange!25, minimum width=\len*0.6cm] at (\x,1) {};
+      \draw[black!60, thick] (6.4,0.5) -- (6.4,3.4);
+    \end{scope}
+    \draw[rwflow] (0cm,-1.95cm) -- (4.95cm,-1.95cm) node[right, rwnote] {time};
+  \end{tikzpicture}
+  \caption{Partition count. With one partition per GPU, the plan fixes each
+    GPU's work. With more partitions than GPUs, Spark's greedy dispatch can
+    even out finish times~\cite{graham1969bounds,ousterhout2013tiny}, at the
+    cost of more tasks to schedule~\cite{bora2023tinytasks}.}
+  \label{fig:human-rw-3}
+\end{figure}
 
 \subsubsection{Tiny tasks}
 \href{https://www.usenix.org/conference/hotos13/session/ousterhout}{Ousterhout
@@ -209,6 +325,34 @@ batch width four in every placement run. A separate check on a 500-report
 subset repeats the batching comparison of Experiment~2 on naturally drawn
 reports.
 
+Fig.~\ref{fig:human-rw-4} illustrates the idea behind speed-aware placement.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}[x=0.6cm, y=0.42cm]
+    \node[rwhead] at (0,2.7) {Same work for every worker};
+    \node[rwrow] at (-0.1,2) {fast};
+    \node[rwrow] at (-0.1,1) {slow};
+    \node[rwbar, fill=blue!15, minimum width=3.0cm] at (0,2) {};
+    \node[rwidle, minimum width=1.2cm] at (5,2) {idle};
+    \node[rwbar, fill=blue!15, minimum width=4.2cm] at (0,1) {};
+
+    \begin{scope}[yshift=-1.55cm]
+      \node[rwhead] at (0,2.7) {Work in proportion to speed};
+      \node[rwrow] at (-0.1,2) {fast};
+      \node[rwrow] at (-0.1,1) {slow};
+      \node[rwbar, fill=green!18, minimum width=3.6cm] at (0,2) {};
+      \node[rwbar, fill=green!18, minimum width=3.6cm] at (0,1) {};
+    \end{scope}
+    \draw[rwflow] (0cm,-1.45cm) -- (4.6cm,-1.45cm) node[right, rwnote] {time};
+  \end{tikzpicture}
+  \caption{Workers of different speeds. Equal shares leave the fast worker
+    idle while the slow one finishes. Xie et al.\ give each node data in
+    proportion to its measured speed~\cite{xie2010placement}. Our policies
+    assume equal GPUs.}
+  \label{fig:human-rw-4}
+\end{figure}
+
 \subsubsection{Task size}
 Moving to 48 partitions goes further toward the small tasks discussed by
 \href{https://www.usenix.org/conference/hotos13/session/ousterhout}{Ousterhout
@@ -238,6 +382,35 @@ Experiment~5 compares document-owned execution with independent chunks
 record the shuffle size and the wait between the chunk and merge stages, and
 compare complete job times.
 
+Fig.~\ref{fig:human-rw-5} shows the two stages and the shuffle between them.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}[x=0.6cm, y=0.42cm]
+    \node[rwhead] at (0,3.7) {Stage 1: chunk tasks};
+    \node[rwhead] at (8.6,3.7) {Stage 2: merges};
+    \foreach \y/\len/\g in {3/6.2/GPU 1, 2/7.0/GPU 2, 1/5.4/GPU 3} {
+      \node[rwrow] at (-0.1,\y) {\g};
+      \node[rwbar, fill=blue!15, minimum width=\len*0.6cm] at (0,\y) {};
+    }
+    \node[rwidle, minimum width=0.48cm] at (6.2,3) {};
+    \node[rwidle, minimum width=0.96cm] at (5.4,1) {};
+    \draw[black!70, thick] (7.2,0.4) -- (7.2,3.5);
+    \node[rwnote, anchor=north] at (7.2,0.4) {barrier};
+    \foreach \a in {3,2,1}
+      \foreach \b in {3,2,1}
+        \draw[black!35, -{Stealth[length=1mm]}] (7.25,\a) -- (8.55,\b);
+    \node[rwnote, anchor=south] at (7.9,3.5) {shuffle};
+    \foreach \y/\len in {3/1.6, 2/1.3, 1/1.5}
+      \node[rwbar, fill=orange!25, minimum width=\len*0.6cm] at (8.6,\y) {};
+  \end{tikzpicture}
+  \caption{Independent-chunk execution as two Spark stages. A shuffle
+    regroups chunk summaries by report, and no merge starts until every chunk
+    task has finished~\cite{zaharia2012rdd}. In document-owned execution,
+    each task runs its own merges and there is no shuffle.}
+  \label{fig:human-rw-5}
+\end{figure}
+
 \subsubsection{Stages and shuffles}
 \href{https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/zaharia}{Spark}
 groups operations into stages. An operation that regroups data across
@@ -265,6 +438,46 @@ Experiment~6 keeps three GPUs and 12 partitions and grows the collection from
 500 to 1,500 reports. It measures whether the time saved by token balancing
 grows with the workload.
 
+Fig.~\ref{fig:human-rw-6} compares the two ways of handling skew.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}[x=0.6cm, y=0.42cm]
+    \node[rwhead] at (0,3.9) {Uneven placement};
+    \foreach \y/\len/\g in {3/8.0/GPU 1, 2/5.0/GPU 2, 1/5.6/GPU 3} {
+      \node[rwrow] at (-0.1,\y) {\g};
+      \node[rwbar, fill=blue!15, minimum width=\len*0.6cm] at (0,\y) {};
+    }
+    \node[rwnote, anchor=west] at (8.1,3) {straggler};
+
+    \begin{scope}[yshift=-1.75cm]
+      \node[rwhead] at (0,3.9) {Move work during the run (SkewTune)};
+      \foreach \y/\g in {3/GPU 1, 2/GPU 2, 1/GPU 3}
+        \node[rwrow] at (-0.1,\y) {\g};
+      \node[rwbar, fill=blue!15, minimum width=3.6cm] at (0,3) {};
+      \node[rwbar, fill=blue!15, minimum width=3.0cm] at (0,2) {};
+      \node[rwbar, fill=green!18, minimum width=0.9cm] at (5.0,2) {};
+      \node[rwbar, fill=blue!15, minimum width=3.36cm] at (0,1) {};
+      \node[rwbar, fill=green!18, minimum width=0.6cm] at (5.6,1) {};
+    \end{scope}
+
+    \begin{scope}[yshift=-3.5cm]
+      \node[rwhead] at (0,3.9) {Balance before the job (policy B)};
+      \foreach \y/\g in {3/GPU 1, 2/GPU 2, 1/GPU 3} {
+        \node[rwrow] at (-0.1,\y) {\g};
+        \node[rwbar, fill=orange!25, minimum width=3.72cm] at (0,\y) {};
+      }
+    \end{scope}
+    \draw[rwflow] (0cm,-3.45cm) -- (5.5cm,-3.45cm) node[right, rwnote] {time};
+  \end{tikzpicture}
+  \caption{Skew across workers. A stage ends when its slowest task ends.
+    SkewTune moves the straggler's remaining work to idle workers while the
+    job runs~\cite{kwon2012skewtune}. Our token-balanced policy evens out the
+    work before the job starts, using the longest-processing-time
+    rule~\cite{graham1969bounds}.}
+  \label{fig:human-rw-6}
+\end{figure}
+
 \subsubsection{Skew in data-parallel jobs}
 As a distributed processing system, Apache Spark commonly faces uneven workload distribution. Spark’s stage completes only after all tasks finish. However, the partition with a larger workload becomes a straggler. \href{https://doi.org/10.1145/2213836.2213840}{SkewTune} addresses a similar issue in MapReduce by identifying slow tasks and redistributing their remaining work during execution \cite{kwon2012skewtune}.
 
@@ -279,6 +492,31 @@ Our study uses a simpler approach based on the \href{https://doi.org/10.1137/011
 Experiment~7 gives each GPU 500 reports and compares one, two and three GPUs,
 so the work per GPU stays about the same.
 
+Fig.~\ref{fig:human-rw-7} shows the weak-scaling setup.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}[
+      gpu/.style={draw=black!50, fill=blue!12, minimum width=9mm,
+        minimum height=5mm, font=\tiny, align=center, inner sep=1pt},
+    ]
+    \foreach \x/\n/\lab in {0/1/500 reports, 2.9/2/{1,000 reports},
+        5.8/3/{1,500 reports}} {
+      \foreach \i in {1,...,\n}
+        \node[gpu] at (\x+0.5,-\i*0.62+0.62) {GPU\\500};
+      \node[font=\scriptsize, anchor=south] at (\x+0.5,0.38) {\lab};
+    }
+    \draw[black!60, thick, dashed] (-0.1,-1.95) -- (6.9,-1.95);
+    \node[rwnote, anchor=north] at (3.4,-2.0)
+      {ideal: the same job time at every size};
+  \end{tikzpicture}
+  \caption{Weak scaling. Reports and GPUs grow together, so each GPU keeps
+    500 reports. If the system scales perfectly, job time stays the same.
+    Dash et al.\ measure this for LLM training~\cite{dash2024optimizing};
+    we measure it for offline inference.}
+  \label{fig:human-rw-7}
+\end{figure}
+
 \subsubsection{Weak scaling in LLM training}
 Weak scaling includes determining the ability of a system to maintain constant execution time while increasing both workload and computational resources. Recent work by \href{https://arxiv.org/abs/2312.12705}{Dash et al.} demonstrates this concept in large-scale LLM training. They used the Frontier supercomputer to analyze weak-scaling efficiency across thousands of GPUs. Although this study is concerned with model training, it illustrates the need to evaluate scaling \cite{dash2024optimizing}.
 
@@ -292,6 +530,42 @@ Resource scaling does not guarantee efficient distributed execution. \href{https
 
 Experiment~8 compares the estimated-compute policy with the equal-count and
 token-balanced policies on the high-variability set.
+
+Fig.~\ref{fig:human-rw-8} gives a small example of the rule.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}[x=0.5cm, y=0.42cm]
+    \node[rwhead] at (0,3.7) {Dealt in arrival order: 3, 8, 2, 6, 4, 5};
+    \foreach \y/\g in {3/G1, 2/G2, 1/G3} \node[rwrow] at (-0.1,\y) {\g};
+    \node[rwbar, fill=blue!15, minimum width=1.5cm] at (0,3) {3};
+    \node[rwbar, fill=blue!15, minimum width=3.0cm] at (3,3) {6};
+    \node[rwbar, fill=blue!15, minimum width=4.0cm] at (0,2) {8};
+    \node[rwbar, fill=blue!15, minimum width=2.0cm] at (8,2) {4};
+    \node[rwbar, fill=blue!15, minimum width=1.0cm] at (0,1) {2};
+    \node[rwbar, fill=blue!15, minimum width=2.5cm] at (2,1) {5};
+    \node[rwnote, anchor=west] at (12.2,2) {12};
+
+    \begin{scope}[yshift=-1.75cm]
+      \node[rwhead] at (0,3.7) {Longest first to the lightest (LPT)};
+      \foreach \y/\g in {3/G1, 2/G2, 1/G3} \node[rwrow] at (-0.1,\y) {\g};
+      \node[rwbar, fill=orange!25, minimum width=4.0cm] at (0,3) {8};
+      \node[rwbar, fill=orange!25, minimum width=1.0cm] at (8,3) {2};
+      \node[rwbar, fill=orange!25, minimum width=3.0cm] at (0,2) {6};
+      \node[rwbar, fill=orange!25, minimum width=1.5cm] at (6,2) {3};
+      \node[rwbar, fill=orange!25, minimum width=2.5cm] at (0,1) {5};
+      \node[rwbar, fill=orange!25, minimum width=2.0cm] at (5,1) {4};
+      \node[rwnote, anchor=west] at (10.2,3) {10};
+    \end{scope}
+    \draw[rwflow] (0cm,-1.7cm) -- (6.5cm,-1.7cm) node[right, rwnote] {time};
+  \end{tikzpicture}
+  \caption{Six jobs on three machines. Dealing them in arrival order
+    finishes at 12; the longest-processing-time rule finishes at
+    10~\cite{graham1969bounds}. Policy B measures job size in source tokens
+    and policy C in estimated seconds, much as $S^3$ schedules from predicted
+    output length~\cite{jin2023s3}.}
+  \label{fig:human-rw-8}
+\end{figure}
 
 \subsubsection{Bound for the longest-processing-time rule}
 \href{https://doi.org/10.1137/0117039}{Graham} showed that the
@@ -318,6 +592,40 @@ estimate to place reports, not to form batches.
 
 Experiment~9 runs on one GPU and changes either the chunk batch width or the
 chunk length, for three model sizes.
+
+Fig.~\ref{fig:human-rw-9} shows how chunk length changes the work for one report.
+
+\begin{figure}[!t]
+  \centering
+  \begin{tikzpicture}[x=0.45cm, y=0.5cm,
+      chunk/.style={draw=black!50, fill=blue!15, minimum height=3.2mm,
+        inner sep=0pt, anchor=west, font=\tiny},
+      merge/.style={draw=black!50, rounded corners=1.5pt, fill=orange!25,
+        minimum height=3.2mm, inner sep=1.5pt, font=\tiny, anchor=west},
+    ]
+    \node[rwrow] at (-0.1,2) {$S=2{,}048$};
+    \foreach \i in {0,...,7}
+      \node[chunk, minimum width=0.45cm] at (\i,2) {};
+    \node[merge] at (8.4,2) {1 merge};
+    \node[rwnote, anchor=west] at (11.3,2) {8 calls + merge};
+
+    \node[rwrow] at (-0.1,1) {$S=8{,}192$};
+    \foreach \i in {0,4}
+      \node[chunk, minimum width=1.8cm] at (\i,1) {};
+    \node[merge] at (8.4,1) {1 merge};
+    \node[rwnote, anchor=west] at (11.3,1) {2 calls + merge};
+
+    \node[rwrow] at (-0.1,0) {$S=16{,}384$};
+    \node[chunk, minimum width=3.6cm] at (0,0) {};
+    \node[rwnote, anchor=west] at (11.3,0) {1 call};
+  \end{tikzpicture}
+  \caption{A 16,384-token report split with three chunk limits $S$. Longer
+    chunks mean fewer chunk summaries and merges. Parrot schedules such
+    map-reduce summarization inside the serving
+    engine~\cite{lin2024parrot}, and D\"undar et al.\ compare ways of
+    splitting the text~\cite{dundar2025chunking}.}
+  \label{fig:human-rw-9}
+\end{figure}
 
 \subsubsection{Map-reduce summarization}
 \href{https://www.usenix.org/conference/osdi24/presentation/lin-chaofan}{Parrot}~\cite{lin2024parrot} arranges work for applications according to
