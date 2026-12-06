@@ -93,16 +93,19 @@ changes ROUGE-L by less than 0.001.
 
     % One row per experiment: full name, varied settings, runs.
     \foreach \r/\name/\cols/\n in {
-        1/{Experiment 1: More GPUs and report placement}/{1,2}/54,
-        2/{Experiment 2: Batching chunks}/{1,4}/24,
-        3/{Experiment 3: Number of partitions}/{1,3}/12,
-        4/{Experiment 4: Randomly drawn reports}/{1,3,4}/66,
-        5/{Experiment 5: Splitting reports into chunks}/{7}/6,
-        6/{Experiment 6: More reports}/{1,6}/18,
-        7/{Experiment 7: More reports and more GPUs}/{1,2,3,6}/18,
-        8/{Experiment 8: Placing by estimated time}/{1}/9,
-        9/{Experiment 9: Chunk length and batch size}/{4,5,8}/99} {
-      \node[rowlbl] at (0.4,\r) {\name};
+        1/{More GPUs and report placement}/{1,2}/54,
+        2/{Batching chunks}/{1,4}/24,
+        3/{Number of partitions}/{1,3}/12,
+        4/{Randomly drawn reports}/{1,3,4}/66,
+        5/{Splitting reports into chunks}/{7}/6,
+        6/{More reports}/{1,6}/18,
+        7/{More reports and more GPUs}/{1,2,3,6}/18,
+        8/{Placing by estimated time}/{1}/9,
+        9/{Chunk length and batch size}/{4,5,8}/99} {
+      % "Experiment N" links to that experiment's results section.
+      \node[rowlbl] at (0.4,\r)
+        {\hyperref[sec:human-result-\r]{\textcolor{blue!60!black}{Experiment
+         \r}}: \name};
       \foreach \c in {1,...,8} \node[off] at (\c,\r) {};
       \foreach \c in \cols \node[on] at (\c,\r) {};
       \node[runs] at (10.1,\r) {\n};
@@ -115,7 +118,8 @@ changes ROUGE-L by less than 0.001.
   \end{tikzpicture}
   \caption{The nine experiments. A filled dot marks a setting the experiment
     varies; the rest stay fixed. Shared runs count toward every experiment
-    that uses them, so the 273 distinct runs appear as a larger total here.}
+    that uses them, so the 273 distinct runs appear as a larger total here.
+    Each experiment name links to its results section.}
   \label{fig:human-nine}
 \end{figure}
 
