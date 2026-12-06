@@ -1609,6 +1609,41 @@ two GPU workers to finish fell from 479 to 132 seconds on two GPUs and from
 258 to 67 seconds on three. Within each set, all 18 runs produced identical
 summaries, so the differences come from timing, not from different work.
 
+Fig.~\ref{fig:human-exp1-gap} shows the finish gaps.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.85\columnwidth, height=0.48\columnwidth,
+        ybar, bar width=10pt, ymin=0, ymax=620,
+        symbolic x coords={2 GPUs,3 GPUs}, xtick=data,
+        enlarge x limits=0.5,
+        ylabel={Finish gap (s)},
+        legend style={at={(0.98,0.98)}, anchor=north east},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, draw=none, fill=white,
+          fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+        error bars/y dir=both, error bars/y explicit,
+      ]
+      \addplot[fill=blue!55!black, draw=none] coordinates {
+        (2 GPUs,479) -= (0,11) += (0,96)
+        (3 GPUs,258) -= (0,34) += (0,42)};
+      \addlegendentry{A: equal count}
+      \addplot[fill=orange!85!black, draw=none] coordinates {
+        (2 GPUs,132) -= (0,69) += (0,63)
+        (3 GPUs,67) -= (0,52) += (0,46)};
+      \addlegendentry{B: token balanced}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Experiment~1 time between the last two GPU workers to finish on
+    the high-variability set. Bars show medians and whiskers the minimum and
+    maximum of three runs.}
+  \label{fig:human-exp1-gap}
+\end{figure}
+
 \textbf{Takeaway.} The pipeline scales almost linearly to three GPUs. Token
 balancing matters when report lengths vary widely, where it saves about 3--4\%
 of job time. When reports have similar lengths, both policies perform the same.
@@ -1660,6 +1695,39 @@ Fig.~\ref{fig:human-exp2-chart} compares the job times.
   \caption{Experiment~2 median job time at batch widths one and four. Each
     range across three runs is under 1.5 minutes.}
   \label{fig:human-exp2-chart}
+\end{figure}
+
+Fig.~\ref{fig:human-exp2-work} splits the generation time into chunk and merge calls.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.9\columnwidth, height=0.5\columnwidth,
+        ybar stacked, bar width=14pt, ymin=0, ymax=3.6,
+        symbolic x coords={A W1,A W4,B W1,B W4}, xtick=data,
+        xticklabels={{A, $W=1$},{A, $W=4$},{B, $W=1$},{B, $W=4$}},
+        enlarge x limits=0.18,
+        ylabel={Generation time (GPU-hours)},
+        legend style={at={(0.98,0.98)}, anchor=north east},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, draw=none, fill=white,
+          fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+      ]
+      \addplot[fill=blue!55!black, draw=none] coordinates {
+        (A W1,2.54) (A W4,1.34) (B W1,2.54) (B W4,1.34)};
+      \addlegendentry{chunk calls}
+      \addplot[fill=orange!85!black, draw=none] coordinates {
+        (A W1,0.51) (A W4,0.52) (B W1,0.51) (B W4,0.51)};
+      \addlegendentry{merge calls}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Experiment~2 generation time on the high-variability set, summed
+    over the three GPUs. Batching cuts chunk time almost in half, while merge
+    time stays the same, so merges take a larger share at $W=4$.}
+  \label{fig:human-exp2-work}
 \end{figure}
 
 \begin{table}[H]
@@ -2079,6 +2147,44 @@ Fig.~\ref{fig:study7-weak-scaling} illustrates weak scaling efficiency of equal-
 
 At two GPUs, both policies performed similarly. Policy A achieved 99.1\% efficiency while Policy B reached 99.4\% efficiency. In contrast, Policy A efficiency dropped to 94.45\% with workload distributed on three GPUs. In a similar setting, Policy B maintained 99.5\% efficiency. It is also observed that at two GPUs token-balanced placement completes the job a median 89.7 seconds faster than equal count distribution. This difference increased to 599.7 seconds for three GPUs. More importantly, Policy B's median job time remains almost unchanged, between 11,097 and 11,185 seconds along the experiment, even though the total workload increases threefold.
 
+Fig.~\ref{fig:human-exp7-throughput} shows the same result as throughput per GPU.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.85\columnwidth, height=0.48\columnwidth,
+        xmin=0.7, xmax=3.3, ymin=148, ymax=166,
+        xtick={1,2,3}, xlabel={GPUs (500 reports each)},
+        ylabel={Reports per GPU-hour},
+        legend style={at={(0.02,0.04)}, anchor=south west},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, draw=none, fill=white,
+          fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+        every axis plot/.append style={thick, mark size=1.8pt},
+      ]
+      \addplot[blue!60!black, mark=*,
+          error bars/.cd, y dir=both, y explicit]
+        coordinates {(1,161.5) -= (0,1.6) += (0,1.4)
+                     (2,159.2) -= (0,0.1) += (0,0.9)
+                     (3,152.5) -= (0,0.8) += (0,1.9)};
+      \addlegendentry{A: equal count}
+      \addplot[orange!85!black, mark=square*,
+          error bars/.cd, y dir=both, y explicit]
+        coordinates {(1,162.2) -= (0,4.0) += (0,0.2)
+                     (2,161.3) -= (0,1.1) += (0,2.2)
+                     (3,160.9) -= (0,0.2) += (0,0.5)};
+      \addlegendentry{B: token balanced}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Experiment~7 throughput per GPU as reports and GPUs grow
+    together. Markers show medians and whiskers the minimum and maximum of
+    three runs. The axis does not start at zero.}
+  \label{fig:human-exp7-throughput}
+\end{figure}
+
 Policy A assigns an equal number of documents to each partition irrespective of lengths. Hence, some partitions may receive longer documents and require more processing time. Instead, Policy B distributes documents based on the number of source tokens they contain, maintaining a balanced workload. These results show that token-balanced placement supports better weak scaling. Although increasing the number of GPUs does not guarantee constant execution time, distributing documents based on their lengths helps the system process larger workloads more consistently.
 
 \textbf{Takeaway.} With token balancing, job time stayed almost flat as
@@ -2270,6 +2376,38 @@ $3.08\times$. The number of chunk summaries was reduced to 515 from 2837
 and the number of reports requiring a merge was reduced to 14 from 494.
 Across chunk and merge calls, the models produced 79--83\% fewer tokens.
 
+Fig.~\ref{fig:human-exp9-calls} shows the drop in model calls.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.85\columnwidth, height=0.48\columnwidth,
+        ybar, bar width=12pt, ymin=0, ymax=3300,
+        symbolic x coords={Chunk calls,Merge calls}, xtick=data,
+        enlarge x limits=0.5,
+        ylabel={Model calls per job},
+        nodes near coords, nodes near coords style={font=\scriptsize},
+        legend style={at={(0.98,0.98)}, anchor=north east},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, draw=none, fill=white,
+          fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+      ]
+      \addplot[fill=blue!55!black, draw=none] coordinates {
+        (Chunk calls,2837) (Merge calls,496)};
+      \addlegendentry{2,048-token chunks}
+      \addplot[fill=orange!85!black, draw=none] coordinates {
+        (Chunk calls,515) (Merge calls,14)};
+      \addlegendentry{30,720-token chunks}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Experiment~9 model calls per job of 500 reports with short and
+    long chunks. The counts are the same for all three models.}
+  \label{fig:human-exp9-calls}
+\end{figure}
+
 \subsubsection{Batching versus longer chunks}
 We evaluated larger chunks by comparing them with batches of chunks of 2048 tokens at five equivalent nominal source token budgets per GPU call.
 Separately processing larger chunks led to shorter job times for all
@@ -2393,6 +2531,39 @@ Experiment~5, cannot be separated from run-to-run variation, which reached
 GPUs did not run at exactly the same speed. ROUGE-L measures word overlap,
 not factual accuracy, and the 256-token output cap in Experiments 1--8 cut
 many summaries short.
+
+Fig.~\ref{fig:human-spread} shows the spread for each setting.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=\columnwidth, height=0.45\columnwidth,
+        ybar, bar width=4pt, ymin=0, ymax=3,
+        xmin=0.3, xmax=20.7,
+        xtick={1,2,3,4,5,6, 8,9,10,11,12,13, 15,16,17,18,19,20},
+        xticklabels={A1,A2,A3,B1,B2,B3,A1,A2,A3,B1,B2,B3,A1,A2,A3,B1,B2,B3},
+        x tick label style={font=\tiny},
+        ylabel={Spread of job time (\%)},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, draw=none, fill=white,
+          fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+      ]
+      \addplot[fill=blue!55!black, draw=none] coordinates {
+        (1,1.14) (2,1.68) (3,0.46) (4,0.88) (5,2.67) (6,0.69)
+        (8,1.87) (9,0.18) (10,1.90) (11,0.22) (12,0.32) (13,0.80)
+        (15,0.89) (16,0.43) (17,2.24) (18,1.22) (19,0.56) (20,0.71)};
+      \node[font=\scriptsize] at (axis cs:3.5,2.85) {Low};
+      \node[font=\scriptsize] at (axis cs:10.5,2.85) {Moderate};
+      \node[font=\scriptsize] at (axis cs:17.5,2.85) {High};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Run-to-run spread in Experiment~1, as (maximum $-$ minimum) /
+    median of three runs. Labels give the policy and the number of GPUs.}
+  \label{fig:human-spread}
+\end{figure}
 
 \subsubsection{Limits of our setup}
 We used one dataset (GovReport), at most three RTX 3070 GPUs with the 1.5B
