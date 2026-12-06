@@ -89,7 +89,31 @@ chunk size. We analyse the influence of these factors on both runtime and
 summary quality.
 
 \section{Related Work}
-\assigned{Seamus Munkholm (Study 1, \#74)}{74}
+%\assigned{Seamus Munkholm (Study 1, \#74)}{74}
+
+To report findings, Hoefler and Belli~\cite{hoefler2015benchmarking} recommend
+reporting speedup againt a baseline with medians and spread included,
+and Maricq et al.~\cite{maricq2018taming} show repeated runs can differ
+even on the same hardware. Following these, we compare speedups against
+a single-GPU run of the same Spark job and repetition and report the medians
+from the observed ranges. 
+
+Hoefler and Belli~\cite{hoefler2015benchmarking} recommend reporting 
+speedup against a baseline and including medians and spread,
+and Maricq et al.~\cite{maricq2018taming}
+show that even on identical hardware, repeat runs can differ. 
+To satisfy these, we compare speedups against a single-GPU run of the same Spark job
+and repetition, and report medians from the observed ranges.
+Strong scaling is bounded by the amount non-parallelizable work done as shown by 
+Amdahl's law~\cite{amdahl1967validity}, assuming the remaining work 
+divides across processors evenly, and Ousterhout et al.\ found 
+Spark analytics jobs were often CPU bound~\cite{ousterhout2015}.
+Our pipeline is also compute bound, but our computations are LLM inference 
+on GPUs which take about 99\% of job time, meaning there's only a small amount of serial work done. 
+The main losses show up when the even-split work assumption fails, such as 
+when reports are unevenly divided and the busiest GPU stalls the job.
+
+
 \assigned{Syed Khaja Ikramuddin (Studies 2--3, \#75)}{75}
 \assigned{Guneet Matharu (Study 4, \#76)}{76}
 
@@ -176,7 +200,65 @@ decrease the number of end summaries that hit the limit we set a limit of 1024 t
 \subsection{Results}
 
 \subsubsection{Variability in document length and strong scaling}
-\resultowner{Seamus Munkholm}{74}
+%\resultowner{Seamus Munkholm}{74}
+
+Experiment 1 uses one, two, and three GPUs to process a 500 report set split
+into 12 Spark partitions. Three report sets vary source-length by coefficients
+of 0.10, 0.49 and 0.98 (low, moderate and high), and each set holds around 5.08
+million source tokens. Each set was run under equal-count (A) and token-balanced (B)
+placement policy three times at each GPU count, for 54 total runs. All 54 runs succeeded, two needed a second
+attempt. Speedup is $T(1)/T(p)$ within the same set, policy and repetition.
+
+\begin{table}[!t]
+  \centering
+  \caption{Experiment 1 medians over three paired runs. Speedup is
+    $T(1)/T(3)$. Time saved by B is $100(T_A-T_B)/T_A$; brackets give the
+    observed minimum and maximum.}
+  \label{tab:study1}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{3-GPU speedup} & \multicolumn{2}{c}{Time saved by B (\%)} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Set (CV) & A & B & 2 GPUs & 3 GPUs \\
+    \midrule
+    Low (0.10)      & 2.97 & 2.96 & $-0.4$ [$-0.7$, 1.0]    & 0.0 [$-0.7$, 0.4] \\
+    Moderate (0.49) & 2.94 & 2.96 & $-0.5$ [$-0.5$, $-0.4$] & 0.7 [0.2, 1.5] \\
+    High (0.98)     & 2.88 & 2.98 & 3.9 [3.8, 4.0]          & 3.0 [1.9, 4.8] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Strong scaling}
+Every set had nearly linear scaling (Table~\ref{tab:study1}). Median
+speedups were 1.92--2.00 on two GPUs and 2.88--2.98 on three, for
+96.0--99.3\% efficiency. Job time shrunk from about 187 minutes on one GPU to
+63--65 minutes on three. Outside model inference, there was a near-constant
+46~seconds of extra time at every GPU count. Considering this as serial work would cap
+three-GPU speedup at about 2.98, the best median we observed.
+
+\paragraph{Placement}
+The only clear loss came from policy A on the high-variability set.
+Here, A's largest partition held 29\% more source tokens than the mean,
+compared to 0.1\% for B. B was faster in all three repetitions at two and
+three GPUs, and the time when only the last GPU was still working fell from
+479~s under A to 132~s under B at two GPUs, and from 258 to 67~s at three.
+On the low and moderate variability sets, A and B were within 1.5\% of each
+other at two and three GPUs, and the faster policy varied with GPU count. At
+one GPU, where placement should not matter, A and B still differed by up to
+1.7\%. The low and moderate differences therefore fall within the noise
+between runs.
+
+\paragraph{Variability and output}
+For each condition, the fastest and slowest of the three runs differed by at
+most 2.7\% of the median. Within each set, all 18 runs produced identical
+final summaries.
+
+\paragraph{Limitations}
+The sets contain different documents, so comparisons across sets mix length
+variability with content. Three repetitions on three RTX~3070 GPUs with one
+1.5B model may not carry over to larger clusters or models.
 
 \subsubsection{GPU batching and Spark partition count}
 \resultowner{Syed Khaja Ikramuddin}{75}
