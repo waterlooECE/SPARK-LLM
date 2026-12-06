@@ -77,40 +77,41 @@ changes ROUGE-L by less than 0.001.
 \begin{figure}[H]
   \centering
   \begin{tikzpicture}[
-      x=0.52cm, y=-0.42cm,
+      x=0.42cm, y=-0.6cm,
       on/.style={circle, fill=blue!60!black, minimum size=5pt, inner sep=0pt},
       off/.style={circle, draw=black!25, minimum size=5pt, inner sep=0pt},
-      rowlbl/.style={font=\scriptsize, anchor=east},
+      rowlbl/.style={font=\scriptsize, anchor=east, align=right,
+        text width=4.3cm, execute at begin node={\hyphenpenalty=10000}},
       collbl/.style={font=\scriptsize, anchor=west, rotate=55},
       runs/.style={font=\scriptsize, anchor=east},
     ]
     % Column headers: the settings an experiment can vary.
     \foreach \c/\name in {1/Policy, 2/GPUs, 3/Partitions, 4/Batch width,
         5/Chunk length, 6/Reports, 7/Execution mode, 8/Model}
-      \node[collbl] at (\c-0.15,0.35) {\name};
-    \node[font=\scriptsize\bfseries, anchor=south east] at (10.6,0.45) {Runs};
+      \node[collbl] at (\c-0.15,0.3) {\name};
+    \node[font=\scriptsize\bfseries, anchor=south] at (9.75,0.35) {Runs};
 
-    % One row per experiment: name, varied settings, runs.
+    % One row per experiment: full name, varied settings, runs.
     \foreach \r/\name/\cols/\n in {
-        1/{1 More GPUs}/{1,2}/54,
-        2/{2 Batching chunks}/{1,4}/24,
-        3/{3 Partitions}/{1,3}/12,
-        4/{4 Random reports}/{1,3,4}/66,
-        5/{5 Split into chunks}/{7}/6,
-        6/{6 More reports}/{1,6}/18,
-        7/{7 Reports + GPUs}/{1,2,3,6}/18,
-        8/{8 Estimated time}/{1}/9,
-        9/{9 Chunk length, batch}/{4,5,8}/99} {
+        1/{Experiment 1: More GPUs and report placement}/{1,2}/54,
+        2/{Experiment 2: Batching chunks}/{1,4}/24,
+        3/{Experiment 3: Number of partitions}/{1,3}/12,
+        4/{Experiment 4: Randomly drawn reports}/{1,3,4}/66,
+        5/{Experiment 5: Splitting reports into chunks}/{7}/6,
+        6/{Experiment 6: More reports}/{1,6}/18,
+        7/{Experiment 7: More reports and more GPUs}/{1,2,3,6}/18,
+        8/{Experiment 8: Placing by estimated time}/{1}/9,
+        9/{Experiment 9: Chunk length and batch size}/{4,5,8}/99} {
       \node[rowlbl] at (0.4,\r) {\name};
       \foreach \c in {1,...,8} \node[off] at (\c,\r) {};
       \foreach \c in \cols \node[on] at (\c,\r) {};
-      \node[runs] at (10.6,\r) {\n};
+      \node[runs] at (10.1,\r) {\n};
     }
-    \draw[black!30] (0.5,8.5) -- (10.6,8.5);
-    \node[font=\scriptsize, anchor=west, black!70] at (0.5,9.75)
-      {Exp 1--8: up to three RTX 3070 GPUs};
-    \node[font=\scriptsize, anchor=west, black!70] at (0.5,10.55)
-      {Exp 9: one RTX PRO 6000 GPU};
+    \draw[black!30] (-10.2,9.55) -- (10.1,9.55);
+    \node[font=\scriptsize, anchor=north west, black!70, text width=8.4cm,
+        align=left, inner sep=0pt] at (-10.2,9.75)
+      {Experiments 1--8: up to three RTX 3070 GPUs.
+       Experiment 9: one RTX PRO 6000 GPU.};
   \end{tikzpicture}
   \caption{The nine experiments. A filled dot marks a setting the experiment
     varies; the rest stay fixed. Shared runs count toward every experiment
