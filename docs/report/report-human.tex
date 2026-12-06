@@ -4,7 +4,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,backgrounds,calc,fit,positioning}
+\usetikzlibrary{arrows.meta,backgrounds,calc,decorations.pathreplacing,fit,positioning}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \tikzset{
@@ -108,6 +108,30 @@ total Spark job is analysed and the quality of the summaries is assessed.
 This helps to determine whether gains in performance are achieved by
 optimising chunk summarisation or by reducing partial summary and merge
 operations.
+
+Fig.~\ref{fig:human-overview} groups the nine experiments by the question they answer.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      group/.style={draw=black!50, rounded corners=3pt, align=center,
+        font=\scriptsize\bfseries, minimum width=2.5cm, minimum height=7mm},
+      exp/.style={draw=black!40, fill=white, rounded corners=2pt,
+        font=\scriptsize, align=left, text width=2.55cm, inner sep=2pt},
+    ]
+    \node[group, fill=blue!12] (g1) at (0,0) {Where should\\reports go?};
+    \node[group, fill=green!15] (g2) at (2.85,0) {Does it scale?};
+    \node[group, fill=orange!18] (g3) at (5.7,0) {How fast is\\each GPU?};
+    \node[exp, below=2mm of g1] (e1) {Exp 1: policy A vs.\ B\\Exp 3: number of
+      partitions\\Exp 4: random reports\\Exp 8: estimated time};
+    \node[exp, below=2mm of g2] (e2) {Exp 1: 1--3 GPUs\\Exp 6: more
+      reports\\Exp 7: more reports and GPUs};
+    \node[exp, below=2mm of g3] (e3) {Exp 2: batching chunks\\Exp 5: splitting
+      into chunks\\Exp 9: chunk length and batch size};
+  \end{tikzpicture}
+  \caption{The nine experiments grouped by the question they answer.
+    Experiment~1 answers two of them.}
+  \label{fig:human-overview}
+\end{figure}
 
 This work aims to optimize document summarisation using Spark. In our
 distributed experiments, we consider data and work distribution. Further, we
@@ -1183,6 +1207,33 @@ further experiment, of 144 end summaries from 24 reports, 105 were at the limit 
 decrease the number of end summaries that hit the limit we set a limit of 1024 tokens for the GPU batching study
 (see Appendix~\ref{app:nebula-support}).
 
+Fig.~\ref{fig:human-output-cap} shows these counts.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.8\columnwidth, height=0.45\columnwidth,
+        ybar, bar width=14pt, ymin=0, ymax=150,
+        symbolic x coords={256,512,1024}, xtick=data,
+        xlabel={Output limit (tokens)},
+        ylabel={Summaries at the limit},
+        nodes near coords, nodes near coords style={font=\scriptsize},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, draw=none, fill=white,
+          fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+      ]
+      \addplot[fill=blue!55!black, draw=none] coordinates {
+        (256,105) (512,48) (1024,11)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Final summaries that reached the output limit, out of 144 in the
+    calibration runs.}
+  \label{fig:human-output-cap}
+\end{figure}
+
 \subsection{Choosing the reports}
 
 All workloads use complete, unchanged reports from the GovReport training
@@ -1239,6 +1290,29 @@ from the block mean by at most 0.26\%, their chunk counts by 0.35\% and their
 merge counts by 0.14\%. This lets Experiment~7 give every GPU about the same
 amount of work.
 
+Fig.~\ref{fig:human-nested} shows how the nested sets are built.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      blk/.style={draw=black!50, minimum width=1.9cm, minimum height=5mm,
+        font=\scriptsize, inner sep=0pt},
+      lbl/.style={font=\scriptsize, anchor=east},
+    ]
+    \node[lbl] at (-0.2,0) {500 reports};
+    \node[lbl] at (-0.2,-0.7) {1,000 reports};
+    \node[lbl] at (-0.2,-1.4) {1,500 reports};
+    \foreach \y/\n in {0/1, -0.7/2, -1.4/3} {
+      \node[blk, fill=red!15, anchor=west] at (0,\y) {Block 1};
+      \ifnum\n>1 \node[blk, fill=blue!12, anchor=west] at (1.95,\y) {Block 2};\fi
+      \ifnum\n>2 \node[blk, fill=green!15, anchor=west] at (3.9,\y) {Block 3};\fi
+    }
+  \end{tikzpicture}
+  \caption{Nested sets for Experiments 6 and 7. Block~1 is the
+    high-variability set, and each block holds 500 reports with almost the
+    same amount of work.}
+  \label{fig:human-nested}
+\end{figure}
+
 \subsection{What each experiment changes}
 
 Table~\ref{tab:human-experiments} lists the nine experiments. Each one
@@ -1294,6 +1368,30 @@ Experiment~4 is a separate campaign of 54 runs. Experiment~9 adds 99 runs
 on Nebula, 33 for each model. This gives 273 distinct runs. A reused run is
 counted once and does not add a repetition.
 
+Fig.~\ref{fig:human-campaigns} shows how the 273 runs divide.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.8\columnwidth, height=0.42\columnwidth,
+        xbar, bar width=9pt, xmin=0, xmax=140, ymin=0.4, ymax=3.6,
+        ytick={1,2,3}, y dir=reverse,
+        yticklabels={Ecetesla{,} Exp 1--8, AF draws{,} Exp 4, Nebula{,} Exp 9},
+        xlabel={Runs},
+        nodes near coords, nodes near coords style={font=\scriptsize},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        xmajorgrids, grid style={black!10},
+      ]
+      \addplot[fill=blue!55!black, draw=none] coordinates {
+        (120,1) (54,2) (99,3)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{The 273 distinct runs by campaign. The Nebula campaign has 33
+    runs for each of the three models.}
+  \label{fig:human-campaigns}
+\end{figure}
+
 Before a campaign started, we fixed its full plan: the settings, the report
 lists, the expected partition assignments and the run order. Within each
 repetition, runs that are compared directly were kept together in a block.
@@ -1316,6 +1414,36 @@ the reports, placement, model loading, the warm-up call, inference and the
 trace checks. It does not include waiting in a queue, shutting Spark down,
 ROUGE scoring or copying results. Table~\ref{tab:human-metrics} defines the
 metrics we derive from $T$ and from the traces.
+
+Fig.~\ref{fig:human-clock} shows what the clock includes.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      clkstep/.style={draw=black!50, fill=blue!10, minimum width=4.2cm,
+        minimum height=4.2mm, font=\scriptsize, inner sep=1pt},
+      clkout/.style={draw=black!35, densely dashed, fill=white, text=black!60,
+        minimum width=4.2cm, minimum height=4.2mm, font=\scriptsize,
+        inner sep=1pt},
+      flow/.style={-{Stealth[length=1.3mm]}, black!50},
+    ]
+    \node[clkout] (q) at (0,0) {Waiting in the queue};
+    \node[clkstep] (s1) at (0,-0.62) {Load the configuration};
+    \node[clkstep] (s2) at (0,-1.12) {Read and tokenize reports};
+    \node[clkstep] (s3) at (0,-1.62) {Place reports};
+    \node[clkstep] (s4) at (0,-2.12) {Load model and warm up};
+    \node[clkstep, fill=orange!20] (s5) at (0,-2.62) {Generate chunks and merges};
+    \node[clkstep] (s6) at (0,-3.12) {Check traces, write the record};
+    \node[clkout] (o) at (0,-3.74) {Shut down Spark, ROUGE, copy results};
+    \draw[flow] (q) -- (s1);
+    \draw[flow] (s6) -- (o);
+    \draw[decorate, decoration={brace, amplitude=4pt}, thick, black!70]
+      (2.25,-0.45) -- (2.25,-3.29)
+      node[midway, right=5pt, font=\scriptsize, align=left]
+        {counted in\\job time $T$};
+  \end{tikzpicture}
+  \caption{The boundary of complete-job time. Dashed steps are not counted.}
+  \label{fig:human-clock}
+\end{figure}
 
 \begin{table}[H]
   \centering
@@ -1504,6 +1632,36 @@ chunks per call and 73--76\% of calls full. Summed chunk generation time fell
 by 46--48\%, while merge time changed by less than 1.6\%. Merges therefore
 became a larger share of the remaining time.
 
+Fig.~\ref{fig:human-exp2-chart} compares the job times.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=\columnwidth, height=0.5\columnwidth,
+        ybar, bar width=8pt, ymin=0, ymax=75,
+        symbolic x coords={Low A,Low B,High A,High B}, xtick=data,
+        ylabel={Job time (min)},
+        legend style={at={(0.5,0.98)}, anchor=north, legend columns=2},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, draw=none, fill=white,
+          fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+      ]
+      \addplot[fill=blue!55!black, draw=none] coordinates {
+        (Low A,62.8) (Low B,62.8) (High A,65.0) (High B,63.0)};
+      \addlegendentry{$W=1$}
+      \addplot[fill=orange!85!black, draw=none] coordinates {
+        (Low A,39.2) (Low B,39.0) (High A,39.6) (High B,38.2)};
+      \addlegendentry{$W=4$}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Experiment~2 median job time at batch widths one and four. Each
+    range across three runs is under 1.5 minutes.}
+  \label{fig:human-exp2-chart}
+\end{figure}
+
 \begin{table}[H]
   \centering
   \caption{Experiment 2 job time at batch widths one and four. Medians of
@@ -1583,6 +1741,41 @@ had little left to fix. Matched runs at the two partition counts started
 machine conditions. Token balancing with three partitions had the shortest median job
 time of the four settings.
 
+Fig.~\ref{fig:human-exp3-chart} shows the four settings with their ranges.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.85\columnwidth, height=0.45\columnwidth,
+        xmin=0.5, xmax=2.5, ymin=61.5, ymax=67.5,
+        xtick={1,2}, xticklabels={Policy A, Policy B},
+        ylabel={Job time (min)},
+        legend style={at={(0.98,0.98)}, anchor=north east},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, draw=none, fill=white,
+          fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+      ]
+      \addplot[only marks, mark=*, blue!60!black,
+          error bars/.cd, y dir=both, y explicit]
+        coordinates {(0.9,66.32) -= (0,0.75) += (0,0.68)
+                     (1.9,62.52) -= (0,0.10) += (0,0.56)};
+      \addlegendentry{$K=3$}
+      \addplot[only marks, mark=square*, orange!85!black,
+          error bars/.cd, y dir=both, y explicit]
+        coordinates {(1.1,65.00) -= (0,0.50) += (0,0.96)
+                     (2.1,63.03) -= (0,0.22) += (0,0.23)};
+      \addlegendentry{$K=12$}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Experiment~3 job time with three and 12 partitions. Markers show
+    medians and bars the minimum and maximum of three runs. The axis does not
+    start at zero.}
+  \label{fig:human-exp3-chart}
+\end{figure}
+
 \subsubsection{Effect of placement}
 Token balancing was faster than equal counts in all pairs, saving a median
 5.86\% with three partitions and 3.03\% with 12. All 12 runs produced
@@ -1610,6 +1803,49 @@ between 76.3 and 78.5 minutes, or 254.8--262.2 reports per GPU-hour. More
 partitions did not consistently help either policy. Changing the policy or
 the partition count changed 164--197 of the 1,000 final summaries, and mean
 ROUGE-L changed very little.
+
+Fig.~\ref{fig:human-exp4-chart} plots the same savings.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=\columnwidth, height=0.5\columnwidth,
+        ybar, bar width=6pt, ymin=-1.2, ymax=3.0,
+        symbolic x coords={AF01,AF02,AF03}, xtick=data,
+        ylabel={Time saved by B (\%)},
+        legend style={at={(0.5,0.98)}, anchor=north, legend columns=3},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, draw=none, fill=white,
+          fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+        error bars/y dir=both, error bars/y explicit,
+        extra y ticks={0}, extra y tick labels={},
+        extra y tick style={grid=major, major grid style={black!60}},
+      ]
+      \addplot[fill=blue!55!black, draw=none] coordinates {
+        (AF01,1.57) -= (0,0.26) += (0,0.47)
+        (AF02,0.30) -= (0,0.34) += (0,0.12)
+        (AF03,1.47) -= (0,1.37) += (0,0.08)};
+      \addlegendentry{$K=3$}
+      \addplot[fill=teal!70!black, draw=none] coordinates {
+        (AF01,0.69) -= (0,0.16) += (0,0.33)
+        (AF02,0.34) -= (0,0.23) += (0,0.10)
+        (AF03,-0.05) -= (0,0.08) += (0,0.93)};
+      \addlegendentry{$K=12$}
+      \addplot[fill=orange!85!black, draw=none] coordinates {
+        (AF01,0.41) -= (0,0.35) += (0,0.97)
+        (AF02,-0.15) -= (0,0.08) += (0,0.16)
+        (AF03,1.07) -= (0,1.95) += (0,0.07)};
+      \addlegendentry{$K=48$}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Experiment~4 time saved by token balancing on three random
+    draws of 1,000 reports. Bars show medians and whiskers the minimum and
+    maximum of three pairs.}
+  \label{fig:human-exp4-chart}
+\end{figure}
 
 \begin{table}[H]
   \centering
@@ -1893,6 +2129,35 @@ Both B and C were faster than A in every repetition
 there was no consistent winner. C was slower by 9.8 and 1.1 seconds in the
 first two repetitions and faster by 34.7 seconds in the third.
 
+Fig.~\ref{fig:human-exp8-chart} shows the three policies with their ranges.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.8\columnwidth, height=0.45\columnwidth,
+        xmin=0.5, xmax=3.5, ymin=61.5, ymax=66.5,
+        xtick={1,2,3}, xticklabels={A: equal count, B: tokens, C: est.\ time},
+        ylabel={Job time (min)},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        legend style={font=\scriptsize, draw=none, fill=white,
+          fill opacity=0.8, text opacity=1},
+        legend cell align=left,
+        ymajorgrids, grid style={black!10},
+      ]
+      \addplot[only marks, mark=*, blue!60!black,
+          error bars/.cd, y dir=both, y explicit]
+        coordinates {(1,65.00) -= (0,0.50) += (0,0.96)
+                     (2,63.03) -= (0,0.22) += (0,0.23)
+                     (3,63.05) -= (0,0.81) += (0,0.38)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Experiment~8 job time under the three policies. Markers show
+    medians and bars the minimum and maximum of three runs. The axis does not
+    start at zero.}
+  \label{fig:human-exp8-chart}
+\end{figure}
+
 The task ratio was lower for C than for B in each repetition, so C's Spark
 tasks were slightly more even. However, its gap between the last two workers
 was larger than B's each time. Placement decides which reports share a
@@ -2084,6 +2349,39 @@ Three points about scalability stand out from our experiments.
     gave up to 3.30$\times$ by cutting the number of chunk summaries and
     merges, although they also changed the summaries (Experiment~9).
 \end{itemize}
+
+Fig.~\ref{fig:human-effects} puts these effects side by side.
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.62\columnwidth, height=0.78\columnwidth,
+        xbar, bar width=6pt, xmin=0, xmax=80, ymin=0.4, ymax=9.6,
+        ytick={1,...,9}, y dir=reverse,
+        yticklabels={Longer chunks{,} Exp 9, Three GPUs{,} Exp 1,
+          Batch width 15{,} Exp 9, Batch width 4{,} Exp 2,
+          Token balancing at 1500{,} Exp 6, Token balancing at 500{,} Exp 1,
+          Estimated time{,} Exp 8, 12 partitions{,} Exp 3,
+          Split into chunks{,} Exp 5},
+        xlabel={Median job time saved (\%)},
+        nodes near coords, nodes near coords style={font=\tiny},
+        tick label style={font=\scriptsize},
+        label style={font=\footnotesize},
+        xmajorgrids, grid style={black!10},
+      ]
+      \addplot[fill=blue!55!black, draw=none] coordinates {
+        (69.7,1) (66.4,2) (43.4,3) (39.4,4) (5.1,5) (3.0,6) (3.0,7)
+        (2.0,8) (0.4,9)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Median job time saved by each change, each against its own
+    experiment's baseline, so the bars compare effect sizes rather than one
+    combined pipeline. Three GPUs uses token balancing, longer chunks use
+    30,720 tokens on 1.5B, width 15 is on 14B, and width 4 is the
+    high-variability set under policy B. Longer chunks also change the
+    summaries.}
+  \label{fig:human-effects}
+\end{figure}
 
 \subsection{Limitations}
 
