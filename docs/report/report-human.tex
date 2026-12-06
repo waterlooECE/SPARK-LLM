@@ -121,7 +121,7 @@ We group related work by the experiment it informs. Each subsection first
 states what the experiment tests and then discusses the related papers. A few
 papers appear under more than one experiment.
 
-\subsection{Experiment 1: Strong scaling and placement}
+\subsection{Experiment 1: More GPUs and report placement}
 
 Experiment~1 compares equal-count and token-balanced placement on three sets
 with different length variation, using one, two and three GPUs.
@@ -163,7 +163,7 @@ Fig.~\ref{fig:human-rw-1} shows how a serial part limits speedup.
   \label{fig:human-rw-1}
 \end{figure}
 
-\subsubsection{Reporting speedup and variation}
+\subsubsection{How to report speedup}
 \href{https://doi.org/10.1145/2807591.2807644}{Hoefler and Belli} give rules
 for reporting the performance of parallel systems. A speedup should state its
 base case and the base case's absolute time, and repeated measurements should
@@ -171,7 +171,7 @@ be reported with their variation, without assuming that they follow a normal
 distribution~\cite{hoefler2015benchmarking}. Our speedup baseline is the same
 Spark job on one GPU, and we report the median and range of three paired runs.
 
-\subsubsection{Variation between repeated runs}
+\subsubsection{Run-to-run variation}
 \href{https://www.usenix.org/conference/osdi18/presentation/maricq}{Maricq et
 al.}\ measured performance on 835 servers of a shared testbed over ten months.
 They found enough variation between runs that comparisons need repeated
@@ -185,14 +185,14 @@ part of a job that cannot run in parallel limits the speedup from adding
 processors~\cite{amdahl1967validity}. In our jobs, the driver reads, tokenizes
 and places every report once, whatever the number of GPUs.
 
-\subsubsection{Where analytics jobs spend time}
+\subsubsection{What slows Spark jobs}
 \href{https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ousterhout}{Ousterhout
 et al.}\ found that the Spark SQL workloads they studied were mostly limited by
 the CPU, and that network optimizations could reduce median job time by at
 most 2\%~\cite{ousterhout2015}. In our jobs, most of the time is spent in LLM
 inference on the GPUs.
 
-\subsection{Experiment 2: Placement and chunk batching}
+\subsection{Experiment 2: Batching chunks}
 
 Our pipeline uses a fixed batch of up to four chunks inside each Spark task.
 Batching changes how long each partition takes, so Experiment~2 asks whether
@@ -234,7 +234,7 @@ Fig.~\ref{fig:human-rw-2} compares the two kinds of batching.
   \label{fig:human-rw-2}
 \end{figure}
 
-\subsubsection{Iteration-level batching}
+\subsubsection{Adding requests to a running batch}
 Batching runs several requests through the model in one call.
 \href{https://www.usenix.org/conference/osdi22/presentation/yu}{Orca} showed
 that batching whole requests wastes GPU capacity: a request that finishes
@@ -243,13 +243,13 @@ each generation step, so requests can join and leave a running
 batch~\cite{yu2022orca}. Our batches are fixed in the way Orca describes: a
 chunk that finishes early leaves its slot empty until the batch ends.
 
-\subsubsection{Resource-aware offline batching}
+\subsubsection{Mixing heavy and light requests}
 \href{https://doi.org/10.1145/3779212.3790133}{BlendServe} targets offline
 inference. It reorders requests so that each batch mixes compute-heavy and
 memory-heavy requests, and it shares common prompt
 prefixes~\cite{zhao2026blendserve}.
 
-\subsubsection{Prefix sharing in large batches}
+\subsubsection{Sharing prompt prefixes}
 \href{https://proceedings.mlsys.org/paper_files/paper/2026/hash/5b7ae1758452854dee4e962207d38304-Abstract-Conference.html}{BatchLLM}
 also targets offline inference, where all requests are known in advance. It
 shares common prompt prefixes across the whole set of requests and forms
@@ -257,7 +257,7 @@ batches that keep the GPU busy~\cite{zheng2026batchllm}. Our pipeline does
 not reorder requests or share prefixes: chunks run in their input order, and
 each prompt is processed in full.
 
-\subsection{Experiment 3: Partition count}
+\subsection{Experiment 3: Number of partitions}
 
 Experiment~3 compares three partitions, one per GPU, with 12 partitions that
 Spark hands out as GPUs become free.
@@ -296,7 +296,7 @@ Fig.~\ref{fig:human-rw-3} shows the difference on three GPUs.
   \label{fig:human-rw-3}
 \end{figure}
 
-\subsubsection{Tiny tasks}
+\subsubsection{Many small tasks}
 \href{https://www.usenix.org/conference/hotos13/session/ousterhout}{Ousterhout
 et al.}\ argued for splitting jobs into many short tasks, so that the
 scheduler evens out the load without special handling for
@@ -304,7 +304,7 @@ skew~\cite{ousterhout2013tiny}. In our pipeline a task cannot be smaller than
 one report, because a report's chunks and merges stay together. The longest
 report therefore sets a lower limit on task length.
 
-\subsubsection{Granularity and overhead}
+\subsubsection{The cost of more tasks}
 \href{https://doi.org/10.1109/TPDS.2022.3233712}{Bora et al.}\ showed that
 splitting a job into more tasks than workers reduces the variation in work
 per worker, but the overhead of scheduling and managing tasks grows with their
@@ -312,13 +312,13 @@ number and eventually outweighs the benefit. They measured this on an Apache
 Spark cluster and built a model of the overhead~\cite{bora2023tinytasks}. With
 12 partitions, each of our GPUs runs four tasks on average.
 
-\subsubsection{List scheduling}
+\subsubsection{Giving work to the first free GPU}
 When there are more partitions than GPUs, Spark gives the next partition to
 whichever GPU becomes free. This is the greedy list scheduling analysed by
 \href{https://doi.org/10.1137/0117039}{Graham}~\cite{graham1969bounds}. With
 one partition per GPU, the placement policy alone fixes each GPU's work.
 
-\subsection{Experiment 4: Natural workloads}
+\subsection{Experiment 4: Randomly drawn reports}
 
 Experiments 1--3 use sets built to a chosen length variation. Experiment~4
 instead draws 1,000 reports at random, tests 3, 12 and 48 partitions and uses
@@ -354,7 +354,7 @@ Fig.~\ref{fig:human-rw-4} illustrates the idea behind speed-aware placement.
   \label{fig:human-rw-4}
 \end{figure}
 
-\subsubsection{Task size}
+\subsubsection{Smaller tasks}
 Moving to 48 partitions goes further toward the small tasks discussed by
 \href{https://www.usenix.org/conference/hotos13/session/ousterhout}{Ousterhout
 et al.}~\cite{ousterhout2013tiny}. Each task still holds whole reports, so the
@@ -368,7 +368,7 @@ runs~\cite{xie2010placement}. Our placement policies assume equal GPUs: token
 balancing gives each partition about the same number of source tokens,
 whichever GPU runs it.
 
-\subsubsection{Fixed batches}
+\subsubsection{Empty slots in fixed batches}
 As described for Experiment~2,
 \href{https://www.usenix.org/conference/osdi22/presentation/yu}{Orca} lets
 requests join and leave a batch at each generation step~\cite{yu2022orca}.
@@ -376,7 +376,7 @@ Experiment~4 uses fixed batches of width four, so a slot freed by a chunk that
 finishes early stays empty until the batch ends. We count these empty slots to
 explain why width four is not four times faster than width one.
 
-\subsection{Experiment 5: Execution policy}
+\subsection{Experiment 5: Splitting reports into chunks}
 
 Experiment~5 compares document-owned execution with independent chunks
 (Table~\ref{tab:human-execution-modes}). In our execution policy study we
@@ -412,7 +412,7 @@ Fig.~\ref{fig:human-rw-5} shows the two stages and the shuffle between them.
   \label{fig:human-rw-5}
 \end{figure}
 
-\subsubsection{Stages and shuffles}
+\subsubsection{Spark stages and shuffles}
 \href{https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/zaharia}{Spark}
 groups operations into stages. An operation that regroups data across
 partitions needs a shuffle, and the next stage waits for
@@ -420,20 +420,20 @@ it~\cite{zaharia2012rdd}. This matters when the chunks of one report are
 summarized in different partitions, because their summaries must be brought
 together before the merge.
 
-\subsubsection{Where Spark jobs spend time}
+\subsubsection{Network cost in Spark}
 \href{https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ousterhout}{Ousterhout
 et al.} measured how long Spark tasks were blocked on disk and network, and
 found that the network had little effect on job time in the workloads they
 studied~\cite{ousterhout2015}. Their workloads did not include LLM inference.
 
-\subsubsection{Scheduling related LLM requests}
+\subsubsection{Scheduling chunks and merges together}
 \href{https://www.usenix.org/conference/osdi24/presentation/lin-chaofan}{Parrot}
 schedules a document's chunk requests and the merge request that depends on
 them together inside the serving engine, which reduces end-to-end
 latency~\cite{lin2024parrot}. We keep the inference engine fixed and change
 only how Spark groups and schedules the chunk and merge work.
 
-\subsection{Experiment 6: Workload size}
+\subsection{Experiment 6: More reports}
 
 Experiment~6 keeps three GPUs and 12 partitions and grows the collection from
 500 to 1,500 reports. It measures whether the time saved by token balancing
@@ -479,16 +479,16 @@ Fig.~\ref{fig:human-rw-6} compares the two ways of handling skew.
   \label{fig:human-rw-6}
 \end{figure}
 
-\subsubsection{Skew in data-parallel jobs}
+\subsubsection{Uneven work in Spark jobs}
 As a distributed processing system, Apache Spark commonly faces uneven workload distribution. Spark’s stage completes only after all tasks finish. However, the partition with a larger workload becomes a straggler. \href{https://doi.org/10.1145/2213836.2213840}{SkewTune} addresses a similar issue in MapReduce by identifying slow tasks and redistributing their remaining work during execution \cite{kwon2012skewtune}.
 
-\subsubsection{Length-dependent inference time}
+\subsubsection{Longer inputs take longer}
 Processing time in LLM inference depends on the lengths of both the input and output generated. Thus, workload differences play an important role. \href{https://www.usenix.org/conference/osdi24/presentation/sun-biao}{Llumnix} addresses this challenge by dynamically migrating requests between inference instances \cite{sun2024llumnix}. This improves resource utilization and reduces imbalance, but remains effective for online serving. Our study focuses on offline document processing, where input documents are available before execution.
 
-\subsubsection{Longest-processing-time rule}
+\subsubsection{Longest job first}
 Our study uses a simpler approach based on the \href{https://doi.org/10.1137/0117039}{Longest-Processing-Time (LPT)} scheduling principle \cite{graham1969bounds}. The documents are sorted based on number of source tokens and assigned to the partition with the lowest accumulated token count. As source length does not perfectly predict inference time, balanced token counts may not guarantee balanced execution times.
 
-\subsection{Experiment 7: Weak scaling}
+\subsection{Experiment 7: More reports and more GPUs}
 
 Experiment~7 gives each GPU 500 reports and compares one, two and three GPUs,
 so the work per GPU stays about the same.
@@ -521,13 +521,13 @@ Fig.~\ref{fig:human-rw-7} shows the weak-scaling setup.
 \subsubsection{Weak scaling in LLM training}
 Weak scaling includes determining the ability of a system to maintain constant execution time while increasing both workload and computational resources. Recent work by \href{https://arxiv.org/abs/2312.12705}{Dash et al.} demonstrates this concept in large-scale LLM training. They used the Frontier supercomputer to analyze weak-scaling efficiency across thousands of GPUs. Although this study is concerned with model training, it illustrates the need to evaluate scaling \cite{dash2024optimizing}.
 
-\subsubsection{Autoscaling and resource efficiency}
+\subsubsection{Adding resources automatically}
 Resource scaling does not guarantee efficient distributed execution. \href{https://doi.org/10.1109/BigData62323.2024.10825367}{Will et al.} studied autoscaling in Spark batch processing, reporting no significant improvement in resource efficiency as compared to static resource allocation \cite{will2025autoscaling}. This highlights the need to measure performance of the system as a whole rather than assume that providing more resources will yield proportional benefits.
 
-\subsubsection{Data-parallel LLM inference}
+\subsubsection{One model copy per GPU}
 \href{https://iclr.cc/virtual/2025/33543}{Arango et al.} study data-parallel LLM inference, where each GPU runs a separate copy of the model and processes different requests \cite{arango2025prefix}. Their simulation measures latency for online inference on eight GPUs at different rates of incoming requests. In contrast, our study considers weak scaling of offline workloads. As the documents are available before execution, we compare two predefined placement policies. This comparison examines which policies maintain stable time taken to complete the job as document volume and GPU count increase together.
 
-\subsection{Experiment 8: Estimated-compute placement}
+\subsection{Experiment 8: Placing by estimated time}
 
 Experiment~8 compares the estimated-compute policy with the equal-count and
 token-balanced policies on the high-variability set.
@@ -568,13 +568,13 @@ Fig.~\ref{fig:human-rw-8} gives a small example of the rule.
   \label{fig:human-rw-8}
 \end{figure}
 
-\subsubsection{Bound for the longest-processing-time rule}
+\subsubsection{How good longest-first is}
 \href{https://doi.org/10.1137/0117039}{Graham} showed that the
 longest-processing-time rule finishes within $4/3-1/(3m)$ of the best possible
 time on $m$ machines~\cite{graham1969bounds}. Policies B and C both use this
 rule. They differ only in the weight given to each report.
 
-\subsubsection{Output-length prediction}
+\subsubsection{Predicting output length}
 \href{https://doi.org/10.52202/075280-0791}{$S^3$} predicts the output length
 of each request and uses the prediction to schedule requests and use more of
 the GPU~\cite{jin2023s3}. Our estimated-compute policy also plans from a
@@ -583,13 +583,13 @@ number of chunk and merge calls. The prediction is made before the job starts
 and only decides which partition a report goes to. We then check whether a
 better time estimate also gives a shorter job.
 
-\subsubsection{Batching by predicted length}
+\subsubsection{Batching similar lengths}
 \href{https://doi.org/10.1145/3843225}{Multi-Bin Batching} puts requests with
 similar predicted output lengths into the same batch, so short requests spend
 less time waiting for long ones~\cite{guldogan2026multibin}. We use our
 estimate to place reports, not to form batches.
 
-\subsection{Experiment 9: Chunk length and batching}
+\subsection{Experiment 9: Chunk length and batch size}
 
 Experiment~9 runs on one GPU and changes either the chunk batch width or the
 chunk length, for three model sizes.
@@ -628,7 +628,7 @@ Fig.~\ref{fig:human-rw-9} shows how chunk length changes the work for one report
   \label{fig:human-rw-9}
 \end{figure}
 
-\subsubsection{Map-reduce summarization}
+\subsubsection{Summarize chunks, then merge}
 \href{https://www.usenix.org/conference/osdi24/presentation/lin-chaofan}{Parrot}~\cite{lin2024parrot} arranges work for applications according to
 relationships between requests. Parallel sub-requests summarise chunks of a
 document and then a further request is used to merge these together. Different
@@ -639,7 +639,7 @@ inference engine and adjust the chunk size at a batch width of one. We measure
 the number of chunk and merge calls, the number of generated tokens, and the
 time to complete the Spark job.
 
-\subsubsection{Chunking methods}
+\subsubsection{Ways to split text}
 \href{https://doi.org/10.1109/UBMK67458.2025.11206896}{D\"undar et al.}\
 compared fixed-length, recursive, overlapping and semantic chunking for LLM
 summarization on GovReport and a legislative dataset. The best method depended
@@ -649,7 +649,7 @@ mean fewer chunk summaries and fewer merges for the same report. We run this
 on three \href{https://arxiv.org/abs/2412.15115}{Qwen2.5} model
 sizes~\cite{qwen2025technical}.
 
-\subsubsection{Batching by output length}
+\subsubsection{Grouping requests by length}
 \href{https://doi.org/10.1145/3843225}{Multi-Bin Batching}~\cite{guldogan2026multibin} investigates effects of
 asynchronous request completion within a static batch. Requests are binned
 together according to an estimated output size and this is compared with both
@@ -765,7 +765,7 @@ change each part of the design.
   \label{fig:human-system-flow}
 \end{figure}
 
-\subsection{Work model and placement policies}
+\subsection{Placing reports on partitions}
 \label{sec:human-placement}
 
 The work a report creates depends mostly on its length. A report with $L_d$
@@ -928,7 +928,7 @@ every partition within 0.2\% of it.
   \end{tabular}
 \end{table}
 
-\subsection{Chunking and merge plans}
+\subsection{Splitting and merging reports}
 \label{sec:human-chunking}
 
 Every source token goes into exactly one chunk. The driver tokenizes each
@@ -1027,7 +1027,7 @@ platform.
   \end{tabular}
 \end{table}
 
-\subsection{Model copies and GPU batching}
+\subsection{Running the model on each GPU}
 \label{sec:human-batching}
 
 Each GPU worker runs one complete FP16 copy of the model. It loads the model
@@ -1117,7 +1117,7 @@ removes the two-report window, so batches keep drawing chunks from the next
 reports in the partition. A report is merged as soon as its last chunk
 finishes.
 
-\subsection{Independent chunks and correctness checks}
+\subsection{Splitting chunks across GPUs and checking runs}
 \label{sec:human-correctness}
 
 In the default document-owned mode, all of a report's work stays in one Spark
@@ -1176,14 +1176,14 @@ copies, so no job downloaded anything while it was being timed.
 Table~\ref{tab:human-pipeline-settings} lists the pipeline settings on each
 platform.
 
-\subsection{Output calibration}
+\subsection{Choosing the output length}
 
 The initial experiments were set to limit outputs to 256 tokens. Within a
 further experiment, of 144 end summaries from 24 reports, 105 were at the limit of 256 tokens. This reduced to 48 summaries at 512 and 11 summaries at 1024. To
 decrease the number of end summaries that hit the limit we set a limit of 1024 tokens for the GPU batching study
 (see Appendix~\ref{app:nebula-support}).
 
-\subsection{Workload construction}
+\subsection{Choosing the reports}
 
 All workloads use complete, unchanged reports from the GovReport training
 split~\cite{huang2021govreport}. We never split, join or edit reports to
@@ -1239,7 +1239,7 @@ from the block mean by at most 0.26\%, their chunk counts by 0.35\% and their
 merge counts by 0.14\%. This lets Experiment~7 give every GPU about the same
 amount of work.
 
-\subsection{Comparison matrix and repetitions}
+\subsection{What each experiment changes}
 
 Table~\ref{tab:human-experiments} lists the nine experiments. Each one
 changes one or two settings and keeps the rest fixed. Every setting was run
@@ -1307,7 +1307,7 @@ width one. Every other setting is compared with the baseline of the same
 model and repetition. The three models were timed in separate cohorts, so
 comparisons across models are descriptive.
 
-\subsection{Timing, metrics and statistical summaries}
+\subsection{What we measure}
 
 Our main measure is complete-job time $T$. The clock starts when the job
 loads its configuration and stops after the final summaries and the
@@ -1350,7 +1350,7 @@ values. With three runs per setting, these are descriptive summaries. We do
 not compute confidence intervals or significance tests. When the three pairs
 disagree in direction, we say so instead of reporting only the median.
 
-\subsection{Diagnostics, correctness and summary evaluation}
+\subsection{Checking runs and summary quality}
 
 A run is accepted only if it passes the checks in
 Section~\ref{sec:human-correctness}: exactly one non-empty summary per
@@ -1395,7 +1395,7 @@ setup, gives the results with a table or figure, and ends with a short
 takeaway. Unless stated otherwise, values are medians of three matched
 runs, and ranges give the minimum and maximum.
 
-\subsection{Experiment 1: Strong scaling and placement}
+\subsection{Experiment 1: More GPUs and report placement}
 \label{sec:human-result-1}
 
 \textbf{Question.} How much faster does a fixed set of reports finish on
@@ -1404,7 +1404,7 @@ and high-variability sets (500 reports each) on one, two and three GPUs with
 12 partitions and batch width one, under policies A and B. Each setting ran
 three times, for 54 runs in total.
 
-\subsubsection{Strong scaling}
+\subsubsection{Speedup with more GPUs}
 Every set scaled close to linearly (Table~\ref{tab:human-exp1-scaling} and
 Fig.~\ref{fig:human-exp1-scaling}). Three GPUs gave median speedups of
 2.88--2.98$\times$, or 96.0--99.3\% efficiency. The one setting that fell
@@ -1446,7 +1446,7 @@ job.
   \label{fig:human-exp1-scaling}
 \end{figure}
 
-\subsubsection{Placement}
+\subsubsection{Effect of placement}
 Token balancing helped only when report lengths varied a lot
 (Table~\ref{tab:human-exp1-placement}). On the high-variability set, B was
 faster in every pair on two and three GPUs, saving a median 3.91\% and
@@ -1485,7 +1485,7 @@ summaries, so the differences come from timing, not from different work.
 balancing matters when report lengths vary widely, where it saves about 3--4\%
 of job time. When reports have similar lengths, both policies perform the same.
 
-\subsection{Experiment 2: Placement and chunk batching}
+\subsection{Experiment 2: Batching chunks}
 \label{sec:human-result-2}
 
 \textbf{Question.} Does batching four chunks per GPU call speed up the job,
@@ -1494,7 +1494,7 @@ and high-variability sets on three GPUs with 12 partitions, under policies A
 and B, at batch widths one and four. Merges always ran one at a time. Each
 setting ran three times.
 
-\subsubsection{Batching}
+\subsubsection{Effect of batching}
 Width four cut job time in all 12 matched comparisons
 (Table~\ref{tab:human-exp2-batching}). Median speedups were
 1.60--1.66$\times$, a 37.5--39.6\% reduction, and the median job time fell
@@ -1533,7 +1533,7 @@ seconds, the gap between A and B shrank by a median 55.7 seconds at width
 four, so the larger percentage comes from the shorter job. On the low-variability set, the
 saving was $-0.04$\% at width one and 0.53\% at width four.
 
-\subsubsection{Output}
+\subsubsection{Effect on summaries}
 Batching changed the text of 221--245 of the 500 final summaries, because a
 different batch shape changes the computation. Mean ROUGE-L F1 moved by less
 than 0.0014. Total generated tokens rose by only 0.06--0.17\%.
@@ -1542,7 +1542,7 @@ than 0.0014. Total generated tokens rose by only 0.06--0.17\%.
 1.6$\times$) than placement. The two combine: token balancing still saves
 about 3\% on the high-variability set when chunks are batched.
 
-\subsection{Experiment 3: Partition count}
+\subsection{Experiment 3: Number of partitions}
 \label{sec:human-result-3}
 
 \textbf{Question.} Is it better to give each GPU one large partition or
@@ -1570,7 +1570,7 @@ times each.
   \end{tabular}
 \end{table}
 
-\subsubsection{Partition count}
+\subsubsection{Effect of partition count}
 The effect depended on the policy (Table~\ref{tab:human-exp3}). With equal
 counts, 12 partitions saved a median 2.00\%, but one of the three pairs went
 the other way, so the range was $-0.60$\% to 3.73\%. With more partitions,
@@ -1583,7 +1583,7 @@ had little left to fix. Matched runs at the two partition counts started
 machine conditions. Token balancing with three partitions had the shortest median job
 time of the four settings.
 
-\subsubsection{Placement}
+\subsubsection{Effect of placement}
 Token balancing was faster than equal counts in all pairs, saving a median
 5.86\% with three partitions and 3.03\% with 12. All 12 runs produced
 identical summaries.
@@ -1592,7 +1592,7 @@ identical summaries.
 they do not help when token balancing has already evened out the work. Token
 balancing with one partition per GPU was the fastest setting.
 
-\subsection{Experiment 4: Natural workloads}
+\subsection{Experiment 4: Randomly drawn reports}
 \label{sec:human-result-4}
 
 \textbf{Question.} Do the effects seen on the built sets hold on randomly
@@ -1663,7 +1663,7 @@ in mean ROUGE-L F1 was about 0.0012.
 1.6$\times$, but token balancing saves only about 0--2\%. The large placement
 gains need a workload with very uneven report lengths.
 
-\subsection{Experiment 5: Execution policy}
+\subsection{Experiment 5: Splitting reports into chunks}
 \label{sec:human-result-5}
 
 \textbf{Question.} Does it help to let the chunks of one report run on
@@ -1777,7 +1777,7 @@ median 15.7 seconds (0.42\%), a difference small enough that machine
 conditions could explain part of it. Keeping each report in one task gives
 almost the same job time without a shuffle.
 
-\subsection{Experiment 6: Workload size}
+\subsection{Experiment 6: More reports}
 \label{sec:human-result-6}
 
 \textbf{Question.} Does the time saved by token balancing grow as the
@@ -1823,7 +1823,7 @@ while the saving in percent stayed between 2.6\% and 5.1\%. Placing
 1,500 reports with token balancing took about 41 ms on the driver, which is
 included in the job time.
 
-\subsection{Experiment 7: Weak scaling}
+\subsection{Experiment 7: More reports and more GPUs}
 \label{sec:human-result-7}
 
 \textbf{Question.} Does job time stay flat when reports and GPUs grow
@@ -1850,7 +1850,7 @@ reports and GPUs grew together, reaching 99.5\% efficiency on three GPUs.
 With equal counts, the median job time rose from 185.8 to 196.7 minutes, or
 94.5\% efficiency.
 
-\subsection{Experiment 8: Estimated-compute placement}
+\subsection{Experiment 8: Placing by estimated time}
 \label{sec:human-result-8}
 
 \textbf{Question.} Does a more detailed estimate of generation time place
@@ -1906,7 +1906,7 @@ more detailed estimate.
 with no consistent winner between them. Counting source tokens was enough
 for this workload.
 
-\subsection{Experiment 9: Chunk length and batching}
+\subsection{Experiment 9: Chunk length and batch size}
 \label{sec:human-result-9}
 
 \textbf{Question.} On one large GPU, which helps more: batching more short
@@ -1984,7 +1984,7 @@ using 12 token-balanced Spark partitions~\cite{huang2021govreport}.
   \label{fig:human-nebula-performance}
 \end{figure}
 
-\subsubsection{Batching the same short chunks}
+\subsubsection{Batching short chunks}
 With a chunk size of 2048 tokens, widths of 15 provided median job accelerations of
 $1.46\times$, $1.75\times$ and $1.77\times$ for 1.5B, 7B and 14B respectively.
 The number of generated tokens stayed approximately the same, changing by
@@ -1996,7 +1996,7 @@ reserved memory to 39.26~GiB from 36.59~GiB. The average number
 of chunks per batch was 9.36 for width 15. As previously, merging was
 performed sequentially and comprised 36--46\% of generation time.
 
-\subsubsection{Chunk size}
+\subsubsection{Longer chunks}
 All three models achieved peak throughput when using a chunk limit of 30,720 tokens and processing one chunk per call
 (Figure~\ref{fig:human-nebula-performance}(b)). Throughput for 1.5B, 7B and
 14B increased respectively from 250, 125 and 93 reports per hour to 826,
@@ -2005,13 +2005,13 @@ $3.08\times$. The number of chunk summaries was reduced to 515 from 2837
 and the number of reports requiring a merge was reduced to 14 from 494.
 Across chunk and merge calls, the models produced 79--83\% fewer tokens.
 
-\subsubsection{Matched comparison}
+\subsubsection{Batching versus longer chunks}
 We evaluated larger chunks by comparing them with batches of chunks of 2048 tokens at five equivalent nominal source token budgets per GPU call.
 Separately processing larger chunks led to shorter job times for all
 three models. Median paired speedups were between $1.07\times$ and
 $2.27\times$ (Table~\ref{tab:human-nebula-matched}).
 
-\subsubsection{Streaming}
+\subsubsection{Removing the two-report limit}
 For the 1.5B model, we removed the limit of two reports but maintained a
 chunk size of 2048 tokens and a batch width of 15. Streaming increased the
 average number of chunks per batch from 9.36 to 14.78 for a total of 2837
@@ -2019,7 +2019,7 @@ chunks. Median job duration was 82.4 minutes for the limit of two reports and
 86.1 minutes for streaming. Median time spent on summarisation dropped by
 96 seconds and increased by 307 seconds for chunk merges.
 
-\subsubsection{Final summary length}
+\subsubsection{Summary length and quality}
 All primary experiments were done with an output restriction of 1024 tokens.
 Table~\ref{tab:human-nebula-quality} illustrates the comparison of the
 lengths of the final summaries and their overlap with the reference
@@ -2066,7 +2066,7 @@ F1 and lower recall.
 \section{Discussion and Future Work}
 \label{sec:human-discussion}
 
-\subsection{Findings across studies}
+\subsection{What we learned}
 Three points about scalability stand out from our experiments.
 
 \begin{itemize}
@@ -2087,7 +2087,7 @@ Three points about scalability stand out from our experiments.
 
 \subsection{Limitations}
 
-\subsubsection{Internal and construct validity}
+\subsubsection{Limits of our measurements}
 Each setting ran three times, so small effects, such as the 0.42\% saving in
 Experiment~5, cannot be separated from run-to-run variation, which reached
 2.67\% in Experiment~1. Some paired runs started hours or days apart, and our
@@ -2095,7 +2095,7 @@ GPUs did not run at exactly the same speed. ROUGE-L measures word overlap,
 not factual accuracy, and the 256-token output cap in Experiments 1--8 cut
 many summaries short.
 
-\subsubsection{External validity and scope}
+\subsubsection{Limits of our setup}
 We used one dataset (GovReport), at most three RTX 3070 GPUs with the 1.5B
 model, and an offline setting in which all reports are known in advance. The
 results may not hold for larger clusters, other kinds of documents or online
@@ -2144,7 +2144,7 @@ length when lengths vary, batching chunks, and choosing the chunk length with
 summary quality in mind.
 
 \appendices
-\section{Calibration for chunk length and GPU batching}
+\section{Output length tests}
 \label{app:nebula-support}
 
 \paragraph{Output length}
@@ -2174,7 +2174,7 @@ the six settings compared to 512. Processing time was also higher by 7-41\%.
 \end{table}
 
 \newpage
-\section{Comparison of batch width and chunk length}
+\section{Batching versus longer chunks}
 
 \begin{table}[H]
   \centering
