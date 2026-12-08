@@ -364,15 +364,15 @@ prefixes~\cite{zhao2026blendserve}.
 
 \subsubsection{Sharing prompt prefixes}
 \href{https://proceedings.mlsys.org/paper_files/paper/2026/hash/5b7ae1758452854dee4e962207d38304-Abstract-Conference.html}{BatchLLM}
-also targets offline inference, where all requests are known in advance. It
-shares common prompt prefixes across the whole set of requests and forms
-batches that keep the GPU busy~\cite{zheng2026batchllm}. Our pipeline does
+also looks at offline inference, where the workload is known in advance. It
+shares common prompt prefixes across the whole set of requests and batches
+work to ensure continual GPU usage~\cite{zheng2026batchllm}. Our pipeline does
 not reorder requests or share prefixes: chunks run in their input order, and
 prompts are processed in full.
 
 \subsection{Experiment 3: Number of partitions}
 
-Experiment~3 compares one partition per GPU with 12 partitions that
+Experiment~3 compares single-partition processing per GPU with 12 partitions that
 Spark hands out as GPUs become free.
 
 Fig.~\ref{fig:human-rw-3} shows the difference on three GPUs.
@@ -402,41 +402,41 @@ Fig.~\ref{fig:human-rw-3} shows the difference on three GPUs.
     \end{scope}
     \draw[rwflow] (0cm,-1.95cm) -- (4.95cm,-1.95cm) node[right, rwnote] {time};
   \end{tikzpicture}
-  \caption{Partition count. With one partition per GPU, each GPU's work is fixed. 
-    With more partitions than GPUs, Spark's greedy dispatch can
-    even out finish times~\cite{graham1969bounds,ousterhout2013tiny}, at the
+  \caption{Partition count. Single GPU partitioning results in static GPU processing. 
+    With more partitions than GPUs, Spark can balance GPU finish times
+    through its greedy dispatch~\cite{graham1969bounds,ousterhout2013tiny}, at the
     cost of more tasks to schedule~\cite{bora2023tinytasks}.}
   \label{fig:human-rw-3}
 \end{figure}
 
 \subsubsection{Many small tasks}
 \href{https://www.usenix.org/conference/hotos13/session/ousterhout}{Ousterhout
-et al.}\ argued for splitting jobs into many short tasks, so that the
-scheduler evens out the load without special handling for
-skew~\cite{ousterhout2013tiny}. For our pipeline, the minimum task size is
-one report because a report's chunks and merges stay together. The longest
-report therefore sets a lower limit on task length.
+et al.}\ contended that numerous small tasks should be generated for a job
+so a scheduler can balance processing effectively, and no specific skew
+management is then necessary~\cite{ousterhout2013tiny}. For our pipeline, 
+the minimum task size is one report as a report's chunks and merges are bundled. 
+The longest report therefore defines the minimum task size.
 
 \subsubsection{The cost of more tasks}
 \href{https://doi.org/10.1109/TPDS.2022.3233712}{Bora et al.}\ showed that
-splitting a job into more tasks than workers reduces the work variation
-per worker, but the overhead of scheduling and managing tasks grows with task
-number and eventually outweighs the benefit. They measured this on an Apache
-Spark cluster and built a model of the overhead~\cite{bora2023tinytasks}. With
-12 partitions, each of our GPUs runs four tasks on average.
+while dividing a job into more tasks than there are workers can further even
+out processing, the extra task management and scheduling overhead eventually outweights
+the benefits. This was assessed on an Apache
+Spark cluster and a model of the overhead was developed~\cite{bora2023tinytasks}. 
+On average, our GPUs were allocated 4 tasks each when using 12 partitions.
 
 \subsubsection{Giving work to the first free GPU}
-When there are more partitions than GPUs, Spark gives the next partition to
-whichever GPU becomes free. This is the greedy list scheduling analyzed by
+When partitions exceed the number of GPUs, Spark allocates the subsequent
+partition to the first available GPU. This is an example of greedy list scheduling
 \href{https://doi.org/10.1137/0117039}{Graham}~\cite{graham1969bounds}. With
 one partition per GPU, the placement policy fixes each GPU's work.
 
 \subsection{Experiment 4: Randomly drawn reports}
 
 Experiments 1--3 use sets built to selected length variations. Experiment~4
-instead draws 1,000 reports at random, tests 3, 12 and 48 partitions using
-batch width four in every placement run. A separate check on a 500-report
-subset repeats the batching comparison of Experiment~2 on naturally drawn
+instead randomly samples 1,000 reports. Then, 3, 12 and 48 partitions using
+batch width four are applied to the workload. A separate analysis on a subset of 
+500 reports reapplies the batching comparison from Experiment~2 on naturally drawn
 reports.
 
 Fig.~\ref{fig:human-rw-4} illustrates the idea behind speed-aware placement.
@@ -460,40 +460,40 @@ Fig.~\ref{fig:human-rw-4} illustrates the idea behind speed-aware placement.
     \end{scope}
     \draw[rwflow] (0cm,-1.45cm) -- (4.6cm,-1.45cm) node[right, rwnote] {time};
   \end{tikzpicture}
-  \caption{Workers of different speeds. Equal shares leave the fast worker
-    idle while the slow one finishes. Xie et al.\ give each node data in
-    proportion to its measured speed~\cite{xie2010placement}. Our policies
-    assume equal GPUs.}
+  \caption{Workers of different speeds. Equal shares leaves the fast worker
+    idle while the slow one finishes. Xie et al.\ allocates data to nodes in
+    proportion to their assessed speed~\cite{xie2010placement}. Our policies
+    assume GPUs perform the same.}
   \label{fig:human-rw-4}
 \end{figure}
 
 \subsubsection{Smaller tasks}
-Moving to 48 partitions goes further toward the small tasks discussed by
+Transitioning to 48 partitions continues the trend of numerous small tasks highlighted by
 \href{https://www.usenix.org/conference/hotos13/session/ousterhout}{Ousterhout
-et al.}~\cite{ousterhout2013tiny}. Each task still holds whole reports, so the
-longest report still sets a lower limit on task length.
+et al.}~\cite{ousterhout2013tiny}. Each task still holds whole reports, so task
+size is constrained by the biggest report.
 
 \subsubsection{Workers of different speeds}
-\href{https://doi.org/10.1109/IPDPSW.2010.5470880}{Xie et al.}\ placed data on
-the nodes of a Hadoop cluster according to each node's measured processing
-speed, so faster nodes receive more data before the job
-runs~\cite{xie2010placement}. Our placement policies assume identical GPUs so token
-balancing gives each partition about the same number of source tokens.
+\href{https://doi.org/10.1109/IPDPSW.2010.5470880}{Xie et al.}\ allocated data on
+the nodes of a Hadoop cluster according to each node's assessed processing
+speed, so faster nodes receive greater volumes of data before job
+commencement~\cite{xie2010placement}. Assuming equivalent GPUs, our placement
+policies use source token balancing so each partition contains roughly
+the same source token quantity.
 
 \subsubsection{Empty slots in fixed batches}
 As described for Experiment~2,
-\href{https://www.usenix.org/conference/osdi22/presentation/yu}{Orca} lets
-requests join and leave a batch at each generation step~\cite{yu2022orca}.
-Experiment~4 uses fixed batches of width four, so a slot freed by a chunk that
-finishes early stays empty until the batch ends. We count these empty slots to
+\href{https://www.usenix.org/conference/osdi22/presentation/yu}{Orca} enables
+dynamic request addition and removal at each generation step~\cite{yu2022orca}.
+However, Experiment~4 uses fixed batches of width four, so a slot freed by a chunk that
+finishes early remains empty until the batch ends. We count these empty slots to
 explain why width four is not four times faster than width one.
 
 \subsection{Experiment 5: Splitting reports into chunks}
 
 Experiment~5 compares document-owned execution with independent chunks
-(Table~\ref{tab:human-execution-modes}). In our execution policy study we
-record the shuffle size and the wait between the chunk and merge stages, and
-compare complete job times.
+(Table~\ref{tab:human-execution-modes}). For our analysis of execution policies,
+we record shuffle volume and chunk-merge delay. Overall job time is then compared.
 
 Fig.~\ref{fig:human-rw-5} shows the two stages and the shuffle between them.
 
@@ -517,26 +517,26 @@ Fig.~\ref{fig:human-rw-5} shows the two stages and the shuffle between them.
     \foreach \y/\len in {3/1.6, 2/1.3, 1/1.5}
       \node[rwbar, fill=orange!25, minimum width=\len*0.6cm] at (8.6,\y) {};
   \end{tikzpicture}
-  \caption{Independent-chunk execution as two Spark stages. Shuffle
-    regroup chunk summaries by report. No merge starts until every chunk
-    task has finished~\cite{zaharia2012rdd}. In document-owned execution,
-    each task runs its own merges and there is no shuffle.}
+  \caption{Independent-chunk execution as two Spark stages. A shuffle
+    classifies chunk summaries by report. No merge starts until all chunk
+    tasks have completed~\cite{zaharia2012rdd}. In document-owned execution,
+    individual tasks manage their own merging and there is no shuffle.}
   \label{fig:human-rw-5}
 \end{figure}
 
 \subsubsection{Spark stages and shuffles}
 \href{https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/zaharia}{Spark}
 groups operations into stages, and operations that regroup data across
-partitions need a shuffle so the next stage waits for
-it~\cite{zaharia2012rdd}. This matters when one report's chunks are
-summarized in different partitions, as the summaries must be brought
-together before the merge.
+partitions need a shuffle. The following stage must then await the shuffle
+outcome~\cite{zaharia2012rdd}. This is pertinent if a report's chunks are
+summarized in distinct partitions, as the summaries need to be combined 
+prior to merging.
 
 \subsubsection{Network cost in Spark}
 \href{https://www.usenix.org/conference/nsdi15/technical-sessions/presentation/ousterhout}{Ousterhout
 et al.} measured how long Spark tasks were blocked on disk and network, and
 found that the network had little effect on job time in the workloads they
-studied~\cite{ousterhout2015}. Their workloads did not include LLM inference.
+studied~\cite{ousterhout2015}, but their workloads did not include LLM inference.
 
 \subsubsection{Scheduling chunks and merges together}
 \href{https://www.usenix.org/conference/osdi24/presentation/lin-chaofan}{Parrot}
@@ -2580,16 +2580,17 @@ Three points about scalability stand out from our experiments.
     job time, so three GPUs gave 2.88--2.98$\times$ (Experiment~1).
     Placement only took milliseconds, and the Spark shuffle in Experiment~5
     wrote only 3.05~MB, so spreading out work was cheap.
-  \item \textbf{Uneven work was the main loss.} When report lengths varied,
-    equal counts gave some GPUs more work. Weak-scaling efficiency fell to
-    94.5\%, while token balancing kept 99.5\% (Experiment~7), and the saving
-    grew to about 10 minutes at 1,500 reports (Experiment~6). With similar
-    report lengths, both policies performed the same (Experiment~1), and for
-    randomly drawn reports token balancing saved only 0--2\% (Experiment~4).
-  \item \textbf{On one GPU, less work helped more than batching.} Batching
-    gave up to 1.77$\times$, but merges still ran one by one. Longer chunks
-    gave up to 3.30$\times$ by cutting the number of chunk summaries and
-    merges, although they also changed the summaries (Experiment~9).
+  \item \textbf{Work imbalance was the main loss.} Differing report sizes
+    led to different GPU workloads, making weak-scaling efficiency drop 
+    to 94.5\%. However, token balancing maintained 99/5\% efficiency (Experiment~7) 
+    and time saved increased to about 10 minutes at 1,500 reports (Experiment~6).
+    Where reports were similar size, both policies performed the same (Experiment~1).
+    However, on randomly sampled reports, token balancing only saved 0-2\% (Experiment~4).
+  \item \textbf{Reducing workload on a single GPU beat batching.} While batching
+    provided a max speed-up of 1.77$\times$, merges still executed sequentially.
+    More significantly, longer chunks could produce a max 3.30$\times$ speedup
+    through reducing both chunk and merge count. However, these also altered
+    summary content (Experiment~9).
 \end{itemize}
 
 Fig.~\ref{fig:human-effects} puts these effects side by side.
@@ -2671,8 +2672,7 @@ Fig.~\ref{fig:human-spread} shows the spread for each setting.
 \subsubsection{Limits of our setup}
 We used one dataset (GovReport), at most three RTX 3070 GPUs with the 1.5B
 model, and an offline setting in which all reports are known in advance. 
-Results may not carry when looking at larger clusters, other document types
-or online serving.
+Findings may not generalize to greater clusters, different documents, or online serving.
 
 \subsection{Future work}
 Each item below extends one of our experiments.
@@ -2683,12 +2683,11 @@ Each item below extends one of our experiments.
   \item \textbf{Experiment 5: split only long reports.} Add a mixed mode that
     keeps whole short reports and splits only the longest reports into
     independent chunks.
-  \item \textbf{Experiment 6: larger collections.} Extend the nested sets
-    beyond 1,500 reports to check whether token balancing savings continue
-    to grow.
-  \item \textbf{Experiment 8: include GPU speed.} Add each GPU's measured
-    speed to the estimate and use one partition per GPU, so slower GPUs
-    receive less work.
+  \item \textbf{Experiment 6: larger collections.} Increase the nested set size
+    above 1,500 reports to see whether token balancing continues saving time.
+  \item \textbf{Experiment 8: include GPU speed.} Measure each GPU's speed and
+    add it to the estimate. Allocate one partition per GPU so slower ones 
+    get less work.
   \item \textbf{Experiment 9: batch the merges.} Merges ran one at a time and
     took 36--46\% of generation time. Batching may further shorten job time.
   \item \textbf{Experiments 2 and 9: check summary content.} Compare
@@ -2699,20 +2698,19 @@ Each item below extends one of our experiments.
 \section{Conclusion}
 \label{sec:human-conclusion}
 
-
-
-We built an offline LLM summarization pipeline on Spark and ran nine
-experiments on GovReport to see how placement, partitioning, batching and
-chunk length affect job completion time. We achieved near-linear scaling where 
-three GPUs ran up to 2.98$\times$ faster than one, and the main loss
-came from uneven work splits across GPUs over Spark itself. Balancing reports
-by source tokens saved a median 3.0\% on the high-variability set, and about
-10 minutes on 1,500 reports, but just 0--2\% on randomly drawn reports. 
-It also kept weak-scaling efficiency at 99.5\% compared to 94.5\% for equal document 
-counts. There were bigger improvements reducing work per report: on one GPU, 
-batching chunks gave up to 1.77$\times$ speedup and longer
-chunks up to 3.30$\times$ by reducing summary and merge count. Both
-changed the summary texts, with shorter summaries produced from longer chunks.
+An offline Spark-based LLM summariser was developed. Nine GovReport experiments
+were performed to analyse the impact of placement, partitioning, batching and
+chunk size on job time. Near-linear scaling was attained and three GPUs could
+provide up to 2.98$\times$ faster processing than one. However, the main cause
+of inefficiency was workload imbalance, not Spark itself. With token balancing,
+median time saved was 3.0\% using token balancing on the high variability 
+data-set, and for 1,500 reports it saved about 10 minutes. On randomly sampled
+reports however, it saved only 0--2\%. Token-based balancing also preserved 
+weak-scaling effiency (99.5\%) better than using equal document counts (94.5\%).
+Single-GPU experiments revealed that chunk batching could provide up to 1.77$\times$ 
+speed-up. Bigger chunk sizes could further increase this up to 3.30$\times$
+via fewer summaries and merge operations. Both processes impacted summary text.
+Specifically, longer chunks resulted in shorter summaries. 
 ROUGE-L alone cannot show whether their quality changed.
 
 \appendices
