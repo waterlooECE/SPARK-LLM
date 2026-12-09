@@ -871,8 +871,8 @@ change each part of the design.
     \node[lanelabel] at ($(collect.west)+(-1mm,0)$) {Spark driver};
   \end{tikzpicture}
   \caption{Flow of one summarization job. $K$ is the number of Spark
-    partitions and $W$ is the batch width. Each worker processes a partition
-    two reports at a time. Experiment~5 replaces the worker steps with the
+    partitions and $W$ is the batch width. Each worker processes two reports
+    at once per partition. Experiment~5 replaces the worker steps with the
     two-stage path in Table~\ref{tab:human-execution-modes}.}
   \label{fig:human-system-flow}
 \end{figure}
@@ -880,14 +880,14 @@ change each part of the design.
 \subsection{Placing reports on partitions}
 \label{sec:human-placement}
 
-The work a report creates depends mostly on its length. A report with $L_d$
-source tokens and a chunk limit of $S$ tokens is split into
-$c_d=\lceil L_d/S\rceil$ chunks. Each chunk needs one model call, and 
-reports with more than one chunk also need at least one merge call. With
-$S=2{,}048$, for example, a report of 8,192 tokens needs four chunk calls and
-one merge call, whereas a 1,500-token report needs a single call. Lengths vary
-widely: in our high-variability workload the shortest report has 178 source
-tokens while the longest has 98,155.
+A report is broken up into chunks based on its length. If a report has 
+$L_d$ source tokens and a chunk limit of $S$ tokens, it is split into
+$c_d=\lceil L_d/S\rceil$ chunks. A model call is needed for each chunk, 
+and at least one merge is also needed if there are multiple chunks. For
+instance, with $S=2{,}048$ a 8,192 token report requires four chunk calls
+and 1 merge call, whereas a 1,500 token report only requires one call.
+Report lengths vary widely. Within our high-variability workload, the smallest
+report had 178 source tokens, and the longest 98,155 source tokens.
 
 Fig.~\ref{fig:human-report-lengths} shows how report lengths are spread in
 the four 500-report sets.
@@ -942,43 +942,43 @@ the four 500-report sets.
       \addlegendentry{Natural (CV 0.78)}
     \end{axis}
   \end{tikzpicture}
-  \caption{Presents the proportion of reports within each of the four 500-report
-groups. Points are every fifth percentile of the
-    frozen workload files. All four sets hold about 5.1 million source
+  \caption{Report length in the four 500-report sets, shown as the share of
+    reports of certain length or less. Points are every fifth percentile of the
+    frozen workloads. All four sets have about 5.1 million source
     tokens, but the high-variability set ranges from 178 to 98,155 tokens.}
   \label{fig:human-report-lengths}
 \end{figure}
 
-A Spark job only ends when it finishes its last partition, so the way reports
-are grouped matters. We compare three placement policies
-(Table~\ref{tab:human-placement-policies}). They all place whole reports,
-so each report's chunk and merge calls stay in one partition.
+A Spark job only completes once all partitions finish. Thus, report grouping
+impacts jobs. There are three placement policies we compare (Table~\ref{tab:human-placement-policies}).
+Each assigns full reports, meaning each report's chunk and merge calls stay
+together in one partition.
 
 \begin{itemize}
-  \item \textbf{A, equal count:} shuffles the report
-    and deals them out one by one. Every partition gets the same number of
-    reports regardless of length.
-  \item \textbf{B, token balanced:} sorts the reports from longest to
-    shortest and gives each one to the partition with the fewest source
-    tokens so far. This is the longest-processing-time rule of
-    Graham~\cite{graham1969bounds}, with source tokens standing in for
+  \item \textbf{A, equal count:} creates a random permutation of report IDs
+    with a fixed seed, which are then dealt to partitions. Each partition thus
+    gets the same number, give or take one, irrespective of report length.
+  \item \textbf{B, token balanced:} orders the reports from longest to
+    shortest, then assigns one by one to the partition that currently has
+    the fewest source tokens. This is the longest-processing-time rule identified by
+    Graham~\cite{graham1969bounds}, but with source tokens standing in for
     processing time.
-  \item \textbf{C, estimated compute:} uses the same rule as B but weighs
-    each report by its predicted generation time: 3.33~s for each chunk call
-    plus 4.08~s for each merge call. We fitted these two values on separate
-    calibration reports that do not appear in any test workload.
+  \item \textbf{C, estimated compute:} is like B, but instead assigns reports
+    based on an estimate of their generation time, being 3.33~s for each chunk call
+    plus 4.08~s for each merge call. These durations were determined from separately
+    calibrated reports that are not part of any test workloads.
 \end{itemize}
 
-Ties are broken by report ID then by partition ID, so the same input
-always gives the same assignment. Inside a partition, reports keep their
-original input order. Policies only decide which reports share a
-partition. Spark still hands partitions to workers as they become free, so
-no policy controls the GPU a report runs on.
+Allocation is further defined by report, then partition ID so identical inputs
+always get assigned the same way. Within a partition, the input sequence of 
+reports is preserved. Although policies define which reports share a partition,
+Spark continues to allocate partitions to free workers, so no policy dictates
+which GPU a report gets processed on.
 
-Fig.~\ref{fig:human-partition-loads} shows what the two main policies do to
-the high-variability set with 12 partitions. Equal counts give the largest
-partition 29.1\% more source tokens than the mean, while token balancing keeps
-every partition within 0.2\% of the mean.
+Fig.~\ref{fig:human-partition-loads} demonstrates how the two main policies
+affect the high-variability set with 12 partitions. Equal counts leads to the
+biggest partition having 29.1\% more source tokens than the mean. Token balancing
+ensures all partitions differ less than 0.2\% from the mean.
 
 \begin{figure}[H]
   \centering
@@ -1011,8 +1011,8 @@ every partition within 0.2\% of the mean.
   \end{tikzpicture}
   \caption{Source tokens in each of the 12 partitions of the high-variability
     set under policies A and B. The dashed line is the mean. We computed the
-    assignments with the pipeline's own placement code and the seed used in
-    the experiments.}
+    assignments with the pipeline's own placement code and the experiment's
+    seed value.}
   \label{fig:human-partition-loads}
 \end{figure}
 
@@ -1043,24 +1043,23 @@ every partition within 0.2\% of the mean.
 \subsection{Splitting and merging reports}
 \label{sec:human-chunking}
 
-Every source token goes into exactly one chunk. The driver tokenizes each
-report with the Qwen tokenizer and cuts the token list into consecutive
-chunks of at most $S$ tokens. Chunks do not overlap, only the last chunk
-of a report can be shorter. The chunk tokens are placed directly into the
-model's prompt, so the text is never decoded and re-encoded at chunk
-boundaries.
+Each source token is assigned to exactly one chunk. The driver tokenizes 
+each report with the Quen tokenizer, with a max chunk size of $S$ tokens.
+Apart from the final chunk, all chunks are the same size. Chunks are then 
+placed in the model's prompt, so there is no text decoding or re-encoding
+at chunk boundaries.
 
-Before any generation starts, the driver also fixes each report's merge plan.
-A merge call combines up to $f$ summaries in source order, separated by a
-blank line. The fan-in $f$ is the largest number of summaries that are sure
-to fit within the merge input limit, even if every summary reaches the output
-cap. If a report has more than $f$ chunks, the summaries are merged in groups
-and the group results are merged again. A group with only one item is passed
-on without a call, and a one-chunk report uses its chunk summary as its final
-summary. With 2,048-token chunks, the longest high-variability report splits
-into 48 chunks, so one merge call is enough when $f=124$. When $f=30$, a
-32-chunk report needs two merges, of 30 and 2 summaries, and a third merge to
-combine their results.
+The driver also establishes the report merge plan in advance. This involves
+joining up to $f$ summaries (preserving source order) separated with a blank
+line. The fan-in $f$ is the max number of summaries that will definitely fit
+within the merge input limit, even if every summary reaches the output cap.
+Should a report contain more than $f$ chunks, its summaries are combined in
+groups and group results are again merged. A single-item group is automatically
+passed to the next stage. For a one-chunk report, the chunk's summary
+is the final summary. Given a chunk size of 2,048 token, the longest high-variability
+report gets 48 chunks. Thus, with $f=124$, just one merge call is needed.
+However, if $f=30$, a 32-chunk report requires two merges (of 30 and 2 summaries
+respectively), followed by a third merge to combine their outputs.
 
 Fig.~\ref{fig:human-merge-plan} draws this example.
 
@@ -1100,18 +1099,17 @@ Fig.~\ref{fig:human-merge-plan} draws this example.
     \node[rowlabel] at (-0.55,-2.2) {merges};
     \node[rowlabel] at (-0.55,-3.25) {final};
   \end{tikzpicture}
-  \caption{Merge plan for a report with 32 chunks when the fan-in is
+  \caption{Merge plan for a report with 32 chunks with a fan-in of
     $f=30$, as in Experiment~9. The plan is fixed before generation. With
     $f=124$ in Experiments 1--8, the same report needs one merge.}
   \label{fig:human-merge-plan}
 \end{figure}
 
-The merge plan depends only on the number of chunks, not how long the
-generated summaries turn out to be. Changing the placement policy or the
-batch width therefore leaves the set of model calls unchanged, which keeps
-the timings comparable. Before each call, the code checks the request against
-its token limit and the model's 32,768-token context window. A request that
-does not fit stops the job instead of being cut short.
+Whilst chunk count dictates the merge plan, the actual generated summary lengths
+have no effect. As a result, varying placement policy and/or batch width does
+not affect model calls, so similar timings can be expected. Prior to each call,
+the code verifies whether the request will fit within both the token limit and
+the model's 32,768-token context window. Should it not fit, the job is halted.
 Table~\ref{tab:human-pipeline-settings} lists the values used on each
 platform.
 
@@ -1142,21 +1140,21 @@ platform.
 \subsection{Running the model on each GPU}
 \label{sec:human-batching}
 
-Each GPU worker runs one complete FP16 copy of the model. It loads the model
-once, runs one short warm-up call and then reuses the same copy for every
-partition it receives during the job. The code records the host, process,
-GPU and model instance for each task, rejecting the run if any of them
-change, so each GPU loads its model exactly once per job.
+Each GPU executes a full FP16 version of the model. The model is first
+loaded on the GPU. The driver then makes a short warm-up call, then uses
+that model to process all partitions allocated to that GPU. The code logs
+information about the host computer, process, GPU, and model for each task,
+rejecting runs where this info gets altered. This means each GPU loads its model
+just once per job.
 
-In a partition, the worker processes reports in small windows
-(Fig.~\ref{fig:human-system-flow}). It takes the next two reports and puts
-all of their chunks into one first-in, first-out queue, then summarizes
-the queue in batches of at most $W$ chunks, where $W$ is the batch width. A
-batch can mix chunks from both reports, and the last batch of a window can
-be partly empty. When all chunks in the window finish, the worker merges
-the two reports, one merge call at a time, then starts the next
-window. Every batch width uses the same window, including $W=1$, so changing
-$W$ only changes how chunks are grouped into GPU calls.
+In a partition, the GPU worker analysis reports in windows (Fig.~\ref{fig:human-system-flow}).
+It adds chunks from the following two reports to a first-in, first-out queue,
+then summarizes the queue in batches of at most $W$ chunks, where $W$ is the 
+batch width. In a batch, chunks can originate from different reports. Finally, 
+a window's final batch may not fully fill the batch size. Once all chunks in
+a window are processed,the worker sequentially merges the two reports and then
+starts the next window. The same window applies for all batch widths, including 
+$W=1$, so altering $W$ only affects the way chunks are grouped in model calls.
 
 Fig.~\ref{fig:human-batch-window} shows one window with $W=4$.
 
@@ -1208,23 +1206,25 @@ Fig.~\ref{fig:human-batch-window} shows one window with $W=4$.
       at (4.9,-1.0) {next window\\starts after\\both merges};
   \end{tikzpicture}
   \caption{One worker window with batch width $W=4$. Reports R1 and R2 have
-    three and two chunks. Their chunks share one queue and are summarized in
+    three and two chunks. These share a common queue and are summarized in
     fixed batches, so the last batch is partly empty. The two merges then run
     one at a time before the next window starts.}
   \label{fig:human-batch-window}
 \end{figure}
 
-A batch makes a single call to the model's \texttt{generate()} function with a
-two-dimensional input. Shorter inputs are padded on the left and masked, so
-the model ignores the padded tokens. Decoding is greedy, and continues for each sequence until
-its end-of-sequence token or output limit is reached.  Batches are fixed, so completed sequences 
-leave their slots unused until the entire batch finishes. Also, new requests cannot join mid-execution. 
-Repeated runs with identical settings produced the same summaries, 
-but changing the batch width altered the shape of the computation and the text of some summaries.
+A batch comprises of a two-dimensional input to to the model's \texttt{generate()}
+function. Shorter inputs are padded on the left and masked, so
+the padding is not read as text. Decoding is performed greedily, and individual
+report rows terminate either at an end-of-sequence token or at the output cap.
+The batch is fixed. If a row finishes early, it leaves its slot empty until the 
+whole batch is done, and no new request can join an in-progress batch.
+Identical configurations on repeated runs resulted in identical summaries.
+Varying the batch size affected the resulting summaries. 
 
-As a followup to Experiment~9, we tested a version of the streaming approach
-that eliminates the two-report window. Batches are still taken from subsequent 
-reports within the partition, with each report merged as soon as its last chunk completes.
+For one follow-up in Experiment~9, we investigated a streaming variant which
+removes the two-report window, so batches keep drawing chunks from the next
+reports in the partition. A report is merged as soon as its last chunk
+is processed.
 
 \subsection{Splitting chunks across GPUs and checking runs}
 \label{sec:human-correctness}
