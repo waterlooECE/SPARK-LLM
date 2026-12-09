@@ -780,7 +780,7 @@ which hardware limit our widest batches reached.
 \section{System Design}
 \label{sec:human-system-design}
 
-Our approach takes a collection of GovReport \cite{govreport} documents and produces a summary 
+Our approach takes a collection of GovReport \cite{huang2021govreport} documents and produces a summary 
 for each one. A job runs as a single Spark application. The
 Spark driver prepares the work by reading and tokenizing every report, determines
 how each report will be split and merged. It then decides which reports go into
